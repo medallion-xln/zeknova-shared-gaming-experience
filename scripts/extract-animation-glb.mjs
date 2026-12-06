@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { MeshoptDecoder } from '../assets/vendor/meshopt_decoder.module.js';
 
 const [, , inputPath, outputPath] = process.argv;
 if (!inputPath || !outputPath) {
@@ -16,6 +17,27 @@ const binaryLength = source.readUInt32LE(binaryHeader);
 const binary = source.subarray(binaryHeader + 8, binaryHeader + 8 + binaryLength);
 const animation = json.animations?.[0];
 if (!animation) throw new Error('Input does not contain an animation.');
+await MeshoptDecoder.ready;
+
+function bytesFrom(buffer, offset, length) {
+  if (buffer !== 0 || json.buffers?.[buffer]?.uri || !Number.isSafeInteger(offset) ||
+      !Number.isSafeInteger(length) || offset < 0 || length < 1 || offset + length > binary.length) {
+    throw new Error('Animation buffer view falls outside the embedded GLB buffer.');
+  }
+  return binary.subarray(offset, offset + length);
+}
+
+function readView(view) {
+  const compressed = view.extensions?.EXT_meshopt_compression ?? view.extensions?.KHR_meshopt_compression;
+  if (!compressed) return bytesFrom(view.buffer, view.byteOffset ?? 0, view.byteLength);
+  if (compressed.count * compressed.byteStride !== view.byteLength) {
+    throw new Error('Decoded animation view does not match its declared byte length.');
+  }
+  const encoded = bytesFrom(compressed.buffer, compressed.byteOffset ?? 0, compressed.byteLength);
+  const decoded = Buffer.alloc(view.byteLength);
+  MeshoptDecoder.decodeGltfBuffer(decoded, compressed.count, compressed.byteStride, encoded, compressed.mode, compressed.filter);
+  return decoded;
+}
 
 const accessorIndexes = new Set();
 for (const sampler of animation.samplers) {
@@ -38,7 +60,7 @@ let byteOffset = 0;
 const bufferViews = [...viewIndexes].map((oldIndex, newIndex) => {
   viewMap.set(oldIndex, newIndex);
   const oldView = json.bufferViews[oldIndex];
-  const bytes = binary.subarray(oldView.byteOffset ?? 0, (oldView.byteOffset ?? 0) + oldView.byteLength);
+  const bytes = readView(oldView);
   const padding = (4 - (byteOffset % 4)) % 4;
   if (padding) {
     chunks.push(Buffer.alloc(padding));

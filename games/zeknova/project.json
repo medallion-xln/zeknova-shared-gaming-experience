@@ -1,0 +1,540 @@
+{
+    "schema": "zge.sdk.project.v2",
+    "sdkCompatibility": {
+        "major": 0,
+        "minimumPreview": 13
+    },
+    "id": "zeknova",
+    "name": "ZekNova: Prepare the Planet",
+    "entryWorld": "main",
+    "components": {
+        "zeknova": {
+            "schema": "zge.component.v1",
+            "label": "ZekNova world object",
+            "additionalProperties": false,
+            "fields": {
+                "kind": {
+                    "type": "enum",
+                    "label": "Object kind",
+                    "readOnly": true,
+                    "values": [
+                        "settings",
+                        "spawn",
+                        "building",
+                        "resource",
+                        "tree",
+                        "rock",
+                        "prop",
+                        "mission",
+                        "objective"
+                    ]
+                },
+                "type": {
+                    "type": "string",
+                    "label": "Building / resource type",
+                    "maxLength": 80
+                },
+                "sourceId": {
+                    "type": "string",
+                    "label": "Generated world ID",
+                    "maxLength": 160,
+                    "readOnly": true
+                },
+                "enabled": {
+                    "type": "boolean",
+                    "label": "Enabled"
+                },
+                "grounded": {
+                    "type": "boolean",
+                    "label": "Follow terrain (Y = height offset)"
+                },
+                "amount": {
+                    "type": "number",
+                    "label": "Resource amount",
+                    "min": 0,
+                    "max": 999
+                },
+                "color": {
+                    "type": "string",
+                    "label": "Prop / resource color",
+                    "maxLength": 7
+                }
+            }
+        },
+        "zeknovaSettings": {
+            "schema": "zge.component.v1",
+            "label": "Game settings",
+            "additionalProperties": false,
+            "fields": {
+                "applyStartingResources": {
+                    "type": "boolean",
+                    "label": "Use custom starting supplies"
+                },
+                "ambientThreats": {
+                    "type": "boolean",
+                    "label": "Ambient threats"
+                },
+                "training": {
+                    "type": "boolean",
+                    "label": "Field training"
+                },
+                "startingRank": {
+                    "type": "enum",
+                    "label": "Preview officer rank",
+                    "values": [
+                        "ensign",
+                        "lieutenant",
+                        "captain"
+                    ]
+                },
+                "energy": {
+                    "type": "number",
+                    "label": "Starting energy",
+                    "min": 0,
+                    "max": 999
+                },
+                "water": {
+                    "type": "number",
+                    "label": "Starting water",
+                    "min": 0,
+                    "max": 999
+                },
+                "minerals": {
+                    "type": "number",
+                    "label": "Starting minerals",
+                    "min": 0,
+                    "max": 999
+                },
+                "iron": {
+                    "type": "number",
+                    "label": "Starting iron",
+                    "min": 0,
+                    "max": 999
+                },
+                "biomass": {
+                    "type": "number",
+                    "label": "Starting biomass",
+                    "min": 0,
+                    "max": 999
+                },
+                "timber": {
+                    "type": "number",
+                    "label": "Starting timber",
+                    "min": 0,
+                    "max": 999
+                },
+                "data": {
+                    "type": "number",
+                    "label": "Starting data",
+                    "min": 0,
+                    "max": 999
+                },
+                "credits": {
+                    "type": "number",
+                    "label": "Starting credits",
+                    "min": 0,
+                    "max": 999
+                },
+                "trust": {
+                    "type": "number",
+                    "label": "Starting trust",
+                    "min": 0,
+                    "max": 999
+                }
+            }
+        },
+        "zeknovaMission": {
+            "schema": "zge.component.v1",
+            "label": "Authored mission",
+            "additionalProperties": false,
+            "fields": {
+                "description": {
+                    "type": "string",
+                    "label": "Briefing",
+                    "maxLength": 500
+                },
+                "order": {
+                    "type": "number",
+                    "label": "Mission sequence",
+                    "min": 1,
+                    "max": 100,
+                    "readOnly": true
+                }
+            }
+        },
+        "zeknovaObjective": {
+            "schema": "zge.component.v1",
+            "label": "Mission objective",
+            "additionalProperties": false,
+            "fields": {
+                "missionId": {
+                    "type": "string",
+                    "label": "Mission ID",
+                    "maxLength": 100,
+                    "readOnly": true
+                },
+                "type": {
+                    "type": "enum",
+                    "label": "Requirement",
+                    "values": [
+                        "reach",
+                        "collect",
+                        "build"
+                    ]
+                },
+                "order": {
+                    "type": "number",
+                    "label": "Objective sequence",
+                    "min": 1,
+                    "max": 100,
+                    "readOnly": true
+                },
+                "description": {
+                    "type": "string",
+                    "label": "Instructions",
+                    "maxLength": 500
+                },
+                "radius": {
+                    "type": "number",
+                    "label": "Marker radius (m)",
+                    "min": 0.5,
+                    "max": 80
+                },
+                "target": {
+                    "type": "number",
+                    "label": "Required amount",
+                    "min": 1,
+                    "max": 999
+                },
+                "resource": {
+                    "type": "enum",
+                    "label": "Collect resource",
+                    "values": [
+                        "energy",
+                        "water",
+                        "minerals",
+                        "iron",
+                        "biomass",
+                        "timber",
+                        "data",
+                        "credits",
+                        "trust"
+                    ]
+                },
+                "buildingType": {
+                    "type": "enum",
+                    "label": "Build structure",
+                    "values": [
+                        "power",
+                        "water",
+                        "communications",
+                        "habitat",
+                        "defense",
+                        "bridge",
+                        "boat",
+                        "capitol",
+                        "hospital",
+                        "university",
+                        "transit",
+                        "commerce",
+                        "planetary_capitol",
+                        "war_economy",
+                        "defense_contractor",
+                        "corporate_hq",
+                        "stock_exchange",
+                        "zek_clinic",
+                        "zek_watershed",
+                        "zek_beacon",
+                        "zek_grove",
+                        "zek_habitat",
+                        "zek_archive",
+                        "zek_market",
+                        "zek_watch",
+                        "zek_transit"
+                    ]
+                },
+                "rewardResource": {
+                    "type": "enum",
+                    "label": "Reward resource",
+                    "values": [
+                        "energy",
+                        "water",
+                        "minerals",
+                        "iron",
+                        "biomass",
+                        "timber",
+                        "data",
+                        "credits",
+                        "trust"
+                    ]
+                },
+                "rewardAmount": {
+                    "type": "number",
+                    "label": "Reward amount",
+                    "min": 0,
+                    "max": 999
+                }
+            }
+        }
+    },
+    "assets": [],
+    "plugins": [],
+    "prefabs": {},
+    "metadata": {
+        "game": {
+            "id": "zeknova",
+            "schema": "zeknova.authoring.v1",
+            "revision": 1
+        }
+    },
+    "provenance": [],
+    "worlds": {
+        "main": {
+            "schema": "zge.sdk.scene.v1",
+            "id": "main",
+            "revision": 5,
+            "nextId": 1,
+            "entities": [
+                {
+                    "id": "settings",
+                    "name": "Game settings",
+                    "components": {
+                        "transform": {
+                            "position": [
+                                0,
+                                0,
+                                0
+                            ],
+                            "rotation": [
+                                0,
+                                0,
+                                0
+                            ],
+                            "scale": [
+                                1,
+                                1,
+                                1
+                            ]
+                        },
+                        "zeknova": {
+                            "kind": "settings",
+                            "type": "",
+                            "sourceId": "",
+                            "enabled": true,
+                            "grounded": true,
+                            "amount": 10,
+                            "color": "#a7e486"
+                        },
+                        "zeknovaSettings": {
+                            "applyStartingResources": false,
+                            "ambientThreats": true,
+                            "training": true,
+                            "startingRank": "ensign",
+                            "energy": 42,
+                            "water": 38,
+                            "minerals": 95,
+                            "iron": 0,
+                            "biomass": 48,
+                            "timber": 0,
+                            "data": 18,
+                            "credits": 0,
+                            "trust": 52
+                        }
+                    }
+                },
+                {
+                    "id": "spawn",
+                    "name": "Officer spawn",
+                    "components": {
+                        "transform": {
+                            "position": [
+                                0,
+                                0,
+                                6
+                            ],
+                            "rotation": [
+                                0,
+                                0,
+                                0
+                            ],
+                            "scale": [
+                                1,
+                                1,
+                                1
+                            ]
+                        },
+                        "zeknova": {
+                            "kind": "spawn",
+                            "type": "",
+                            "sourceId": "",
+                            "enabled": true,
+                            "grounded": true,
+                            "amount": 10,
+                            "color": "#a7e486"
+                        }
+                    }
+                },
+                {
+                    "id": "world-tree-20",
+                    "name": "tree 21",
+                    "components": {
+                        "transform": {
+                            "position": [
+                                78.15449657670806,
+                                -0.36187615539417894,
+                                -54.6732795284127
+                            ],
+                            "rotation": [
+                                0,
+                                1.513672442075808,
+                                0
+                            ],
+                            "scale": [
+                                1,
+                                1,
+                                1
+                            ]
+                        },
+                        "zeknova": {
+                            "kind": "tree",
+                            "type": "",
+                            "sourceId": "tree-20",
+                            "enabled": true,
+                            "grounded": true,
+                            "amount": 10,
+                            "color": "#a7e486"
+                        }
+                    }
+                },
+                {
+                    "id": "world-tree-62",
+                    "name": "tree 63",
+                    "components": {
+                        "transform": {
+                            "position": [
+                                65.35808331950327,
+                                2.0427946220272553,
+                                -62.73644446123163
+                            ],
+                            "rotation": [
+                                0,
+                                4.573416846494635,
+                                0
+                            ],
+                            "scale": [
+                                1,
+                                1,
+                                1
+                            ]
+                        },
+                        "zeknova": {
+                            "kind": "tree",
+                            "type": "",
+                            "sourceId": "tree-62",
+                            "enabled": true,
+                            "grounded": true,
+                            "amount": 10,
+                            "color": "#a7e486"
+                        }
+                    }
+                },
+                {
+                    "id": "world-tree-222",
+                    "name": "tree 223",
+                    "components": {
+                        "transform": {
+                            "position": [
+                                73.26823707600765,
+                                1.2364758711747141,
+                                -72.53243823409271
+                            ],
+                            "rotation": [
+                                0,
+                                3.9755195210997,
+                                0
+                            ],
+                            "scale": [
+                                1,
+                                1,
+                                1
+                            ]
+                        },
+                        "zeknova": {
+                            "kind": "tree",
+                            "type": "",
+                            "sourceId": "tree-222",
+                            "enabled": true,
+                            "grounded": true,
+                            "amount": 10,
+                            "color": "#a7e486"
+                        }
+                    }
+                },
+                {
+                    "id": "world-tree-226",
+                    "name": "tree 227",
+                    "components": {
+                        "transform": {
+                            "position": [
+                                77.41345635639206,
+                                0.5018616229470547,
+                                -76.0477740255767
+                            ],
+                            "rotation": [
+                                0,
+                                3.9545881843112207,
+                                0
+                            ],
+                            "scale": [
+                                1,
+                                1,
+                                1
+                            ]
+                        },
+                        "zeknova": {
+                            "kind": "tree",
+                            "type": "",
+                            "sourceId": "tree-226",
+                            "enabled": true,
+                            "grounded": true,
+                            "amount": 10,
+                            "color": "#a7e486"
+                        }
+                    }
+                },
+                {
+                    "id": "world-tree-322",
+                    "name": "tree 323",
+                    "components": {
+                        "transform": {
+                            "position": [
+                                65.65205442284483,
+                                0.11400701061185003,
+                                -75.73157979436921
+                            ],
+                            "rotation": [
+                                0,
+                                3.035249775159199,
+                                0
+                            ],
+                            "scale": [
+                                1,
+                                1,
+                                1
+                            ]
+                        },
+                        "zeknova": {
+                            "kind": "tree",
+                            "type": "",
+                            "sourceId": "tree-322",
+                            "enabled": true,
+                            "grounded": true,
+                            "amount": 10,
+                            "color": "#a7e486"
+                        }
+                    }
+                }
+            ]
+        }
+    }
+}

@@ -79,6 +79,10 @@ function createStartupCover() {
       if (detail) detail.textContent = `Deployment ready in ${(Number(diagnostics?.elapsedMs || 0) / 1000).toFixed(1)} seconds`;
       window.setTimeout(() => cover.remove(), 350);
     },
+    dispose() {
+      window.removeEventListener("zeknova:startup-stage", update);
+      cover.remove();
+    },
     fail(message) {
       cover.dataset.stage = "error";
       if (detail) detail.textContent = message;
@@ -97,7 +101,8 @@ export class Game {
     if (this.started) return;
     if (!user) throw new Error("An authenticated officer is required to start the game runtime.");
     const activeUser = localQaOfficer(user);
-    const startup = createStartupCover();
+    const startup = this.startup = createStartupCover();
+    this.startupBegan = performance.now();
     const ready = new Promise((resolve) => window.addEventListener("zeknova:gameplay-ready", (event) => resolve(event.detail), { once: true }));
     try {
       startup.set("Loading the game engine…", "engine");
@@ -108,13 +113,23 @@ export class Game {
       startup.set("Building terrain, vegetation, and collision maps…", "world");
       await nextPaint();
       await bridge.start(activeUser);
-      const diagnostics = await ready;
-      startup.finish(diagnostics);
+      await ready;
+      startup.set("Applying the world and enabling controls…", "deployment");
       this.started = true;
-      window.dispatchEvent(new CustomEvent("zeknova:ready", { detail: { sourceEntry: import.meta.url, runtime: this.runtimeUrl.href } }));
     } catch (error) {
       startup.fail(error instanceof Error ? error.message : "Deployment could not start.");
       throw error;
     }
+  }
+
+  cancelStartup() {
+    this.startup?.dispose();
+    this.startup = null;
+  }
+
+  completeStartup() {
+    this.startup?.finish({ elapsedMs: performance.now() - this.startupBegan });
+    this.startup = null;
+    window.dispatchEvent(new CustomEvent("zeknova:ready", { detail: { sourceEntry: import.meta.url, runtime: this.runtimeUrl.href } }));
   }
 }

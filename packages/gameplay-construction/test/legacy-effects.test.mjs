@@ -6,8 +6,10 @@ const source = readFileSync(new URL('../../../assets/index-02987539.js', import.
 const between = (a, b) => { const start = source.indexOf(a); assert.ok(start >= 0, a); const end = source.indexOf(b, start); assert.ok(end > start, b); return source.slice(start, end); };
 const pointer = between('onPointerDown=e=>', '\ntoggleCaptainFlight(){');
 const klass = between('class LR{', 'createModel(e,t){') + 'createModel(){return {}}}';
-function fixture({ protectedTerritory = false, diplomacy = null, valid = true, addThrows = false, toastThrows = false } = {}) {
+function fixture({ protectedTerritory = false, diplomacy = null, valid = true, addThrows = false, toastThrows = false, inputModal = false } = {}) {
   const events = [], records = [], context = vm.createContext({
+    // ZGE-29 D001: the live handler now refuses pointer input while a game input modal is open.
+    document: { documentElement: { hasAttribute: name => name === 'data-game-input-modal' && inputModal } },
     Ge: class { add() {} }, crypto: { randomUUID: () => 'controlled-id' }, Math, w: class { project() {} },
     eo: [{ type: 'power', label: 'Power', cost: { stone: 4 } }], zkZeknovanAidTypes: new Set(), GR: () => '',
     window: { setTimeout: () => { events.push('diplomacy-timer'); } },
@@ -28,6 +30,10 @@ test('actual canvas handler orders deduction/add/progression before campaign, XP
   const { game, events, click } = fixture(); click();
   assert.equal(game.simulation.resources.stone, 16); assert.equal(game.player.xp, 14);
   assert.deepEqual(events, ['mission-before', 'validation', 'record-add', 'personal-objective', 'mission-after', 'toast:Mission unlocked', 'toast:Power deployed', 'hud', 'save']);
+});
+test('actual canvas handler ignores placement while a game input modal owns the pointer', () => {
+  const { game, events, click } = fixture({ inputModal: true }); click();
+  assert.equal(game.simulation.resources.stone, 20); assert.equal(game.buildings.records.length, 0); assert.equal(game.player.xp, 0); assert.deepEqual(events, []);
 });
 test('actual protected shared territory precheck blocks place; ordinary protected build reduces trust/ecology', () => {
   const blocked = fixture({ protectedTerritory: true, diplomacy: 'share' }); blocked.click(); assert.equal(blocked.game.simulation.resources.stone, 20); assert.equal(blocked.game.buildings.records.length, 0); assert.ok(!blocked.events.includes('validation'));
@@ -54,10 +60,21 @@ test('actual relocation mutates record and visual position then invalidates util
   const record = { id: 'b', x: 0, y: 0, z: 0 }, game = { buildings: { siteHeight: () => 3, refreshUtilityRecords: () => calls.push('utility-refresh') } };
   context.zkRelocateMove(game, record, 6, 8); assert.deepEqual(record, { id: 'b', x: 6, y: 3, z: 8 }); assert.equal(game.buildings.zkUtilityIndexedCount, -1); assert.deepEqual(calls, [[6, 3, 8], 'utility-refresh']);
 });
-test('legacy aid effect wrapper has no earlier implementation in this artifact; exposes partial-failure gate', () => {
-  assert.equal(source.match(/applyZeknovanAidProject/g).length, 3);
-  const context = vm.createContext({ zR: function () {} });
-  vm.runInContext(between('const zkApplyAidProject=zR.prototype.applyZeknovanAidProject;', '\nconst zkAidInitialize='), context);
-  const game = new context.zR(); let cooldown = 0; game.beginZeknovanAidCooldown = () => cooldown++;
-  assert.throws(() => game.applyZeknovanAidProject({ id: 'aid' }, { type: 'zek_grove' }), /call/); assert.equal(cooldown, 1);
+test('legacy aid effect works without a room and clamps diplomacy to its valid range', () => {
+  const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+  const context = vm.createContext({
+    zR: function () {}, He: clamp, zkSaveDiplomacyCycle() {}, zkClampDiplomacy: value => clamp(value, 0, 100),
+  });
+  vm.runInContext(between('zR.prototype.applyZeknovanAidProject=function', '\nconst zkAidInitialize='), context);
+  const game = new context.zR();
+  let cooldown = 0;
+  game.beginZeknovanAidCooldown = () => cooldown++;
+  game.diplomacyTension = 3;
+  game.simulation = { resources: { trust: 95 }, indicators: {} };
+  const record = { id: 'aid' };
+  game.applyZeknovanAidProject(record, { tension: -10, trust: 10 });
+  assert.equal(cooldown, 1);
+  assert.equal(game.diplomacyTension, 0);
+  assert.equal(game.simulation.resources.trust, 100);
+  assert.ok(record.aidEffectAppliedAt > 0);
 });

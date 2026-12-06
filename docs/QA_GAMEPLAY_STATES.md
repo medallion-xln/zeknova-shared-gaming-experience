@@ -8,18 +8,18 @@ If a copied QA URL contains both parameters, `boss=N` takes priority. Extra lead
 
 | # | Rank | Biome | Mission state | Boss state |
 |---:|---|---|---|---|
-| 1 | Ensign | Desert | [Power the landing zone](http://127.0.0.1:8790/?demo=1&mission=1) | [The Sunscar Colossus](http://127.0.0.1:8790/?demo=1&boss=1) |
-| 2 | Ensign | Wetlands | [Secure freshwater](http://127.0.0.1:8790/?demo=1&mission=2) | [The Mire Siren](http://127.0.0.1:8790/?demo=1&boss=2) |
-| 3 | Ensign | Forest | [Open the command post](http://127.0.0.1:8790/?demo=1&mission=3) | [The Ancient Thornwarden](http://127.0.0.1:8790/?demo=1&boss=3) |
-| 4 | Ensign | Highlands | [Raise the first defense tower](http://127.0.0.1:8790/?demo=1&mission=4) | [The Stormback](http://127.0.0.1:8790/?demo=1&boss=4) |
-| 5 | Lieutenant | Arctic | [Form a defensive crossfire](http://127.0.0.1:8790/?demo=1&mission=5) | [The White Screecher](http://127.0.0.1:8790/?demo=1&boss=5) |
-| 6 | Lieutenant | Wetlands | [Protect the supply route](http://127.0.0.1:8790/?demo=1&mission=6) | [The Drowned Tremor](http://127.0.0.1:8790/?demo=1&boss=6) |
-| 7 | Lieutenant | Arctic | [Activate mission intelligence](http://127.0.0.1:8790/?demo=1&mission=7) | [The Archive Shade](http://127.0.0.1:8790/?demo=1&boss=7) |
-| 8 | Lieutenant | Forest | [Establish crew morale](http://127.0.0.1:8790/?demo=1&mission=8) | [The Spore Cantor](http://127.0.0.1:8790/?demo=1&boss=8) |
-| 9 | Captain | Desert | [Commission local command](http://127.0.0.1:8790/?demo=1&mission=9) | [The Cinder Scrapper](http://127.0.0.1:8790/?demo=1&boss=9) |
-| 10 | Captain | Wetlands | [Expand the garrison](http://127.0.0.1:8790/?demo=1&mission=10) | [The Broodwarden](http://127.0.0.1:8790/?demo=1&boss=10) |
-| 11 | Captain | Highlands | [Unlock advanced missions](http://127.0.0.1:8790/?demo=1&mission=11) | [The Arc Gunner](http://127.0.0.1:8790/?demo=1&boss=11) |
-| 12 | Captain | Forest | [Complete the defense grid](http://127.0.0.1:8790/?demo=1&mission=12) | [The Rootbound Tremor](http://127.0.0.1:8790/?demo=1&boss=12) |
+| 1 | Ensign | Desert | [Bring the lights online](http://127.0.0.1:8790/?demo=1&mission=1) | [The Sunscar Colossus](http://127.0.0.1:8790/?demo=1&boss=1) |
+| 2 | Ensign | Wetlands | [Water for ZekNova](http://127.0.0.1:8790/?demo=1&mission=2) | [The Mire Siren](http://127.0.0.1:8790/?demo=1&boss=2) |
+| 3 | Ensign | Highlands | [Connect the planet](http://127.0.0.1:8790/?demo=1&mission=3) | [The Stormback](http://127.0.0.1:8790/?demo=1&boss=3) |
+| 4 | Ensign | Forest | [Shield the settlements](http://127.0.0.1:8790/?demo=1&mission=4) | [The Ancient Thornwarden](http://127.0.0.1:8790/?demo=1&boss=4) |
+| 5 | Lieutenant | Desert | [A planetary home](http://127.0.0.1:8790/?demo=1&mission=5) | [The Obsidian Demon Knight](http://127.0.0.1:8790/?demo=1&boss=5) |
+| 6 | Lieutenant | Wetlands | [Regional government](http://127.0.0.1:8790/?demo=1&mission=6) | [The Insect King](http://127.0.0.1:8790/?demo=1&boss=6) |
+| 7 | Lieutenant | Arctic | [Planetary healthcare](http://127.0.0.1:8790/?demo=1&mission=7) | [The Archive Shade](http://127.0.0.1:8790/?demo=1&boss=7) |
+| 8 | Lieutenant | Forest | [Education for ZekNova](http://127.0.0.1:8790/?demo=1&mission=8) | [Serephina — The Harmony Goddess](http://127.0.0.1:8790/?demo=1&boss=8) |
+| 9 | Captain | Wetlands | [Transit and supply](http://127.0.0.1:8790/?demo=1&mission=9) | [The Drowned Tremor](http://127.0.0.1:8790/?demo=1&boss=9) |
+| 10 | Captain | Forest | [Commerce and trade](http://127.0.0.1:8790/?demo=1&mission=10) | [Max - The Guardian of The Orphanage](http://127.0.0.1:8790/?demo=1&boss=10) |
+| 11 | Captain | Highlands | [Fortune 500 ZekNova](http://127.0.0.1:8790/?demo=1&mission=11) | [Sentinel Prime](http://127.0.0.1:8790/?demo=1&boss=11) |
+| 12 | Captain | Arctic | [The ZekNova Exchange](http://127.0.0.1:8790/?demo=1&mission=12) | [The White Screecher](http://127.0.0.1:8790/?demo=1&boss=12) |
 
 Equivalent aliases are available as `?demo=1&state=mission-N` and `?demo=1&state=boss-N`.
 

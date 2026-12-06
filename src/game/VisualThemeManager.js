@@ -18,8 +18,8 @@ const VISUAL_TARGETS=Object.freeze({
   player:/player|officer|captain|lieutenant|ensign/i,
   settlement:/settlement|building|village|colony|habitat/i,
   drownedTremor:/drowned.?tremor|wetlands_drowned_tremor|boss.?arena/i,
-  sporeCantor:/spore.?cantor|forest_spore_cantor|boss_projectile|projectile/i,
-  arcGunner:/arc.?gunner|highlands_arc_gunner|electric|lightning|railgun/i,
+  serephina:/serephina|boss_projectile|projectile/i,
+  sentinelPrime:/sentinel.?prime|highlands_sentinel_prime|electric|lightning|railgun/i,
 });
 function storedTheme(){try{const value=localStorage.getItem(STORAGE_KEY);return PICASSO_THEMES.includes(value)?value:DEFAULT_THEME}catch{return DEFAULT_THEME}}
 function materialsOf(node){return Array.isArray(node?.material)?node.material:[node?.material].filter(Boolean)}
@@ -45,7 +45,7 @@ export class VisualThemeManager{
   }
   _snapshot(material){if(this._materialBaseline.has(material))return this._materialBaseline.get(material);const state={roughness:material.roughness,metalness:material.metalness,emissiveIntensity:material.emissiveIntensity,flatShading:material.flatShading,opacity:material.opacity};this._materialBaseline.set(material,state);return state}
   _styleMaterial(material,profile,target){const base=this._snapshot(material),m=profile.material;if(typeof material.roughness==="number")material.roughness=Math.min(1,Math.max(0,m.roughness));if(typeof material.metalness==="number")material.metalness=Math.min(1,Math.max(0,m.metalness));if(typeof material.emissiveIntensity==="number")material.emissiveIntensity=(base.emissiveIntensity??1)*m.emissiveBoost;if("flatShading" in material)material.flatShading=!!m.flatShading;material.userData=material.userData||{};material.userData.zkPicasso={theme:profile.id,target,cel:profile.shading.cel,outlineWidth:profile.shading.outlineWidth,pbrIntensity:m.pbrIntensity};material.needsUpdate=true}
-  refreshVerticalSlice(profile=this.appliedProfile){if(!profile||!this.scene?.traverse)return Object.freeze({});const counts={player:0,settlement:0,drownedTremor:0,sporeCantor:0,arcGunner:0,other:0};this.scene.traverse(node=>{if(!node?.material)return;const key=visualKey(node);const target=Object.entries(VISUAL_TARGETS).find(([,pattern])=>pattern.test(key))?.[0]||"other";materialsOf(node).forEach(material=>this._styleMaterial(material,profile,target));counts[target]+=1;node.userData=node.userData||{};node.userData.zkPicassoVisual={theme:profile.id,target,appearanceOnly:true,...(target==="sporeCantor"?{trail:profile.projectileTrails}:{}) ,...(target==="drownedTremor"||target==="arcGunner"?{bossVfx:profile.bossVfx}:{})}}
+  refreshVerticalSlice(profile=this.appliedProfile){if(!profile||!this.scene?.traverse)return Object.freeze({});const counts={player:0,settlement:0,drownedTremor:0,serephina:0,sentinelPrime:0,other:0};this.scene.traverse(node=>{if(!node?.material)return;const key=visualKey(node);const target=Object.entries(VISUAL_TARGETS).find(([,pattern])=>pattern.test(key))?.[0]||"other";materialsOf(node).forEach(material=>this._styleMaterial(material,profile,target));counts[target]+=1;node.userData=node.userData||{};node.userData.zkPicassoVisual={theme:profile.id,target,appearanceOnly:true,...(target==="serephina"?{trail:profile.projectileTrails}:{}) ,...(target==="drownedTremor"||target==="sentinelPrime"?{bossVfx:profile.bossVfx}:{})}}
     );return Object.freeze(counts)}
   _applySplatLayer(profile){if(!this.splatLayer){this.splatLayer=new Group();this.splatLayer.name="PicassoScenerySplatLayer";this.splatLayer.userData={zkVisualOnly:true,sceneryOnly:true,authoritativeGeometry:false,collisionEnabled:false}}
     const enabled=!!profile.splat.enabled;this.splatLayer.visible=enabled;this.splatLayer.userData.profile=profile.splat;if(enabled&&this.scene&&this.splatLayer.parent!==this.scene)this.scene.add(this.splatLayer);if(!enabled&&this.splatLayer.parent)this.splatLayer.parent.remove(this.splatLayer)}

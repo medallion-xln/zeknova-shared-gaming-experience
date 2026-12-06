@@ -53,8 +53,18 @@ zR.prototype.zeknovanAidCooldownRemaining=function(now=Date.now()){return Math.m
 zR.prototype.beginZeknovanAidCooldown=function(record,project){const milliseconds=zkAidCooldownMs(project),until=Date.now()+milliseconds;this.zeknovanAidCooldownUntil=Math.max(Number(this.zeknovanAidCooldownUntil??0),until),record&&(record.aidCooldownMs=milliseconds,record.aidCooldownUntil=this.zeknovanAidCooldownUntil);return milliseconds};
 zR.prototype.renderZeknovanAidCooldown=function(){const remaining=this.zeknovanAidCooldownRemaining(),banner=document.getElementById("zeknovan-aid-cooldown"),active=remaining>0;document.documentElement.dataset.zeknovanAidCooldown=String(Math.ceil(remaining/1e3));if(banner){banner.classList.toggle("hidden",!active),banner.innerHTML=active?`<strong>DIPLOMATIC BUILD WINDOW</strong><span>Next ZekNovan project in ${zkAidCooldownLabel(remaining)}</span>`:""}for(const button of document.querySelectorAll('.build-button[data-build-audience="zeknovan"]'))button.classList.toggle("cooldown",active),button.setAttribute("aria-disabled",active?"true":"false");return remaining};
 zR.prototype.canPlaceZeknovanAid=function(project,{announce=!0}={}){const remaining=this.renderZeknovanAidCooldown();if(!project||remaining<=0)return!0;if(announce&&Date.now()-Number(this.lastAidCooldownToastAt??0)>900){this.lastAidCooldownToastAt=Date.now();const windowMinutes=Math.round(zkAidCooldownMs(project)/6e4);this.ui.showToast("ZekNovan aid crews unavailable",`${zkAidCooldownLabel(remaining)} until another diplomatic infrastructure project can begin. ${project.label} carries a ${windowMinutes}-minute stabilization window.`,"warning")}return!1};
-const zkApplyAidProject=zR.prototype.applyZeknovanAidProject;
-zR.prototype.applyZeknovanAidProject=function(record,project){if(!record||!project||record.aidEffectAppliedAt)return;this.beginZeknovanAidCooldown(record,project);return zkApplyAidProject.call(this,record,project)};
+zR.prototype.applyZeknovanAidProject=function(record,project){
+  if(!record||!project||record.aidEffectAppliedAt||!this.simulation)return;
+  const {resources,indicators}=this.simulation;
+  const tensionDelta=Number(project.tension)||0,trustDelta=Number(project.trust)||0;
+  this.beginZeknovanAidCooldown(record,project);
+  this.diplomacyTension=zkClampDiplomacy(Number(this.diplomacyTension??50)+tensionDelta);
+  resources.trust=He(Number(resources.trust??0)+trustDelta,0,100);
+  if(project.indicator)indicators[project.indicator]=He(Number(indicators[project.indicator]??0)+Number(project.indicatorDelta??0),0,100);
+  record.aidEffectAppliedAt=Date.now();
+  zkSaveDiplomacyCycle(this);
+  this.multiplayerRoom?.queueRelationEvent?.({tensionDelta,trustDelta,reason:`${project.label} completed`});
+};
 const zkAidInitialize=zR.prototype.initialize;
 zR.prototype.initialize=async function(){const result=await zkAidInitialize.call(this);if(this.buildings)this.buildings.onZeknovanAidPlaced=(record,project)=>this.applyZeknovanAidProject(record,project);const local=location.hostname==="127.0.0.1"||location.hostname==="localhost";if(local&&new URLSearchParams(location.search).has("qaAid")){for(const enemy of this.enemies)this.scene.remove(enemy);this.enemies.length=0,this.enemyTimer=0,this.enemySpawnDelay=3600,this.diplomacyOutcome="negotiate",this.diplomacyTension=60,Object.assign(this.simulation.resources,{minerals:999,credits:999,iron:999,biomass:999,energy:999,data:999,trust:40}),this.updateHud(!0),console.info("ZekNova ZekNovan-aid QA profile ready with nine mineral-and-credit projects at 60 tension and 40 trust.")}return result};
 const zkAidCooldownInitialize=zR.prototype.initialize;
@@ -94,12 +104,12 @@ PR.prototype.rebuildWorldObstacleIndexes=function(force=false){
   if(force||this.zkEnvironmentIndexRecords!==environment||this.zkEnvironmentIndexCount!==environment.length){this.zkEnvironmentObstacleIndex??=new zkSpatialHash(8),this.zkEnvironmentObstacleIndex.clear();for(const obstacle of environment)this.zkEnvironmentObstacleIndex.insert(obstacle,Number(obstacle.x),Number(obstacle.z),Number(obstacle.radius??.7));this.zkEnvironmentIndexRecords=environment,this.zkEnvironmentIndexCount=environment.length}
 };
 PR.prototype.indexBuildingRecord=function(record){if(!record)return;this.zkBuildingObstacleIndex??=new zkSpatialHash(8),this.zkBuildingObstacleIndex.insert(record,Number(record.x),Number(record.z),zkBuildingCollisionRadius(record.type)),this.zkBuildingIndexRecords=this.worldBuildings?.records??null,this.zkBuildingIndexCount=this.worldBuildings?.records?.length??0};
-PR.prototype.isObstacleAt=function(x,z,radius=.65){
+PR.prototype.isObstacleAt=function(x,z,radius=.65,motion){
   if(this.zkWasmRocksReady&&zkWasmCore?zkWasmCore.rock_obstacle_at(x,z,radius):zkBaseTerrainObstacle.call(this,x,z,radius))return!0;
-  for(const object of this.nearby(x,z,radius+3)){if(!object.visible||object.userData.falling||!object.userData.harvestableTree)continue;const proceduralRadius=.18+Number(object.userData.widthScale??1)*Number(object.userData.treeSize==="large"?.24:object.userData.treeSize==="medium"?.18:.12),trunkRadius=Number(object.userData.highDetailCollisionRadius??proceduralRadius);if(Math.hypot(object.position.x-x,object.position.z-z)<trunkRadius+radius)return!0}
+  for(const object of this.nearby(x,z,radius+3)){if(!object.visible||object.userData.falling||!object.userData.harvestableTree)continue;const proceduralRadius=.18+Number(object.userData.widthScale??1)*Number(object.userData.treeSize==="large"?.24:object.userData.treeSize==="medium"?.18:.12),trunkRadius=Number(object.userData.highDetailCollisionRadius??proceduralRadius);if(blocksTerrainDisc(x,z,object.position.x,object.position.z,trunkRadius+radius,motion))return!0}
   this.rebuildWorldObstacleIndexes();
   const buildings=this.zkBuildingObstacleIndex?.query(x,z,radius+3)??[];for(const record of buildings){if(record===this.collisionIgnoreRecord||record.type==="bridge"||record.type==="boat"||Number(record.health??1000)<=0)continue;if(Math.hypot(Number(record.x)-x,Number(record.z)-z)<zkBuildingCollisionRadius(record.type)+radius)return!0}
-  const obstacles=this.zkEnvironmentObstacleIndex?.query(x,z,radius+3)??[];for(const obstacle of obstacles)if(Math.hypot(Number(obstacle.x)-x,Number(obstacle.z)-z)<Number(obstacle.radius??.7)+radius)return!0;return!1
+  const obstacles=this.zkEnvironmentObstacleIndex?.query(x,z,radius+3)??[];for(const obstacle of obstacles)if(blocksTerrainDisc(x,z,Number(obstacle.x),Number(obstacle.z),Number(obstacle.radius??.7)+radius,motion))return!0;return!1
 };
 
 function zkEnsureUtilityState(manager){
@@ -775,8 +785,6 @@ zR.prototype.updateVillageResidents=function(delta){
 
 const zkRenewableResidentsInitialize=zR.prototype.initialize;
 zR.prototype.initialize=async function(){const result=await zkRenewableResidentsInitialize.call(this);this.missionStats.rockMinedAt??={};this.ensureBiomeMissionMines();const repaired=this.reconcileLegacyMineProgress();const respawned=this.refreshOreFormations(Date.now(),!1);this.oreRegrowthTimer=window.setInterval(()=>{const count=this.refreshOreFormations(Date.now(),!0);count&&this.save()},60e3),this.createVillageResidents(),(repaired||respawned)&&(this.updateHud(!0),this.save());return result};
-const zkRenewableResidentEnemyUpdate=zR.prototype.updateEnemies;
-zR.prototype.updateEnemies=function(delta){const result=zkRenewableResidentEnemyUpdate.call(this,delta);this.updateVillageResidents(delta);return result};
 const zkQaIsolatedBossApplyShared=zkBossManager.prototype.applyShared;
 zkBossManager.prototype.applyShared=function(state){const params=new URLSearchParams(globalThis.location?.search??""),local=["localhost","127.0.0.1","::1"].includes(globalThis.location?.hostname);if(local&&(params.has("mission")||params.has("boss")||params.has("qaNoBoss")))return;return zkQaIsolatedBossApplyShared.call(this,state)};
 const zkResidentBossStart=zkBossManager.prototype.startEncounter;

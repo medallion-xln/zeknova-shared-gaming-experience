@@ -1,6 +1,26 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {deferred, flush, startupHarness, juggernautHarness} from './helpers/runtime-behaviour-harness.mjs';
+import {runInNewContext} from 'node:vm';
+import {deferred, flush, startupHarness, juggernautHarness, runtimeText, slice} from './helpers/runtime-behaviour-harness.mjs';
+
+test('operational civic buildings fund campaign construction before the corporate tier', async () => {
+  const source = await runtimeText();
+  const initialize = slice(source, 'class IR{', 'update(e,t){if(this.elapsed');
+  const update = slice(source, 'update(e,t){if(this.elapsed', 'awardCredits(e)');
+  const Simulation = runInNewContext(`(${initialize}${update}})`, {
+    He: (number, min, max) => Math.min(max, Math.max(min, number)),
+  });
+  const creditsFor = (buildings, rank = 'lieutenant') => {
+    const simulation = new Simulation(rank);
+    simulation.update(60, buildings);
+    return simulation.resources.credits;
+  };
+  assert.equal(creditsFor({ power: 5, hospital: 5 }), 0);
+  assert.equal(creditsFor({ capitol: 5 }), 36);
+  assert.equal(creditsFor({ commerce: 5 }), 60);
+  assert.equal(creditsFor({ corporate_hq: 1 }), 4.8);
+  assert.ok(Math.abs(creditsFor({ capitol: 5, commerce: 5, corporate_hq: 1 }, 'captain') - 110.88) < 1e-9);
+});
 
 test('RB-1 successful HQ loads one environment; late timer cannot duplicate it', async () => {
   const h = await startupHarness(); await h.game.loadAOEnvironment();

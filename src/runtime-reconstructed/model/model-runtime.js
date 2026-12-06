@@ -1,3 +1,7 @@
+import { OFFICER_HEIGHT } from '../src/game/OfficerScale.js';
+import { createCharacterMotion } from '../src/game/animation/CharacterMotion.js';
+import { COMPACT_RUN_CLIPS } from '../src/game/animation/RunClips.js';
+import { rotationClip as removeUnsafeScaleTracks } from '../src/game/animation/MotionClips.js';
 import { getThreeAssetService } from '../packages/assets/src/threeAssetService.js';
 import {
   AnimationMixer,
@@ -5,6 +9,7 @@ import {
   Color,
   Group,
   LoopOnce,
+  PropertyBinding,
   Vector3,
 } from './vendor/three.module.min.js';
 import { clone as cloneSkinnedModel } from './vendor/SkeletonUtils.js';
@@ -35,6 +40,33 @@ function loadGlbOneAtATime(path) {
   });
   modelAssetQueue = task.then(() => undefined, () => undefined);
   return task;
+}
+
+function selectRunClip(gltf) {
+  return gltf.animations.find(clip => clip.name.endsWith(' Run')) ?? gltf.animations[0];
+}
+
+async function loadRunClip(path, target) {
+  const compact = new URLSearchParams(globalThis.location?.search).get('rigCompact') !== '0' && COMPACT_RUN_CLIPS[path];
+  if (compact) {
+    let gltf;
+    try {
+      gltf = await loadGlbOneAtATime(compact);
+      const clip = selectRunClip(gltf);
+      if (!(clip?.duration > 0 && clip.duration < 30 && clip.tracks.length && clip.tracks.every(track =>
+        PropertyBinding.findNode(target, PropertyBinding.parseTrackName(track.name).nodeName) && track.validate()))) {
+        throw new Error('Run clip is invalid or incompatible with the walking rig');
+      }
+      return clip.clone();
+    } catch (error) {
+      console.warn(`ZekNova run clip ${compact} was unavailable; loading the original asset.`, error);
+    } finally {
+      if (gltf) disposeModel(gltf.scene);
+    }
+  }
+  const original = await loadGlbOneAtATime(path);
+  try { return selectRunClip(original)?.clone(); }
+  finally { disposeModel(original.scene); }
 }
 
 const shadowWorldPosition = new Vector3();
@@ -136,44 +168,6 @@ function prepareModel(scene, targetHeight, name) {
   return root;
 }
 
-function removeUnsafeScaleTracks(clip) {
-  if (!clip) return null;
-  const safeClip = clip.clone();
-  // Meshy exports scale keys on every bone. Cross-file walk/run clips can use
-  // different bind scales, which makes a skinned model explode to giant size.
-  // Bone translation is also authored in each source file's coordinate system;
-  // applying those keys to another imported bind pose moves the mesh off camera.
-  // Rotation keys retain the walk/run motion without the destructive offsets.
-  safeClip.tracks = safeClip.tracks.filter((track) => (
-    !track.name.endsWith('.scale')
-    && !track.name.endsWith('.position')
-  ));
-  // Renormalize rotation keys. The separate `.anim.glb` clips are meshopt-quantized,
-  // which stores quaternions as 16-bit integers; decoding them yields values that are
-  // no longer unit length. A quaternion of length L scales the bone it drives by L^2,
-  // and that compounds down the chain - measured on the Captain mech, 20 of 24 bones
-  // decoded with |q| up to 1.51 and the rig inflated ~10x on sprint. Rotation tracks
-  // are deliberately kept by the filter above, so this is the one place the corruption
-  // survives. Normalizing here fixes every rig that loads a quantized clip.
-  for (const track of safeClip.tracks) {
-    if (!track.name.endsWith('.quaternion')) continue;
-    const values = track.values;
-    for (let i = 0; i + 3 < values.length; i += 4) {
-      const x = values[i], y = values[i + 1], z = values[i + 2], w = values[i + 3];
-      const length = Math.sqrt(x * x + y * y + z * z + w * w);
-      if (!Number.isFinite(length) || length < 1e-6) {
-        values[i] = 0; values[i + 1] = 0; values[i + 2] = 0; values[i + 3] = 1;
-        continue;
-      }
-      values[i] = x / length;
-      values[i + 1] = y / length;
-      values[i + 2] = z / length;
-      values[i + 3] = w / length;
-    }
-  }
-  return safeClip;
-}
-
 function calibrateAttachedModel(root, targetHeight) {
   const frame = root.userData.normalizationFrame;
   if (!frame) return false;
@@ -258,12 +252,19 @@ function disposeModel(root) {
   });
 }
 
+// Socket positions relative to each GLB's bounding-box center, measured in
+// weapon lengths. All three meshes point toward -X and have their grips below.
+const WEAPON_SOCKETS = {
+  voidsting: { grip: [.36, -.14, 0], muzzle: [-.5, .15, 0] },
+  singularity: { grip: [.27, -.09, 0], muzzle: [-.5, .04, 0], support: [-.04, -.10, 0] },
+  thunderclaw: { grip: [.35, -.12, 0], muzzle: [-.5, -.03, 0], support: [-.13, -.13, 0] },
+};
+
 function attachWeaponModel(characterScene, weaponScene, {
   id,
   length,
   position = [0.08, 0.02, 0],
   rotation = [0, 0, 0],
-  gripOffset = [0, 0, 0],
 }) {
   const hand = characterScene.getObjectByName('RightHand');
   if (!hand) {
@@ -276,11 +277,9 @@ function attachWeaponModel(characterScene, weaponScene, {
   const size = box.getSize(new Vector3());
   const longest = Math.max(size.x, size.y, size.z, 0.0001);
   const weaponScale = length / longest;
-  // The imported weapon origin is its geometric center, not its handle. Scale
-  // the centering correction into hand space, then offset the body so the
-  // RightHand socket lands on the rear grip/trigger instead of mid-barrel.
-  weaponScene.position.copy(box.getCenter(new Vector3())).multiplyScalar(-weaponScale);
-  weaponScene.position.add(new Vector3().fromArray(gripOffset));
+  const sockets = WEAPON_SOCKETS[id];
+  const grip = new Vector3().fromArray(sockets.grip).multiplyScalar(length);
+  weaponScene.position.copy(box.getCenter(new Vector3())).multiplyScalar(-weaponScale).sub(grip);
   weaponScene.scale.setScalar(weaponScale);
   weaponScene.traverse((object) => {
     if (!object.isMesh) return;
@@ -291,6 +290,16 @@ function attachWeaponModel(characterScene, weaponScene, {
   mount.position.fromArray(position);
   mount.rotation.set(...rotation);
   mount.add(weaponScene);
+  function addSocket(name, coordinates) {
+    const socket = new Group();
+    socket.name = name;
+    socket.position.fromArray(coordinates).multiplyScalar(length).sub(grip);
+    mount.add(socket);
+  }
+  const [, barrelY, barrelZ] = sockets.muzzle;
+  addSocket('ZGE muzzle', sockets.muzzle);
+  addSocket('ZGE barrel base', [0, barrelY, barrelZ]);
+  if (sockets.support) addSocket('ZGE support grip', sockets.support);
   hand.add(mount);
   return mount;
 }
@@ -306,19 +315,19 @@ const OFFICER_WEAPON_PATHS = {
 // grip tuning never changes another officer's pose.
 const OFFICER_WEAPON_RIGS = {
   ensign: {
-    voidsting: { length: 54, position: [2, 0, 0], rotation: [Math.PI, 0, 0], gripOffset: [8, -7, 0] },
-    singularity: { length: 100, position: [2, -1, 0], rotation: [Math.PI, 0, 0], gripOffset: [20, -5, 0] },
-    thunderclaw: { length: 115, position: [1, -2, 0], rotation: [Math.PI, 0, 0], gripOffset: [26, -7, 0] },
+    voidsting: { length: 54, position: [2, 0, 0], rotation: [Math.PI, 0, 0] },
+    singularity: { length: 100, position: [2, -1, 0], rotation: [Math.PI, 0, 0] },
+    thunderclaw: { length: 115, position: [1, -2, 0], rotation: [Math.PI, 0, 0] },
   },
   lieutenant: {
-    voidsting: { length: 50, position: [1.4, 0.5, -0.5], rotation: [Math.PI, 0.02, -0.04], gripOffset: [7, -5.5, 0] },
-    singularity: { length: 92, position: [1.2, -0.2, -0.6], rotation: [Math.PI, 0.02, -0.03], gripOffset: [17.5, -4.2, 0] },
-    thunderclaw: { length: 104, position: [0.4, -1.1, -0.8], rotation: [Math.PI, 0.03, -0.05], gripOffset: [22.5, -5.8, 0] },
+    voidsting: { length: 50, position: [1.4, 0.5, -0.5], rotation: [Math.PI, 0.02, -0.04] },
+    singularity: { length: 92, position: [1.2, -0.2, -0.6], rotation: [Math.PI, 0.02, -0.03] },
+    thunderclaw: { length: 104, position: [0.4, -1.1, -0.8], rotation: [Math.PI, 0.03, -0.05] },
   },
   captain: {
-    voidsting: { length: 58, position: [2.6, -0.1, 0.5], rotation: [Math.PI, -0.02, 0.035], gripOffset: [9, -7.2, 0] },
-    singularity: { length: 106, position: [2.2, -1.2, 0.4], rotation: [Math.PI, -0.025, 0.025], gripOffset: [21.5, -5.4, 0] },
-    thunderclaw: { length: 122, position: [1.3, -2.2, 0.2], rotation: [Math.PI, -0.03, 0.035], gripOffset: [28, -7.3, 0] },
+    voidsting: { length: 58, position: [2.6, -0.1, 0.5], rotation: [Math.PI, -0.02, 0.035] },
+    singularity: { length: 106, position: [2.2, -1.2, 0.4], rotation: [Math.PI, -0.025, 0.025] },
+    thunderclaw: { length: 122, position: [1.3, -2.2, 0.2], rotation: [Math.PI, -0.03, 0.035] },
   },
 };
 
@@ -410,7 +419,7 @@ function createWeaponRecoilController(characterScene, weapons) {
       // along that axis gives every burst round a visible kick without moving
       // the character root or disturbing the planted lower-body pose.
       mount.position.copy(basePosition);
-      mount.position.x -= recoil * 1.45;
+      mount.translateX(recoil * 1.45);
       appliedRightArm = recoil * 0.018;
       appliedLeftArm = recoil * 0.013;
       appliedSpine = recoil * 0.006;
@@ -444,23 +453,18 @@ function createMotionController(scene, walkClip, runClip = null, combatClips = {
     const safeClip = removeUnsafeScaleTracks(clip);
     return safeClip ? [[name, mixer.clipAction(safeClip)]] : [];
   }));
-  let activeMotion = 'idle';
+  let activeMotion = '';
+  let baseAction = null;
+  let fadeRemaining = 0;
+  const idleAction = safeWalkClip ? mixer.clipAction(safeWalkClip.clone()) : null;
   let lockedAction = null;
   let lockedUntil = 0;
   let idleCombatName = null;
 
-  function applyIdleCombatPose() {
-    const action = combatActions[idleCombatName];
-    if (!action) return false;
-    action.reset();
-    action.enabled = true;
-    action.setEffectiveWeight(1);
-    action.setEffectiveTimeScale(1);
-    action.play();
-    action.time = action.getClip().duration * (idleCombatName === 'carryHeavyWeapon' ? 0.18 : 0.5);
-    action.paused = true;
-    mixer.update(0);
-    return true;
+  function motionAction(name) {
+    if (name === 'run') return runAction;
+    if (name === 'walk') return walkAction;
+    return combatActions[idleCombatName] ?? idleAction;
   }
 
   function clearAction() {
@@ -471,7 +475,7 @@ function createMotionController(scene, walkClip, runClip = null, combatClips = {
   }
 
   return {
-    update(delta, moving, sprinting) {
+    update(delta, moving, sprinting, stride = {}) {
       if (lockedAction) {
         mixer.update(delta);
         if (performance.now() < lockedUntil) return;
@@ -479,17 +483,34 @@ function createMotionController(scene, walkClip, runClip = null, combatClips = {
       }
       const nextMotion = moving ? (sprinting && runAction ? 'run' : 'walk') : 'idle';
       if (nextMotion !== activeMotion) {
-        mixer.stopAllAction();
-        const nextAction = nextMotion === 'run' ? runAction : walkAction;
-        if (nextMotion === 'idle') applyIdleCombatPose();
-        else nextAction?.reset().play();
+        const nextAction = motionAction(nextMotion);
+        const previous = baseAction && baseAction.isScheduled() ? baseAction : null;
+        if (nextAction && nextAction !== previous) {
+          nextAction.reset().setEffectiveWeight(1).play();
+          if (nextMotion === 'idle') {
+            nextAction.time = nextAction.getClip().duration * (idleCombatName ? .18 : .52);
+            nextAction.setEffectiveTimeScale(0);
+          }
+          if (previous) {
+            previous.fadeOut(.14);
+            nextAction.fadeIn(.14);
+            fadeRemaining = .14;
+          }
+        }
+        baseAction = nextAction;
         activeMotion = nextMotion;
+        mixer.update(0);
+      }
+      if (moving && baseAction) {
+        const reference = nextMotion === 'run' ? 6.5 : 4.25;
+        const speed = Number.isFinite(stride.speed) ? Math.max(.28, Math.min(1.65, stride.speed / reference)) : sprinting && !runAction ? 1.35 : 1;
+        baseAction.setEffectiveTimeScale((stride.backward ? -1 : 1) * speed);
+      }
+      if (moving || fadeRemaining > 0) {
+        mixer.update(delta);
+        fadeRemaining = Math.max(0, fadeRemaining - delta);
       }
 
-      if (moving && walkAction && !runAction) {
-        walkAction.setEffectiveTimeScale(sprinting ? 1.35 : 1);
-      }
-      moving && mixer.update(delta);
     },
     play(name, { timeScale = 1, hold = false } = {}) {
       const action = combatActions[name];
@@ -546,7 +567,7 @@ export async function loadEnsignEngineerModel() {
   const rollGltf = await loadGlbOneAtATime('./assets/models/ensign-engineer-roll-fire.anim.glb');
   const deathGltf = await loadGlbOneAtATime('./assets/models/ensign-engineer-death.anim.glb');
   const heavyGltf = await loadGlbOneAtATime('./assets/models/ensign-engineer-heavy-minigun.anim.glb');
-  const root = prepareModel(engineerGltf.scene, 3.35, 'ensignHighQualityModel');
+  const root = prepareModel(engineerGltf.scene, OFFICER_HEIGHT, 'ensignHighQualityModel');
 
   const motion = createMotionController(
     engineerGltf.scene,
@@ -575,12 +596,12 @@ export async function loadEnsignEngineerModel() {
   return {
     root,
     calibrate() {
-      return calibrateAttachedModel(root, 3.35);
+      return calibrateAttachedModel(root, OFFICER_HEIGHT);
     },
-    update(delta, moving, sprinting) {
+    update(delta, moving, sprinting, stride) {
       updateModelShadows(root, delta);
       weaponRecoil.beginFrame();
-      motion.update(delta, moving, sprinting);
+      motion.update(delta, moving, sprinting, stride);
       weaponRecoil.update(delta, equippedWeapon);
       if (performance.now() >= nextRigValidationAt) {
         nextRigValidationAt = performance.now() + 1250;
@@ -711,18 +732,17 @@ export async function loadCaptainModels() {
 async function loadAnimatedOfficerModel({ walkPath, runPath, targetHeight, name, weaponRig = null }) {
   await MeshoptDecoder.ready;
   const walkingGltf = await loadGlbOneAtATime(walkPath);
-  const runningGltf = await loadGlbOneAtATime(runPath);
+  const runClip = await loadRunClip(runPath, walkingGltf.scene);
   const heavyGltf = weaponRig ? await loadGlbOneAtATime('./assets/models/ensign-engineer-heavy-minigun.anim.glb') : null;
   const root = prepareModel(walkingGltf.scene, targetHeight, name);
   const motion = createMotionController(
     walkingGltf.scene,
     walkingGltf.animations[0],
-    runningGltf.animations[0],
+    runClip,
     weaponRig ? {
       carryHeavyWeapon: heavyGltf?.animations?.[0],
     } : {},
   );
-  disposeModel(runningGltf.scene);
   if (heavyGltf?.scene) disposeModel(heavyGltf.scene);
   const weapons = weaponRig ? await loadOfficerWeaponModels(walkingGltf.scene, weaponRig) : {};
   if (weaponRig) rebuildModelShadowBudget(root);
@@ -738,10 +758,10 @@ async function loadAnimatedOfficerModel({ walkPath, runPath, targetHeight, name,
     calibrate() {
       return calibrateAttachedModel(root, targetHeight);
     },
-    update(delta, moving, sprinting) {
+    update(delta, moving, sprinting, stride) {
       updateModelShadows(root, delta);
       weaponRecoil.beginFrame();
-      motion.update(delta, moving, sprinting);
+      motion.update(delta, moving, sprinting, stride);
       weaponRecoil.update(delta, equippedWeapon);
       if (weaponRig && performance.now() >= nextRigValidationAt) {
         nextRigValidationAt = performance.now() + 1250;
@@ -784,7 +804,7 @@ export function loadLieutenantMarineModel() {
   return loadAnimatedOfficerModel({
     walkPath: './assets/models/lieutenant-astronaut.glb',
     runPath: './assets/models/lieutenant-astronaut-run.anim.glb',
-    targetHeight: 3.35,
+    targetHeight: OFFICER_HEIGHT,
     name: 'lieutenantHighQualityModel',
     weaponRig: 'lieutenant',
   });
@@ -803,7 +823,7 @@ export function loadCaptainMarineModel() {
   return loadAnimatedOfficerModel({
     walkPath: './assets/models/captain-engineer-walk.glb',
     runPath: './assets/models/captain-engineer-run.glb',
-    targetHeight: 3.35,
+    targetHeight: OFFICER_HEIGHT,
     name: 'captainHighQualityModel',
     weaponRig: 'captain',
   });
@@ -819,41 +839,33 @@ export function loadCaptainMechModel() {
 }
 
 function createEnemyMotionController(scene, walkClip, runClip = null) {
-  const mixer = new AnimationMixer(scene);
-  const safeWalkClip = removeUnsafeScaleTracks(walkClip);
-  const safeRunClip = removeUnsafeScaleTracks(runClip);
-  const walkAction = safeWalkClip ? mixer.clipAction(safeWalkClip) : null;
-  const runAction = safeRunClip ? mixer.clipAction(safeRunClip) : null;
-  let activeAction = null;
-
+  const walk = removeUnsafeScaleTracks(walkClip);
+  const run = removeUnsafeScaleTracks(runClip);
+  if (!walk) return { update() {}, dispose() {} };
+  const idle = walk.clone();
+  idle.name = 'idle';
+  walk.name = 'walk';
+  if (run) run.name = 'run';
+  const motion = createCharacterMotion(scene, run ? [idle, walk, run] : [idle, walk], { fadeSeconds: .16 });
+  motion.setBase('idle', { phase: .52 });
+  motion.update(0);
+  let movingLastFrame = false;
   return {
     update(delta, moving, charging) {
-      const nextAction = charging && runAction ? runAction : walkAction;
-      if (nextAction !== activeAction) {
-        // Enemy roles can change direction and sprint state several times in a
-        // second while steering around terrain. Stopping and resetting the
-        // mixer on every change made the rig visibly snap back to frame zero.
-        activeAction?.fadeOut(0.16);
-        nextAction?.reset().setEffectiveWeight(1).fadeIn(0.16).play();
-        activeAction = nextAction;
-      }
-      if (!activeAction) return;
-      activeAction.paused = !moving;
-      if (moving) mixer.update(delta);
+      const base = moving ? (charging && run ? 'run' : 'walk') : 'idle';
+      motion.setBase(base, { phase: .52, preservePhase: moving && movingLastFrame });
+      motion.update(delta, { advancePlayback: moving });
+      movingLastFrame = moving;
     },
-    dispose() {
-      mixer.stopAllAction();
-    },
+    get state() { return motion.state; },
+    dispose() { motion.dispose(); },
   };
 }
 
 export async function loadJuggernautModel() {
   await MeshoptDecoder.ready;
   const walkingGltf = await loadGlbOneAtATime('./assets/models/zeknovan-juggernaut-walk.glb');
-  // The stripped .anim export contains corrupt sampler timestamps (its clip
-  // duration decodes to ~2e38 seconds), so AnimationMixer appears frozen.
-  // The full run GLB carries the same rig with a valid one-second loop.
-  const runningGltf = await loadGlbOneAtATime('./assets/models/zeknovan-juggernaut-run.glb');
+  const runClip = await loadRunClip('./assets/models/zeknovan-juggernaut-run.glb', walkingGltf.scene);
 
   const root = prepareModel(
     walkingGltf.scene,
@@ -863,14 +875,11 @@ export async function loadJuggernautModel() {
   const motion = createEnemyMotionController(
     walkingGltf.scene,
     walkingGltf.animations[0],
-    runningGltf.animations[0],
+    runClip,
   );
-  motion.update(0, true, false);
-  motion.update(0, false, false);
-  disposeModel(runningGltf.scene);
-
   return {
     root,
+    get motion() { return motion.state; },
     calibrate() {
       return calibrateAttachedModel(root, 5.6);
     },
@@ -889,6 +898,12 @@ export async function loadJuggernautModel() {
 }
 
 const ENEMY_MODEL_PROFILES = {
+  burrower: {
+    walk: './assets/models/zeknovan-burrower.glb',
+    run: './assets/models/zeknovan-burrower.glb',
+    height: 2.6,
+    name: 'zeknovanBurrowerHighQualityModel',
+  },
   stalker: {
     walk: './assets/models/zeknovan-stalker-walk.glb',
     run: './assets/models/zeknovan-stalker-run.glb',
@@ -924,11 +939,9 @@ async function loadEnemySource(type) {
     enemySourcePromises.set(type, (async () => {
       await MeshoptDecoder.ready;
       const walkingGltf = await loadGlbOneAtATime(profile.walk);
-      const runningGltf = await loadGlbOneAtATime(profile.run);
-      const runClip = runningGltf.animations[0]?.clone();
-      disposeModel(runningGltf.scene);
+      const runClip = profile.run === profile.walk ? selectRunClip(walkingGltf)?.clone() : await loadRunClip(profile.run, walkingGltf.scene);
       return { profile, walkingGltf, runClip };
-    })());
+    })().catch(error=>{enemySourcePromises.delete(type);throw error;}));
   }
   return enemySourcePromises.get(type);
 }
@@ -936,10 +949,13 @@ async function loadEnemySource(type) {
 export async function loadEnemyModel(type) {
   const { profile, walkingGltf, runClip } = await loadEnemySource(type);
   const scene = cloneSkinnedModel(walkingGltf.scene);
+  if(type==='burrower')scene.rotation.y=Math.PI;
   const ownedMaterials = new Set();
+  const ownedSkeletons = new Set();
 
   scene.traverse((object) => {
     if (!object.isMesh) return;
+    if (object.isSkinnedMesh) ownedSkeletons.add(object.skeleton);
     if (Array.isArray(object.material)) {
       object.material = object.material.map((material) => {
         const clone = material.clone();
@@ -955,14 +971,12 @@ export async function loadEnemyModel(type) {
   const root = prepareModel(scene, profile.height, profile.name);
   const motion = createEnemyMotionController(
     scene,
-    walkingGltf.animations[0],
+    walkingGltf.animations.find(clip=>clip.name.endsWith(' Walk'))??walkingGltf.animations[0],
     runClip,
   );
-  motion.update(0, true, false);
-  motion.update(0, false, false);
-
   return {
     root,
+    get motion() { return motion.state; },
     calibrate() {
       return calibrateAttachedModel(root, profile.height);
     },
@@ -992,9 +1006,12 @@ export async function loadEnemyModel(type) {
     },
     dispose() {
       motion.dispose();
+      root.userData.shadowBudget?.dispose();
       root.removeFromParent();
       for (const material of ownedMaterials) material.dispose();
+      for (const skeleton of ownedSkeletons) skeleton.dispose();
       ownedMaterials.clear();
+      ownedSkeletons.clear();
     },
   };
 }

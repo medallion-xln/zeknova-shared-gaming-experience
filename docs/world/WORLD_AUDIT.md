@@ -1,0 +1,13 @@
+# ZekNova world audit
+
+The campaign occupies a 180-unit square. Five 36-unit north–south bands have gameplay centers at x −72 (Forest), −36 (Desert), 0 (Highlands), 36 (Arctic), and 72 (Wetlands). The mandated order places Arctic next to Wetlands. An ice-to-meltwater transition belongs there. Reordering regions would change mission credit.
+
+The terrain uses a seeded height grid. The river winds east–west. Existing height, shore, obstruction, bridge, and water-traversal queries control walking, boating, spawn selection, ore placement, and construction. Construction candidates are clipped to approximately ±82.8 units and further constrained by slope, water, rocks, settlements, and building type. A terrain mesh and a broad water surface provide the visual surface. The two indigenous settlements use seeded positions with 14-unit protected territories. Buildings and residents are separate gameplay records.
+
+The twelve campaign slots use the existing mission, biome, rank, and boss definitions. Forest includes Max and Serephina. Sentinel Prime occupies the eleventh slot in Highlands. The arena manager searches for dry, clear ground near an AO center, and certain starts can use a player or shared encounter position. A landmark placed at one assumed arena coordinate cannot represent every fight. Encounter architecture must follow the starting center and leave the fighting floor and exits open.
+
+The exploration camera trails the officer by approximately 10.5 units and looks down from 6.8 units above ground. Command mode can view the whole field. The existing canopy occlusion director and harvest bookkeeping use logical tree anchors. Tree skins must follow felling, visibility, and regrowth. Environmental instances need a separate camera-clearance test.
+
+A local WebGL baseline on team PLANET-SURVEY, seed 846807056, recorded a 97×97 safe-mode height grid, a water level of −0.35, 336 tree anchors, 65 mineable formations, two territories at (38.75,44.11) and (−38.02,−32.58), and a mission 1 start at (−36,18). Standard density can differ. Five fixed camera views per biome were captured before editing. The baseline has a flat dark sky, two luminous spheres, generic tree silhouettes, and abrupt regional ground colors. The baseline has no independently selectable night state. Its matched night camera records the original lighting.
+
+Multiplayer actors share mission and world coordinates. The optional server-authority demonstration has a separate bounded playfield. Its collision and movement must remain independent of campaign scenery. The rebuild should attach only to the campaign, retain native build pads, preserve saved structures, and confine distant massing to the horizon.

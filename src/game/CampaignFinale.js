@@ -181,22 +181,45 @@ export class CampaignFinale {
 
     panel.append(kicker, title, lede, stats, coda, close);
     overlay.append(panel);
+    this.returnFocus = this.doc.activeElement;
+    const game = this.game ?? globalThis.ZekNovaGame;
+    if (game) {
+      this.pausedGame = game;
+      this.wasPaused = game.paused;
+      game.paused = true;
+      game.player?.clearControls?.();
+      game.player?.setMoveTarget?.(null);
+    }
     this.doc.body?.append(overlay);
     this.node = overlay;
 
-    /* Escape closes it, and focus moves to the button so a keyboard reader is
-       not stranded behind the overlay. */
-    this.onKey = (event) => { if (event.key === "Escape") this.dismiss(); };
-    this.doc.addEventListener("keydown", this.onKey);
+    this.onKey = (event) => {
+      if (event.key !== "Escape" && event.key !== "Tab") return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.key === "Escape") this.dismiss();
+      else close.focus();
+    };
+    this.doc.addEventListener("keydown", this.onKey, true);
     try { close.focus(); } catch { /* not focusable in a stub DOM */ }
 
     return true;
   }
 
   dismiss() {
-    if (this.onKey) { this.doc?.removeEventListener?.("keydown", this.onKey); this.onKey = null; }
-    try { this.node?.remove?.(); } catch { /* ignore */ }
+    if (this.onKey) { this.doc?.removeEventListener?.("keydown", this.onKey, true); this.onKey = null; }
+    const wasVisible = Boolean(this.node);
+    this.node?.remove();
     this.node = null;
+    const game = this.pausedGame;
+    if (game) game.paused = this.wasPaused;
+    this.pausedGame = null;
+    if (wasVisible) {
+      const previous = this.returnFocus;
+      const target = previous?.isConnected && previous !== this.doc.body ? previous : game?.renderer?.domElement;
+      target?.focus?.({ preventScroll: true });
+    }
+    this.returnFocus = null;
     if (this.timer !== null) { this.window?.clearInterval?.(this.timer); this.timer = null; }
     return true;
   }

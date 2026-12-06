@@ -96,5 +96,56 @@ function gameFixture() {
   perception2.dispose(); identity2.dispose(); identity.dispose();
   test('dispose clears global integration', () => assert.equal(globalThis.ZekNovaPerceptionEventIntegration, null));
 
+  const { NativePerceptionProducers } = await import(pathToFileURL(path.join(root, 'src/game/NativePerceptionProducers.js')).href);
+  const local = gameFixture(), localStorage = storage();
+  const localIdentity = new IdentityIntegration({ game: local, storage: localStorage }).install();
+  const localPerception = new PerceptionEventIntegration({ game: local, identityIntegration: localIdentity, storage: localStorage, quantumProvider: () => 4 }).install();
+  const contact = local.spawnEnemy(true, 'stalker', 8);
+  const fieldNode = object(3, 0, 0);
+  fieldNode.userData.resource = 'biomass';
+  local.terrain.resourceNodes.push(fieldNode);
+  local.mode = 'explore';
+  const wreck = local.buildings.records[0];
+  wreck.type = 'communications';
+  wreck.health = 0;
+  const nativeInteraction = local.updateResourceInteraction = function () {
+    this.nearestResource = fieldNode;
+    return 'native-result';
+  };
+  let now = 0, combatListener;
+  const producers = new NativePerceptionProducers({
+    game: local, identity: localIdentity, perception: localPerception, now: () => now,
+    combatResults: { subscribe(listener) { combatListener = listener; return () => { combatListener = null; }; } },
+    onError(message, error) { throw new Error(message, { cause: error }); },
+  }).install();
+  const nativeEvents = () => localPerception.captureSnapshot().events;
+  test('native interaction adds proximity knowledge only for entities in range', () => {
+    assert.equal(local.updateResourceInteraction(), 'native-result');
+    assert.deepEqual(nativeEvents().map((event) => event.eventType), ['enemy_sighted', 'resource_discovered']);
+    assert.equal(nativeEvents()[0].subjectId, contact.userData.entityId);
+    assert.equal(nativeEvents()[1].subjectId, fieldNode.userData.entityId);
+    local.player.group.position.x = wreck.x;
+    local.player.group.position.z = wreck.z;
+    now = 800;
+    local.updateResourceInteraction();
+    assert.equal(nativeEvents().at(-1).payload.statusBand, 'destroyed');
+    now = 1600;
+    local.updateResourceInteraction();
+    assert.equal(nativeEvents().length, 3, 'repeated observation does not duplicate unchanged evidence');
+  });
+  test('only confirmed combat against an identified unit creates an alert', () => {
+    combatListener({ damageApplied: false }, contact);
+    combatListener({ damageApplied: true, targetType: 'player', sourceId: 'unknown-projectile-owner' }, local.player);
+    assert.equal(nativeEvents().length, 3);
+    combatListener({ damageApplied: true, targetType: 'enemy' }, contact);
+    assert.equal(nativeEvents().at(-1).eventType, 'combat_alert');
+    assert.equal(nativeEvents().at(-1).subjectId, contact.userData.entityId);
+  });
+  producers.dispose();
+  assert.equal(local.updateResourceInteraction, nativeInteraction);
+  assert.equal(combatListener, null);
+  localPerception.dispose();
+  localIdentity.dispose();
+
   console.log(`W0-O.1 PERCEPTION EVENT INTEGRATION TESTS PASS (${checks}/${checks})`);
 })().catch(error => { console.error(error.stack || error); process.exit(1); });

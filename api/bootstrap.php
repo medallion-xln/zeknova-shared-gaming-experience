@@ -84,7 +84,10 @@ if (!is_dir(ZEKNOVA_DATA_DIR)) {
 
 function zeknova_json_input(): array
 {
-    $raw = file_get_contents('php://input');
+    $limit = 2 * 1024 * 1024;
+    if ((int)($_SERVER['CONTENT_LENGTH'] ?? 0) > $limit) zeknova_error('Request exceeds the 2 MB limit.', 413);
+    $raw = file_get_contents('php://input', false, null, 0, $limit + 1);
+    if ($raw !== false && strlen($raw) > $limit) zeknova_error('Request exceeds the 2 MB limit.', 413);
     if ($raw === false || trim($raw) === '') {
         return [];
     }

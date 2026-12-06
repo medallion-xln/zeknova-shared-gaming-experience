@@ -96,9 +96,9 @@ class wR{root;handlers;selectedClass="ensign";selectedBiome="highlands";selected
           </section>
           <section class="controls-card glass-panel">
             <small>CONTROLS</small>
-            <p><kbd>WASD</kbd>/<kbd>Arrows</kbd> Move · <kbd>Shift</kbd> Sprint · <kbd>E</kbd> Harvest / Mine · <kbd>P</kbd> Pause</p>
+            <p><kbd>WASD</kbd> Move · <kbd>←/→</kbd> Turn · <kbd>Shift</kbd> Sprint · <kbd>E</kbd> Harvest / Mine · <kbd>P</kbd> Pause</p>
             <p><kbd>Tab</kbd> Command · <kbd>Space</kbd> Fire · <kbd>Q</kbd> Special · <kbd>R</kbd> Reset${e.officerClass==="ensign"?" · <kbd>C</kbd> Reload · <kbd>V</kbd> Roll & Shoot":""}${e.officerClass==="captain"?" · <kbd>F</kbd> Mech Flight":""}</p>
-            <p>Click terrain to auto-walk. Build a bridge or Survey Skiff to cross water before the Phase III hydro upgrade.</p>
+            <p>Point to aim and click to fire. Alt-click or tap terrain to walk, or SCOUT-01 to talk. Build a bridge or Survey Skiff to cross water before the Phase III hydro upgrade.</p>
             <div id="input-status" class="input-status">Click the world or press a movement key</div>
           </section>
         </aside>

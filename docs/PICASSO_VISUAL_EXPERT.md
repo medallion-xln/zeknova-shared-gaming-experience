@@ -31,7 +31,7 @@ Combat strategy, mission progression, NPC control, world mutation, physics, coll
 
 The selector exposes ZekNova Default, Anime, Cartoon preview, Cinematic / Ultra Realistic, Ultra Realistic preview, and Alien Dream preview. The validated first slice is ZekNova Default, Anime, and Cinematic / Ultra Realistic.
 
-Scene traversal identifies and styles player meshes, settlement meshes, the Drowned Tremor arena, Spore Cantor projectiles, and Arc Gunner electrical effects. Dynamic content can request a non-frame-based refresh by dispatching `zeknova:visual-refresh`. Theme changes emit `zeknova:visual-theme-changed` with immutable material, VFX, and environment profiles for renderer subsystems.
+Scene traversal identifies and styles player meshes, settlement meshes, the Drowned Tremor arena, Spore Cantor projectiles, and Sentinel Prime electrical effects. Dynamic content can request a non-frame-based refresh by dispatching `zeknova:visual-refresh`. Theme changes emit `zeknova:visual-theme-changed` with immutable material, VFX, and environment profiles for renderer subsystems.
 
 ## Gaussian splats
 

@@ -1,0 +1,45 @@
+{
+  "schema": "ZGE26_HUMANOID_V1",
+  "units": "meter",
+  "runtimeUp": "+Y",
+  "runtimeGameplayForward": "+Z",
+  "actorMotionOwner": "native-gameplay-or-authoritative-network-state",
+  "rootMotionPolicy": "retargeted append-only candidate clips are in place; preserve the target bind translations",
+  "joints": {
+    "pelvis": { "zge": "Hips", "mixamo": "Hips" },
+    "spine": { "zge": "Spine02", "mixamo": "Spine" },
+    "chest": { "zge": "Spine01", "mixamo": "Spine1" },
+    "upper_chest": { "zge": "Spine", "mixamo": "Spine2" },
+    "neck": { "zge": "neck", "mixamo": "Neck" },
+    "head": { "zge": "Head", "mixamo": "Head" },
+    "left_clavicle": { "zge": "LeftShoulder", "mixamo": "LeftShoulder" },
+    "left_arm": { "zge": "LeftArm", "mixamo": "LeftArm" },
+    "left_forearm": { "zge": "LeftForeArm", "mixamo": "LeftForeArm" },
+    "left_hand": { "zge": "LeftHand", "mixamo": "LeftHand" },
+    "right_clavicle": { "zge": "RightShoulder", "mixamo": "RightShoulder" },
+    "right_arm": { "zge": "RightArm", "mixamo": "RightArm" },
+    "right_forearm": { "zge": "RightForeArm", "mixamo": "RightForeArm" },
+    "right_hand": { "zge": "RightHand", "mixamo": "RightHand" },
+    "left_thigh": { "zge": "LeftUpLeg", "mixamo": "LeftUpLeg" },
+    "left_shin": { "zge": "LeftLeg", "mixamo": "LeftLeg" },
+    "left_ankle": { "zge": "LeftFoot", "mixamo": "LeftFoot" },
+    "left_toe": { "zge": "LeftToeBase", "mixamo": "LeftToeBase" },
+    "right_thigh": { "zge": "RightUpLeg", "mixamo": "RightUpLeg" },
+    "right_shin": { "zge": "RightLeg", "mixamo": "RightLeg" },
+    "right_ankle": { "zge": "RightFoot", "mixamo": "RightFoot" },
+    "right_toe": { "zge": "RightToeBase", "mixamo": "RightToeBase" }
+  },
+  "optionalJoints": ["root_motion", "finger_chains", "head_tip", "look_target", "foot_targets", "knee_poles", "hand_targets", "elbow_poles"],
+  "sockets": {
+    "weapon_primary": "RightHand",
+    "weapon_secondary": "ZGE support grip",
+    "projectile_reference": "ZGE muzzle",
+    "barrel_reference": "ZGE barrel base"
+  },
+  "restPose": "Neutral A or T. Retarget candidate needs explicitly verified matching anatomical rest poses and axes.",
+  "limits": {
+    "maxInfluences": 4,
+    "officerGameplayHeightMeters": 1.82,
+    "officerGameplayColliderRadiusMeters": 0.34
+  }
+}

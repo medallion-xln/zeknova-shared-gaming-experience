@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { bossEncounterDecision, BOSS_ENCOUNTER_STATES } from "../src/game/BossEncounterDirector.js";
+import { BossEncounterDirector, bossEncounterDecision, BOSS_ENCOUNTER_STATES } from "../src/game/BossEncounterDirector.js";
 import { createCampaignTiers, objectiveComplete } from "../src/game/Missions.js";
 import { missionBossConfig } from "../src/game/BossSystem.js";
 
@@ -48,3 +48,83 @@ for (let index = 0; index < missions.length; index += 1) {
 }
 
 console.log(`boss encounter director: ${missions.length}/12 mission routes verified`);
+
+{
+  const context = blankContext();
+  const config = missionBossConfig("grid");
+  const arena = { x: -36, y: 2, z: 0 };
+  const position = { ...arena, z: 70 };
+  const manager = {
+    active: false, radius: 14, findArena: () => arena,
+    startEncounter({ missionId }) {
+      assert.equal(missionId, config.missionId);
+      assert.ok(Math.hypot(position.x - arena.x, position.z - arena.z) <= this.radius);
+      this.config = config;
+      this.active = true;
+      return true;
+    },
+  };
+  const director = new BossEncounterDirector({ routeDelayMs: 0, game: {
+    bossManager: manager, player: { position }, getMissionContext: () => context,
+    // A blocked approach sends the terrain search outside the arena.
+    terrain: { findSafeSpawn: (x, z) => z > 0 ? { x: 0, y: 1, z: 50 } : { x, y: 2, z } },
+  } });
+  director.installed = true;
+  director.tick();
+  assert.equal(position.z, 70, "being in Desert alone does not unlock Sunscar");
+  for (const row of missions[0].subObjectives.filter(row => row.kind !== "boss")) satisfy(row, context);
+  for (let tick = 0; tick < 8; tick++) director.tick();
+  assert.ok(manager.active, "Sunscar starts within reach even from the far edge of Desert AO");
+}
+
+for (const missionId of ["habitat", "stronghold"]) {
+  const mission = missions.find(({ id }) => id === missionId);
+  const goal = mission.subObjectives.find(({ biome, key }) => biome === "highlands" && key === "enemiesDefeated");
+  const context = blankContext();
+  const enemies = [];
+  let training = true;
+  let safeZone = true;
+  const game = {
+    gameMode: "battle",
+    openingExperience: { isProtected: () => training },
+    isInsideSafeZone: () => safeZone,
+    player: { position: { x: 0, z: 28 } },
+    terrain: { isWaterAt: () => false, isObstacleAt: () => false, heightAt: () => 2 },
+    enemies,
+    spawnEnemy(hostile, kind) {
+      assert.equal(hostile, true);
+      assert.equal(kind, "spitter");
+      const actor = {
+        position: { set(x, y, z) { Object.assign(this, { x, y, z }); } },
+        userData: { health: 100 },
+      };
+      enemies.push(actor);
+      return actor;
+    },
+  };
+  const director = new BossEncounterDirector({ game });
+  director.deployDefenseAttacker(mission, context);
+  assert.equal(enemies.length, 0, "training stays protected");
+  training = false;
+  director.deployDefenseAttacker(mission, context);
+  assert.equal(enemies.length, 0, "a negotiated safe zone stays protected");
+  safeZone = false;
+  game.gameMode = "civilian";
+  director.deployDefenseAttacker(mission, context);
+  assert.equal(enemies.length, 0, "Civilian Mode stays protected");
+  game.gameMode = "battle";
+  director.deployDefenseAttacker(mission, context);
+  assert.equal(enemies.length, 1);
+  assert.equal(enemies[0].userData.defenseObjectiveMission, missionId);
+  assert.equal(enemies[0].userData.scriptedEncounter, true);
+  assert.equal(enemies[0].userData.hostile, true);
+  director.nextDefenseSpawnAt = 0;
+  director.deployDefenseAttacker(mission, context);
+  assert.equal(enemies.length, 1, "each region has at most one living objective raider");
+  enemies[0].userData.health = 0;
+  satisfy(goal, context);
+  director.deployDefenseAttacker(mission, context);
+  assert.equal(enemies.length, 1, "a completed defense objective does not spawn more raiders");
+}
+
+console.log("Defense objective raiders respect training, safe zones, Civilian Mode, and objective completion.");

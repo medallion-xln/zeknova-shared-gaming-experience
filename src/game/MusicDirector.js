@@ -176,7 +176,15 @@ export class MusicDirector {
     return Math.min(1, Math.max(0, track.gain * this.volume));
   }
 
-  /** Linear crossfade. Cancels any fade already running on that element. */
+  /**
+ * Equal-power crossfade. Cancels any fade already running on that element.
+ *
+ * ZGE-31: the ramp used to be linear in gain on both elements, which dips
+ * about 3 dB in the middle — audible as a hole in the score at the exact
+ * moment a Guardian appears, which is the moment that most wants to feel
+ * like a gear change rather than a dropout. A quarter-sine law on the way up
+ * and its cosine on the way down keeps summed power flat instead.
+ */
   fade(id, to, ms = CROSSFADE_MS) {
     const el = this.elements[id];
     if (!el) return false;
@@ -187,7 +195,11 @@ export class MusicDirector {
     if (!this.window?.setInterval) { el.volume = to; return true; }
     this.fades[id] = this.window.setInterval(() => {
       step += 1;
-      const next = from + ((to - from) * (step / steps));
+      const progress = step / steps;
+      // Rising fades follow sin(π/2·t), falling fades cos; both read as a
+      // constant-power sweep between `from` and `to`.
+      const shaped = to >= from ? Math.sin((progress * Math.PI) / 2) : 1 - Math.sin((progress * Math.PI) / 2);
+      const next = to >= from ? from + ((to - from) * shaped) : to + ((from - to) * (1 - shaped));
       el.volume = Math.min(1, Math.max(0, next));
       if (step >= steps) {
         this.window.clearInterval(this.fades[id]);
