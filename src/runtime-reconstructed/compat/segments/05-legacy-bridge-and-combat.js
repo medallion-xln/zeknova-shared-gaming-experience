@@ -30,7 +30,7 @@ const zkWeaponDefaults=()=>({
   ammo:{voidsting:{mag:9,reserve:0},singularity:{mag:30,reserve:60},thunderclaw:{mag:80,reserve:160,rockets:4}},
   cacheCollectedAt:{}
 });
-zR.prototype.weaponStorageKey=function(){return`zeknova.weapons.v1.${this.user?.id??"marine"}`};
+zR.prototype.weaponStorageKey=function(){return`zeknova.weapons.v1.${this.user?.id??"marine"}` + (globalThis.ZekNovaWorldGeneration ? "." + globalThis.ZekNovaWorldGeneration : "")};
 zR.prototype.persistWeaponState=function(){try{localStorage.setItem(this.weaponStorageKey(),JSON.stringify(this.weaponState))}catch{}};
 zR.prototype.restoreWeaponState=function(){
   const base=zkWeaponDefaults();try{const saved=JSON.parse(localStorage.getItem(this.weaponStorageKey())||"null");if(saved){base.equipped=zkWeaponProfiles[saved.equipped]?saved.equipped:base.equipped;base.thunderMode=saved.thunderMode==="rocket"?"rocket":"minigun";base.heat=He(Number(saved.heat??0),0,100);for(const id of Object.keys(base.ammo))base.ammo[id]={...base.ammo[id],...(saved.ammo?.[id]??{})};if(saved.cacheCollectedAt&&typeof saved.cacheCollectedAt==="object")for(const[id,at]of Object.entries(saved.cacheCollectedAt)){const time=Number(at);String(id).startsWith("ammo-drop-")&&Number.isFinite(time)&&time>0&&(base.cacheCollectedAt[String(id)]=time)}}}catch{}base.ammo.voidsting.mag=He(Number(base.ammo.voidsting.mag??9),1,9),base.ammo.voidsting.reserve=0;this.weaponState=base;this.equippedWeapon=base.equipped

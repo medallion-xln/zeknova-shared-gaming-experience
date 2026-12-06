@@ -17,7 +17,7 @@ const MIME = {
 const server = createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host}`);
   if (url.pathname.startsWith('/api/')) {
-    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.writeHead(200, { 'Content-Type': 'application/json', 'X-ZekNova-Storage':'browser-only' });
     res.end(JSON.stringify({ ok: true, user: null, environment: 'local' }));
     return;
   }

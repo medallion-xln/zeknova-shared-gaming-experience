@@ -281,7 +281,7 @@ function zeknova_find_team(string $teamCode): ?array
  * (SCOUT-01) speak in team comms; clients pick the message up on their next
  * heartbeat like any other chat line.
  */
-function zeknova_team_chat_post(string $teamCode, string $senderId, string $displayName, string $text): bool
+function zeknova_team_chat_post(string $teamCode, string $senderId, string $displayName, string $text, string $expectedGeneration): bool
 {
     $clean = trim((string)preg_replace('/[\x00-\x1F\x7F]/u', ' ', $text));
     if ($clean === '') {
@@ -289,14 +289,12 @@ function zeknova_team_chat_post(string $teamCode, string $senderId, string $disp
     }
     $clean = function_exists('mb_substr') ? mb_substr($clean, 0, 300) : substr($clean, 0, 300);
 
-    $handle = fopen(zeknova_room_path($teamCode), 'c+');
-    if ($handle === false || !flock($handle, LOCK_EX)) {
-        if (is_resource($handle)) fclose($handle);
-        return false;
-    }
-    $raw = stream_get_contents($handle);
-    $room = $raw !== false && trim($raw) !== '' ? json_decode($raw, true) : null;
-    if (!is_array($room)) {
+    require_once __DIR__ . '/world-generation.php';
+    [$generationLock, $shared] = world_open($teamCode);
+    world_expect($shared, ['expectedGeneration'=>$expectedGeneration]);
+    $path = world_path(zeknova_room_path($teamCode), $shared);
+    $room = world_json($path);
+    if (!$room) {
         $room = ['version' => 1, 'revision' => 0, 'players' => [], 'world' => ['buildings' => [], 'harvestedTreeIds' => [], 'collectedPowerUpIds' => [], 'minedRockIds' => []]];
     }
     $chat = is_array($room['chat'] ?? null) ? $room['chat'] : [];
@@ -313,17 +311,8 @@ function zeknova_team_chat_post(string $teamCode, string $senderId, string $disp
     $chat['messages'] = array_slice($chat['messages'], -200);
     $room['chat'] = $chat;
 
-    $encoded = json_encode($room, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-    $ok = false;
-    if ($encoded !== false) {
-        rewind($handle);
-        ftruncate($handle, 0);
-        $ok = fwrite($handle, $encoded) !== false;
-        fflush($handle);
-    }
-    flock($handle, LOCK_UN);
-    fclose($handle);
-    return $ok;
+    world_publish($path, $room);
+    return true;
 }
 
 function zeknova_create_team_key(string $teamName): string

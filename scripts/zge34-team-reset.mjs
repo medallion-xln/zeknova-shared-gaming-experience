@@ -21,8 +21,9 @@ try {
   assert.notEqual(officerA.id, officerB.id);
   assert.equal(officerA.teamCode, officerB.teamCode);
 
+  const {generation} = (await a('api/save.php')).body;
   const save = (client, user, suffix, civilizationScore) => client('api/save.php', { body: {
-    version: 4, user, civilizationScore, phase: 2,
+    expectedGeneration:generation, version: 4, user, civilizationScore, phase: 2,
     buildings: [{ id: `grid-${suffix}`, type: 'power', x: suffix === 'a' ? -20 : 20, y: 0, z: 0, health: 1000 }],
     worldProgress: {}, missionStats: {}, persistence: { baseRevision: 0, operationId: `reset-qa-${suffix}` },
   } });
@@ -39,7 +40,7 @@ try {
   report.beforeReset = await scores();
   assert.ok(report.beforeReset.some(({ score, archived }) => score === 400 && !archived));
 
-  assert.equal((await a('api/reset.php', { body: {} })).status, 200);
+  assert.equal((await a('api/reset.php', { body: {expectedGeneration:generation} })).status, 200);
   const [afterA, afterB] = await Promise.all([a('api/save.php'), b('api/save.php')]);
   report.resetClearedSharedBuildings = [afterA, afterB].every(({ status, body }) => status === 200 && body.save.buildings.length === 0);
   report.afterReset = await scores();

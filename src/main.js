@@ -60,6 +60,10 @@ async function launch() {
 
   const practice = !authority && !projectSession.preview && params.get("combat22") === "1"
     && ["localhost","127.0.0.1","[::1]"].includes(location.hostname);
+  if (!authority && !practice && !projectSession.preview) {
+    const {bindWorldGeneration} = await import("./multiplayer/WorldGeneration.js");
+    await bindWorldGeneration(user.teamCode);
+  }
   const restorePractice = practice ? (await import('./multiplayer/AuthorityGame.js')).isolatePracticeStorage(user) : null;
   const engine = createEngine({
     id: "zeknova", clock: { mode: "delegated" }, scheduler: "auto",

@@ -18,6 +18,12 @@ if (strlen($question) > 2400) {
 $teamCode = zeknova_team_key((string)($user['teamCode'] ?? ''));
 $userId = (string)($user['id'] ?? '');
 
+require_once __DIR__ . '/world-generation.php';
+[$generationLock, $shared] = world_open($teamCode);
+world_expect($shared, $input);
+$room = world_json(world_path(zeknova_room_path($teamCode), $shared));
+flock($generationLock, LOCK_UN); fclose($generationLock);
+
 // ---------------------------------------------------------------------------
 // Rate limiting: per-user cooldown plus a per-team daily budget, tracked in a
 // file-locked quota record so a single player cannot run up the provider bill.
@@ -90,7 +96,6 @@ if ($history === [] && $memory !== []) {
 // Server-side telemetry enrichment: crew presence and shared construction from
 // the room file, officer progression from the profile. Best-effort reads only.
 // ---------------------------------------------------------------------------
-$room = json_decode((string)@file_get_contents(zeknova_room_path($teamCode)), true);
 if (is_array($room)) {
     $crew = [];
     foreach (($room['players'] ?? []) as $player) {
@@ -219,7 +224,7 @@ if (preg_match('/^[ \t]*TEAM_COMMS:[ \t]*(.+)$/mi', $answer, $match)) {
     if ($answer === '') {
         $answer = 'Relaying that to the team now.';
     }
-    if ($commsText !== '' && zeknova_team_chat_post($teamCode, 'scout-01', 'SCOUT-01', $commsText)) {
+    if ($commsText !== '' && zeknova_team_chat_post($teamCode, 'scout-01', 'SCOUT-01', $commsText, $shared['generation'])) {
         $action = ['tool' => 'team_comms', 'message' => $commsText];
         $answer .= "\n\n[Posted to team comms.]";
     }

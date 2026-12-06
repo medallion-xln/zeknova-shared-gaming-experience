@@ -18,7 +18,7 @@ final class ForestEncounter {
             'tickMs'=>50,'obstacles'=>[['minX'=>-6.3,'maxX'=>-5.3,'minZ'=>-2.,'maxZ'=>0.],['minX'=>5.3,'maxX'=>6.3,'minZ'=>-2.,'maxZ'=>0.]],'stations'=>[]];
     }
     public static function officer(int $index): array {
-        return ['x'=>($index%3-1)*1.25,'z'=>5.5,'hp'=>100,'fireAt'=>0,'dashAt'=>0,'immuneUntil'=>0,'hits'=>0,'rescues'=>0,'lastShot'=>-100,'lastDash'=>-100,'shotX'=>0.,'shotZ'=>-1.,'shotHit'=>false];
+        return ['x'=>($index%3-1)*1.25,'z'=>5.5,'vx'=>0.,'vz'=>0.,'hp'=>100,'fireAt'=>0,'dashAt'=>0,'immuneUntil'=>0,'hits'=>0,'rescues'=>0,'lastShot'=>-100,'lastDash'=>-100,'shotX'=>0.,'shotZ'=>-1.,'shotHit'=>false];
     }
     public static function points(array $o): array {
         if ($o['stage']!=='flight') return [];
@@ -73,7 +73,9 @@ final class ForestEncounter {
                 if(!$present($p) || $p['hp']<=0 || $p['immuneUntil']>$o['tick'])continue;
                 foreach($points as [$x,$z]){
                     if(hypot($p['x']-$x,$p['z']-$z)>.45+$s['radius'])continue;
-                    $p['hp']=max(0,$p['hp']-12);$p['immuneUntil']=$o['tick']+12;$changed[$id]=true;break;
+                    $p['hp']=max(0,$p['hp']-12);
+                    if ($p['hp'] === 0) $p['vx'] = $p['vz'] = 0.;
+                    $p['immuneUntil']=$o['tick']+12;$changed[$id]=true;break;
                 }
             }
             unset($p);
@@ -111,7 +113,7 @@ final class ForestEncounter {
         if($kind==='rescue'){
             foreach($world['players'] as $id=>&$q){
                 if($q['hp']===0 && hypot($q['x']-$p['x'],$q['z']-$p['z'])<=2.2){
-                    $q['hp']=48;$q['immuneUntil']=$tick+30;$changed[]=$id;$p['rescues']++;break;
+                    $q['hp']=48;$q['vx']=$q['vz']=0.;$q['immuneUntil']=$tick+30;$changed[]=$id;$p['rescues']++;break;
                 }
             }unset($q);return;
         }

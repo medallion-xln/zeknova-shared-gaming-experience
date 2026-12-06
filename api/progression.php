@@ -10,16 +10,15 @@ if (!in_array($method, ['GET', 'POST'], true)) {
 
 $teamCode = zeknova_team_key((string)($user['teamCode'] ?? ''));
 $userId = (string)($user['id'] ?? '');
-$path = zeknova_profile_path($teamCode, $userId);
-$handle = fopen($path, 'c+');
-if ($handle === false || !flock($handle, LOCK_EX)) {
-    if (is_resource($handle)) fclose($handle);
-    zeknova_error('Unable to lock officer progression.', 503);
+require_once __DIR__ . '/world-generation.php';
+[$generationLock, $shared] = world_open($teamCode);
+if ($method === 'POST') {
+    $input = zeknova_json_input();
+    world_expect($shared, $input);
 }
-
-$raw = stream_get_contents($handle);
-$profile = $raw !== false && trim($raw) !== '' ? json_decode($raw, true) : null;
-if (!is_array($profile)) {
+$path = zeknova_profile_path($teamCode, $userId);
+$profile = world_json($path);
+if (!$profile) {
     $profile = [
         'version' => 1,
         'rank' => 'ensign',
@@ -30,8 +29,12 @@ if (!is_array($profile)) {
     ];
 }
 
+if (($profile['generation'] ?? null) !== $shared['generation'] &&
+    (isset($shared['resetAt']) || (isset($shared['legacyReset']) && !world_after_legacy_reset($profile, $shared['legacyReset'])))) {
+    $profile['teamCompleted'] = 0;
+}
+$profile['generation'] = $shared['generation'];
 if ($method === 'POST') {
-    $input = zeknova_json_input();
     $set = array_fill_keys(array_map('strval', is_array($profile['personalObjectives'] ?? null) ? $profile['personalObjectives'] : []), true);
     foreach (($input['personalObjectives'] ?? []) as $objective) {
         $clean = preg_replace('/[^a-zA-Z0-9_.:-]/', '', (string)$objective) ?? '';
@@ -69,17 +72,7 @@ $profile['completedProjects'] = zeknova_standing_projects($teamCode);
 $profile['rank'] = $rank;
 $profile['updatedAt'] = gmdate('c');
 
-$encoded = json_encode($profile, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-rewind($handle);
-ftruncate($handle, 0);
-if ($encoded === false || fwrite($handle, $encoded) === false) {
-    flock($handle, LOCK_UN);
-    fclose($handle);
-    zeknova_error('Unable to persist officer progression.', 500);
-}
-fflush($handle);
-flock($handle, LOCK_UN);
-fclose($handle);
+world_publish($path, $profile);
 
 $_SESSION['zeknova_user']['officerClass'] = $rank;
 $_SESSION['zeknova_user']['biome'] = $profile['biome'];

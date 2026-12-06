@@ -134,8 +134,17 @@ export class AuthorityClient {
       } else if ([401, 403, 404].includes(error.status)) this.state = 'session-expired';
       else if (error.status === 409 || error.status === 422) {
         this.pending = []; this.createdAt.clear(); this.replica.needsSnapshot = true; this.state = 'recovering'; this.retryAt = Date.now() + 150;
+      } else if (error.status === 429 && this.state === 'online' && this.replica.layout?.id === 'forest-choir-v1') {
+        // The server refused this batch before commit. Keep its sequence and
+        // held controls while waiting for the next input credit.
+        this.retryAt = Date.now() + 150;
       } else {
-        this.state = 'recovering'; this.retryAt = Date.now() + (error.status === 429 ? 150 : Math.min(5000, 200 * 2 ** Math.min(++this.failures, 5)));
+        // A lost reply leaves acceptance unknown. Request an authoritative
+        // snapshot and its sequence before accepting new movement.
+        if (this.replica.layout?.id === 'forest-choir-v1') {
+          this.pending = []; this.createdAt.clear(); this.replica.needsSnapshot = true;
+        }
+        this.state = 'recovering'; this.retryAt = Date.now() + Math.min(5000, 200 * 2 ** Math.min(++this.failures, 5));
       }
       this.onChange(this);
     } finally { this.inFlight = false; }

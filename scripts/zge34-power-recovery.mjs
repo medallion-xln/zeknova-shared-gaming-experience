@@ -3,7 +3,7 @@ import { writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { localProjectServer } from '../tests/helpers/local-project-server.mjs';
 
-const [output] = process.argv.slice(2);
+const [output, backend = 'WebGL'] = process.argv.slice(2);
 assert.ok(output, 'Specify an evidence JSON path.');
 const server = await localProjectServer();
 const browser = await chromium.launch({ args: ['--use-angle=metal'] });
@@ -18,12 +18,14 @@ try {
     await page.getByRole('button', { name: 'LAUNCH ZEKNOVA', exact: true }).click();
     await page.waitForFunction(() => globalThis.ZekNovaGame?.planetArt?.ready && !document.querySelector('#zeknova-startup-cover'), null, { timeout: 120000 });
   };
-  await page.goto(server.base + '?game=zeknova&webgl=1');
+  await page.goto(server.base + '?game=zeknova'+(backend==='WebGL'?'&webgl=1':''));
   await page.getByRole('textbox', { name: 'Callsign', exact: true }).fill('Power QA');
   await page.getByRole('textbox', { name: 'Email', exact: true }).fill('power-zge34@example.invalid');
   await page.getByRole('textbox', { name: 'New team name', exact: true }).fill('Power QA');
   await page.getByRole('button', { name: 'COMPLETE ENLISTMENT', exact: true }).click();
   await launch();
+  report.backend = await page.evaluate(()=>ZekNovaGame.renderer.backend?.isWebGPUBackend?'WebGPU':'WebGL');
+  assert.equal(report.backend,backend);
   const training = page.getByRole('complementary', { name: 'Field training' });
   await training.getByText('Leave training early', { exact: true }).click();
   await training.getByRole('button', { name: 'Skip training and begin patrol' }).click();
@@ -85,15 +87,17 @@ try {
   await outageHud.getByText(/Communications Hub unpowered/).waitFor();
 
   await page.evaluate(() => { ZekNovaGame.player.health = 0; });
-  await page.waitForFunction(() => {
+  const extraction = await page.waitForFunction(() => {
     const game = ZekNovaGame;
+    const before = game.simulation.resources.credits;
     // Advance the shipping extraction lifecycle explicitly while ambient frames are suppressed in this fixture.
     Object.getPrototypeOf(game).updateEnemies.call(game, .05);
-    return game.player.health > 0;
+    return game.player.health > 0 && {before, after:game.simulation.resources.credits};
   }, null, { timeout: 10000 });
   report.steps.extracted = await snapshot();
   assert.equal(report.steps.extracted.officer, 100);
-  assert.ok(report.steps.extracted.credits <= report.steps.reloaded.credits - 15);
+  report.extractionTransaction = await extraction.jsonValue();
+  assert.equal(report.extractionTransaction.after, Math.max(0,report.extractionTransaction.before-15));
   assert.equal(report.steps.extracted.power, 0);
   assert.equal(report.steps.extracted.reward, ids.reward);
 

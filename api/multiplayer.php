@@ -21,16 +21,12 @@ if ($clientId === '' || strlen($clientId) > 80) {
     zeknova_error('Invalid multiplayer client id.', 422);
 }
 
-$path = zeknova_room_path($teamCode);
-$handle = fopen($path, 'c+');
-if ($handle === false || !flock($handle, LOCK_EX)) {
-    if (is_resource($handle)) fclose($handle);
-    zeknova_error('Unable to lock multiplayer room.', 503);
-}
-
-$raw = stream_get_contents($handle);
-$room = $raw !== false && trim($raw) !== '' ? json_decode($raw, true) : null;
-if (!is_array($room)) {
+require_once __DIR__ . '/world-generation.php';
+[$generationLock, $shared] = world_open($teamCode);
+world_expect($shared, $input);
+$path = world_path(zeknova_room_path($teamCode), $shared);
+$room = world_json($path);
+if (!$room) {
     $room = [
         'version' => 1,
         'revision' => 0,
@@ -439,22 +435,7 @@ $room['updatedAt'] = gmdate('c');
 $cooperation = zeknova_team_signals($room, $input, $user, $now);
 $cooperation['objective'] = zeknova_first_outpost(array_values($storedBuildings));
 
-$encoded = json_encode($room, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-if ($encoded === false) {
-    flock($handle, LOCK_UN);
-    fclose($handle);
-    zeknova_error('Unable to encode multiplayer state.', 500);
-}
-rewind($handle);
-ftruncate($handle, 0);
-if (fwrite($handle, $encoded) === false) {
-    flock($handle, LOCK_UN);
-    fclose($handle);
-    zeknova_error('Unable to persist multiplayer state.', 500);
-}
-fflush($handle);
-flock($handle, LOCK_UN);
-fclose($handle);
+world_publish($path, $room);
 
 $playersByUser = [];
 foreach ($room['players'] as $player) {
@@ -487,6 +468,7 @@ unset($responseWorld['bossDamageEventIds']);
 zeknova_response([
     'ok' => true,
     'revision' => (int)$room['revision'],
+    'generation' => $shared['generation'],
     'serverTime' => gmdate('c'),
     'players' => $players,
     'cooperation' => $cooperation,

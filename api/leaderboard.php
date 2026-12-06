@@ -11,6 +11,11 @@ foreach (glob(ZEKNOVA_DATA_DIR . '/team-*.json') ?: [] as $path) {
     if (!is_array($save)) continue;
     $row = zeknova_leaderboard_row($save);
     if ($row !== null) $rows[] = $row;
+    foreach ($save['archives'] ?? [] as $name) {
+        if (!is_string($name) || !preg_match('/^archive-[0-9a-f]{32}\.json$/D', $name)) continue;
+        $archive = json_decode((string)file_get_contents(ZEKNOVA_DATA_DIR . '/' . $name), true);
+        if (is_array($archive) && ($entry = zeknova_leaderboard_row($archive))) $rows[] = $entry;
+    }
 }
 
 usort($rows, static fn(array $a, array $b): int => ($b['score'] <=> $a['score']) ?: strcmp($b['updatedAt'], $a['updatedAt']) ?: strcmp($a['teamCode'], $b['teamCode']));

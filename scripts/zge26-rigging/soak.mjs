@@ -8,6 +8,7 @@ import { authorityServer } from '../../tests/helpers/authority-server.mjs';
 const [output, expected, snapshot] = process.argv.slice(2);
 assert(output && ['WebGPU', 'WebGL'].includes(expected), 'Provide output, backend, and optionally a source snapshot directory');
 const duration = Number(process.env.ZGE_RIG_SOAK_MS ?? 1800000);
+const releaseProfile = process.env.ZGE35_PROFILE === '1';
 const gpuCapture = process.env.ZGE_RIG_CAPTURE_GPU === '1';
 assert(Number.isFinite(duration) && duration >= 5000);
 await mkdir(dirname(output), { recursive: true });
@@ -54,6 +55,7 @@ try {
     const backend = renderer.backend;
     const enabled = Boolean(collectGpu && renderer.resolveTimestampsAsync &&
       (backend.isWebGPUBackend ? backend.device?.features.has('timestamp-query') : backend.disjoint));
+    const allGaps = [];
     let gaps = [], cpu = [], renderCpu = [], gpu = [], previous, request, gpuPending, lastGpu = -Infinity;
     const render = renderer.render, frame = g.animate;
     renderer.render = function (...args) {
@@ -79,7 +81,7 @@ try {
       }
     };
     function tick(now) {
-      if (previous !== undefined) gaps.push(now - previous);
+      if (previous !== undefined) { gaps.push(now - previous); allGaps.push(now - previous); }
       previous = now;
       const action = g.officerPresentation.state?.action;
       if (action && !actions.includes(action)) actions.push(action);
@@ -106,10 +108,17 @@ try {
         gaps = []; cpu = []; renderCpu = []; gpu = [];
         return result;
       },
+      overall() { return summary(allGaps); },
       stop() { cancelAnimationFrame(request); g.animate = frame; renderer.render = render; },
     };
     return collectGpu ? enabled ? 'enabled' : 'unsupported' : 'disabled';
   }, gpuCapture);
+  if(releaseProfile)await page.evaluate(()=>{
+    window.zge35LongTasks=[];
+    new PerformanceObserver(list=>{
+      for(const e of list.getEntries())window.zge35LongTasks.push({t:e.startTime,ms:e.duration});
+    }).observe({type:'longtask'});
+  });
   const start = performance.now();
   const regions = ['desert', 'highlands', 'wetlands', 'forest', 'arctic'];
   const roles = ['spitter', 'saboteur', 'burrower', 'juggernaut', 'skyray', 'stalker'];
@@ -127,10 +136,44 @@ try {
       }, fixture);
       cycle = index; bossStarted = false;
       const region = regions[cycle % regions.length], role = roles[cycle % roles.length];
+      const travelStart=performance.now();
       await survey.selectOption('visit/' + region + '-patrol');
       await canvas.focus();
       fixture = await page.evaluate(role => ZekNovaGame.spawnEnemy(true, role)?.uuid, role);
-      report.regions.push({ cycle, region, role, fixtureSpawned: Boolean(fixture) });
+      report.regions.push({ cycle, region, role, visitAndSpawnMs:performance.now()-travelStart, fixtureSpawned: Boolean(fixture) });
+      if (releaseProfile && cycle % 5 === 0) {
+        const operation = await page.evaluate(async previousId => {
+          const g = ZekNovaGame, manager = g.buildings, terrain = g.terrain;
+          const resources = g.simulation.resources;
+          for (const [key,cost] of Object.entries(manager.effectiveCost('power')))
+            resources[key] = Math.max(resources[key] || 0, cost * 2);
+          let grid = manager.records.find(r=>r.id===previousId);
+          if (!grid) {
+            manager.select('power');
+            for (let x=-80; x<=80 && !grid; x+=4) for (let z=-80; z<=80 && !grid; z+=4) {
+              if (!manager.isValidSite('power',x,z,terrain)) continue;
+              const at = g.player.group.position.clone().set(x,manager.siteHeight('power',x,z,terrain),z);
+              grid = manager.place(at, resources, terrain);
+            }
+          }
+          if (!grid) throw Error('Could not place the workload Solar Grid');
+          grid = manager.records.find(r=>r.id===grid.id);
+          const origin = g.player.group.position.clone();
+          grid.health = 25;
+          g.player.group.position.set(grid.x+12,grid.y,grid.z);
+          const attacker = g.spawnEnemy(true,'saboteur');
+          attacker.position.set(grid.x,grid.y,grid.z);
+          attacker.userData.attackCooldown = 0;
+          g.updateEnemyUnit(attacker,.05);
+          const afterAttack = grid.health;
+          attacker.userData.health = 0;
+          const repaired = g.repairBuilding(grid);
+          await g.save();
+          g.player.group.position.copy(origin);
+          return {id:grid.id,afterAttack,afterRepair:grid.health,repaired,saveScope:'isolated-project-memory'};
+        }, report.operations.at(-1)?.id ?? null);
+        report.operations.push({cycle,...operation});
+      }
     }
     if (offset >= 29000 && !bossStarted && duration >= 30000) {
       const number = bosses[cycle % bosses.length];
@@ -154,7 +197,8 @@ try {
     if (elapsed >= nextSave) {
       report.samples.push(await page.evaluate(() => rigSoak.sample()));
       if (elapsed >= nextHeap) {
-        report.memory.push({ elapsedMs: elapsed, ...await session.send('Runtime.getHeapUsage'), ...await session.send('Memory.getDOMCounters') });
+        if(releaseProfile)await session.send('HeapProfiler.collectGarbage');
+        report.memory.push({ elapsedMs: elapsed, afterGC:releaseProfile, ...await session.send('Runtime.getHeapUsage'), ...await session.send('Memory.getDOMCounters') });
         nextHeap += 60000;
       }
       if (report.samples.length % 4 === 1) { await save(); console.log(expected, Math.round(elapsed / 1000), 'seconds', report.regions.length, 'regions'); }
@@ -162,10 +206,20 @@ try {
     }
   }
   report.wallMs = performance.now() - start;
+  report.frameTimeMs = await page.evaluate(() => rigSoak.overall());
   report.samples.push(await page.evaluate(() => { const frame = rigSoak.sample(); rigSoak.stop(); return frame; }));
   await session.send('HeapProfiler.collectGarbage');
   report.memory.push({ elapsedMs: report.wallMs, afterGC: true, ...await session.send('Runtime.getHeapUsage'), ...await session.send('Memory.getDOMCounters') });
-  report.status = report.browserErrors.length ? 'REVIEW_REQUIRED' : 'PASS';
+  report.status = report.browserErrors.length || report.operations.some(op=>op.afterAttack!==0 || op.afterRepair!==1000 || !op.repaired) ? 'REVIEW_REQUIRED' : 'PASS';
+  if(releaseProfile){
+    report.longTasks=await page.evaluate(()=>window.zge35LongTasks);
+    await page.evaluate(()=>{if(ZekNovaGame.bossManager.active)ZekNovaGame.bossManager.cleanup(false);});
+    await survey.selectOption('visit/desert-patrol');
+    await page.waitForTimeout(30000);
+    await session.send('HeapProfiler.collectGarbage');
+    report.cooldown={durationMs:30000,...await session.send('Runtime.getHeapUsage'),
+      ...await page.evaluate(()=>({geometries:ZekNovaGame.renderer.info.memory.geometries,textures:ZekNovaGame.renderer.info.memory.textures}))};
+  }
   await page.screenshot({ path: output.replace(/\.json$/, '.jpg'), quality: 78 });
 } catch (error) {
   report.errors.push(error.stack ?? error.message);

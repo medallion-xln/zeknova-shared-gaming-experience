@@ -154,3 +154,58 @@ test('Sunscar Colossus rolling fire preserves held strafe and stops after releas
     for (const sample of samples) assert.deepEqual(sample, stopped);
   });
 });
+
+test('Sunscar stops directed movement on release during fire and a rolling shot', async () => {
+  await withGuardian('boss=1', async page => {
+    const trace = [];
+    const recordRelease = async action => {
+      // Capture at the input boundary, before either the game loop or the roll's
+      // animation callback gets another frame.
+      await page.evaluate(() => {
+        window.releaseFrames = new Promise(resolve => {
+          window.addEventListener('keyup', function release(event) {
+            if (event.code !== 'KeyD') return;
+            window.removeEventListener('keyup', release, true);
+            const samples = [];
+            const sample = () => {
+              const game = ZekNovaGame, p = game.player, at = performance.now();
+              samples.push({at, x:p.group.position.x, z:p.group.position.z, right:p.controls.right,
+                waypoint: p.moveTarget?.toArray() ?? null, speed:p.velocity.length(),
+                yaw:game.officerPresentation.camera.yaw, camera:game.camera.position.toArray(),
+                hp:p.health, boss:game.bossManager.config?.id});
+              if (at - samples[0].at >= 900) resolve(samples);
+              else requestAnimationFrame(sample);
+            };
+            sample();
+          }, true);
+        });
+      });
+      await page.keyboard.up('d');
+      const frames = await page.evaluate(() => window.releaseFrames);
+      const drift = Math.max(...frames.map(f => Math.hypot(f.x-frames[0].x,f.z-frames[0].z)));
+      trace.push({action,drift,frames});
+      return drift;
+    };
+    for (const action of ['fire','rolling-fire']) {
+      await page.keyboard.down('d');
+      await page.waitForFunction(() => ZekNovaGame.player.velocity.length() > .5);
+      await page.keyboard.press(action === 'fire' ? 'z' : 'v');
+      if (action === 'rolling-fire') await page.waitForFunction(() =>
+        ZekNovaGame.rollingShotCooldownUntil - performance.now() > 4000);
+      await recordRelease(action);
+    }
+    // A deliberate roll from rest still travels, then stops at the landing.
+    await page.waitForFunction(() => ZekNovaGame.rollingShotCooldownUntil <= performance.now());
+    const start = await page.evaluate(position);
+    await page.keyboard.press('v');
+    await page.waitForFunction(() => ZekNovaGame.rollingShotCooldownUntil - performance.now() < 3700);
+    const landed = await page.evaluate(position);
+    assert.ok(Math.hypot(landed.x-start.x, landed.z-start.z) > .2);
+    for(const frame of await sampleIdle(page)) assert.deepEqual(frame,landed);
+    if (process.env.SUNSCAR_RELEASE_TRACE) {
+      const {writeFile} = await import('node:fs/promises');
+      await writeFile(process.env.SUNSCAR_RELEASE_TRACE, JSON.stringify(trace));
+    }
+    for(const {action,drift} of trace) assert.ok(drift < 1e-6, action+' moved '+drift+' after release');
+  });
+});

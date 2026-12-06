@@ -55,7 +55,8 @@ test('three real HTTP clients, session isolation, atomic abuse rejection, concur
     await reject(()=>a.http.request('api/authority.php',envelope(a.world,'join'),{headers:{'X-ZGE-Authority':''}}),415);
     assert.deepEqual(JSON.parse(await checkpoint(s)).players[b.grant.playerId],initial.players[b.grant.playerId]);
     const isolated=await checkpoint(s);
-    const legacy=await a.http.request('api/multiplayer.php',{teamCode:'ZGE21-LOCAL',clientId:'forged-legacy',player:{x:100,z:100},world:{buildings:[]}});
+    const {generation}=(await a.http.request('api/save.php',undefined,{method:'GET'})).body;
+    const legacy=await a.http.request('api/multiplayer.php',{expectedGeneration:generation,teamCode:'ZGE21-LOCAL',clientId:'forged-legacy',player:{x:100,z:100},world:{buildings:[]}});
     assert.equal(legacy.status,200);assert.equal(await checkpoint(s),isolated,'legacy room writes cannot enter canonical authority state');
     await ticks([a,c],{x:-1,z:0});await ticks([b],{x:1,z:0});
     // Two officers conflict on one station under distinct PHP worker sessions.

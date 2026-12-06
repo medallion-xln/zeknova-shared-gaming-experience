@@ -35,7 +35,7 @@
     "test:officer-rank": "node tests/officer-rank.test.mjs && node tests/officer-rank-parity.test.mjs",
     "test:worldclaw": "node tests/worldclaw.test.mjs",
     "test:campaign-certification": "node tests/campaign-lifecycle-certification.test.mjs",
-    "test:persistence-certification": "node tests/persistence-session-certification.test.mjs",
+    "test:persistence-certification": "node tests/persistence-session-certification.test.mjs && node tests/shared-generation.test.mjs && node --test tests/returning-officer-migration.test.mjs",
     "test:network-recovery-certification": "node tests/network-recovery-certification.test.mjs",
     "test:render-performance-certification": "node tests/render-performance-certification.test.mjs",
     "test:renderer-ownership-certification": "node tests/renderer-ownership-certification.test.mjs",

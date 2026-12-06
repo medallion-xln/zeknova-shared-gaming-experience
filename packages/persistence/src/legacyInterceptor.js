@@ -19,7 +19,7 @@ export function installLegacySaveInterceptor({ window: win = globalThis.window, 
   if (!win || typeof win.fetch !== "function") throw new Error("legacy save interceptor needs a window with fetch");
   const originalFetch = win.fetch; const nativeFetch = (...args) => originalFetch.apply(win, args);
   let recoveryUI;
-  const transport = new SaveTransport({ fetchImpl: nativeFetch, teamCode, userId, pendingStore: win.localStorage ?? null, beacon: win.navigator?.sendBeacon ? (u, b) => win.navigator.sendBeacon(u, b) : null, onEvent:(...args)=>{onEvent?.(...args);recoveryUI?.refresh();}, log, ...transportOptions });
+  const transport = new SaveTransport({ generation: win.ZekNovaWorldGeneration, fetchImpl: nativeFetch, teamCode, userId, pendingStore: win.localStorage ?? null, beacon: win.navigator?.sendBeacon ? (u, b) => win.navigator.sendBeacon(u, b) : null, onEvent:(...args)=>{onEvent?.(...args);recoveryUI?.refresh();}, log, ...transportOptions });
   recoveryUI=installAuthRecoveryUI({window:win,transport,nativeFetch,teamCode,userId});
   const state = { loadedExtension: null, serverSave: null, lastGetAt: null, restoredXp: null, interceptedPosts: 0, interceptedGets: 0 };
 
@@ -64,6 +64,9 @@ export function installLegacySaveInterceptor({ window: win = globalThis.window, 
 
   const restoreProgression = () => {
     const g = getGame(); const ext = state.loadedExtension; if (!g?.player || !ext) return null;
+    if (g.user && Number.isFinite(ext.player.rankXp)) {
+      g.user.rankXp = Math.max(Number(g.user.rankXp) || 0, ext.player.rankXp);
+    }
     if (Number.isFinite(ext.player.xp) && ext.player.xp > Number(g.player.xp || 0)) { g.player.xp = ext.player.xp; state.restoredXp = ext.player.xp; onEvent?.("persistence:xp-restored", { xp: ext.player.xp }); return ext.player.xp; }
     return null;
   };

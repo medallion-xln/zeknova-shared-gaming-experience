@@ -5,8 +5,13 @@ require __DIR__ . '/bootstrap.php';
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
 if ($method === 'GET') {
+    $user = zeknova_current_user();
+    if ($user) {
+        $user['officerClass'] = zeknova_rank_for_infrastructure(zeknova_standing_projects($user['teamCode']));
+        $_SESSION['zeknova_user']['officerClass'] = $user['officerClass'];
+    }
     zeknova_response([
-        'user' => zeknova_current_user(),
+        'user' => $user,
         'auth' => zeknova_auth_context(),
         'environment' => ZEKNOVA_ENVIRONMENT,
     ]);

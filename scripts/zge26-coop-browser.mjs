@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
-import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { authorityServer } from '../tests/helpers/authority-server.mjs';
 
 const output = process.argv[2] ?? 'docs/engine/evidence/zge26';
 await mkdir(output, { recursive: true });
 const world = process.env.ZGE26_COOP_WORLD ?? 'zeknova-verdant-reclamation';
-const revision=world==='zeknova'?0:5;
+const revision = world === 'zeknova'
+  ? JSON.parse(await readFile(new URL('../games/zeknova/project.json',import.meta.url),'utf8')).metadata.game.revision
+  : 5;
 const file=world==='zeknova-verdant-reclamation'?'forest-expedition':'forest-expedition-'+world;
 const browser = await chromium.launch({ args: ['--use-angle=metal'] });
 let server = await authorityServer({ persistent: true });

@@ -1,6 +1,6 @@
 /** Independent game rules depend only on the public SDK scene/system contracts. */
 export function installOutpost(engine,input,orientation=null){
- const basis=()=>{if(orientation?.getMovementBasis){const b=orientation.getMovementBasis();if(b&&Number.isFinite(b.forward?.[0]))return b;}if(orientation&&Array.isArray(orientation.forward)&&Number.isFinite(orientation.forward[0]))return{forward:orientation.forward.slice(0,2),right:orientation.right.slice(0,2)};return{forward:[0,0,1],right:[1,0,0]};};
+ const basis=()=>{if(orientation?.getMovementBasis){const b=orientation.getMovementBasis();if(b&&Number.isFinite(b.forward?.[0]))return b;}if(orientation&&Array.isArray(orientation.forward)&&Number.isFinite(orientation.forward[0]))return{forward:orientation.forward.slice(0,2),right:orientation.right.slice(0,2)};return{forward:[0,-1],right:[1,0]};};
  engine.registerSystem({id:'outpost-motion-and-objective',run(world,dt,{events}){
   const pilot=world.findEntity('pilot');if(!pilot?.components.state)return;const t=pilot.components.transform,state=pilot.components.state;
   const fwd=((input.has('w')||input.has('ArrowUp'))?1:0)-((input.has('s')||input.has('ArrowDown'))?1:0),strafe=((input.has('d')||input.has('ArrowRight'))?1:0)-((input.has('a')||input.has('ArrowLeft'))?1:0);

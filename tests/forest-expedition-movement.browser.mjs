@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
 import { test } from 'node:test';
 import { chromium } from 'playwright';
 import { authorityServer } from './helpers/authority-server.mjs';
@@ -155,6 +156,55 @@ test('Forest expedition strafe, Alt-click dodge and camera tracking', async () =
     assert.ok(metrics.afterDashDrift < .03 && metrics.finalAuthorityError < .03, 'rendered and server position settle at the dash endpoint');
     assert.ok(metrics.idlePeakCameraDegrees < 9, 'the camera follows a boss reposition without snapping during idle');
     assert.ok(metrics.finalBossBearingErrorDegrees < 6, 'the idle camera resumes framing the boss');
+    await mark('sprint-and-shoot');
+    await page.keyboard.down('Shift');
+    await page.keyboard.down('d');
+    await page.waitForFunction(()=>ZekNovaGame.player.isSprinting);
+    await page.keyboard.press('Space');
+    await page.waitForFunction(()=>ZekNovaAuthority.client.predicted.lastShot>=0);
+    await page.keyboard.up('Shift');
+    await mark('disconnect-while-moving');
+    await page.context().setOffline(true);
+    await page.waitForFunction(()=>ZekNovaAuthority.client.state==='recovering');
+    await page.keyboard.up('d');
+    await page.context().setOffline(false);
+    await page.waitForFunction(()=>ZekNovaAuthority.client.state==='online' &&
+      !ZekNovaGame.player.controls.right && !ZekNovaGame.player.moveTarget &&
+      Math.hypot(ZekNovaAuthority.client.predicted.vx,ZekNovaAuthority.client.predicted.vz)===0);
+    await mark('staged-lethal-contact');
+    // Prepare a lethal native score contact under the same file lock as PHP.
+    // ForestEncounter advances the actual damage tick. Browser inputs drive the restart.
+    const world = await page.evaluate(()=>ZekNovaAuthority.client.worldId);
+    await page.keyboard.down('d');
+    execFileSync('php',['-r',`
+      require 'api/authority/WorldAuthority.php';
+      $path=$argv[1];$lock=fopen($path.'.lock','c+');flock($lock,LOCK_EX);
+      $world=json_decode(file_get_contents($path),true);$o=&$world['objective'];
+      $o['stage']='flight';$o['pattern']=0;$o['tick']=100;$o['at']=99;
+      $next=$o;$next['tick']++;
+      [$x,$z]=ForestEncounter::points($next)[0];
+      $id=array_key_first($world['players']);$p=&$world['players'][$id];
+      $p['hp']=1;$p['immuneUntil']=0;$p['vx']=2.;$p['vz']=1.;$p['x']=$x;$p['z']=$z;
+      $now=microtime(true)*1000;$world['combatClock']=$now-ForestEncounter::score()['tickMs']-1;
+      ForestEncounter::advance($world,$now);
+      if ($p['hp']!==0 || $o['stage']!=='fallen') exit(1);
+      file_put_contents($path.'.qa',json_encode($world));rename($path.'.qa',$path);
+    `,server.store+'/'+world+'.json']);
+    await page.waitForFunction(()=>ZekNovaAuthority.client.predicted.hp===0);
+    await page.keyboard.up('d');
+    await mark('respawn');
+    await page.locator('#forest-choir [data-act=ready]').click();
+    await page.waitForFunction(()=>ZekNovaAuthority.client.predicted.hp===100);
+    await page.waitForTimeout(750);
+    const extra = await page.evaluate(()=>{
+      const {client}=ZekNovaAuthority, p=ZekNovaGame.player;
+      return {hp:client.predicted.hp,round:client.replica.state.objective.round,
+        controls:{...p.controls},route:p.moveTarget,velocity:[client.predicted.vx,client.predicted.vz]};
+    });
+    assert.equal(extra.round,2);assert.equal(extra.route,null);
+    assert.ok(Object.values(extra.controls).every(v=>!v));assert.deepEqual(extra.velocity,[0,0]);
+    report.transitions=extra;
+    Object.assign(report,await page.evaluate(()=>({frames:forestMovementTrace.frames,inputs:forestMovementTrace.inputs})));
     report.status = 'PASS';
   } catch (error) {
     report.status = 'FAIL';

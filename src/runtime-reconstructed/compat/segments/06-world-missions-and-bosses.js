@@ -599,14 +599,14 @@ const rain=(count=9,options={})=>{const{delay=1.2,damage=12,fall=9,homing=0,tigh
     // BossCombat: mark per-run defeat (replay 1..12) and also permanent for unlock
     try{
       const team=String(this.game.user?.teamCode||"default");
-      const runKey="zeknova.bossRun.v1."+team;
+      const runKey="zeknova.bossRun.v1."+team+(globalThis.ZekNovaWorldGeneration ? "."+globalThis.ZekNovaWorldGeneration : "");
       let runState={bossDefeats:{}};
       try{ const raw=sessionStorage.getItem(runKey); if(raw) runState=JSON.parse(raw); }catch(e){}
       runState.bossDefeats=runState.bossDefeats||{};
       runState.bossDefeats[missionId]=defeat;
       try{ sessionStorage.setItem(runKey, JSON.stringify(runState)); }catch(e){}
       // Also mark QA defeats separately, never as production authority, but keep production bossDefeats for unlock
-      const qaKey="zeknova.qa.bossDefeats.v1."+team;
+      const qaKey="zeknova.qa.bossDefeats.v1."+team+(globalThis.ZekNovaWorldGeneration ? "."+globalThis.ZekNovaWorldGeneration : "");
       let qa={}; try{ qa=JSON.parse(localStorage.getItem(qaKey)||"{}"); }catch(e){}
       qa[missionId]=defeat; try{ localStorage.setItem(qaKey, JSON.stringify(qa)); }catch(e){}
     }catch(e){}
@@ -829,7 +829,7 @@ zR.prototype.initialize=async function(){const result=await zkGameplayStateIniti
     // BossCombat: per-run boss state — new run/refresh resets run defeats, keeps permanent unlocks
     try{
       const team=String(this.user?.teamCode||"default");
-      const runKey="zeknova.bossRun.v1."+team;
+      const runKey="zeknova.bossRun.v1."+team+(globalThis.ZekNovaWorldGeneration ? "."+globalThis.ZekNovaWorldGeneration : "");
       // New run/refresh: reset run-specific defeats for 1..12, preserve permanent campaign (buildings/resources)
       sessionStorage.setItem(runKey, JSON.stringify({bossDefeats:{}, startedAt:Date.now()}));
       // Ensure no flash: do not auto-start any boss here; considerStart will deterministically pick Boss 1
@@ -839,7 +839,7 @@ zR.prototype.initialize=async function(){const result=await zkGameplayStateIniti
   // BossCombat: QA state is debug-only, never merged into production save
   this.qaGameplayState=state;this.qaGameplayProgress=createGameplayProgress(state);this.qaGameplayBaselineBuildings=new Set((this.buildings?.records??[]).map(zkGameplayStateRecordId));
   // Keep QA progress isolated for QA overlay only; do NOT merge into missionStats.bossDefeats
-  let _qaMirror={};try{const k="zeknova.qa.bossDefeats.v1."+(this.user?.teamCode||'default');_qaMirror=JSON.parse(localStorage.getItem(k)||"{}");}catch{}
+  let _qaMirror={};try{const k="zeknova.qa.bossDefeats.v1."+(this.user?.teamCode||'default')+(globalThis.ZekNovaWorldGeneration ? "."+globalThis.ZekNovaWorldGeneration : "");_qaMirror=JSON.parse(localStorage.getItem(k)||"{}");}catch{}
   // Preserve permanent campaign progress (buildings/resources) but not QA boss defeats
   const _qaPrevVisited=[...this.missionStats.biomeVisited],_qaPrevBiomeStats={...this.missionStats.biomeStats};
   this.missionStats.biomeVisited=[...new Set([..._qaPrevVisited, ...Object.keys(this.qaGameplayProgress.biomes).filter(id=>this.qaGameplayProgress.biomes[id]?.visited)])];
@@ -849,5 +849,5 @@ zR.prototype.initialize=async function(){const result=await zkGameplayStateIniti
   // Ensure run state exists
   try{
     const team=String(this.user?.teamCode||"default");
-    const runKey="zeknova.bossRun.v1."+team;
+    const runKey="zeknova.bossRun.v1."+team+(globalThis.ZekNovaWorldGeneration ? "."+globalThis.ZekNovaWorldGeneration : "");
     if(!sessionStorage.getItem(runKey)) sessionStorage.setItem(runKey, JSON.stringify({bossDefeats:{}, startedAt:Date.now()}));

@@ -134,7 +134,20 @@ async function mountAuthorityDeck(game, client, restoreFetch) {
     try { const {ForestChoirView}=await import('../game/encounters/ForestChoirView.js');choir=await new ForestChoirView(game,client,deck).load(); }
     catch(error){for(const [object,key,original] of originals.reverse())object[key]=original;deck.removeFromParent();restoreFetch();throw error;}
   }
-  client.onChange = ()=>{paint();choir?.sync();};
+  let lastRound=client.replica.state.objective.round;
+  let wasAvailable = true;
+  client.onChange = ()=>{
+    const round=client.replica.state.objective.round;
+    const available = client.state === 'online' && client.predicted.hp !== 0;
+    if(!available || !wasAvailable || round !== lastRound){
+      game.player.clearControls();
+      if(choir)choir.direction={x:Math.sin(game.player.group.rotation.y),z:Math.cos(game.player.group.rotation.y)};
+      look.cancel();
+    }
+    wasAvailable = available;
+    lastRound=round;
+    paint();choir?.sync();
+  };
   const bossBearing = p => {
     const objective=client.replica.state.objective;
     return Math.atan2(objective.bossX-p.x,objective.bossZ-p.z);
@@ -152,6 +165,8 @@ async function mountAuthorityDeck(game, client, restoreFetch) {
   });
   let localRig, localContacts;
   replace(game.player, 'update', function(dt, _terrain, _cameraDirection, active) {
+    active = active && client.state === 'online' && client.predicted.hp !== 0;
+    if (!active) this.clearControls();
     if(active)look.advance(dt);
     const c = this.controls;
     const direction = active ? shoulderMovement(c, yaw, activeOfficerGamepad()) : { x:0, z:0 };

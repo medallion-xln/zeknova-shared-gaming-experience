@@ -31,5 +31,5 @@ export function openingStepComplete(step, facts) {
 }
 
 export function openingStorageKey(user = {}) {
-  return `zeknova.opening.v2.${encodeURIComponent(user.id || 'local')}.${encodeURIComponent(user.teamCode || 'solo')}`;
+  return `zeknova.opening.v2.${encodeURIComponent(user.id || 'local')}.${encodeURIComponent(user.teamCode || 'solo')}` + (globalThis.ZekNovaWorldGeneration ? "." + globalThis.ZekNovaWorldGeneration : "");
 }
