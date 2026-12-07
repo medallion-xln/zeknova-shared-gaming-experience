@@ -1,7 +1,12 @@
 /** DOM-level UI ownership only. No legacy prototype or economy/health writer patch. */
 export function installLegacyInteractionGuards(){
  const keys=new Set(['KeyW','KeyA','KeyS','KeyD','KeyJ','KeyL','ShiftLeft','ShiftRight','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyQ','KeyV','KeyE','KeyZ','KeyC','KeyX','KeyG','Digit1','Digit2','Digit3']);let modal=false;
- const visible=()=>[...document.querySelectorAll('.modal-layer, .zk-finale, #zeknova-startup-cover')].some(e=>!e.hidden&&e.getBoundingClientRect().height>0&&getComputedStyle(e).visibility!=='hidden'&&getComputedStyle(e).display!=='none');
+ // Hidden HUD dialogs are the common case. Reading their geometry would force
+ // the browser to lay out unrelated HUD changes before input can continue.
+ const visible = () => Array.from(document.querySelectorAll('.modal-layer, .zk-finale, #zeknova-startup-cover')).some(layer => {
+   if (layer.hidden || layer.closest('.hidden')) return false;
+   return layer.getBoundingClientRect().height > 0 && getComputedStyle(layer).visibility !== 'hidden';
+ });
  const clearMovement=()=>globalThis.ZekNovaGame?.player?.clearControls();
  window.addEventListener("focusin",event=>{if(event.target?.matches?.("input,textarea,select,[contenteditable=true]"))clearMovement();},true);
  const check=()=>{const next=visible();if(next===modal)return;modal=next;document.documentElement.toggleAttribute("data-game-input-modal",next);if(next){clearMovement();for(const code of keys)window.dispatchEvent(new KeyboardEvent('keyup',{code,key:code.startsWith('Key')?code.slice(3).toLowerCase():code==='Space'?' ':code,bubbles:true}));}};

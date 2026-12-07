@@ -148,11 +148,12 @@ zR.prototype.updateEnemies=function(delta){
   for(const enemy of this.enemies){const start=before.get(enemy);if(!start||Number(enemy.userData.health)<=0)continue;const target=enemy.position.clone(),targetRotation=enemy.rotation.y;if(target.distanceToSquared(start.position)<1e-8&&Math.abs(targetRotation-start.rotation)<1e-5)continue;enemy.position.copy(start.position),enemy.rotation.y=start.rotation,this.zkEnemyInterpolation.set(enemy,{start:start.position,target,startRotation:start.rotation,targetRotation,elapsed:0})}return result
 };
 
+import { syncQualityShadows } from "../src/game/ShadowQuality.js";
 const zkQualityOrder=["low","balanced","high"];
 zR.prototype.applyGraphicsQuality=function(tier,reason="auto"){
   if(!this.renderer)return;const normalized=zkQualityOrder.includes(tier)?tier:"balanced";if(this.graphicsQuality===normalized&&reason!=="initialize")return;this.graphicsQuality=normalized,document.documentElement.dataset.graphicsQuality=normalized;
   const ratioLimit=normalized==="low"?.8:normalized==="high"?Be.maxPixelRatio:1,ratio=Math.min(Number(devicePixelRatio)||1,ratioLimit);/* Pixel ratio is fixed at renderer construction and is NOT changed per tier. setPixelRatio()+resize() rebuild the swapchain and depth attachments; doing that from the adaptive scaler - which runs inside the render loop - destroys textures that already-submitted WebGPU command buffers still reference, black-screening the game. That is why the crash only appeared without ?quality=: a forced quality disables the scaler entirely. Tiers now only change settings that allocate nothing. */
-  const shadowSize=0;this.renderer.shadowMap.enabled=normalized!=="low";/* Shadow map size is fixed at initialize() and never reallocated. Resizing it here destroyed the depth texture while queued WebGPU command buffers still referenced it, which produced a flood of "Destroyed texture [ShadowDepthTexture] used in a submit" validation errors and a black viewport. Quality tiers now only toggle shadows on/off and change pixel ratio. */
+  syncQualityShadows(this);
   this.aoEnvironment?.setQuality?.(normalized),this.rendererLabel=`${zkBackendLabel(this.renderer)} · AUTO ${normalized.toUpperCase()}`,this.updateHud(!0),globalThis.dispatchEvent?.(new CustomEvent("zeknova:quality-change",{detail:{tier:normalized,reason,pixelRatio:ratio}}));console.info(`ZekNova graphics quality: ${normalized} (${reason}, pixel ratio ${ratio.toFixed(2)}).`)
 };
 zR.prototype.startGraphicsQualityMonitor=function(){

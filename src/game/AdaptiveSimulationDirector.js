@@ -1,3 +1,4 @@
+import { setAdaptiveShadowBudget } from "./ShadowQuality.js";
 import { biomeAt } from "../world/Biomes.js";
 import {
   SentinelPrimeAdaptiveSignal,
@@ -268,7 +269,7 @@ export class AdaptiveSimulationDirector {
     const profile = ADAPTIVE_QUALITY_TIERS[next];
     const renderer = this.game?.renderer;
     if (renderer?.setPixelRatio) renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, 2) * profile.pixelRatio);
-    if (renderer?.shadowMap) renderer.shadowMap.enabled = profile.shadows;
+    if (renderer?.shadowMap) setAdaptiveShadowBudget(this.game, profile.shadows);
     this.visualThemeManager?.setAdaptiveQuality?.(next, profile);
   }
 
@@ -455,6 +456,7 @@ export class AdaptiveSimulationDirector {
   }
 
   dispose() {
+    setAdaptiveShadowBudget(this.game, undefined);
     this.installed = false;
     if (this.frameHandle) cancelAnimationFrame(this.frameHandle);
     if (this.telemetryTimer) clearInterval(this.telemetryTimer);

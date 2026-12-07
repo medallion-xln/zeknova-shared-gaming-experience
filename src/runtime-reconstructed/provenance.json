@@ -4,12 +4,12 @@
   "policy": "ZGE-25 updates the live and reconstructed action and weapon rig modules. The compatibility candidate retains the RB-1 correction. ZGE-27 replaces the inline officer weapon ranges with an import of src/game/WeaponProfiles.js (values unchanged: 38/42/44 m).",
   "compatibility": {
     "shipping": "assets/index-02987539.js",
-    "sha256": "ba857473549e7b847f3b8fe86c7ef568a938f0515ddc01e9619f2c595b04c5c7",
+    "sha256": "576cfb0a6791cad73fdf7a8c9c3f75ce67cece326b71fa1d60dbbddc29ba5c70",
     "candidate": "artifacts/runtime-reconstruction/index-reconstructed.js",
     "deploymentPath": "assets/index-02987539.js",
     "historicalSha256": "7a9cdfeec0c7b2ffe6e3f0f250fafb0e0d41ef0bd66d823240086985f36f5dab",
     "disposition": "Reconcile only shipping lines 1122 (RB-1), 1144 (RB-2), 1168 (RB-3) into segment 04. Protect actual functions with runtime-required-behaviours tests. Candidate-only RB-1 correction: final staged wrapper had another unbounded HQ await. Bound it to 3000ms, skip a duplicate HQ wait in the inner implementation, and fence disposal around the unchanged 5500ms staging pause. Shipping reference is preserved, not deployed. HQ rejection in the staged wrapper retains procedural fallback rather than leaking a rejected detached promise. ZGE-24 applies the officer dimensions, weapon origin, and asset retry changes to the live local modules and source segments.",
-    "shippingSha256": "4d5e89d79bf98be1a72905dc29930d71f47a4d4d29dae2e35521889ecb0150cb",
+    "shippingSha256": "afa7817b3980afe6dc2c8c302cac6b8e14bfb79aaa832b0703db5da17de05e5b",
     "beforeZge24": {
       "source": "891b673401bf3e823ebb46e63822671112286de0ebc4107af74e3869c28ca791",
       "shipping": "25665bd856768b89f2283f6e44a8f93efafe074f9d0fcace5efd8296c991d115"
