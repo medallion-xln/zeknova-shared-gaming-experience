@@ -44,3 +44,22 @@ test('main.js installs it outside expeditions and the editor, with an off switch
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   assert.match(main, /if \(!authority && projectSession\.mode !== 'edit' && params\.get\('safeRespawn'\) !== '0'\)/);
 });
+
+test('respawn history retains the last 20 checks for every outcome', () => {
+  const pos = { x: 30, y: 1, z: 0, set(x, y, z) { Object.assign(this, {x, y, z}); } };
+  const game = { terrain, player: {group: {position: pos}}, dispose() {} };
+  const respawn = installSafeRespawn(game);
+  for (let n = 1; n <= 25; n++) assert.equal(respawn.correct(n), false);
+  assert.deepEqual(respawn.log.map(row => row.reason), Array.from({length: 20}, (_, i) => i + 6));
+
+  pos.set(0, 0, 0);
+  game.terrain = {...terrain, isObstacleAt: () => true};
+  assert.equal(respawn.correct('blocked'), false);
+  assert.equal(respawn.log.length, 20);
+  assert.equal(respawn.log.at(-1).failed, true);
+  game.terrain = terrain;
+  assert.equal(respawn.correct('relocated'), true);
+  assert.equal(respawn.log.length, 20);
+  assert.equal(respawn.log[0].reason, 8);
+  assert.equal(respawn.log.at(-1).moved, true);
+});

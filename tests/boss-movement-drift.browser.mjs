@@ -49,38 +49,42 @@ async function sampleIdle(page) {
   }));
 }
 
+async function stageOpenWalk(page) {
+  return page.evaluate(() => {
+    const { player, terrain, bossManager, interiorCollision } = ZekNovaGame;
+    const origin = player.group.position;
+    const { center, radius } = bossManager;
+    const start = origin.clone();
+    const goal = origin.clone();
+    for (let i = 0; i < 24; i++) {
+      const dx = Math.cos(i * Math.PI / 12);
+      const dz = Math.sin(i * Math.PI / 12);
+      for (let distance = 1; distance <= 4; distance++) {
+        const x = origin.x + dx * distance;
+        const z = origin.z + dz * distance;
+        const open = Array.from({ length: 29 }, (_, j) => {
+          const u = x + j * .25 * dx;
+          const v = z + j * .25 * dz;
+          return Math.abs(u) < 83 && Math.abs(v) < 83 && Math.hypot(u - center.x, v - center.z) < radius - 1
+            && !terrain.isObstacleAt(u, v, .75) && !terrain.isWaterAt(u, v, .65);
+        }).every(Boolean);
+        if (!open) continue;
+        start.set(x, terrain.walkHeightAt(x, z, false), z);
+        goal.set(x + dx * 7, 0, z + dz * 7);
+        goal.y = terrain.walkHeightAt(goal.x, goal.z, false);
+        if (interiorCollision?.clipOfficer(start, goal) < 1) continue;
+        // Stage the officer on clear ground inside the arena.
+        origin.copy(start);
+        return goal.toArray();
+      }
+    }
+    throw new Error('No open walk in the Guardian arena');
+  });
+}
+
 test('Serephina dodge cancels an Alt-click walk and leaves the officer at rest', async () => {
   await withGuardian('boss=8&combat22=1', async page => {
-    const goal = await page.evaluate(() => {
-      const { player, terrain, bossManager, interiorCollision } = ZekNovaGame;
-      const origin = player.group.position;
-      const { center, radius } = bossManager;
-      const start = origin.clone();
-      const goal = origin.clone();
-      for (let i = 0; i < 24; i++) {
-        const dx = Math.cos(i * Math.PI / 12);
-        const dz = Math.sin(i * Math.PI / 12);
-        for (let distance = 1; distance <= 4; distance++) {
-          const x = origin.x + dx * distance;
-          const z = origin.z + dz * distance;
-          const open = Array.from({ length: 29 }, (_, j) => {
-            const u = x + j * .25 * dx;
-            const v = z + j * .25 * dz;
-            return Math.abs(u) < 83 && Math.abs(v) < 83 && Math.hypot(u - center.x, v - center.z) < radius - 1
-              && !terrain.isObstacleAt(u, v, .75) && !terrain.isWaterAt(u, v, .65);
-          }).every(Boolean);
-          if (!open) continue;
-          start.set(x, terrain.walkHeightAt(x, z, false), z);
-          goal.set(x + dx * 7, 0, z + dz * 7);
-          goal.y = terrain.walkHeightAt(goal.x, goal.z, false);
-          if (interiorCollision?.clipOfficer(start, goal) < 1) continue;
-          // Stage the officer on clear ground inside the arena.
-          origin.copy(start);
-          return goal.toArray();
-        }
-      }
-      throw new Error('No open walk in the Serephina arena');
-    });
+    const goal = await stageOpenWalk(page);
     const drag = await page.evaluate(([x, , z]) => {
       const game = ZekNovaGame, p = game.player.group.position;
       const yaw = game.officerPresentation.camera.yaw;
@@ -157,6 +161,7 @@ test('Sunscar Colossus rolling fire preserves held strafe and stops after releas
 
 test('Sunscar stops directed movement on release during fire and a rolling shot', async () => {
   await withGuardian('boss=1', async page => {
+    await page.evaluate(() => { ZekNovaGame.bossDamageInvulnerableUntil = performance.now() + 30000; });
     const trace = [];
     const recordRelease = async action => {
       // Capture at the input boundary, before either the game loop or the roll's
@@ -196,9 +201,16 @@ test('Sunscar stops directed movement on release during fire and a rolling shot'
     }
     // A deliberate roll from rest still travels, then stops at the landing.
     await page.waitForFunction(() => ZekNovaGame.rollingShotCooldownUntil <= performance.now());
+    const goal = await stageOpenWalk(page);
+    const previousCooldown = await page.evaluate(([x, , z]) => {
+      const g = ZekNovaGame, officer = g.player.group;
+      officer.rotation.y = Math.atan2(x - officer.position.x, z - officer.position.z);
+      return g.rollingShotCooldownUntil;
+    }, goal);
     const start = await page.evaluate(position);
     await page.keyboard.press('v');
-    await page.waitForFunction(() => ZekNovaGame.rollingShotCooldownUntil - performance.now() < 3700);
+    await page.waitForFunction(previous => ZekNovaGame.rollingShotCooldownUntil > previous &&
+      ZekNovaGame.rollingShotCooldownUntil - performance.now() < 3700, previousCooldown);
     const landed = await page.evaluate(position);
     assert.ok(Math.hypot(landed.x-start.x, landed.z-start.z) > .2);
     for(const frame of await sampleIdle(page)) assert.deepEqual(frame,landed);
@@ -207,5 +219,119 @@ test('Sunscar stops directed movement on release during fire and a rolling shot'
       await writeFile(process.env.SUNSCAR_RELEASE_TRACE, JSON.stringify(trace));
     }
     for(const {action,drift} of trace) assert.ok(drift < 1e-6, action+' moved '+drift+' after release');
+  });
+});
+
+test('Sunscar camera arrows cannot latch strafe across officer recovery', async () => {
+  await withGuardian('boss=1', async page => {
+    for (const [arrow, strafe] of [['ArrowRight', 'right'], ['ArrowLeft', 'left']]) {
+      // Dispatch down synchronously so simulation cannot teleport a dead
+      // officer between setting health and sampling the movement handler.
+      const down = await page.evaluate(([arrow, strafe]) => {
+        const player = ZekNovaGame.player, health = player.health;
+        try {
+          player.health = 0;
+          document.activeElement.dispatchEvent(new KeyboardEvent('keydown', {
+            key: arrow, code: arrow, bubbles: true, cancelable: true,
+          }));
+          return player.controls[strafe];
+        } finally {
+          player.health = health;
+        }
+      }, [arrow, strafe]);
+      await page.keyboard.up(arrow);
+      const released = await page.evaluate(key => ZekNovaGame.player.controls[key], strafe);
+      assert.deepEqual({down, released}, {down: false, released: false}, arrow);
+      const start = await page.evaluate(position);
+      for (const frame of await sampleIdle(page)) assert.deepEqual(frame, start);
+    }
+    await page.keyboard.down('d');
+    await page.keyboard.press('ArrowRight');
+    assert.equal(await page.evaluate(() => ZekNovaGame.player.controls.right), true);
+    await page.keyboard.up('d');
+    assert.equal(await page.evaluate(() => ZekNovaGame.player.controls.right), false);
+  });
+});
+
+test('Sunscar fires both burst weapons with the ammo crafting button focused', async () => {
+  await withGuardian('boss=1', async page => {
+    // Match the recorded magazine counts and the last crafting click before Z.
+    await page.evaluate(() => {
+      const g = ZekNovaGame;
+      Object.assign(g.weaponState.ammo.singularity, {mag: 4, reserve: 300});
+      g.weaponState.ammo.thunderclaw.mag = 41;
+      g.simulation.resources.iron = 4;
+      // Isolate keyboard routing from bursts interrupted by officer extraction.
+      g.bossDamageInvulnerableUntil = performance.now() + 30000;
+    });
+    await page.keyboard.press('2');
+    const craft = page.locator('[data-weapon-craft]');
+    await craft.click();
+    const state = () => page.evaluate(() => {
+      const g = ZekNovaGame;
+      return {
+        focused: document.activeElement.matches('[data-weapon-craft]'),
+        rifle: g.weaponState.ammo.singularity.mag,
+        reserve: g.weaponState.ammo.singularity.reserve,
+        minigun: g.weaponState.ammo.thunderclaw.mag,
+        rifleShots: g.officerPresentation.shots.filter(s => s.weapon === 'singularity').length,
+        minigunShots: g.officerPresentation.shots.filter(s => s.weapon === 'thunderclaw').length,
+        active: g.bossManager.active,
+      };
+    });
+    assert.deepEqual(await state(), {focused:true, rifle:4, reserve:330, minigun:41, rifleShots:0, minigunShots:0, active:true});
+
+    // The first Z can only reload. The recording's sixth press came just
+    // after the 1.1-second reload. Wait for that boundary if a reload began.
+    await page.keyboard.press('z');
+    for (const delay of [243, 269, 184, 203]) {
+      await page.waitForTimeout(delay);
+      await page.keyboard.press('z');
+    }
+    await page.waitForTimeout(205);
+    await page.waitForFunction(() => !ZekNovaGame.weaponReloadUntil);
+    await page.keyboard.press('z');
+    await page.waitForTimeout(1790);
+    await page.keyboard.press('3');
+    await page.waitForFunction(() => ZekNovaGame.weaponState.equipped === 'thunderclaw');
+    await page.keyboard.press('z');
+    for (const delay of [305, 210, 208, 225]) {
+      await page.waitForTimeout(delay);
+      await page.keyboard.press('z');
+    }
+    await page.waitForFunction(() => ZekNovaGame.minigunBurstRound === 30);
+    await page.waitForFunction(() => ZekNovaGame.weaponBurstTimers.size === 0, null, {timeout:3000});
+    assert.deepEqual(await state(), {focused:true, rifle:20, reserve:304, minigun:11, rifleShots:10, minigunShots:30, active:true});
+  });
+});
+
+test('an overdue reload transfers once when fire beats the timer callback', async () => {
+  await withGuardian('boss=1', async page => {
+    await page.keyboard.press('2');
+    await page.evaluate(() => {
+      const game = ZekNovaGame;
+      Object.assign(game.weaponState.ammo.singularity, { mag: 4, reserve: 330 });
+      const schedule = window.setTimeout;
+      try {
+        // Hold the reload completion as if the browser delivered input first.
+        window.setTimeout = function (callback, delay, ...args) {
+          if (delay === 1100) {
+            window.delayedReload = callback;
+            return schedule.call(window, callback, 60000);
+          }
+          return schedule.call(window, callback, delay, ...args);
+        };
+        game.reloadWeapon();
+      } finally {
+        window.setTimeout = schedule;
+      }
+    });
+    await page.waitForFunction(() => window.delayedReload && ZekNovaGame.weaponReloadUntil <= performance.now());
+    await page.keyboard.press('z');
+    await page.evaluate(() => window.delayedReload());
+    await page.waitForFunction(() => ZekNovaGame.rifleBurstRound === 10);
+    const ammo = await page.evaluate(() => ZekNovaGame.weaponState.ammo.singularity);
+    assert.equal(ammo.mag, 20);
+    assert.equal(ammo.reserve, 304);
   });
 });

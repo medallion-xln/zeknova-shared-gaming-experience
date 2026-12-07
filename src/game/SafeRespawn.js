@@ -48,19 +48,22 @@ export function installSafeRespawn(game, { clearance = 8 } = {}) {
   const nativeEnemies = game.updateEnemies, hadEnemies = Object.prototype.hasOwnProperty.call(game, 'updateEnemies');
   const nativeReset = game.resetPlayerPosition, hadReset = Object.prototype.hasOwnProperty.call(game, 'resetPlayerPosition');
   const log = [];
+  function remember(entry) {
+    log.push(entry);
+    if (log.length > 20) log.shift();
+  }
   function correct(reason) {
     const t = game.terrain, p = game.player.group.position;
     const before = waterDistance(t, p.x, p.z, clearance);
-    if (before > clearance) { log.push({ reason, moved: false, waterDistance: before }); return false; }
+    if (before > clearance) { remember({ reason, moved: false, waterDistance: before }); return false; }
     const spot = findDryRespawn(t, p.x, p.z, { clearance });
-    if (!spot) { log.push({ reason, moved: false, waterDistance: before, failed: true }); return false; }
+    if (!spot) { remember({ reason, moved: false, waterDistance: before, failed: true }); return false; }
     const from = [p.x, p.y, p.z];
     p.set(spot.x, spot.y, spot.z);
     game.player.velocity?.set?.(0, 0, 0);
     game.player.setMoveTarget?.(null);
     game.alignExploreCameraToPlayer?.();
-    log.push({ reason, moved: true, from, to: [spot.x, spot.y, spot.z], waterDistanceBefore: before, waterDistanceAfter: waterDistance(t, spot.x, spot.z, clearance + 2) });
-    if (log.length > 20) log.shift();
+    remember({ reason, moved: true, from, to: [spot.x, spot.y, spot.z], waterDistanceBefore: before, waterDistanceAfter: waterDistance(t, spot.x, spot.z, clearance + 2) });
     return true;
   }
   game.updateEnemies = function (...args) {
