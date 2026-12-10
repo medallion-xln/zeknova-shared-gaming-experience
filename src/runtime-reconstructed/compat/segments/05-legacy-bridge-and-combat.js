@@ -120,10 +120,20 @@ zR.prototype.fireRifleBurstRound=function(index,total){
   if(this.disposed||this.paused||this.mode!=="explore"||this.deathStateUntil)return;const profile=zkWeaponProfiles.singularity,ammo=this.weaponState?.ammo?.singularity;if(this.weaponState?.equipped!=="singularity"||!ammo||ammo.mag<=0)return;ammo.mag-=1,this.rifleBurstRound=index+1;
   this.player.hqModels?.recoilWeapon?.("singularity",.72);const style=zkArmoryStyle(this,"singularity"),styled={...profile,color:style.color,weaponId:"singularity",projectileKind:style.effect==="missile"?"missile":"ballistic",projectileScale:style.effect==="missile"?.72:1.35};const {origin,target,endpoint}=zkResolveOfficerShot(this,"singularity",profile.range,style.color),registerHit=()=>{this.rifleBurstHits=Number(this.rifleBurstHits??0)+1,this.rifleBurstDamage=Number(this.rifleBurstDamage??0)+profile.damage};style.effect==="laser"?(this.fireVisibleWeaponBeam(origin,endpoint,style.color,.18),this.damageWeaponTarget(target,profile.damage,style.color,"singularity")&&(registerHit(),this.chargeSpecial(3))):this.launchTrackedRifleRound(origin,target,endpoint,styled,registerHit),this.persistWeaponState(),this.updateWeaponHud()
 };
+function zkScheduleBurstTimer(game, delay, fire) {
+  const timer = window.setTimeout(() => {
+    game.weaponBurstTimers.delete(timer);
+    fire();
+  }, delay);
+  game.weaponBurstTimers.add(timer);
+}
 zR.prototype.startRifleBurst=function(){
   const now=performance.now(),ammo=this.weaponState?.ammo?.singularity;if(!ammo||Number(this.rifleBurstActiveUntil??0)>now)return;if(Number(this.rifleCooldownUntil??0)>now){this.ui.showToast("SINGULARITY CYCLING",`${((this.rifleCooldownUntil-now)/1000).toFixed(1)} seconds remain before the next burst.`,"warning");return}if(ammo.mag<10){this.ui.showToast("FULL BURST REQUIRES 10 ROUNDS",`${ammo.mag} crystal slugs remain in the magazine. Reloading now.`,"warning"),this.reloadWeapon();return}
   const interval=120,total=10,duration=(total-1)*interval;this.rifleBurstRound=0,this.rifleBurstHits=0,this.rifleBurstDamage=0,this.rifleBurstActiveUntil=now+duration+160,this.rifleCooldownUntil=now+duration+3000,!this.prepareOfficerShot&&(this.player.clearControls(),this.player.setMoveTarget(null)),!this.prepareOfficerShot&&this.player.hqModels?.holdPose?.("carryHeavyWeapon",{normalizedTime:.18,duration:(duration+180)/1000}),this.ui.showToast("SINGULARITY BURST",`Ten-round firing cycle committed. ${ammo.mag} rounds loaded before discharge.`,"success");
-  for(let index=0;index<total;index+=1){const timer=window.setTimeout(()=>this.fireRifleBurstRound(index,total),index*interval);this.weaponBurstTimers.push(timer)}const summary=window.setTimeout(()=>{if(this.disposed)return;const hits=Number(this.rifleBurstHits??0),damage=Number(this.rifleBurstDamage??0);this.ui.showToast("SINGULARITY BURST COMPLETE",hits?`${hits}/10 rounds hit for ${damage} total damage. Three-second cycling cooldown active.`:"No hostile was locked inside the rifle's 42-meter range. Ammunition was still consumed.",hits?"success":"warning"),this.persistWeaponState(),this.updateWeaponHud()},duration+850);this.weaponBurstTimers.push(summary)
+  for (let index = 0; index < total; index++) {
+    zkScheduleBurstTimer(this, index * interval, () => this.fireRifleBurstRound(index, total));
+  }
+  zkScheduleBurstTimer(this, duration + 850, ()=>{if(this.disposed)return;const hits=Number(this.rifleBurstHits??0),damage=Number(this.rifleBurstDamage??0);this.ui.showToast("SINGULARITY BURST COMPLETE",hits?`${hits}/10 rounds hit for ${damage} total damage. Three-second cycling cooldown active.`:"No hostile was locked inside the rifle's 42-meter range. Ammunition was still consumed.",hits?"success":"warning"),this.persistWeaponState(),this.updateWeaponHud()});
 };
 zR.prototype.fireMinigunBurstRound=function(index,total){
   if(this.disposed||this.paused||this.mode!=="explore"||this.deathStateUntil)return;const profile=zkWeaponProfiles.thunderclaw,ammo=this.weaponState?.ammo?.thunderclaw;if(this.weaponState?.equipped!=="thunderclaw"||!ammo||ammo.mag<=0)return;ammo.mag-=1,this.minigunBurstRound=index+1;
@@ -132,7 +142,10 @@ zR.prototype.fireMinigunBurstRound=function(index,total){
 zR.prototype.startMinigunBurst=function(){
   const now=performance.now(),ammo=this.weaponState?.ammo?.thunderclaw;if(!ammo||Number(this.minigunBurstActiveUntil??0)>now)return;if(Number(this.minigunCooldownUntil??0)>now){this.ui.showToast("THUNDERCLAW COOLING",`${((this.minigunCooldownUntil-now)/1000).toFixed(1)} seconds remain in the heavy-barrel cooldown.`,"warning");return}if(ammo.mag<=0){this.reloadWeapon();return}
   const interval=80,total=Math.min(30,ammo.mag),duration=(total-1)*interval;this.minigunBurstRound=0,this.minigunBurstSize=total,this.minigunBurstHits=0,this.minigunBurstDamage=0,this.minigunBurstActiveUntil=now+duration+140,this.minigunCooldownUntil=now+duration+10000,!this.prepareOfficerShot&&this.player.playCombatAnimation?.("carryHeavyWeapon",{timeScale:1}),this.ui.showToast("THUNDERCLAW BURST",`${total} belt-fed rounds committed. A ten-second barrel cooldown follows.`,"warning");
-  for(let index=0;index<total;index+=1){const timer=window.setTimeout(()=>this.fireMinigunBurstRound(index,total),index*interval);this.weaponBurstTimers.push(timer)}const summary=window.setTimeout(()=>{if(this.disposed)return;const hits=Number(this.minigunBurstHits??0),damage=Number(this.minigunBurstDamage??0);this.ui.showToast("THUNDERCLAW COOLING",hits?`${hits}/${total} rounds hit for ${damage} total damage. Ten-second cooldown active.`:`${total} rounds expended without a hostile lock. Ten-second cooldown active.`,hits?"success":"warning"),this.persistWeaponState(),this.updateWeaponHud()},duration+300);this.weaponBurstTimers.push(summary)
+  for (let index = 0; index < total; index++) {
+    zkScheduleBurstTimer(this, index * interval, () => this.fireMinigunBurstRound(index, total));
+  }
+  zkScheduleBurstTimer(this, duration + 300, ()=>{if(this.disposed)return;const hits=Number(this.minigunBurstHits??0),damage=Number(this.minigunBurstDamage??0);this.ui.showToast("THUNDERCLAW COOLING",hits?`${hits}/${total} rounds hit for ${damage} total damage. Ten-second cooldown active.`:`${total} rounds expended without a hostile lock. Ten-second cooldown active.`,hits?"success":"warning"),this.persistWeaponState(),this.updateWeaponHud()});
 };
 const zkClassWeaponAttack=zR.prototype.attack;
 zR.prototype.attack=function(options={}){
@@ -151,12 +164,12 @@ zR.prototype.attack=function(options={}){
 };
 const zkWeaponInitialize=zR.prototype.initialize;
 zR.prototype.initialize=async function(){
-  this.restoreWeaponState();this.weaponBurstTimers=[];const result=await zkWeaponInitialize.call(this);this.player.equippedWeapon=this.weaponState.equipped;this.player.hqModels?.equipWeapon?.(this.weaponState.equipped);this.mountWeaponHud();
+  this.restoreWeaponState();this.weaponBurstTimers=new Set();const result=await zkWeaponInitialize.call(this);this.player.equippedWeapon=this.weaponState.equipped;this.player.hqModels?.equipWeapon?.(this.weaponState.equipped);this.mountWeaponHud();
   this.weaponKeyHandler=event=>{if(VR(event.target)||this.paused)return;if(event.code==="Digit1")this.selectWeapon("voidsting");else if(event.code==="Digit2")this.selectWeapon("singularity");else if(event.code==="Digit3")this.selectWeapon("thunderclaw");else if(event.code==="KeyX")this.toggleThunderclawMode();else if(event.code==="KeyC")this.reloadWeapon()};window.addEventListener("keydown",this.weaponKeyHandler);
   this.weaponUpdateTimer=window.setInterval(()=>{if(!this.weaponState)return;this.weaponState.heat=Math.max(0,this.weaponState.heat-1.8),this.updateWeaponHud()},100);return result
 };
 const zkWeaponDispose=zR.prototype.dispose;
-zR.prototype.dispose=function(){window.clearInterval(this.weaponUpdateTimer);for(const timer of this.weaponBurstTimers??[])window.clearTimeout(timer);this.weaponBurstTimers=[];window.removeEventListener("keydown",this.weaponKeyHandler);return zkWeaponDispose.call(this)};
+zR.prototype.dispose=function(){window.clearInterval(this.weaponUpdateTimer);for(const timer of this.weaponBurstTimers??[])window.clearTimeout(timer);this.weaponBurstTimers?.clear();window.removeEventListener("keydown",this.weaponKeyHandler);return zkWeaponDispose.call(this)};
 
 /* Persistent outpost siege health, destruction, and half-cost field repair. */
 const zkOutpostMaxHealth=1000;

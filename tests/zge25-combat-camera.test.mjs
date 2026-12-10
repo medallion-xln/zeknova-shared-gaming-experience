@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Bone, Group, PerspectiveCamera, Vector3 } from '../assets/vendor/three.module.min.js';
+import { Bone, Group, PerspectiveCamera, PlaneGeometry, Vector3 } from '../assets/vendor/three.module.min.js';
 import { createOfficerWeaponIK, solveElbow } from '../src/game/OfficerWeaponIK.js';
 import { createInteriorCollision } from '../src/game/InteriorCollision.js';
-import { createShoulderCamera } from '../src/game/ShoulderCamera.js';
+import { cameraTerrainHeight, createShoulderCamera } from '../src/game/ShoulderCamera.js';
 
 const v = (x, y, z) => new Vector3(x, y, z);
 const approx = (actual, expected, tolerance = 1e-4) => assert.ok(Math.abs(actual - expected) < tolerance, `${actual} around ${expected}`);
@@ -96,4 +96,30 @@ test('a wall behind the officer retains lateral shoulder clearance', () => {
   assert.ok(blocked.length<.25);
   assert.ok(Math.abs(blocked.shoulderOffset)>.65);
   assert.ok(camera.position.z>-.18);
+});
+
+test('camera terrain samples use the two rendered triangles on a sloped cell', () => {
+  const geometry = new PlaneGeometry(2, 2, 1, 1).rotateX(-Math.PI / 2);
+  const vertices = geometry.attributes.position;
+  [0, 4, 4, 0].forEach((height, index) => vertices.setY(index, height));
+  const terrain = {mesh: {geometry}};
+  approx(cameraTerrainHeight(terrain, -.5, -.5), 2);
+  approx(cameraTerrainHeight(terrain, 0, 0), 4);
+  approx(cameraTerrainHeight(terrain, .5, .5), 2);
+  geometry.dispose();
+});
+
+test('upward shoulder view clears the near plane on a steep bank after climbing', () => {
+  const camera = new PerspectiveCamera(58, 2, .2, 100);
+  const heightAt = (x, z) => Math.max(0, -7 * x + z);
+  const rig = createShoulderCamera(camera, {heightAt, obstructed: () => false});
+  for (const x of [2, .8, .2, 0, -.5, -1]) {
+    rig.update(1/60, v(x, heightAt(x, 0), 0), {yaw:0});
+    camera.updateMatrixWorld();
+    approx(camera.getWorldDirection(v()).y, Math.sin(8 * Math.PI / 180));
+    for (const nx of [-1, 0, 1]) for (const ny of [-1, 0, 1]) {
+      const point = v(nx, ny, -1).unproject(camera);
+      assert.ok(point.y >= heightAt(point.x, point.z) + .119);
+    }
+  }
 });

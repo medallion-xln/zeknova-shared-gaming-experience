@@ -1,5 +1,5 @@
 import { contactProbe } from '../game/audio/AnimatedFootContacts.js';
-import { createShoulderCamera } from '../game/ShoulderCamera.js';
+import { createShoulderCamera, DEFAULT_SHOULDER_PITCH } from '../game/ShoulderCamera.js';
 import { activeOfficerGamepad } from '../game/OfficerMovementInput.js';
 import { OFFICER_HEIGHT } from '../game/OfficerScale.js';
 import { shoulderMovement } from '../game/ShoulderMovement.js';
@@ -152,7 +152,7 @@ async function mountAuthorityDeck(game, client, restoreFetch) {
     const objective=client.replica.state.objective;
     return Math.atan2(objective.bossX-p.x,objective.bossZ-p.z);
   };
-  let yaw=choir?bossBearing(client.predicted):Math.PI,manualLook=false,pitch=.24,aiming=false;
+  let yaw=choir?bossBearing(client.predicted):Math.PI,manualLook=false,pitch=DEFAULT_SHOULDER_PITCH,aiming=false;
   const look=bindShoulderLook(game.renderer.domElement,{
     enabled:()=>!game.paused&&client.predicted.hp!==0,
     onTurn(dx,dy){

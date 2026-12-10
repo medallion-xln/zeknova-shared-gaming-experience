@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BoxGeometry, Group, Mesh, MeshStandardMaterial, Scene } from 'three';
+import { BoxGeometry, Group, Mesh, MeshStandardMaterial, Scene, SkinnedMesh } from 'three';
 import { RenderModelRegistry } from '../src/game/RenderModelRegistry.js';
 import { RenderPerformanceDirector } from '../src/game/RenderPerformanceDirector.js';
 
@@ -73,4 +73,14 @@ test('performance director forgets detached objects but still restores ones that
   assert.equal(director.original.has(kept), true);
   director.dispose();
   assert.equal(kept.visible, true, 'present objects are restored on dispose');
+});
+
+test('scene audits preserve the culling setting of an animated officer', () => {
+  const scene = new Scene();
+  const officer = new SkinnedMesh();
+  officer.frustumCulled = false;
+  scene.add(officer);
+  const director = new RenderPerformanceDirector({ game: { scene } });
+  director.optimize();
+  assert.equal(officer.frustumCulled, false);
 });

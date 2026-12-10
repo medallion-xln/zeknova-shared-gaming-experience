@@ -1,6 +1,6 @@
 import { officerGroundHeight } from './OfficerTerrainMovement.js';
 import { createOfficerWeaponIK } from './OfficerWeaponIK.js';
-import { createShoulderCamera } from './ShoulderCamera.js';
+import { cameraTerrainHeight, createShoulderCamera, DEFAULT_SHOULDER_PITCH } from './ShoulderCamera.js';
 import { coverCylinder, isHostileTarget, pickAimTarget, segmentHitsCylinder } from './AimAssist.js';
 import { weaponRange } from './WeaponProfiles.js';
 import { bindShoulderLook } from './ShoulderLookInput.js';
@@ -29,7 +29,7 @@ export function installOfficerPresentation(game) {
   const rigCache=new WeakMap(), weaponRigs=new WeakMap(), animations=[], enemies=[], shots=[], costs={officer:0,camera:0,enemy:0,frames:0};
   const groundingEnabled=new URLSearchParams(location.search).get('rigGrounding')!=='0';
   let groundRoot, grounding, ankleContact, footIK=null;
-  let previousActor, extractedOfficer, state, jumpRequested=false, yaw=game.player.group.rotation.y, pitch=.23, aim=false;
+  let previousActor, extractedOfficer, state, jumpRequested=false, yaw=game.player.group.rotation.y, pitch=DEFAULT_SHOULDER_PITCH, aim=false;
   let poseWeight=0, lastEnemySample=0, trackedGuardian, guardianBearing, guardianModel, guardianHeight;
   const controls = game.controls;
   const nativeControlsUpdate = controls?.update;
@@ -41,7 +41,7 @@ export function installOfficerPresentation(game) {
     minZoom: controls.minZoom, maxZoom: controls.maxZoom,
   };
   const shoulder=createShoulderCamera(combatCamera,{
-    heightAt:(x,z)=>game.terrain.heightAt(x,z),
+    heightAt:(x,z)=>cameraTerrainHeight(game.terrain,x,z),
     obstructed:(x,y,z,floor)=>y<floor+3.2&&game.terrain.isObstacleAt(x,z,.21),
     clipSolid:(from,to)=>game.interiorCollision?.clipCamera(from,to)??1,
   });
@@ -54,7 +54,6 @@ export function installOfficerPresentation(game) {
   const viewDirection=new Vector3();
   const canvas=game.renderer.domElement, controller=new AbortController(), {signal}=controller;
   const add=(target,event,handler,flags={})=>target.addEventListener(event,handler,{...flags,signal});
-  const input=e=>/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target?.tagName);
   const canLook=()=>!game.paused&&game.player.health>0;
   const canControl=()=>canLook()&&game.mode==='explore'&&!document.documentElement.hasAttribute('data-game-input-modal');
   let pointerAim=false, dragAim=false, pointerX=0, pointerY=0;
@@ -112,9 +111,10 @@ export function installOfficerPresentation(game) {
     return true;
   };
   add(window,'keydown',e=>{
-    if(!canControl()||input(e)||e.repeat)return;
-    if(e.code==='Space'){e.preventDefault();e.stopImmediatePropagation();jumpRequested=true;}
-    if(e.code==='KeyZ'){e.preventDefault();e.stopImmediatePropagation();inputAt=performance.now();game.attack();}
+    if(!canControl()||e.repeat||e.target?.isContentEditable||e.target?.closest?.('input,textarea,select,[role="textbox"]'))return;
+    // HUD buttons keep keyboard focus. Space belongs to the button, Z to combat.
+    if(e.code==='Space'&&!e.target?.closest?.('button,[role="button"]')){e.preventDefault();e.stopImmediatePropagation();jumpRequested=true;}
+    if(e.code==='KeyZ'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();e.stopImmediatePropagation();inputAt=performance.now();game.attack();}
   },{capture:true});
   const look=bindShoulderLook(canvas,{
     enabled:canControl,
@@ -479,7 +479,7 @@ export function installOfficerPresentation(game) {
       distance=Math.max(distance,Math.min(6.8,3.6+height*.22));
       const elevation=boss.position.y+height*.49-p.y-OFFICER_HEIGHT*.79;
       const facing=Math.sin(yaw)*(boss.position.x-p.x)+Math.cos(yaw)*(boss.position.z-p.z);
-      if(facing>range*.55)viewPitch=clamp(-Math.atan2(elevation,distance+range),-.38,.45);
+      if(facing>range*.55)viewPitch=Math.min(pitch,clamp(-Math.atan2(elevation,distance+range),-.38,.45));
     }
     game.officerPresentation.camera=shoulder.update(dt,p,{
       yaw,pitch:viewPitch,distance,aiming:dragAim,reducedMotion:reducedMotion.matches,

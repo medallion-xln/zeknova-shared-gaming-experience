@@ -4,12 +4,12 @@
   "policy": "ZGE-25 updates the live and reconstructed action and weapon rig modules. The compatibility candidate retains the RB-1 correction. ZGE-27 replaces the inline officer weapon ranges with an import of src/game/WeaponProfiles.js (values unchanged: 38/42/44 m).",
   "compatibility": {
     "shipping": "assets/index-02987539.js",
-    "sha256": "a9cc37452d731a936a38291d0b880fe409dd1a595d4953f32ccebe622ba7b01d",
+    "sha256": "fc8528337fe5321537017682b7064624f38ab8e9600bba6acdc8d25bc01c19b5",
     "candidate": "artifacts/runtime-reconstruction/index-reconstructed.js",
     "deploymentPath": "assets/index-02987539.js",
     "historicalSha256": "7a9cdfeec0c7b2ffe6e3f0f250fafb0e0d41ef0bd66d823240086985f36f5dab",
     "disposition": "Reconcile only shipping lines 1122 (RB-1), 1144 (RB-2), 1168 (RB-3) into segment 04. Protect actual functions with runtime-required-behaviours tests. Candidate-only RB-1 correction: final staged wrapper had another unbounded HQ await. Bound it to 3000ms, skip a duplicate HQ wait in the inner implementation, and fence disposal around the unchanged 5500ms staging pause. Shipping reference is preserved, not deployed. HQ rejection in the staged wrapper retains procedural fallback rather than leaking a rejected detached promise. ZGE-24 applies the officer dimensions, weapon origin, and asset retry changes to the live local modules and source segments.",
-    "shippingSha256": "b48ddce36752fd548b4792e4c65aee69479f9225ac076429fcc3a7ad9b2b41c5",
+    "shippingSha256": "dd20642141ea8652044011728514885cbbd4baa9a20cc7777e8d7d26687332e9",
     "beforeZge24": {
       "source": "891b673401bf3e823ebb46e63822671112286de0ebc4107af74e3869c28ca791",
       "shipping": "25665bd856768b89f2283f6e44a8f93efafe074f9d0fcace5efd8296c991d115"
@@ -36,7 +36,11 @@
       "source": "f4062caabe493c7222903e3ace019fba447bea09d438d9d3a6193f2a69b2f5ca",
       "shipping": "a683c81b111b8f2f9748d9cfc120ce2929340b0e622930d762aac2819a4eeccf"
     },
-    "zge35": "Shared campaign browser state uses a server generation. Fresh reset markers restore without an old player pose."
+    "zge35": "Shared campaign browser state uses a server generation. Fresh reset markers restore without an old player pose.",
+    "beforeSunscarArrowFix": {
+      "source": "a9cc37452d731a936a38291d0b880fe409dd1a595d4953f32ccebe622ba7b01d",
+      "shipping": "b48ddce36752fd548b4792e4c65aee69479f9225ac076429fcc3a7ad9b2b41c5"
+    }
   },
   "model": {
     "shipping": "assets/model-runtime-c96327ba.js",
