@@ -11,6 +11,7 @@ import {
   Group,
   LoopOnce,
   PropertyBinding,
+  Sphere,
   Vector3,
 } from './vendor/three.module.min.js';
 import { clone as cloneSkinnedModel } from './vendor/SkeletonUtils.js';
@@ -129,8 +130,11 @@ function refreshSkinnedBounds(root) {
     object.skeleton?.update();
     object.boundingBox = null;
     object.computeBoundingBox();
-    object.boundingSphere = null;
-    object.computeBoundingSphere();
+    // Item 4: derive the sphere from the box just computed. computeBoundingSphere()
+    // re-skins every vertex a second time (~10 ms per enemy attach). Skinned meshes
+    // are frustumCulled=false here, so the sphere only gates raycasts, and the
+    // box's circumscribed sphere is a correct (conservative) bound for that.
+    object.boundingSphere = object.boundingBox.getBoundingSphere(object.boundingSphere ?? new Sphere());
   });
   root.updateWorldMatrix(true, true);
   const rawBox = new Box3().setFromObject(root);

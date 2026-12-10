@@ -11,8 +11,8 @@ const scripts = JSON.parse(readFileSync(resolve(ROOT, 'package.json'), 'utf8')).
 // The `npm test` chain as it was before the runner (perf/1-production-build).
 const OLD_CHAIN = 'npm run check && npm run test:navigation && npm run audit:animations && npm run test:adaptive && npm run test:picasso && npm run test:gameplay-release && npm run test:persistence-certification && npm run test:network-recovery-certification && npm run test:render-performance-certification && npm run test:renderer-ownership-certification && npm run test:zek18 && npm run test:zek18b && npm run test:zek18c && npm run test:zek18d && npm run test:zek19 && npm run test:zek20 && npm run test:zek21 && npm run test:zek22 && node tests/audio-mix.test.mjs && npm run test:worldclaw && node tests/azl-zeknova-adapter.test.cjs && node tests/azl-engine.test.cjs && node tests/w0o-identity-contract.test.cjs && node tests/w0o-identity-integration.test.cjs && node tests/w0o1-perception-event-contract.test.cjs && node tests/w0o1-perception-event-integration.test.cjs && node tests/stage1az2-prime-search-observability-contract.test.cjs && npm run test:build';
 
-test('runner covers exactly the commands of the old chain (plus its own test)', () => {
-  const now = SUITES.flatMap((s) => expand(s, scripts)).map((s) => s.command).filter((c) => !c.includes('tests/run-tests.test.mjs'));
+test('runner covers exactly the commands of the old chain (plus its own and the frame-spike tests)', () => {
+  const now = SUITES.flatMap((s) => expand(s, scripts)).map((s) => s.command).filter((c) => !c.includes('tests/run-tests.test.mjs') && !c.includes('tests/frame-spikes.test.mjs'));
   const before = expand(OLD_CHAIN, scripts).map((s) => s.command);
   assert.deepEqual(now, before);
   assert.ok(now.length >= 50, `${now.length} leaf commands`);

@@ -1,3 +1,4 @@
+import { seedRestBounds } from './RenderPrewarmDirector.js';
 import { officerGroundHeight } from './OfficerTerrainMovement.js';
 import { createOfficerWeaponIK } from './OfficerWeaponIK.js';
 import { cameraTerrainHeight, createShoulderCamera, DEFAULT_FOLLOW_DISTANCE, DEFAULT_SHOULDER_PITCH } from './ShoulderCamera.js';
@@ -143,7 +144,7 @@ export function installOfficerPresentation(game) {
     if(!extent||extent.root!==root){
       let bottom=0,top=u.isMissionBoss?Math.max(3.4,guardianHeight??0):1.8;
       if(root){
-        const box=new Box3().setFromObject(root);
+        seedRestBounds(root);const box=new Box3().setFromObject(root);
         if(!box.isEmpty()&&box.max.y-box.min.y>.4){bottom=box.min.y-enemy.position.y;top=box.max.y-enemy.position.y;}
       }
       extent={root,bottom:clamp(bottom,-1,6),top:clamp(top,.8,16)};
@@ -476,7 +477,7 @@ export function installOfficerPresentation(game) {
       const model=boss.userData.bossHqModel?.root;
       if(model&&model!==guardianModel){
         guardianModel=model;
-        guardianHeight=Math.max(1,new Box3().setFromObject(model).max.y-boss.position.y);
+        seedRestBounds(model);guardianHeight=Math.max(1,new Box3().setFromObject(model).max.y-boss.position.y);
       }
       const height=guardianHeight??3;
       const range=Math.hypot(boss.position.x-p.x,boss.position.z-p.z);

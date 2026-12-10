@@ -28,7 +28,7 @@ export const SUITES = [
   'node tests/azl-zeknova-adapter.test.cjs', 'node tests/azl-engine.test.cjs', 'node tests/w0o-identity-contract.test.cjs',
   'node tests/w0o-identity-integration.test.cjs', 'node tests/w0o1-perception-event-contract.test.cjs',
   'node tests/w0o1-perception-event-integration.test.cjs', 'node tests/stage1az2-prime-search-observability-contract.test.cjs',
-  'npm run test:build', 'npm run test:runner',
+  'npm run test:build', 'npm run test:frame-spikes', 'npm run test:runner',
 ];
 
 export function expand(command, scripts, via = null, seen = new Set()) {

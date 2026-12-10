@@ -1,0 +1,284 @@
+{
+  "backend": "WebGPU",
+  "lane": "serephina",
+  "pageErrors": [],
+  "prewarm": null,
+  "nodeBuild": null,
+  "linksDuringTrace": 0,
+  "links": [],
+  "tasksOver50Ms": 2,
+  "longestMs": 170,
+  "sampleIntervalMs": 0.217,
+  "longest": [
+    {
+      "ms": 170,
+      "samples": 617,
+      "largestSampleGapsMs": [
+        0.5,
+        0.4,
+        0.4
+      ],
+      "gapStacks": [],
+      "mark": "boss/8",
+      "traceChildren": [
+        {
+          "name": "FireAnimationFrame",
+          "ms": 167.1
+        },
+        {
+          "name": "v8.callFunction",
+          "ms": 167.1
+        },
+        {
+          "name": "FunctionCall",
+          "ms": 166.9
+        }
+      ],
+      "selfTop": [
+        {
+          "fn": "applyBoneTransform build/three.core.min.js:6:150019",
+          "ms": 17.4
+        },
+        {
+          "fn": "build assets/index-02987539.js?v=automatic-boss-physics1:8:5837",
+          "ms": 13.7
+        },
+        {
+          "fn": "(program) :0:0",
+          "ms": 10
+        },
+        {
+          "fn": "getChildren assets/index-02987539.js?v=automatic-boss-physics1:8:2966",
+          "ms": 5.2
+        },
+        {
+          "fn": "build assets/index-02987539.js?v=automatic-boss-physics1:21:1944",
+          "ms": 5.2
+        },
+        {
+          "fn": "getVertexPosition build/three.core.min.js:6:149227",
+          "ms": 4.6
+        },
+        {
+          "fn": "analyze assets/index-02987539.js?v=automatic-boss-physics1:8:5207",
+          "ms": 4.3
+        },
+        {
+          "fn": "_getChildren assets/index-02987539.js?v=automatic-boss-physics1:8:3149",
+          "ms": 3
+        },
+        {
+          "fn": "multiplyMatrices build/three.core.min.js:6:49111",
+          "ms": 2.6
+        },
+        {
+          "fn": "build assets/index-02987539.js?v=automatic-boss-physics1:8:9601",
+          "ms": 2.2
+        },
+        {
+          "fn": "generate assets/index-02987539.js?v=automatic-boss-physics1:8:32400",
+          "ms": 2
+        },
+        {
+          "fn": "fromBufferAttribute build/three.core.min.js:6:41241",
+          "ms": 1.7
+        }
+      ],
+      "inclusiveTop": [
+        {
+          "fn": "animate assets/index-02987539.js?v=automatic-boss-physics1:997:9",
+          "ms": 120.2
+        },
+        {
+          "fn": "_renderScene assets/index-02987539.js?v=automatic-boss-physics1:47:3065",
+          "ms": 89.4
+        },
+        {
+          "fn": "render assets/index-02987539.js?v=automatic-boss-physics1:47:1027",
+          "ms": 89.4
+        },
+        {
+          "fn": "game.renderer.render authoring/WorldLandscape.js:227:32",
+          "ms": 89.4
+        },
+        {
+          "fn": "_renderObjectDirect assets/index-02987539.js?v=automatic-boss-physics1:47:22672",
+          "ms": 88.7
+        },
+        {
+          "fn": "renderObject assets/index-02987539.js?v=automatic-boss-physics1:47:20779",
+          "ms": 88.7
+        },
+        {
+          "fn": "_renderObjects assets/index-02987539.js?v=automatic-boss-physics1:47:18974",
+          "ms": 88.7
+        },
+        {
+          "fn": "needsRefresh assets/index-02987539.js?v=automatic-boss-physics1:44:15224",
+          "ms": 67.8
+        },
+        {
+          "fn": "getForRender assets/index-02987539.js?v=automatic-boss-physics1:44:8993",
+          "ms": 67.6
+        },
+        {
+          "fn": "getNodeBuilderState assets/index-02987539.js?v=automatic-boss-physics1:36:1822",
+          "ms": 67.6
+        },
+        {
+          "fn": "getMonitor assets/index-02987539.js?v=automatic-boss-physics1:36:1922",
+          "ms": 67.6
+        },
+        {
+          "fn": "build assets/index-02987539.js?v=automatic-boss-physics1:43:1571",
+          "ms": 67.4
+        }
+      ]
+    },
+    {
+      "ms": 68.3,
+      "samples": 228,
+      "largestSampleGapsMs": [
+        3.1,
+        2,
+        1.7
+      ],
+      "gapStacks": [],
+      "mark": "visit/highlands-patrol",
+      "traceChildren": [
+        {
+          "name": "FireAnimationFrame",
+          "ms": 62.9
+        },
+        {
+          "name": "v8.callFunction",
+          "ms": 62.9
+        },
+        {
+          "name": "FunctionCall",
+          "ms": 62.4
+        },
+        {
+          "name": "MinorGC",
+          "ms": 2.8
+        },
+        {
+          "name": "V8.GCScavenger",
+          "ms": 2.8
+        },
+        {
+          "name": "V8.GC_SCAVENGER",
+          "ms": 2.8
+        },
+        {
+          "name": "V8.GC_SCAVENGER_SCAVENGE",
+          "ms": 2.8
+        },
+        {
+          "name": "FireAnimationFrame",
+          "ms": 2.7
+        }
+      ],
+      "selfTop": [
+        {
+          "fn": "(program) :0:0",
+          "ms": 7.6
+        },
+        {
+          "fn": "build assets/index-02987539.js?v=automatic-boss-physics1:8:5837",
+          "ms": 4.1
+        },
+        {
+          "fn": "(garbage collector) :0:0",
+          "ms": 2.8
+        },
+        {
+          "fn": "build assets/index-02987539.js?v=automatic-boss-physics1:21:1944",
+          "ms": 2.2
+        },
+        {
+          "fn": "writeBuffer :0:0",
+          "ms": 1.7
+        },
+        {
+          "fn": "(anonymous) assets/index-02987539.js?v=automatic-boss-physics1:27:40885",
+          "ms": 1.5
+        },
+        {
+          "fn": "getBoundingClientRect :0:0",
+          "ms": 1.5
+        },
+        {
+          "fn": "build assets/index-02987539.js?v=automatic-boss-physics1:8:9601",
+          "ms": 1.1
+        },
+        {
+          "fn": "js-to-wasm:iii: wasm/e5dcf6aa:1:11364",
+          "ms": 0.9
+        },
+        {
+          "fn": "_draw assets/index-02987539.js?v=automatic-boss-physics1:582:22629",
+          "ms": 0.9
+        },
+        {
+          "fn": "needsRenderUpdate assets/index-02987539.js?v=automatic-boss-physics1:582:25704",
+          "ms": 0.7
+        },
+        {
+          "fn": "getForRender assets/index-02987539.js?v=automatic-boss-physics1:36:19032",
+          "ms": 0.7
+        }
+      ],
+      "inclusiveTop": [
+        {
+          "fn": "animate assets/index-02987539.js?v=automatic-boss-physics1:997:9",
+          "ms": 35.7
+        },
+        {
+          "fn": "_renderScene assets/index-02987539.js?v=automatic-boss-physics1:47:3065",
+          "ms": 30.2
+        },
+        {
+          "fn": "render assets/index-02987539.js?v=automatic-boss-physics1:47:1027",
+          "ms": 30.2
+        },
+        {
+          "fn": "game.renderer.render authoring/WorldLandscape.js:227:32",
+          "ms": 30.2
+        },
+        {
+          "fn": "_renderObjectDirect assets/index-02987539.js?v=automatic-boss-physics1:47:22672",
+          "ms": 28.5
+        },
+        {
+          "fn": "renderObject assets/index-02987539.js?v=automatic-boss-physics1:47:20779",
+          "ms": 28.5
+        },
+        {
+          "fn": "_renderObjects assets/index-02987539.js?v=automatic-boss-physics1:47:18974",
+          "ms": 28.5
+        },
+        {
+          "fn": "build assets/index-02987539.js?v=automatic-boss-physics1:43:1571",
+          "ms": 14.6
+        },
+        {
+          "fn": "getForRender assets/index-02987539.js?v=automatic-boss-physics1:44:8993",
+          "ms": 14.6
+        },
+        {
+          "fn": "getNodeBuilderState assets/index-02987539.js?v=automatic-boss-physics1:36:1822",
+          "ms": 14.6
+        },
+        {
+          "fn": "getMonitor assets/index-02987539.js?v=automatic-boss-physics1:36:1922",
+          "ms": 14.6
+        },
+        {
+          "fn": "needsRefresh assets/index-02987539.js?v=automatic-boss-physics1:44:15224",
+          "ms": 14.6
+        }
+      ]
+    }
+  ]
+}

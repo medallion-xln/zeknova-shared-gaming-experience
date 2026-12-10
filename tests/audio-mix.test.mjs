@@ -207,9 +207,11 @@ check('the limiter is configured from the model', engine.limiter.ratio.value ===
 check('the room returns through the effects fader', engine.roomOut.outputs.includes(engine.bus.effects));
 check('both convolvers skip their own normalization', engine.convolvers.every(node => node.normalize === false));
 check('the open field is loaded at unlock', engine.space === DEFAULT_SPACE && engine.convolvers[engine.active].buffer !== null);
-// Warming is chained through idle slices, so give it the few hundred
-// milliseconds it takes before asking whether it finished.
-await new Promise(resolve => setTimeout(resolve, 600));
+// Warming is chained through idle slices (about 60 ms apart here), so wait
+// until it finishes rather than a fixed 600 ms, which a loaded machine overran.
+for (const started = Date.now(); engine.impulses.size < SPACE_IDS.length && Date.now() - started < 10000;) {
+  await new Promise(resolve => setTimeout(resolve, 50));
+}
 check('the other rooms are warmed off the critical path', engine.impulses.size === SPACE_IDS.length);
 check('only the live room is wet', engine.wet[engine.active].gain.value === 1 && engine.wet[1 - engine.active].gain.value === 0);
 

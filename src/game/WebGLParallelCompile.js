@@ -15,9 +15,17 @@
 // freezing the frame. Cached pipelines are unaffected (no new link is requested).
 //
 // Kill switch: ?shaderCompile=sync restores the blocking behaviour.
+//
+// Item 4 follow-up: when several background links finish in the same frame, the
+// backend's _completeCompile() runs for each of them in that frame, and its uniform
+// block / location queries are synchronous GPU round trips (profiled at up to 24 ms
+// each for Serephina's effect materials). Completions are now spread across frames
+// with a small per-frame budget; a pipeline is simply drawn one frame later.
 
-export function installWebGLParallelCompile(renderer, { search = globalThis.location?.search ?? '' } = {}) {
-  const status = { installed: false, reason: null, asyncLinks: 0 };
+export const COMPLETE_BUDGET_MS = 4;
+
+export function installWebGLParallelCompile(renderer, { search = globalThis.location?.search ?? '', now = () => performance.now(), defer = (fn) => requestAnimationFrame(fn), budgetMs = COMPLETE_BUDGET_MS } = {}) {
+  const status = { installed: false, reason: null, asyncLinks: 0, deferredCompletes: 0 };
   if (new URLSearchParams(search).get('shaderCompile') === 'sync') return { ...status, reason: 'disabled by ?shaderCompile=sync' };
   const backend = renderer?.backend, pipelines = renderer?._pipelines;
   if (!backend || !pipelines?.getForRender) return { ...status, reason: 'renderer not initialised' };
@@ -34,7 +42,29 @@ export function installWebGLParallelCompile(renderer, { search = globalThis.loca
   };
   getForRender.zkParallelCompile = status;
   pipelines.getForRender = getForRender;
+  // Budget synchronous completions per frame (window = one ~16 ms frame).
+  const nativeComplete = backend._completeCompile;
+  let windowStart = -Infinity, spent = 0;
+  const completeCompile = typeof nativeComplete === 'function' ? function (renderObject, pipeline) {
+    const t = now();
+    if (t - windowStart > 12) { windowStart = t; spent = 0; }
+    if (spent >= budgetMs) {
+      // Bind the uniform blocks against the bindings this render object has now: by the
+      // next frame it may have been disposed or rebuilt, and binding the program against
+      // an empty list leaves its blocks unbound ("used but unbound uniform buffer").
+      const bindings = renderObject.getBindings();
+      status.deferredCompletes++;
+      defer(() => completeCompile.call(this, { getBindings: () => bindings }, pipeline));
+      return;
+    }
+    try { return nativeComplete.call(this, renderObject, pipeline); } finally { spent += now() - t; }
+  } : null;
+  if (completeCompile) backend._completeCompile = completeCompile;
   status.installed = true;
-  status.uninstall = () => { if (pipelines.getForRender === getForRender) pipelines.getForRender = native; status.installed = false; };
+  status.uninstall = () => {
+    if (pipelines.getForRender === getForRender) pipelines.getForRender = native;
+    if (completeCompile && backend._completeCompile === completeCompile) backend._completeCompile = nativeComplete;
+    status.installed = false;
+  };
   return status;
 }
