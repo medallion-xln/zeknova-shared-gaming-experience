@@ -68,6 +68,54 @@ find is the VAO cache. It grew with every visited region, and each VAO held its 
 driver, which is GPU and process memory that `usedSize` does not show. With the fix, VAOs are released as
 geometry is disposed (1,700–2,500 per run) and no warnings are logged.
 
+## Command mode, first entry (perf/6)
+
+Profiled with `scripts/perf/command-mode-profile.mjs` (real player path: enlist, LAUNCH ZEKNOVA, wait for
+the world and the staged environment, press Tab, watch 8 s).
+
+What builds on the first Tab:
+
+1. **Command-only programs.** Command mode switches to an orthographic isometric camera. Planet ecology
+   instance batches are made per type × LOD on first use, and the command camera's height selects LOD
+   levels the field camera never does; with distant plants and props that is 9–17 program links.
+2. **Shadows switching back on (the large one).** Under load the adaptive quality tier turns shadows off
+   in the field (`Performance`/`Emergency` tiers). The command view is cheaper, frames recover, and a few
+   seconds after Tab the tier turns shadows back on: three.js then rebuilds the program of every shadow
+   receiver in view (~45 links, a 400–580 ms frame). This was the 433 ms frame in the first profile. It is
+   not specific to command mode: it happens wherever the tier re-enables shadows.
+
+Fix for 1: `CommandViewWarmup` (`?commandWarmup=0` disables). After the world streams in it asks the
+ecology for its unused LOD batches (`PlanetEcology.prepareBatches()`: empty, hidden), collects what the
+real command camera sees at its widest zoom (`game.commandViewCamera()`, provided by
+`OfficerPresentation`), all LOD levels and the hidden batches included, and compiles one mesh per material
+and vertex layout with `compileAsync()`, at most ~4 ms per frame, from inside the scene's own render call
+so the programs match the render target the game draws into. It rescans every 4 s while the world changes.
+
+Not fixed: 2. Two approaches were tried and dropped. Compiling the shadows-on variants with
+`compileAsync()` while shadows are off built nothing usable (three memoizes the lights/shadow part of
+each cache key per draw call, and with shadows off the sun has no shadow map for the sampling nodes).
+A hidden real render from the command camera built the right programs but took 5–27 s in one frame
+(~270 orthographic programs at once). The fix belongs in the adaptive tier: keep `shadowMap.enabled`
+stable and cut shadow cost another way (for example refresh the shadow map every few frames in the
+low tiers), or pre-build both variants at load. That changes how the low tiers look, so it is left
+for a decision.
+
+Results, Apple M1 Pro, WebGL, interleaved A/B in one branch (`?commandWarmup=0` as control), three
+runs each, runs where shadows did not switch during the window:
+
+| | Warm-up on | Control |
+|---|---|---|
+| Program links after Tab | 12 / 13 / 9 | 16 / 17 / 15 |
+| Longest frame (ms) | 117 / 117 / 133 | 217 / 83 / 167 |
+| Total blocking time (ms) | 0 / 9 / 0 | 51 / 0 / 7 |
+| Longest warm-up slice (ms) | 6 / 9 / 7 | — |
+
+Software GL (SwiftShader) gave no usable comparison: frames there take 0.5–6 s regardless, boot takes
+2–3 minutes, and in both control runs the game never entered command mode within the window
+(`cmd-control-swgl-1/2.json`, mode `explore`), so there is nothing to compare the warm-up run
+(`cmd-after-swgl-1.json`: 23 links, longest frame 6.1 s) against. The first profile's
+`cmd-before-WebGL-1.json` (433 ms, 52 links) was a run where shadows switched back on.
+
 ## Runtime copies touched
 
 The bounding-sphere fix is in all three copies of the model runtime (still byte-identical):
@@ -82,5 +130,6 @@ The bounding-sphere fix is in all three copies of the model runtime (still byte-
 - New effects can appear 1–3 frames late on first use.
 - The explore camera and `bodyOf()` measure skinned models by their bind-pose box instead of the animated
   pose.
+- About 90 empty ecology instance batches exist from the start instead of on first use (one per type × LOD).
 - `npm test` now includes `test:frame-spikes`. The audio-mix room-warming check waits for warming to finish
   (up to 10 s) instead of a fixed 600 ms, which failed once under load.

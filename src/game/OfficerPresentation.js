@@ -421,6 +421,20 @@ export function installOfficerPresentation(game) {
     buildCamera.updateMatrixWorld();
   }
 
+  // CommandViewWarmup compiles what this camera will show before the first Tab: the
+  // orthographic projection builds different programs from the field camera's, so it
+  // needs the real camera type, pose and widest zoom.
+  game.commandViewCamera = () => {
+    const camera = buildCamera.clone(), focus = game.player.group.position;
+    const half = BUILD_HALF_HEIGHT, aspect = combatCamera.aspect;
+    Object.assign(camera, { left: -half * aspect, right: half * aspect, top: half, bottom: -half, zoom: .55 });
+    camera.updateProjectionMatrix();
+    camera.position.copy(focus).addScalar(BUILD_AXIS_OFFSET);
+    camera.lookAt(focus);
+    camera.updateMatrixWorld(true);
+    return camera;
+  };
+
   function showBuildCamera() {
     if (game.camera === buildCamera) return;
     resizeBuildCamera(combatCamera.aspect);
@@ -589,6 +603,7 @@ export function installOfficerPresentation(game) {
   };
   game.updateExploreCamera(0);
   game.dispose=function(...args){
+    delete game.commandViewCamera;
     grounding?.reset();rig(groundRoot)?.restore();
     look.dispose();clearPointerAim();controller.abort();config.remove();cursor.remove();prototype.update=nativeUpdate;
     restoreCombatCamera();
