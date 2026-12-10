@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require __DIR__ . '/bootstrap.php';
+require_once __DIR__ . '/team-summary.php';
 zeknova_require_user();
 
 $rows = [];
@@ -8,14 +9,9 @@ foreach (glob(ZEKNOVA_DATA_DIR . '/team-*.json') ?: [] as $path) {
     $json = file_get_contents($path);
     $save = $json !== false ? json_decode($json, true) : null;
     if (!is_array($save)) continue;
-    $rows[] = [
-        'teamName' => (string)($save['user']['teamName'] ?? 'Unknown Team'),
-        'teamCode' => (string)($save['user']['teamCode'] ?? ''),
-        'score' => (float)($save['civilizationScore'] ?? 0),
-        'phase' => (int)($save['phase'] ?? 1),
-        'updatedAt' => (string)($save['updatedAt'] ?? ''),
-    ];
+    $row = zeknova_leaderboard_row($save);
+    if ($row !== null) $rows[] = $row;
 }
 
-usort($rows, static fn(array $a, array $b): int => $b['score'] <=> $a['score']);
+usort($rows, static fn(array $a, array $b): int => ($b['score'] <=> $a['score']) ?: strcmp($b['updatedAt'], $a['updatedAt']) ?: strcmp($a['teamCode'], $b['teamCode']));
 zeknova_response(['leaderboard' => array_slice($rows, 0, 100)]);

@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 require __DIR__ . '/bootstrap.php';
+require_once __DIR__ . '/team-summary.php';
+require_once __DIR__ . '/world-records.php';
 
 $user = zeknova_require_user();
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
@@ -42,6 +44,13 @@ $input = zeknova_json_input();
 if (zeknova_team_key((string)($input['user']['teamCode'] ?? '')) !== $team) zeknova_error('Cannot write another team’s world.', 403);
 if (!in_array($input['version'] ?? null, [1,2,3,4], true) || !is_array($input['buildings'] ?? null)) zeknova_error('Invalid save snapshot.', 422);
 if (count($input['buildings']) > 3000) zeknova_error('Save exceeds the prototype building limit.', 413);
+$nowMs = (int)floor(microtime(true) * 1000);
+foreach ($input['buildings'] as &$record) {
+    $normalized = is_array($record) ? zeknova_world_record($record, $nowMs) : null;
+    if ($normalized === null) zeknova_error('Invalid building record.', 422);
+    $record = $normalized;
+}
+unset($record);
 
 $lock = fopen($sharedPath . '.lock', 'c+');
 if ($lock === false || !flock($lock, LOCK_EX)) zeknova_error('Unable to lock team world data.', 503);
@@ -64,6 +73,10 @@ foreach (array_merge($shared['buildings'] ?? [], $input['buildings']) as $buildi
     $id = (string)$building['id']; $old = $byId[$id] ?? null;
     if (!is_array($old) || (int)($building['healthUpdatedAt'] ?? 0) >= (int)($old['healthUpdatedAt'] ?? 0)) $byId[$id] = $building;
 }
+if (count($byId) > 3000) {
+    flock($lock, LOCK_UN); fclose($lock);
+    zeknova_error('Team world exceeds the prototype building limit.', 413);
+}
 $progress = [];
 foreach (['collectedPowerUpIds','minedRockIds'] as $key) {
     $progress[$key] = array_values(array_unique(array_merge($shared['worldProgress'][$key] ?? [], $input['worldProgress'][$key] ?? [])));
@@ -78,7 +91,7 @@ foreach ([$shared,$input] as $snapshot) {
 }
 foreach ($treeTimes as $id=>$at) if ($at <= 0 || $nowMs-$at >= 10800000) unset($treeTimes[$id]);
 $progress['treeHarvestedAt']=$treeTimes; $progress['harvestedTreeIds']=array_keys($treeTimes);
-$nextShared = ['version'=>1,'revision'=>(int)($shared['revision']??0)+1,'buildings'=>array_values($byId),'worldProgress'=>$progress,'updatedAt'=>gmdate('c')];
+$nextShared = ['version'=>1,'revision'=>(int)($shared['revision']??0)+1,'buildings'=>array_values($byId),'worldProgress'=>$progress,'summary'=>zeknova_team_summary($user, $input, $shared['summary'] ?? []),'updatedAt'=>gmdate('c')];
 $input['user']=$user; $input['updatedAt']=gmdate('c');
 $input['persistence']=['revision'=>$currentRevision+1,'baseRevision'=>$currentRevision+1,'operationId'=>$operationId ?: hash('sha256',(string)$user['id'].':'.json_encode($input))];
 write_save($sharedPath,$nextShared); write_save($personalPath,$input);
