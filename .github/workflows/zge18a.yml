@@ -48,6 +48,56 @@ jobs:
         run: |
           npm run verify:reproducible
           git diff --exit-code -- artifacts/runtime-reconstruction packages/sdk/dist
+  # Default test gate (scripts/run-tests.mjs runs every suite and summarises) plus
+  # the production build booted in headless Chromium. npm's download cache and the
+  # Playwright browsers are cached, so Chromium is only downloaded when the pinned
+  # playwright version changes.
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install locked toolchain
+        run: npm ci --ignore-scripts
+      - name: Install PHP fixture dependencies
+        run: sudo apt-get update && sudo apt-get install -y php-cli php-sqlite3
+      - name: Resolve Playwright version
+        id: playwright
+        run: echo "version=$(node -p "require('./package-lock.json').packages['node_modules/playwright'].version")" >> "$GITHUB_OUTPUT"
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-chromium
+      - name: Install Chromium (cache miss only)
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install chromium
+      - name: Install Chromium system libraries
+        run: npx playwright install-deps chromium
+      - name: npm test (all suites, summary at the end)
+        env:
+          ZGE_TEST_SUMMARY: artifacts/ci/test-summary.json
+        run: npm test
+      - name: Strict performance budgets (informational)
+        continue-on-error: true
+        run: npm run test:perf
+      - name: Production build boots without errors
+        env:
+          ZGE_EVIDENCE_DIR: artifacts/ci/build-verify
+        run: npm run verify:build
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-evidence
+          path: artifacts/ci/
+          if-no-files-found: ignore
   # GPU certification is a separate, explicit self-hosted lane. The pinned
   # Playwright module and real browser/GPU are supplied by that runner.
   browser-certification:
