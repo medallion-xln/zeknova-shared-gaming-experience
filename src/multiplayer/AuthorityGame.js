@@ -245,8 +245,12 @@ export function isolatePracticeStorage(user) {
     const descriptor = Object.getOwnPropertyDescriptor(globalThis, name);
     const native = globalThis[name], values = new Map();
     if (name === 'localStorage') {
-      const music = native.getItem('zeknova.music.v1');
-      if (music !== null) values.set('zeknova.music.v1', music);
+      // Display preferences (music, which HUD parts show) belong to this browser,
+      // not to the campaign, so the practice deck keeps them.
+      for (const key of ['zeknova.music.v1', 'zeknova.hud.parts.v1']) {
+        const value = native.getItem(key);
+        if (value !== null) values.set(key, value);
+      }
     }
     const memory = {
       getItem: key => values.get(String(key)) ?? null,
