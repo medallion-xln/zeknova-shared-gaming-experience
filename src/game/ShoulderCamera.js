@@ -1,22 +1,46 @@
 import { Vector3 } from '../../assets/vendor/three.module.min.js';
 import { OFFICER_HEIGHT } from './OfficerScale.js';
 
+export const DEFAULT_SHOULDER_PITCH = -8 * Math.PI / 180;
+
+// The ground is an indexed PlaneGeometry rotated into XZ. Its rendered
+// triangles can cross above the bilinear height field used by walking AI.
+export function cameraTerrainHeight(terrain, x, z) {
+  const geometry = terrain.mesh?.geometry;
+  if (geometry?.type !== 'PlaneGeometry') return terrain.heightAt(x, z);
+  const {width, height, widthSegments: cols, heightSegments: rows} = geometry.parameters;
+  const vertices = geometry.attributes.position;
+  const u = Math.min(cols, Math.max(0, (x / width + .5) * cols));
+  const v = Math.min(rows, Math.max(0, (z / height + .5) * rows));
+  const i = Math.min(cols - 1, Math.floor(u)), j = Math.min(rows - 1, Math.floor(v));
+  const dx = u - i, dz = v - j, a = j * (cols + 1) + i;
+  const rightY = vertices.getY(a + 1), bottomY = vertices.getY(a + cols + 1);
+  if (dx + dz <= 1) {
+    const topY = vertices.getY(a);
+    return topY + dx * (rightY - topY) + dz * (bottomY - topY);
+  }
+  const farY = vertices.getY(a + cols + 2);
+  return farY + (1 - dx) * (bottomY - farY) + (1 - dz) * (rightY - farY);
+}
+
 const ease = (delta, rate) => 1 - Math.exp(-delta * rate);
 
 /** Render-only rig. The caller owns input, actor orientation and combat state. */
 export function createShoulderCamera(camera, { heightAt, obstructed, clipSolid = () => 1 }) {
   const anchor = new Vector3(), eye = new Vector3(), sample = new Vector3();
   const forward = new Vector3(), right = new Vector3(), look = new Vector3(), tight = new Vector3();
+  const up = new Vector3(), lensCenter = new Vector3();
   let pivotY, length, boom, shift;
 
   function sweep(to) {
     let clear = clipSolid(anchor, to);
-    for (let i = 1; i <= 12; i++) {
-      const ratio = i / 12;
+    const steps = Math.max(1, Math.ceil(anchor.distanceTo(to) / .24));
+    for (let i = 1; i <= steps; i++) {
+      const ratio = i / steps;
       sample.copy(anchor).lerp(to, ratio);
       const floor = heightAt(sample.x, sample.z);
-      if (sample.y < floor + .28 || (i > 2 && obstructed(sample.x, sample.y, sample.z, floor))) {
-        clear = Math.min(clear, Math.max(.13, ratio - .095));
+      if (sample.y < floor + .28 || (ratio > 1/6 && obstructed(sample.x, sample.y, sample.z, floor))) {
+        clear = Math.min(clear, (i - 1) / steps);
         break;
       }
     }
@@ -25,10 +49,10 @@ export function createShoulderCamera(camera, { heightAt, obstructed, clipSolid =
 
   return {
     reset() { pivotY = length = boom = shift = undefined; },
-    update(delta, position, { yaw, pitch = .16, distance = 4.3, aiming = false, reducedMotion = false }) {
+    update(delta, position, { yaw, pitch = DEFAULT_SHOULDER_PITCH, distance = 4.3, aiming = false, reducedMotion = false }) {
       pivotY ??= position.y;
       pivotY += (position.y - pivotY) * ease(delta, reducedMotion ? 8 : 11);
-      anchor.set(position.x, pivotY + OFFICER_HEIGHT * .79, position.z);
+      anchor.set(position.x, Math.max(pivotY, heightAt(position.x, position.z)) + OFFICER_HEIGHT * .79, position.z);
       forward.set(Math.sin(yaw) * Math.cos(pitch), -Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
       right.set(-Math.cos(yaw), 0, Math.sin(yaw));
       const desiredBoom = aiming ? Math.min(3.05, distance) : distance;
@@ -60,7 +84,20 @@ export function createShoulderCamera(camera, { heightAt, obstructed, clipSolid =
         }
       }
       const floor = heightAt(eye.x, eye.z);
-      eye.y = Math.max(eye.y, floor + .29);
+      // On a steep bank the downhill edge of the lens can enter the ground
+      // even when the eye is clear. Check the actual near-plane footprint.
+      up.crossVectors(right, forward);
+      const halfHeight = camera.near / camera.projectionMatrix.elements[5];
+      const halfWidth = camera.near / camera.projectionMatrix.elements[0];
+      lensCenter.copy(eye).addScaledVector(forward, camera.near);
+      let lift = Math.max(0, floor + .29 - eye.y);
+      for (let x = -1; x <= 1; x++) {
+        for (let y = -1; y <= 1; y++) {
+          sample.copy(lensCenter).addScaledVector(right, x * halfWidth).addScaledVector(up, y * halfHeight);
+          lift = Math.max(lift, heightAt(sample.x, sample.z) + .12 - sample.y);
+        }
+      }
+      eye.y += lift;
       camera.position.copy(eye);
       // Keep the reticle direction parallel to the aim ray and leave the
       // officer on one side of frame at every shoulder zoom.

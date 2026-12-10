@@ -209,3 +209,77 @@ test('Sunscar stops directed movement on release during fire and a rolling shot'
     for(const {action,drift} of trace) assert.ok(drift < 1e-6, action+' moved '+drift+' after release');
   });
 });
+
+test('Sunscar camera arrows cannot latch strafe across officer recovery', async () => {
+  await withGuardian('boss=1', async page => {
+    for (const [arrow, strafe] of [['ArrowRight', 'right'], ['ArrowLeft', 'left']]) {
+      // Set health at the two input boundaries without making the test depend
+      // on the timing of a particular boss attack or extraction animation.
+      await page.evaluate(() => { ZekNovaGame.player.health = 0; });
+      await page.keyboard.down(arrow);
+      const down = await page.evaluate(key => ZekNovaGame.player.controls[key], strafe);
+      await page.evaluate(() => { ZekNovaGame.player.health = 100; });
+      await page.keyboard.up(arrow);
+      const released = await page.evaluate(key => ZekNovaGame.player.controls[key], strafe);
+      assert.deepEqual({down, released}, {down: false, released: false}, arrow);
+      const start = await page.evaluate(position);
+      for (const frame of await sampleIdle(page)) assert.deepEqual(frame, start);
+    }
+    await page.keyboard.down('d');
+    await page.keyboard.press('ArrowRight');
+    assert.equal(await page.evaluate(() => ZekNovaGame.player.controls.right), true);
+    await page.keyboard.up('d');
+    assert.equal(await page.evaluate(() => ZekNovaGame.player.controls.right), false);
+  });
+});
+
+test('Sunscar fires both burst weapons with the ammo crafting button focused', async () => {
+  await withGuardian('boss=1', async page => {
+    // Match the recorded magazine counts and the last crafting click before Z.
+    await page.evaluate(() => {
+      const g = ZekNovaGame;
+      Object.assign(g.weaponState.ammo.singularity, {mag: 4, reserve: 300});
+      g.weaponState.ammo.thunderclaw.mag = 41;
+      g.simulation.resources.iron = 4;
+      // Isolate keyboard routing from bursts interrupted by officer extraction.
+      g.bossDamageInvulnerableUntil = performance.now() + 30000;
+    });
+    await page.keyboard.press('2');
+    const craft = page.locator('[data-weapon-craft]');
+    await craft.click();
+    const state = () => page.evaluate(() => {
+      const g = ZekNovaGame;
+      return {
+        focused: document.activeElement.matches('[data-weapon-craft]'),
+        rifle: g.weaponState.ammo.singularity.mag,
+        reserve: g.weaponState.ammo.singularity.reserve,
+        minigun: g.weaponState.ammo.thunderclaw.mag,
+        rifleShots: g.officerPresentation.shots.filter(s => s.weapon === 'singularity').length,
+        minigunShots: g.officerPresentation.shots.filter(s => s.weapon === 'thunderclaw').length,
+        active: g.bossManager.active,
+      };
+    });
+    assert.deepEqual(await state(), {focused:true, rifle:4, reserve:330, minigun:41, rifleShots:0, minigunShots:0, active:true});
+
+    // The first Z can only reload. The recording's sixth press came just
+    // after the 1.1-second reload. Wait for that boundary if a reload began.
+    await page.keyboard.press('z');
+    for (const delay of [243, 269, 184, 203]) {
+      await page.waitForTimeout(delay);
+      await page.keyboard.press('z');
+    }
+    await page.waitForTimeout(205);
+    await page.waitForFunction(() => !ZekNovaGame.weaponReloadUntil);
+    await page.keyboard.press('z');
+    await page.waitForTimeout(1790);
+    await page.keyboard.press('3');
+    await page.waitForFunction(() => ZekNovaGame.weaponState.equipped === 'thunderclaw');
+    await page.keyboard.press('z');
+    for (const delay of [305, 210, 208, 225]) {
+      await page.waitForTimeout(delay);
+      await page.keyboard.press('z');
+    }
+    await page.waitForFunction(() => ZekNovaGame.minigunBurstRound === 30);
+    assert.deepEqual(await state(), {focused:true, rifle:20, reserve:304, minigun:11, rifleShots:10, minigunShots:30, active:true});
+  });
+});
