@@ -255,6 +255,41 @@ test('the recorder preserves actual command lifecycle identity without attributi
   assert.deepEqual(after, control.e.commands.captureRuntimeSnapshot());
   control.e.dispose();
 });
+// R0I-2 Z4: sealed native decision-window export for offline Sentinel replay.
+{
+  const { NativeDecisionWindowExport, digest: windowDigest } = await imp('src/game/NativeDecisionWindowExport.js');
+  const exporter = new NativeDecisionWindowExport({ menuSource: { capture: () => captureForestDecisionMenu(instrumented.commands) },
+    incumbentRecorder: recorder.view, sessionId: 'zge-r0i2-z4-test', now: () => '2026-12-10T00:00:00.000Z' });
+  const runtimeBefore = instrumented.commands.captureRuntimeSnapshot();
+  const first = await exporter.capture(), second = await exporter.capture();
+  const { integrity, ...payload } = first;
+  const sealedDigest = await windowDigest(payload), observationDigest = await windowDigest(captureForestDecisionMenu(instrumented.commands).observation);
+  test('Z4 window input is sealed over its canonical payload', () => assert.equal(integrity.inputDigest, sealedDigest));
+  test('Z4 window input is R0 and not production eligible', () => {
+    assert.equal(first.contract, 'SENTINEL_ZEKNOVA_NATIVE_DECISION_WINDOW_INPUT_V1');
+    assert.deepEqual([first.provenance.authority, first.provenance.productionEligible, first.provenance.kind], ['R0', false, 'local-loopback-dry-run']);
+  });
+  test('Z4 window binds the menu to its observation hash', () => {
+    assert.equal(first.menu.observationId, first.observation.observationId);
+    assert.equal(first.observation.observationHash, observationDigest);
+  });
+  test('Z4 sessions are sequenced', () => assert.deepEqual([first.session.sequence, first.session.previousSequence, second.session.sequence, second.session.previousSequence], [1, null, 2, 1]));
+  test('Z4 unattested ledger commands stay out of the window', () => assert.deepEqual(first.incumbent, []));
+  test('Z4 export carries no acting fields', () => assert.equal(/"(execute|dispatch|mutate|issue|issueCommand|authorityCapability|override|apply)"\s*:/.test(JSON.stringify(first)), false));
+  test('Z4 export leaves the Forest runtime unchanged', () => assert.deepEqual(instrumented.commands.captureRuntimeSnapshot(), runtimeBefore));
+  if (process.env.ZGE_SENTINEL_ROOT) {
+    const { buildWindowRecord, WINDOW_EXT_ID } = await import(pathToFileURL(path.join(process.env.ZGE_SENTINEL_ROOT, 'platform/game-agnostic/stage3h-r0i-observatory-v1/adapters/native-window.mjs')).href);
+    const record = buildWindowRecord(JSON.parse(JSON.stringify(first)));
+    test('Z4 Sentinel rebuilds the window offline', () => {
+      assert.deepEqual(record.extensions[WINDOW_EXT_ID].statuses.slice(0, 3), ['SYNTHETIC_OR_NON_NATIVE_WINDOW', 'PRIME_RECOMMENDATION_MISSING', 'INCUMBENT_ACTION_UNAVAILABLE']);
+      assert.equal(buildWindowRecord(JSON.parse(JSON.stringify(first))).recordHash, record.recordHash);
+    });
+    test('Z4 Sentinel refuses a tampered window', () => {
+      const tampered = JSON.parse(JSON.stringify(first)); tampered.session.sequence = 9;
+      assert.throws(() => buildWindowRecord(tampered), /WINDOW_INPUT_HASH_MISMATCH/);
+    });
+  }
+}
 recorder.dispose();
 test('recorder disposal restores the previous fire method', () => assert.equal(instrumented.game.fireEnemyProjectile, nativeFire));
 instrumented.dispose();

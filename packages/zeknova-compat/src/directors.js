@@ -358,11 +358,12 @@ export const DIRECTORS = Object.freeze([
     description: "Opt-in local officer perception and read-only Forest command provenance.",
     async install(ctx) {
       if (!ctx.legacy.flags.sentinelR0Diagnostics) return null;
-      const [{ NativePerceptionProducers }, { createForestIncumbentRecorder }, { captureForestDecisionMenu }, { decideForestDefensiveBaseline }] = await Promise.all([
+      const [{ NativePerceptionProducers }, { createForestIncumbentRecorder }, { captureForestDecisionMenu }, { decideForestDefensiveBaseline }, { NativeDecisionWindowExport }] = await Promise.all([
         ctx.legacy.importModule("./game/NativePerceptionProducers.js"),
         ctx.legacy.importModule("./game/ForestIncumbentRecorder.js"),
         ctx.legacy.importModule("./game/ForestDecisionMenu.js"),
         ctx.legacy.importModule("./game/ForestDefensiveBaseline.js"),
+        ctx.legacy.importModule("./game/NativeDecisionWindowExport.js"),
       ]);
       const runtime = ctx.getResource("legacy.forestCommands");
       const recorder = createForestIncumbentRecorder(runtime, game(ctx), { combatResults: globalThis.ZekNovaCombatResults?.publisher });
@@ -373,19 +374,27 @@ export const DIRECTORS = Object.freeze([
       }).install();
       ctx.setResource("legacy.incumbentRecorder", recorder.view);
       const quantum = ctx.getResource("legacy.quantumProvider");
-      ctx.setResource("legacy.forestDecisionMenu", Object.freeze({
+      const forestDecisionMenu = Object.freeze({
         capture: () => {
           const evidence = captureForestDecisionMenu(runtime, { quantum: quantum?.() ?? runtime.currentQuantum });
           return { ...evidence, baseline: decideForestDefensiveBaseline(evidence) };
         },
-      }));
-      return { producers, recorder };
+      });
+      ctx.setResource("legacy.forestDecisionMenu", forestDecisionMenu);
+      // R0I-2 Z4: sealed decision-window inputs for offline Sentinel replay (R0, local only).
+      const windowExport = new NativeDecisionWindowExport({ menuSource: forestDecisionMenu, incumbentRecorder: recorder.view,
+        sessionId: `zeknova-local-r0:${globalThis.crypto?.randomUUID?.() ?? Date.now()}` });
+      ctx.setResource("legacy.decisionWindowExport", windowExport);
+      globalThis.ZekNovaDecisionWindowExport = windowExport;
+      return { producers, recorder, windowExport };
     },
     dispose(ctx, diagnostics) {
       diagnostics?.producers.dispose();
       diagnostics?.recorder.dispose();
       ctx.world.deleteResource("legacy.incumbentRecorder");
       ctx.world.deleteResource("legacy.forestDecisionMenu");
+      ctx.world.deleteResource("legacy.decisionWindowExport");
+      if (globalThis.ZekNovaDecisionWindowExport === diagnostics?.windowExport) globalThis.ZekNovaDecisionWindowExport = null;
     },
   },
   {
