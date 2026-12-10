@@ -29,10 +29,7 @@ if (!$profile) {
     ];
 }
 
-if (($profile['generation'] ?? null) !== $shared['generation'] &&
-    (isset($shared['resetAt']) || (isset($shared['legacyReset']) && !world_after_legacy_reset($profile, $shared['legacyReset'])))) {
-    $profile['teamCompleted'] = 0;
-}
+if (isset($shared['resetAt']) && ($profile['generation'] ?? null) !== $shared['generation']) $profile['teamCompleted'] = 0;
 $profile['generation'] = $shared['generation'];
 if ($method === 'POST') {
     $set = array_fill_keys(array_map('strval', is_array($profile['personalObjectives'] ?? null) ? $profile['personalObjectives'] : []), true);

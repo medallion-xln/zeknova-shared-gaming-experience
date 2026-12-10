@@ -1738,14 +1738,9 @@ zR.prototype.rollingShoot=function(){
   player.playCombatAnimation?.("rollFire",{timeScale:4.7});
   const direction=new w(0,0,1).applyAxisAngle(new w(0,1,0),player.group.rotation.y);
   const destination=position.clone(),duration=720,distance=5.2;
-  const moving=()=>player.hasMovementInput()||Boolean(activeOfficerGamepad());
-  let directed=moving(),previousTravel=0;
+  let previousTravel=0;
   const advance=()=>{
     if(this.disposed||this.player!==player||this.paused||this.mode!=="explore"||player.health<=0)return;
-    // A roll from rest has its own travel. Releasing directional input during
-    // a steered roll stops its translation, including between game updates.
-    if(moving())directed=true;
-    else if(directed)return;
     const elapsed=performance.now()-now;
     if(elapsed>=4500)return;
     const progress=Math.min(1,elapsed/duration),travel=distance*(1-Math.pow(1-progress,2));

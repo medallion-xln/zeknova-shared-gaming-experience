@@ -17,15 +17,6 @@ function compose_save(array $personal, array $shared): array {
     $personal['buildings'] = $shared['buildings'] ?? $personal['buildings'] ?? [];
     $personal['worldProgress'] = array_merge($personal['worldProgress'] ?? [], $shared['worldProgress'] ?? []);
     $personal['persistence']['sharedRevision'] = (int)($shared['revision'] ?? 0);
-    // PHP's associative JSON decoder loses the object shape of empty maps.
-    // JavaScript drops named properties added to arrays on the next save.
-    if (isset($personal['missionStats'])) {
-        $stats = (array)$personal['missionStats'];
-        foreach (['bossDefeats','biomeStats','rockMinedAt','aoResourceCollected','commissioningEncounters','worldJuggernauts'] as $map) {
-            if (isset($stats[$map])) $stats[$map] = (object)$stats[$map];
-        }
-        $personal['missionStats'] = (object)$stats;
-    }
     return $personal;
 }
 
@@ -33,12 +24,11 @@ if ($method === 'GET') {
     if (isset($_SERVER['HTTP_X_ZEKNOVA_GENERATION'])) world_expect($shared, []);
     $requested = zeknova_team_key((string)($_GET['team'] ?? $team));
     if ($requested !== $team) zeknova_error('You do not have access to this team world.', 403);
-    $personal = world_personal_snapshot($personalPath, $shared);
-    $resetAt = $shared['resetAt'] ?? $shared['legacyReset']['at'] ?? null;
-    if (!$personal && $resetAt !== null) {
+    $personal = world_json($personalPath);
+    if (!$personal && isset($shared['resetAt'])) {
         $personal = ['version'=>4,'gameId'=>$shared['generation'],'runId'=>$shared['generation'],
             'user'=>$user,'missionStats'=>(object)[],'phase'=>1,'civilizationScore'=>0,
-            'worldProgress'=>[],'resetAt'=>$resetAt,'createdAt'=>$resetAt,
+            'worldProgress'=>[],'resetAt'=>$shared['resetAt'],'createdAt'=>$shared['resetAt'],
             'updatedAt'=>$shared['updatedAt']];
         $base = zeknova_personal_save_path($team, (string)$user['id']);
         $xp = world_json($base . '.xp') + world_officer_xp(world_json($base));
@@ -61,7 +51,7 @@ foreach ($input['buildings'] as &$record) {
 }
 unset($record);
 
-$personal = world_personal_snapshot($personalPath, $shared);
+$personal = world_json($personalPath);
 $operationId = substr(trim((string)($input['persistence']['operationId'] ?? '')), 0, 128);
 $currentRevision = (int)($personal['persistence']['revision'] ?? 0);
 if ($operationId !== '' && $operationId === ($personal['persistence']['operationId'] ?? '')) {

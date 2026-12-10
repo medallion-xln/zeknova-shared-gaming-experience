@@ -64,9 +64,6 @@ export function installLegacySaveInterceptor({ window: win = globalThis.window, 
 
   const restoreProgression = () => {
     const g = getGame(); const ext = state.loadedExtension; if (!g?.player || !ext) return null;
-    if (g.user && Number.isFinite(ext.player.rankXp)) {
-      g.user.rankXp = Math.max(Number(g.user.rankXp) || 0, ext.player.rankXp);
-    }
     if (Number.isFinite(ext.player.xp) && ext.player.xp > Number(g.player.xp || 0)) { g.player.xp = ext.player.xp; state.restoredXp = ext.player.xp; onEvent?.("persistence:xp-restored", { xp: ext.player.xp }); return ext.player.xp; }
     return null;
   };

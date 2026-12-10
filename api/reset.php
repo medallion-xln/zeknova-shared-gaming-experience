@@ -23,7 +23,7 @@ $next = bin2hex(random_bytes(16));
 $now = gmdate('c');
 $archives = $shared['archives'] ?? [];
 if (isset($shared['summary'])) {
-    $archive = world_personal_snapshot(world_path(zeknova_personal_save_path($team, $user['id']), $shared), $shared);
+    $archive = world_json(world_path(zeknova_personal_save_path($team, $user['id']), $shared));
     $archive['summary'] = $shared['summary'];
     $archive['shared'] = $shared;
     unset($archive['shared']['archives'], $archive['shared']['lastReset'], $archive['shared']['resetReceipts']);
