@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { localProjectServer, localClient } from './helpers/local-project-server.mjs';
+import { localProjectServer, localGameClient as localClient } from './helpers/local-project-server.mjs';
 
 const run = promisify(execFile);
 test('teammates exchange authenticated, bounded signals through the existing room', async () => {

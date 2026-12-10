@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { localProjectServer, localClient } from './helpers/local-project-server.mjs';
+import { localProjectServer, localGameClient as localClient } from './helpers/local-project-server.mjs';
 import { applicationPath } from '../platform/paths.js';
 import { openingFacts, openingStepComplete, openingStorageKey } from '../src/game/OpeningExperience.js';
 import { normalizeObjectiveLabel } from '../src/ui/MissionClarityDirector.js';
