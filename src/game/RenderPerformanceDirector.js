@@ -1,3 +1,4 @@
+import { activeFrameDuration } from './FrameSampling.js';
 const percentile=(sorted,p)=>sorted.length?sorted[Math.min(sorted.length-1,Math.floor((sorted.length-1)*p))]:0;
 const positionOf=(actor)=>actor?.position??actor?.group?.position??null;
 const distance2=(a,b)=>{const dx=Number(a?.x)-Number(b?.x),dz=Number(a?.z)-Number(b?.z);return dx*dx+dz*dz};
@@ -15,9 +16,19 @@ export function actorRenderDecision({distance,kind='resident',critical=false,vis
 }
 
 export class RenderPerformanceDirector{
-  constructor({game,policy=RENDER_PERFORMANCE_POLICY,now=()=>performance.now()}={}){this.game=game;this.policy=policy;this.now=now;this.frames=[];this.lastFrame=0;this.original=new Map;this.hidden={residents:0,enemies:0};this.installed=false;this.audit={meshes:0,materials:0,triangles:0,shadowCasters:0,microShadowsDisabled:0};}
+  constructor({game,policy=RENDER_PERFORMANCE_POLICY,now=()=>performance.now()}={}){this.game=game;this.policy=policy;this.now=now;this.frames=[];this.lastFrame=null;this.original=new Map;this.hidden={residents:0,enemies:0};this.installed=false;this.audit={meshes:0,materials:0,triangles:0,shadowCasters:0,microShadowsDisabled:0};}
   install(){if(this.installed||!this.game)return this;this.installed=true;this.tick=this.tick.bind(this);this.frameHandle=requestAnimationFrame(this.tick);this.timer=setInterval(()=>this.optimize(),this.policy.auditIntervalMs);this.optimize();this.mountTelemetry();globalThis.ZekNovaRenderPerformance=Object.freeze({report:()=>this.report(),policy:this.policy,authority:'DETERMINISTIC_RENDER_ONLY'});return this}
-  tick(now){if(!this.installed)return;if(this.lastFrame){const ms=Math.min(250,Math.max(0,now-this.lastFrame));this.frames.push(ms);if(this.frames.length>this.policy.maxFrameSamples)this.frames.shift()}this.lastFrame=now;this.frameHandle=requestAnimationFrame(this.tick)}
+  tick(now) {
+    if (!this.installed) return;
+    const hidden = globalThis.document?.hidden === true, paused = this.game?.paused === true;
+    const ms = activeFrameDuration(this.lastFrame, now, { hidden, paused });
+    if (ms !== null) {
+      this.frames.push(ms);
+      if (this.frames.length > this.policy.maxFrameSamples) this.frames.shift();
+    }
+    this.lastFrame = hidden || paused ? null : now;
+    this.frameHandle = requestAnimationFrame(this.tick);
+  }
   critical(actor){const d=actor?.userData??{};return !!(d.isMissionBoss||d.bossId||d.missionCritical||d.commissioningId||d.isCommissioningAttacker||d.infrastructureCritical)}
   remember(object,key){let state=this.original.get(object);if(!state){state={};this.original.set(object,state)}if(!(key in state))state[key]=object[key]}
   setVisible(actor,value){this.remember(actor,'visible');actor.visible=value}
@@ -40,13 +51,17 @@ export class RenderPerformanceDirector{
       const far=player&&pos&&distance2(pos,player)>this.policy.shadowDistance**2;
       if((radius>0&&radius<this.policy.microShadowRadius)||far){this.remember(object,'castShadow');object.castShadow=false;disabled++}
     });
+    // ZGE-27-SCC.2: forget objects that left the scene. Restoring their original
+    // flags on dispose is meaningless once they are gone, and a strong Map entry kept
+    // every removed mesh (effects, projectiles, buildings) and its geometry alive.
+    for(const object of this.original.keys()){if(!object?.isObject3D)continue;let node=object;while(node&&node!==scene)node=node.parent;if(!node)this.original.delete(object)}
     this.audit={meshes,geometries:geometries.size,materials:materials.size,textures:textures.size,triangles,shadowCasters:casters,microShadowsDisabled:disabled};
   }
   optimize(){this.optimizeActors();this.optimizeScene()}
   mountTelemetry(){if(typeof document==='undefined')return;this.node=document.getElementById('zeknova-render-performance-qa')||document.body.appendChild(document.createElement('span'));this.node.id='zeknova-render-performance-qa';this.node.setAttribute('aria-hidden','true');this.node.style.cssText='position:fixed;opacity:0;pointer-events:none;z-index:-1';this.telemetry=setInterval(()=>{this.node.textContent=JSON.stringify(this.report())},500)}
   resetRendererCounters(){const info=this.game?.renderer?.info;info?.reset?.();if(info?.render)for(const key of['calls','triangles','points','lines'])if(key in info.render)info.render[key]=0;return this}
-  resetSamples(){this.frames.length=0;this.lastFrame=0;return this.resetRendererCounters()}
-  report(){const sorted=[...this.frames].sort((a,b)=>a-b),sum=this.frames.reduce((a,b)=>a+b,0),renderer=this.game?.renderer?.info??{},counts=t=>this.frames.filter(v=>v>t).length;return Object.freeze({implemented:true,samples:this.frames.length,frame:{average:+(sum/Math.max(1,this.frames.length)).toFixed(2),median:+percentile(sorted,.5).toFixed(2),p95:+percentile(sorted,.95).toFixed(2),p99:+percentile(sorted,.99).toFixed(2),worst:+(sorted.at(-1)??0).toFixed(2),over16_7:counts(16.7),over33:counts(33),over50:counts(50),over100:counts(100)},renderer:{calls:Number(renderer.render?.calls??0),triangles:Number(renderer.render?.triangles??0),geometries:Number(renderer.memory?.geometries??0),textures:Number(renderer.memory?.textures??0)},hidden:{...this.hidden},scene:{...this.audit},active:{enemies:this.game?.enemies?.length??0,residents:this.game?.residentNPCs?.length??0,projectiles:(this.game?.projectiles?.length??0)+(this.game?.enemyProjectiles?.length??0)+(this.game?.bossManager?.pool?.active?.length??0)},authority:'DETERMINISTIC_RENDER_ONLY',gameplayStateMutated:false})}
+  resetSamples(){this.frames.length=0;this.lastFrame=null;return this.resetRendererCounters()}
+  report(){const sorted=[...this.frames].sort((a,b)=>a-b),sum=this.frames.reduce((a,b)=>a+b,0),renderer=this.game?.renderer?.info??{},counts=t=>this.frames.filter(v=>v>t).length;return Object.freeze({implemented:true,sampleScope:'foreground-active-play',samples:this.frames.length,frame:{average:+(sum/Math.max(1,this.frames.length)).toFixed(2),median:+percentile(sorted,.5).toFixed(2),p95:+percentile(sorted,.95).toFixed(2),p99:+percentile(sorted,.99).toFixed(2),worst:+(sorted.at(-1)??0).toFixed(2),over16_7:counts(16.7),over33:counts(33),over50:counts(50),over100:counts(100)},renderer:{calls:Number(renderer.render?.calls??0),triangles:Number(renderer.render?.triangles??0),geometries:Number(renderer.memory?.geometries??0),textures:Number(renderer.memory?.textures??0)},hidden:{...this.hidden},scene:{...this.audit},active:{enemies:this.game?.enemies?.length??0,residents:this.game?.residentNPCs?.length??0,projectiles:(this.game?.projectiles?.length??0)+(this.game?.enemyProjectiles?.length??0)+(this.game?.bossManager?.pool?.active?.length??0)},authority:'DETERMINISTIC_RENDER_ONLY',gameplayStateMutated:false})}
   dispose(){this.installed=false;if(this.frameHandle&&typeof cancelAnimationFrame==='function')cancelAnimationFrame(this.frameHandle);clearInterval(this.timer);clearInterval(this.telemetry);for(const[object,state]of this.original)for(const[key,value]of Object.entries(state))object[key]=value;this.original.clear();this.node?.remove();if(globalThis.ZekNovaRenderPerformance)delete globalThis.ZekNovaRenderPerformance}
 }
 export default RenderPerformanceDirector;

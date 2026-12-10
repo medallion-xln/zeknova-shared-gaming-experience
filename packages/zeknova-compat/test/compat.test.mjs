@@ -4,9 +4,9 @@ import { createEngine } from "../../core/src/index.js";
 import { DIRECTORS, DIRECTOR_IDS, DISPOSABLE_DIRECTORS, PAGE_ONLY_DIRECTORS, installZekNovaCompat, createZekNovaCompatPlugins, FULL_PAGE_RESTART_KEY } from "../src/index.js";
 
 // The order src/main.js executed its installs in (ZGE-00 RUNTIME_ARCHITECTURE.md §1), post-runtime part.
-const MAIN_JS_POST_RUNTIME_ORDER = ["construction-shadow","first-fifteen","music","campaign-finale","render-performance","graphics-ownership","adaptive-runtime","worldclaw","pause-menu","mission-clarity","combat-feedback","game-mode","boss-encounter","physics-bridge","strategic-state-clock","identity","perception","knowledge","faction-observation","forest-actions","observation-legality","prime-shadow","relations-panel","forest-commands-v2","prime-executor","live-parity","live-parity-closure","forest-scenarios","prime-policy-evaluation","strategic-ai","goban-shadow","picasso-visual"];
+const MAIN_JS_POST_RUNTIME_ORDER = ["cooperation","construction-shadow","first-fifteen","music","campaign-finale","render-performance","canopy-occlusion","campaign-planet","graphics-ownership","adaptive-runtime","worldclaw","pause-menu","mission-clarity","combat-feedback","game-mode","boss-encounter","physics-bridge","strategic-state-clock","identity","perception","knowledge","faction-observation","forest-actions","observation-legality","prime-shadow","relations-panel","forest-commands-v2","prime-executor","sentinel-r0-diagnostics","live-parity","live-parity-closure","forest-scenarios","prime-policy-evaluation","strategic-ai","goban-shadow","picasso-visual","game-project"];
 
-test("registry integrity: unique ids, declared deps exist, every entry classified, 32 post-runtime directors", () => {
+test("registry integrity: unique ids, declared deps exist, every entry classified, post-runtime director ownership", () => {
   assert.equal(new Set(DIRECTOR_IDS).size, DIRECTOR_IDS.length);
   for (const d of DIRECTORS) {
     for (const dep of [...(d.requires ?? []), ...(d.optional ?? [])]) assert.ok(DIRECTOR_IDS.includes(dep), `${d.id} depends on unknown ${dep}`);
@@ -19,6 +19,29 @@ test("registry integrity: unique ids, declared deps exist, every entry classifie
   assert.equal(DISPOSABLE_DIRECTORS.length + PAGE_ONLY_DIRECTORS.length, DIRECTOR_IDS.length);
 });
 
+test("local R0 diagnostics cannot start the Prime canary", async () => {
+  const director = DIRECTORS.find(({ id }) => id === "prime-executor");
+  const modules = new Map([
+    ["./game/SentinelPrimeExecutor.js", {
+      SentinelPrimeExecutor: class { status() { return { authority: { tier: "R0", canDispatch: false, canMutateLiveWorld: false } }; } },
+    }],
+    ["./game/SentinelPrimeR1CanarySession.js", {
+      SentinelPrimeR1CanarySession: class { constructor() { assert.fail("R0 diagnostics attempted to construct the canary"); } },
+    }],
+  ]);
+  const context = {
+    getResource: () => null,
+    legacy: { modules, flags: { sentinelR0Diagnostics: true } },
+  };
+  const handle = await director.install(context);
+  try {
+    assert.equal(handle.canary, null);
+    assert.deepEqual(handle.controller.status().authority, { tier: "R0", canDispatch: false, canMutateLiveWorld: false });
+  } finally {
+    director.dispose(context, handle);
+  }
+});
+
 function fakeLegacyEnvironment() {
   const calls = [];
   const dataset = {};
@@ -29,6 +52,9 @@ function fakeLegacyEnvironment() {
   class Game { constructor() { this.started = false; } async start({ user }) { if (!user) throw new Error("user"); this.started = true; globalThis.ZekNovaGame = game; globalThis.ZekNovaLegacyBridge = { start() {}, dispose() {} }; listeners.get("zeknova:gameplay-ready")?.({ detail: { elapsedMs: 1, trees: 336 } }); } }
   const stub = (name, { installReturnsSelf = true, teardown = "dispose" } = {}) => class { constructor(opts = {}) { this.opts = opts; this.name = name; calls.push(`new ${name}`); } install() { calls.push(`install ${name}`); return installReturnsSelf ? this : true; } arm() {} mount() {} init() { return this; } runLocalShadow() { return { ok: true }; } captureLocalParity() {} captureLocalClosure() {} captureDeclaration() { return { ok: true }; } runShadow() {} run() { return null; } activeThemeId() { return "zeknova"; } onThemeChange() {} refreshVerticalSlice() {} createThemeSelector() {} status() {} snapshot() { return {}; } [teardown]() { calls.push(`${teardown} ${name}`); } };
   const modules = {
+    "./world/PlanetDirector.js": { PlanetDirector: class { install() { return this; } dispose() {} } },
+    "./game/CanopyOcclusionDirector.js": { CanopyOcclusionDirector: class { install() { return this; } dispose() {} } },
+    "./ui/CooperationDirector.js": { CooperationDirector: class { install() { return this; } dispose() {} } },
     "./game/Game.js": { Game }, "./ui/TeamChat.js": { TeamChat: stub("TeamChat") }, "./ui/HudDirector.js": { HudDirector: stub("HudDirector") },
     "./game/FirstFifteenDirector.js": { FirstFifteenDirector: stub("FirstFifteen", { teardown: "teardown" }) }, "./game/MusicDirector.js": { MusicDirector: stub("Music") }, "./game/CampaignFinale.js": { CampaignFinale: stub("Finale") },
     "./game/RenderPerformanceDirector.js": { RenderPerformanceDirector: stub("RenderPerf") }, "./game/RuntimeGraphicsContext.js": { RuntimeGraphicsContext: stub("Graphics") }, "./game/RenderModelRegistry.js?v=zek18d1": { RenderModelRegistry: stub("Registry") }, "./game/PerformanceFixtures.js": { PerformanceFixtureController: stub("Fixtures"), PERFORMANCE_FIXTURES: [], fixtureById: () => null }, "./game/PerformanceFixtureMaterializer.js?v=zek19metric5": { PerformanceFixtureMaterializer: Object.assign(stub("Materializer"), { allowed: () => false }) },

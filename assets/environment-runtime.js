@@ -513,6 +513,7 @@ export function createAreaEnvironment({
   let desertGroundPlacements = [];
   let desertGroundLoadPromise = null;
   let desertGroundLoaded = false;
+  let campaignSurfaceActive = false;
   let desertGroundActiveCount = 0;
   let lastDesertGroundX = Number.POSITIVE_INFINITY;
   let lastDesertGroundZ = Number.POSITIVE_INFINITY;
@@ -636,7 +637,8 @@ export function createAreaEnvironment({
   }
 
   function updateDesertGroundTiles(playerPosition, force = false) {
-    if (!DESERT_GROUND_TILES_ENABLED) {
+    if (campaignSurfaceActive || !DESERT_GROUND_TILES_ENABLED) {
+      desertGroundActiveCount = 0;
       desertGroundRoot.visible = false;
       return;
     }
@@ -691,7 +693,7 @@ export function createAreaEnvironment({
   }
 
   async function loadDesertGroundTiles() {
-    if (desertGroundLoaded || disposed) return;
+    if (campaignSurfaceActive || desertGroundLoaded || disposed) return;
     desertGroundPlacements = buildDesertGroundPlacements();
     for (const definition of DESERT_GROUND_TILE_ASSETS) {
       if (disposed) return;
@@ -737,7 +739,7 @@ export function createAreaEnvironment({
   }
 
   function requestDesertGroundTiles(playerPosition) {
-    if (!DESERT_GROUND_TILES_ENABLED) return;
+    if (campaignSurfaceActive || !DESERT_GROUND_TILES_ENABLED) return;
     if (desertGroundLoadPromise || disposed || areaAt?.(playerPosition.x, playerPosition.z)?.id !== 'desert') return;
     lastDesertPlayerPosition.copy(playerPosition);
     desertGroundLoadPromise = loadDesertGroundTiles();
@@ -1246,8 +1248,10 @@ export function createAreaEnvironment({
       // culled by AO and distance after registration, so eager availability does
       // not force every mesh into every rendered frame.
       lastDesertPlayerPosition.set(-36, heightAt(-36, 0), 0);
-      desertGroundLoadPromise ||= loadDesertGroundTiles();
-      await desertGroundLoadPromise;
+      if (!campaignSurfaceActive) {
+        desertGroundLoadPromise ||= loadDesertGroundTiles();
+        await desertGroundLoadPromise;
+      }
       for (const area of areas.filter((candidate) => VILLAGE_KIT_BIOMES.has(candidate.id))) {
         if (disposed) return;
         requestVillageKitArea(area);
@@ -1268,6 +1272,10 @@ export function createAreaEnvironment({
     group: root,
     ready,
     residencyReady,
+    setCampaignSurfaceActive(value) {
+      campaignSurfaceActive = Boolean(value);
+      updateDesertGroundTiles(lastDesertPlayerPosition, true);
+    },
     update(playerPosition) {
       if (!playerPosition) return;
       requestDesertGroundTiles(playerPosition);

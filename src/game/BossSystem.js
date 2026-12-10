@@ -28,11 +28,11 @@ export const BOSS_ATTACK_PROFILES = Object.freeze({
   arctic_white_screecher: Object.freeze({ windup: 0.75, recovery: 2.15, heavyRecovery: 2.65, ultimateRecovery: 3, maxCarryover: 28, projectilePlan: "strafing fans, marked hail, committed dive" }),
   wetlands_drowned_tremor: Object.freeze({ windup: 1.05, recovery: 2.1, heavyRecovery: 2.6, ultimateRecovery: 2.9, maxCarryover: 32, projectilePlan: "leap→aerial radial burst → shockwave → descending lanes (telegraphed, safe-gap)" }),
   arctic_archive_shade: Object.freeze({ windup: 0.9, recovery: 2.2, heavyRecovery: 2.7, ultimateRecovery: 3, maxCarryover: 30, projectilePlan: "slash fans, spinning walls, judgment burst" }),
-  forest_spore_cantor: Object.freeze({ windup: 1, recovery: 2.15, heavyRecovery: 2.6, ultimateRecovery: 2.9, maxCarryover: 34, projectilePlan: "6/9 pinball bounces, rotating fungal ring, bouncing walls, dividing spores" }),
+  forest_serephina: Object.freeze({ windup: 1, recovery: 2.15, heavyRecovery: 2.6, ultimateRecovery: 2.9, maxCarryover: 34, projectilePlan: "Echoing volleys, rotating rings, and converging lanes" }),
   desert_cinder_scrapper: Object.freeze({ windup: 0.85, recovery: 2.2, heavyRecovery: 2.7, ultimateRecovery: 3, maxCarryover: 28, projectilePlan: "single slashes, combo barrages, judgment finale" }),
   wetlands_broodwarden: Object.freeze({ windup: 0.7, recovery: 2, heavyRecovery: 2.5, ultimateRecovery: 2.9, maxCarryover: 26, projectilePlan: "short swarm bursts separated by relocation windows" }),
-  highlands_arc_gunner: Object.freeze({ windup: 0.8, recovery: 2.0, heavyRecovery: 2.5, ultimateRecovery: 2.9, maxCarryover: 32, projectilePlan: "rotating arcs, railgun lanes, electric grid, lightning nodes, bullet walls, shield" }),
-  forest_rootbound_tremor: Object.freeze({ windup: 1.1, recovery: 2.3, heavyRecovery: 2.75, ultimateRecovery: 3, maxCarryover: 34, projectilePlan: "ground waves, alternating roots, final collapse" }),
+  highlands_sentinel_prime: Object.freeze({ windup: 0.8, recovery: 2.0, heavyRecovery: 2.5, ultimateRecovery: 2.9, maxCarryover: 32, projectilePlan: "rotating arcs, railgun lanes, electric grid, lightning nodes, bullet walls, shield" }),
+  forest_max_orphanage: Object.freeze({ windup: 1.1, recovery: 2.3, heavyRecovery: 2.75, ultimateRecovery: 3, maxCarryover: 34, projectilePlan: "shock rings, tracking volleys, advancing walls" }),
 });
 
 export const BOSS_DEFENSE_PROFILES = Object.freeze({
@@ -43,11 +43,11 @@ export const BOSS_DEFENSE_PROFILES = Object.freeze({
   arctic_white_screecher: Object.freeze({ kind: "dodge", label: "Whiteout Veer" }),
   wetlands_drowned_tremor: Object.freeze({ kind: "shield", label: "Pressure Carapace" }),
   arctic_archive_shade: Object.freeze({ kind: "dodge", label: "Redaction Shift" }),
-  forest_spore_cantor: Object.freeze({ kind: "shield", label: "Spore Veil" }),
+  forest_serephina: Object.freeze({ kind: "shield", label: "Veil of Concord" }),
   desert_cinder_scrapper: Object.freeze({ kind: "shield", label: "Obsidian Parry" }),
   wetlands_broodwarden: Object.freeze({ kind: "dodge", label: "Swarm Dispersal" }),
-  highlands_arc_gunner: Object.freeze({ kind: "dodge", label: "Arc Blink" }),
-  forest_rootbound_tremor: Object.freeze({ kind: "shield", label: "Rootwall" }),
+  highlands_sentinel_prime: Object.freeze({ kind: "dodge", label: "Phase Shift" }),
+  forest_max_orphanage: Object.freeze({ kind: "shield", label: "Shelter Shield" }),
 });
 
 export function bossDefenseProfile(configOrId) {
@@ -97,11 +97,11 @@ const bossRows = [
   ["tower-ring", "arctic_white_screecher", "The White Screecher", "Cry of the Frozen Reach", "arctic", "skyray", 0xbdefff],
   ["supply-route", "wetlands_drowned_tremor", "The Drowned Tremor", "Beneath the Supply Line", "wetlands", "burrower", 0x4fcdb4],
   ["research", "arctic_archive_shade", "The Archive Shade", "Keeper of the Climate Vault", "arctic", "stalker", 0x94dcff],
-  ["culture", "forest_spore_cantor", "The Spore Cantor", "Herald of the Sacred Grove", "forest", "spitter", 0xb6f06a],
+  ["culture", "forest_serephina", "Serephina", "The Harmony Goddess", "forest", "spitter", 0xb8a0f2],
   ["governance", "desert_cinder_scrapper", "The Obsidian Demon Knight", "Ashen Marshal of the Glass Flats", "desert", "saboteur", 0xd93a1e],
   ["population", "wetlands_broodwarden", "The Insect King", "Hive Emperor of the Reed Cities", "wetlands", "stalker", 0xc9a227],
-  ["advanced-research", "highlands_arc_gunner", "The Arc Gunner", "Sentinel of the Thunder Crown", "highlands", "spitter", 0x8fa8ff],
-  ["stronghold", "forest_rootbound_tremor", "The Rootbound Tremor", "Last Guardian of the Canopy", "forest", "burrower", 0xd1f06a],
+  ["advanced-research", "highlands_sentinel_prime", "Sentinel Prime", "The Final Simulation", "highlands", "spitter", 0x5cdcd7],
+  ["stronghold", "forest_max_orphanage", "Max", "The Guardian of The Orphanage", "forest", "burrower", 0xffae52],
 ];
 
 function makePhases(color) {
@@ -161,14 +161,14 @@ export const RETURNAL_PATTERN_SPECS = Object.freeze({
   tremor_descending_lanes: Object.freeze({ type: "lanes", lanes: 5, spacing: 2.4, speed: 6.8, telegraph: 1.15, gapLane: 2 }),
   tremor_tracking_spray: Object.freeze({ type: "tracking", count: 7, spread: 0.82, speed: 7.6, telegraph: 0.72 }),
   tremor_delayed_eruption: Object.freeze({ type: "delayed_hazard", count: 4, gapEvery: 6, telegraph: 0.9 }),
-  // Spore Cantor — 6/9 pinball, rotating rings, bouncing walls, splitting, spiral, converging lanes
+  // Serephina — 6/9 pinball, rotating rings, bouncing walls, splitting, spiral, converging lanes
   spore_fungal_ring: Object.freeze({ type: "rotating_ring", rings: 2, countPerRing: 14, gapEvery: 5, speed: 4.2, rotationDegPerSec: 18, telegraph: 0.9 }),
   spore_bouncing_wall: Object.freeze({ type: "wall", count: 12, speed: 5.6, bounces: 2, gapEvery: 4, telegraph: 1.0 }),
   spore_dividing_swarm: Object.freeze({ type: "dividing", initial: 8, splitsOnExpire: 2, speed: 5.2, telegraph: 0.85 }),
   spore_spiral_bloom: Object.freeze({ type: "spiral", arms: 2, shots: 16, speed: 5.4, telegraph: 0.95 }),
   spore_converging_lanes: Object.freeze({ type: "lanes", lanes: 5, spacing: 2.2, speed: 5.8, telegraph: 1.05, gapLane: 2 }),
   spore_delayed_bloom: Object.freeze({ type: "delayed_hazard", count: 6, fall: 12, homing: 1.2, telegraph: 1.1 }),
-  // Arc Gunner — railgun lanes, rotating arcs, advancing walls, lightning nodes, grid, shield
+  // Sentinel Prime — railgun lanes, rotating arcs, advancing walls, lightning nodes, grid, shield
   arc_rotating_burst: Object.freeze({ type: "rotating_burst", arms: 3, shotsPerArm: 6, speed: 6.5, spinRate: 0.45, telegraph: 0.85 }),
   arc_railgun_lanes: Object.freeze({ type: "lanes", lanes: 3, spacing: 2.8, speed: 11, damage: 22, telegraph: 1.3, gapLane: 1 }),
   arc_electric_grid: Object.freeze({ type: "grid", rows: 4, cols: 4, gapPattern: "checker", speed: 0, telegraph: 1.25 }),
@@ -237,7 +237,7 @@ const ARCHIVE_SHADE_PHASES = [
   ["phase_2", "PHASE II \u00b7 REDACTION", ["screecher_whiteout_spiral", "targeted_root_eruptions", "screecher_hail_marks"]],
   ["phase_3", "PHASE III \u00b7 SEALED VAULT", ["screecher_blizzard_dive", "rotating_thorn_wall", "screecher_finale"]],
 ];
-const SPORE_CANTOR_PHASES = [
+const SEREPHINA_PHASES = [
   ["phase_1", "PHASE I \u00b7 FIRST ANTIPHON", ["spore_fungal_ring", "spore_aerial_pinball", "spore_spiral_bloom"]],
   ["phase_2", "PHASE II \u00b7 RISING CHORUS", ["spore_bouncing_wall", "spore_aerial_pinball", "spore_converging_lanes"]],
   ["phase_3", "PHASE III \u00b7 FULL CANTICLE", ["spore_dividing_swarm", "spore_aerial_pinball", "spore_delayed_bloom"]],
@@ -252,24 +252,24 @@ const INSECT_KING_PHASES = [
   ["phase_2", "PHASE II \u00b7 SWARM EDICT", ["brackish_geysers", "tremor_double_wake", "flood_lanes"]],
   ["phase_3", "PHASE III \u00b7 THE THRONE DESCENDS", ["mire_tempest", "tremor_eruption_chain", "drowning_finale"]],
 ];
-const ARC_GUNNER_PHASES = [
-  ["phase_1", "PHASE I \u00b7 RANGING SHOTS", ["arc_rotating_burst", "arc_railgun_lanes", "arc_tracking_volley"]],
-  ["phase_2", "PHASE II \u00b7 ARC CASCADE", ["arc_electric_grid", "arc_lightning_nodes", "arc_bullet_wall"]],
-  ["phase_3", "PHASE III \u00b7 THUNDER CROWN", ["arc_bullet_wall", "lightning_crown", "arc_shield_phase"]],
+const SENTINEL_PRIME_PHASES = [
+  ["phase_1", "PHASE I \u00b7 OBSERVATION", ["arc_rotating_burst", "arc_railgun_lanes", "arc_tracking_volley"]],
+  ["phase_2", "PHASE II \u00b7 ADAPTATION", ["arc_electric_grid", "arc_lightning_nodes", "arc_bullet_wall"]],
+  ["phase_3", "PHASE III \u00b7 PRIME ASCENSION", ["arc_bullet_wall", "lightning_crown", "arc_shield_phase"]],
 ];
-const ROOTBOUND_TREMOR_PHASES = [
-  ["phase_1", "PHASE I \u00b7 UNDERGROWTH", ["tremor_mud_burst", "root_ground_wave", "tremor_sinkhole_mark"]],
-  ["phase_2", "PHASE II \u00b7 SPLITTING LOAM", ["tremor_eruption_chain", "alternating_root_lanes", "tremor_double_wake"]],
-  ["phase_3", "PHASE III \u00b7 LAST ROOT", ["tremor_breach_charge", "canopy_storm", "tremor_final_collapse"]],
+const MAX_PHASES = [
+  ["phase_1", "PHASE I \u00b7 WAKE THE WATCHMAN", ["static_ring", "arc_tracking_volley", "seismic_hook"]],
+  ["phase_2", "PHASE II \u00b7 HOLD THE GATE", ["arc_railgun_lanes", "arc_bullet_wall", "seismic_hook"]],
+  ["phase_3", "PHASE III \u00b7 LAST LIGHT", ["arc_bullet_wall", "arc_rotating_burst", "lightning_crown"]],
 ];
 
 const BOSS_PHASE_SETS = {
   arctic_archive_shade: ARCHIVE_SHADE_PHASES,
-  forest_spore_cantor: SPORE_CANTOR_PHASES,
+  forest_serephina: SEREPHINA_PHASES,
   desert_cinder_scrapper: OBSIDIAN_KNIGHT_PHASES,
   wetlands_broodwarden: INSECT_KING_PHASES,
-  highlands_arc_gunner: ARC_GUNNER_PHASES,
-  forest_rootbound_tremor: ROOTBOUND_TREMOR_PHASES,
+  highlands_sentinel_prime: SENTINEL_PRIME_PHASES,
+  forest_max_orphanage: MAX_PHASES,
 };
 
 export const BOSS_STRATEGIC_MECHANICS = Object.freeze({
@@ -280,7 +280,7 @@ export const BOSS_STRATEGIC_MECHANICS = Object.freeze({
   governance: Object.freeze({ objective: "Prevent the Knight from capturing regional command.", targetTypes: ["capitol", "communications"], strikeLabel: "Command seizure", strikeDamage: 85, strikeInterval: 18, resolution: "Regional policy unlocked" }),
   population: Object.freeze({ objective: "Keep hospitals operating while containing the bio-swarm.", targetTypes: ["hospital", "water"], strikeLabel: "Bio-swarm infection", strikeDamage: 78, strikeInterval: 16, resolution: "Medical revival unlocked" }),
   research: Object.freeze({ objective: "Preserve verified archives while the Shade corrupts university data.", targetTypes: ["university", "communications"], strikeLabel: "Archive redaction", strikeDamage: 72, strikeInterval: 18, resolution: "Research specialization unlocked" }),
-  culture: Object.freeze({ objective: "Quarantine infected trade routes without collapsing civilian commerce.", targetTypes: ["commerce", "transit"], strikeLabel: "Spore quarantine breach", strikeDamage: 70, strikeInterval: 17, resolution: "Automated trade unlocked" }),
+  culture: Object.freeze({ objective: "Restore harmony along the trade routes while keeping civilian commerce open.", targetTypes: ["commerce", "transit"], strikeLabel: "Dissonant chorus", strikeDamage: 70, strikeInterval: 17, resolution: "Automated trade unlocked" }),
   "supply-route": Object.freeze({ objective: "Hold the Planetary Capitol and its transit foundations.", targetTypes: ["planetary_capitol", "transit"], strikeLabel: "Foundation collapse", strikeDamage: 90, strikeInterval: 16, resolution: "Planetary charter unlocked" }),
   stronghold: Object.freeze({ objective: "Choose between sustaining war production and protecting civilian systems.", targetTypes: ["war_economy", "defense_contractor"], strikeLabel: "Industrial siege", strikeDamage: 100, strikeInterval: 15, resolution: "Strategic production unlocked" }),
   "advanced-research": Object.freeze({ objective: "Cut hostile corporate data links before the takeover completes.", targetTypes: ["corporate_hq", "defense_contractor"], strikeLabel: "Hostile takeover", strikeDamage: 95, strikeInterval: 14, resolution: "Corporate specialization unlocked" }),

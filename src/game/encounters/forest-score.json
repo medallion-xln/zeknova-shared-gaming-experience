@@ -1,0 +1,21 @@
+{
+  "tickMs": 50,
+  "intro": 30,
+  "warning": 32,
+  "flight": 48,
+  "rest": 28,
+  "bossHealth": 180,
+  "fireCooldown": 7,
+  "dashCooldown": 28,
+  "dashImmunity": 4,
+  "dashSteps": 4,
+  "dashDistance": 2.4,
+  "radius": 0.42,
+  "patterns": [
+    {"id":"petal","label":"Petal Procession","hint":"Follow the opening between the petals.","family":"ring","count":26,"reach":18,"wobble":1.1,"lobes":5},
+    {"id":"reed","label":"Reed Counterpoint","hint":"Cross the stave through its missing notes.","family":"lanes","count":21,"reach":22,"wobble":0,"lobes":0},
+    {"id":"refrain","label":"Returning Chorus","hint":"Read the first opening, then follow the echo.","family":"echo","count":23,"reach":18,"wobble":0.65,"lobes":3}
+  ],
+  "sequences":[[0],[1,0],[2,1,0]],
+  "pitches":[261.63,329.63,392.00]
+}

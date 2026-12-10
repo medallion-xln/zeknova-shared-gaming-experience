@@ -66,3 +66,8 @@
 @media (prefers-reduced-motion: reduce) {
   .zk-music-btn { transition: none; }
 }
+
+.zk-sound-mix { display:block; max-height:40vh; overflow-y:auto; text-align:left; }
+.zk-sound-mix summary { cursor:pointer; font-weight:700; }
+.zk-sound-mix label { display:flex; align-items:center; justify-content:space-between; gap:.75rem; padding:.34rem .15rem; }
+.zk-sound-mix input[type=range] { width:55%; }

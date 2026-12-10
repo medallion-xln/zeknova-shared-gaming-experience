@@ -81,8 +81,8 @@ export function commissioningProgressValue(objective, context) {
 const legacyObjectives = {
   // Forest colony (missions 7, 10, 12 in the current order).
   habitat: [visit("forest", "Enter the Forest AO"), recover("forest", 2, "Recover 2 Forest resources"), build("forest", "power", 1, "Install 1 Forest Solar Grid"), build("forest", "water", 1, "Connect 1 Forest Water Works"), build("forest", "habitat", 1, "Open 1 Forest Habitat"), boss("habitat", "Defeat the Ancient Thornwarden")],
-  culture: [visit("forest", "Return to the Forest colony"), act("forest", "treesChopped", 3, "Harvest 3 Forest trees"), build("forest", "culture", 1, "Establish 1 Forest Creator Commons"), aid("forest", "Complete 1 ZekNovan aid project"), boss("culture", "Defeat the Spore Cantor")],
-  stronghold: [visit("forest", "Hold the Forest colony"), act("forest", "enemiesDefeated", 3, "Defeat 3 Forest attackers"), build("forest", "defense", 2, "Raise 2 Forest Defense Beacons"), boss("stronghold", "Defeat the Rootbound Tremor")],
+  culture: [visit("forest", "Return to the Forest colony"), act("forest", "treesChopped", 3, "Harvest 3 Forest trees"), build("forest", "culture", 1, "Establish 1 Forest Creator Commons"), aid("forest", "Complete 1 ZekNovan aid project"), boss("culture", "Face Serephina, the Harmony Goddess")],
+  stronghold: [visit("forest", "Hold the Forest colony"), act("forest", "enemiesDefeated", 3, "Defeat 3 Forest attackers"), build("forest", "defense", 2, "Raise 2 Forest Defense Beacons"), boss("stronghold", "Defeat Max, the Guardian of the Orphanage")],
 
   // Desert colony (missions 1-2).
   // NO Water Works objective in the Desert. Water Works requires ground within 50m
@@ -103,7 +103,7 @@ const legacyObjectives = {
 
   // Highlands and Arctic (missions 5, 6, 8, 11).
   "tower-one": [visit("highlands", "Enter the Highlands AO"), recover("highlands", 2, "Recover 2 Highland resources"), build("highlands", "power", 1, "Install 1 Highland Solar Grid"), build("highlands", "defense", 1, "Raise 1 Highland Defense Beacon"), boss("tower-one", "Defeat the Stormback")],
-  "advanced-research": [visit("highlands", "Secure the Highlands colony"), act("highlands", "rocksMined", 4, "Mine 4 Highland formations"), build("highlands", "water", 1, "Connect 1 Highland Water Works"), build("highlands", "research", 2, "Operate 2 Highland AI Research Labs"), boss("advanced-research", "Defeat the Arc Gunner")],
+  "advanced-research": [visit("highlands", "Secure the Highlands colony"), act("highlands", "rocksMined", 4, "Mine 4 Highland formations"), build("highlands", "water", 1, "Connect 1 Highland Water Works"), build("highlands", "research", 2, "Operate 2 Highland AI Research Labs"), boss("advanced-research", "Defeat Sentinel Prime")],
   "tower-ring": [visit("arctic", "Enter the Arctic AO"), recover("arctic", 2, "Recover 2 Arctic resources"), build("arctic", "power", 1, "Install 1 Arctic Solar Grid"), build("arctic", "defense", 2, "Raise 2 Arctic Defense Beacons"), boss("tower-ring", "Defeat the White Screecher")],
   research: [visit("arctic", "Secure the Arctic colony"), recover("arctic", 4, "Recover 4 Arctic resources"), build("arctic", "water", 1, "Connect 1 Arctic Water Works"), build("arctic", "research", 1, "Activate 1 Arctic AI Research Lab"), boss("research", "Defeat the Archive Shade")],
 };
@@ -143,10 +143,10 @@ const PLAN_BOSS_LABELS = {
   "governance": "Retake civic command from the Obsidian Demon Knight — Travel to Desert AO to start the boss fight",
   "population": "Contain the Insect King's bio-swarm — Travel to Wetlands AO to start the boss fight",
   "research": "Verify the archive and defeat its Shade — Travel to Arctic AO to start the boss fight",
-  "culture": "Quarantine the Spore Cantor's trade network — Travel to Forest AO to start the boss fight",
+  "culture": "Restore harmony to the trade routes and face Serephina — Travel to Forest AO to start the boss fight",
   "supply-route": "Defeat the Drowned Tremor — Travel to Wetlands AO to start the boss fight",
-  "stronghold": "Survive the Rootbound Tremor industrial siege — Travel to Forest AO to start the boss fight",
-  "advanced-research": "Stop the Arc Gunner's hostile takeover — Travel to Highlands AO to start the boss fight",
+  "stronghold": "Travel to the Forest AO to face Max. After 500 years of retirement, the giant mech has returned to guard the orphanage.",
+  "advanced-research": "Stop Sentinel Prime's hostile takeover — Travel to Highlands AO to start the boss fight",
   "tower-ring": "Stabilize the market and defeat the White Screecher — Travel to Arctic AO to start the boss fight",
 };
 

@@ -32,10 +32,15 @@ export class TeamChat extends EventTarget {
       if (!body || body.leaving) return native(input, init);
       const send = this.outbox.splice(0, 3);
       body.chat = { since: this.seq, send };
+      const coordination = globalThis.ZekNovaCooperation;
+      if (coordination?.pendingSignal) body.signal = coordination.pendingSignal;
       const request = native(input, { ...init, body: JSON.stringify(body) });
       request.then((response) => {
         if (!response.ok) { this.outbox.unshift(...send); return; }
-        response.clone().json().then((json) => this.receive(json?.chat)).catch(() => {});
+        response.clone().json().then((json) => {
+          this.receive(json?.chat);
+          coordination?.receive?.(json?.cooperation);
+        }).catch(() => {});
       }, () => { this.outbox.unshift(...send); });
       return request;
     };

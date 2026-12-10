@@ -35,7 +35,7 @@ export function orderObjectivesForMode(objectives, mode) {
 
 export function isScriptedConfrontationActor(actor) {
   const data = actor?.userData || {};
-  return Boolean(data.guardian || data.boss || data.missionId || data.commissioningAttacker || data.scriptedEncounter || data.forcedEncounter);
+  return Boolean(data.guardian || data.boss || data.bossId || data.isMissionBoss || data.missionId || data.commissioningAttacker || data.isCommissioningAttacker || data.scriptedEncounter || data.forcedEncounter);
 }
 
 export function simulationTier(distance, mode = "battle") {

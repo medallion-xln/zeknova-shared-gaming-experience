@@ -7,7 +7,7 @@ export const ENEMY_PROFILES = Object.freeze({
 });
 
 export const ENEMY_ROSTER = Object.freeze(["stalker", "saboteur", "spitter", "skyray", "burrower", "juggernaut"]);
-export const HIGH_FIDELITY_ENEMIES = Object.freeze(new Set(["stalker", "saboteur", "spitter", "skyray"]));
+export const HIGH_FIDELITY_ENEMIES = Object.freeze(new Set(["stalker", "saboteur", "spitter", "skyray", "burrower"]));
 
 export function enemyProfile(role) {
   return ENEMY_PROFILES[role] ?? null;

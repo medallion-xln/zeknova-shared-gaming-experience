@@ -60,6 +60,8 @@ export function createCombatResult({ id, source, target, weaponId, requestedDama
     defenseMitigated: Boolean(defenseMitigated),
     killed: before > 0 && after <= 0,
     impactPoint: copyPoint(position(target)),
+    sourcePoint: copyPoint(position(source)),
+    enemyRole: target?.userData?.enemyType ?? null,
     impactNormal: null,
     attackDirection: attackDirection(source, target),
     sourceId: identity(source, playerTarget ? attribution?.bossId || "enemy-source-unavailable" : "local-player"),

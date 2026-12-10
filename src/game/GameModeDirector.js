@@ -1,4 +1,5 @@
 import { GAME_MODES, getModeCapabilities, isCivilianMode, isScriptedConfrontationActor, normalizeGameMode, simulationTier } from "./GameMode.js";
+import { openingStorageKey } from "./OpeningExperience.js";
 
 function initialMode() {
   const query = new URLSearchParams(location.search);
@@ -19,6 +20,9 @@ export class GameModeDirector {
     if (!this.game || this.installed) return false;
     this.installed = true;
     this.installAmbientSpawnGate();
+    this.installTrainingGates();
+    this.installTrainingDiplomacyGate();
+    this.installDiplomacyPause();
     this.installBossInitiationGate();
     this.mountModeBadge();
     this.mountCivilianHud();
@@ -35,10 +39,97 @@ export class GameModeDirector {
     this.originalProcessEnemySpawningRaw = this.game.processEnemySpawning;
     this.originalProcessEnemySpawning = this.game.processEnemySpawning.bind(this.game);
     this.spawnGate = (delta) => {
-      if (!getModeCapabilities(this.mode).ambientEnemySpawning) return;
+      if (!getModeCapabilities(this.mode).ambientEnemySpawning || this.game.openingExperience?.isProtected()) return;
       return this.originalProcessEnemySpawning(delta);
     };
     this.game.processEnemySpawning = this.spawnGate;
+  }
+
+  installTrainingGates() {
+    this.trainingGates = [];
+    for (const name of ['updateEnemies', 'updateEnemyUnit', 'updateEnemyProjectiles', 'triggerHazard', 'applyAOHazard']) {
+      const original = this.game[name];
+      if (typeof original !== 'function') continue;
+      const game = this.game;
+      const director = this;
+      const wrapper = function (...args) {
+        const training = game.openingExperience?.isProtected();
+        if (training) {
+          if (name === 'updateEnemies' && !(game.enemies ?? []).some(isScriptedConfrontationActor)) {
+            for (const enemy of game.enemies ?? []) game.updateEnemyPatrol?.(enemy, args[0]);
+            return;
+          }
+          if (name === 'triggerHazard' || name === 'applyAOHazard') return;
+        }
+        if (training || isCivilianMode(director.mode)) {
+          if (name === 'updateEnemyUnit' && !isScriptedConfrontationActor(args[0])) return game.updateEnemyPatrol?.(...args);
+          if (name === 'updateEnemyProjectiles' && !(game.enemies ?? []).some(isScriptedConfrontationActor)) {
+            for (let i = (game.enemyProjectiles?.length ?? 0) - 1; i >= 0; i--) game.removeEnemyProjectile?.(i);
+            return;
+          }
+        }
+        return original.apply(this, args);
+      };
+      this.trainingGates.push({ name, original, wrapper });
+      game[name] = wrapper;
+    }
+  }
+
+  installTrainingDiplomacyGate() {
+    const ui = this.game.ui;
+    if (typeof ui?.showDiplomacy !== 'function') return;
+    this.originalShowDiplomacy = ui.showDiplomacy;
+    const director = this;
+    this.diplomacyGate = function (...args) {
+      if (director.game.openingExperience?.isProtected()) {
+        director.game.trainingDiplomacyPending = true;
+        return;
+      }
+      return director.originalShowDiplomacy.apply(this, args);
+    };
+    ui.showDiplomacy = this.diplomacyGate;
+    this.onTrainingComplete = () => {
+      const pending = this.game.trainingDiplomacyPending;
+      this.game.trainingDiplomacyPending = false;
+      if (this.game.diplomacyOutcome || (this.game.diplomacyShown && !pending)) return;
+      this.game.diplomacyShown = true;
+      ui.showDiplomacy();
+    };
+    window.addEventListener('zeknova:training-complete', this.onTrainingComplete);
+    this.onCampaignReady = () => {
+      if (this.game.qaGameplayState || this.game.openingExperience) return;
+      try {
+        const stored = JSON.parse(localStorage.getItem(openingStorageKey(this.game.user)) ?? "null");
+        if (stored?.complete) this.onTrainingComplete();
+      } catch { /* An unavailable browser store leaves the normal dialogue timer active. */ }
+    };
+    window.addEventListener('zeknova:ready', this.onCampaignReady, { once: true });
+  }
+
+  installDiplomacyPause() {
+    const modal = document.getElementById('diplomacy-modal');
+    if (!modal) return;
+    const sync = () => {
+      if (modal.classList.contains('hidden')) {
+        this.releaseDiplomacyPause(true);
+      } else if (!this.diplomacyPause) {
+        this.diplomacyPause = { wasPaused: this.game.paused };
+        this.game.paused = true;
+        this.game.player?.clearControls?.();
+        this.game.player?.setMoveTarget?.(null);
+        modal.querySelector('button')?.focus();
+      }
+    };
+    this.diplomacyObserver = new MutationObserver(sync);
+    this.diplomacyObserver.observe(modal, { attributes: true, attributeFilter: ['class'] });
+    sync();
+  }
+
+  releaseDiplomacyPause(restoreFocus = false) {
+    if (!this.diplomacyPause) return;
+    this.game.paused = this.diplomacyPause.wasPaused;
+    this.diplomacyPause = null;
+    if (restoreFocus && !this.game.paused) this.game.renderer?.domElement?.focus({ preventScroll: true });
   }
 
   /** ZGE-02: complete teardown — restores wrapped methods only if they are still ours, clears the timer, removes owned DOM. */
@@ -47,6 +138,12 @@ export class GameModeDirector {
     this.installed = false;
     if (this.timer) { window.clearInterval(this.timer); this.timer = null; }
     if (this.spawnGate && this.game?.processEnemySpawning === this.spawnGate) this.game.processEnemySpawning = this.originalProcessEnemySpawningRaw;
+    for (const { name, original, wrapper } of this.trainingGates ?? []) if (this.game[name] === wrapper) this.game[name] = original;
+    if (this.diplomacyGate && this.game.ui?.showDiplomacy === this.diplomacyGate) this.game.ui.showDiplomacy = this.originalShowDiplomacy;
+    if (this.onTrainingComplete) window.removeEventListener('zeknova:training-complete', this.onTrainingComplete);
+    if (this.onCampaignReady) window.removeEventListener('zeknova:ready', this.onCampaignReady);
+    this.diplomacyObserver?.disconnect();
+    this.releaseDiplomacyPause();
     const manager = this.game?.bossManager;
     if (this.encounterGate && manager && manager.startEncounter === this.encounterGate) manager.startEncounter = this.originalStartEncounterRaw;
     for (const node of [this.badge, this.modePanel, this.civilianHud]) node?.remove?.();

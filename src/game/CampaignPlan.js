@@ -68,12 +68,12 @@ export const PROJECT_LADDER = Object.freeze([
   { mission: "tower-one",         title: "Connect the planet",      type: "communications", project: "Quantum Communications Hub", verb: "Connect",    prep: "recover", aidBiome: "forest", prepLabel: "Recover relay components" },
   { mission: "habitat",           title: "Shield the settlements",  type: "defense",        project: "Defense Tower",              verb: "Shield",     prep: "combat",  prepLabel: "Clear hostiles from the build site" },
   { mission: "governance",        title: "A planetary home",        type: "habitat",        project: "Habitat",                    verb: "Settle",     prep: "harvest", aidBiome: "desert", prepLabel: "Harvest frames for settlement" },
-  { mission: "population",        title: "Regional government",     type: "capitol",        project: "Regional Capitol",           verb: "Govern",     prep: "recover", aidBiome: "highlands",     prepLabel: "Complete a ZekNovan infrastructure build" },
+  { mission: "population",        title: "Regional government",     type: "capitol",        project: "Regional Capitol",           verb: "Govern",     prep: "recover", aidBiome: "highlands",     prepLabel: "Recover supplies for regional government" },
   { mission: "research",          title: "Planetary healthcare",    type: "hospital",       project: "Planetary Hospital",         verb: "Heal",       prep: "recover", prepLabel: "Recover medical compounds" },
   { mission: "culture",           title: "Education for ZekNova",   type: "university",     project: "University Campus",          verb: "Educate",    prep: "recover", aidBiome: "arctic", prepLabel: "Recover archive fragments" },
   { mission: "supply-route",      title: "Transit and supply",      type: "transit",        project: "Planetary Transit Hub",      verb: "Link",       prep: "survey",  prepLabel: "Chart the transit corridor" },
   { mission: "stronghold",        title: "Commerce and trade",      type: "commerce",       project: "Trade and Civic Center",     verb: "Trade",      prep: "combat", aidBiome: "wetlands",  prepLabel: "Clear hostiles from the trade corridor" },
-  { mission: "advanced-research", title: "Fortune 500 ZekNova",     type: "corporate_hq",   project: "Fortune 500 Headquarters",   verb: "Incorporate",prep: "recover", aidBiome: "forest",     prepLabel: "Complete a ZekNovan infrastructure build" },
+  { mission: "advanced-research", title: "Fortune 500 ZekNova",     type: "corporate_hq",   project: "Fortune 500 Headquarters",   verb: "Incorporate",prep: "recover", aidBiome: "forest",     prepLabel: "Recover development materials" },
   { mission: "tower-ring",        title: "The ZekNova Exchange",    type: "stock_exchange", project: "ZekNova Stock Exchange",     verb: "Capitalise", prep: "harvest", prepLabel: "Harvest materials for the exchange floor" },
 ]);
 
@@ -254,7 +254,7 @@ export const DIFFICULTY = Object.freeze({
 
        mission 1  Sunscar Colossus      1650 hp
        mission 5  Obsidian Demon Knight  480 hp
-       mission 11 Arc Gunner             740 hp
+       mission 11 Sentinel Prime             740 hp
 
      Meanwhile the player's special attack scales with rank — 120 as an
      Ensign, 155 as a Lieutenant, 195 as a Captain — so a Captain reached
