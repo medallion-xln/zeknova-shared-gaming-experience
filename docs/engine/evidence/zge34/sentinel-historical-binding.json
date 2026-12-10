@@ -1,0 +1,318 @@
+{
+  "total": 43,
+  "matched": 25,
+  "missing": 0,
+  "byRoot": {
+    "zeknova": {
+      "total": 31,
+      "matched": 15
+    },
+    "sentinel": {
+      "total": 12,
+      "matched": 10
+    }
+  },
+  "rows": [
+    {
+      "root": "sentinel",
+      "path": "platform/game-agnostic/config/zeknova-shadow-certification.json",
+      "expected": "41a172e9b9257cec4208fe786ec0a31a7f89ea503699994584ceb87fd3a4f8f3",
+      "actual": "41a172e9b9257cec4208fe786ec0a31a7f89ea503699994584ceb87fd3a4f8f3",
+      "match": true
+    },
+    {
+      "root": "sentinel",
+      "path": "platform/game-agnostic/config/zeknova-stage2f-controlled-evaluation.json",
+      "expected": "1c2f74b830c55ae3dab31e34f64df662e6ec1241f2819f9f19b3b823094c665f",
+      "actual": "1c2f74b830c55ae3dab31e34f64df662e6ec1241f2819f9f19b3b823094c665f",
+      "match": true
+    },
+    {
+      "root": "sentinel",
+      "path": "platform/game-agnostic/schemas/zeknova-session-manifest.schema.json",
+      "expected": "011c58a25971637735f9aa9b07356f226131ada85b40371d0c1f425d46abfcd8",
+      "actual": "011c58a25971637735f9aa9b07356f226131ada85b40371d0c1f425d46abfcd8",
+      "match": true
+    },
+    {
+      "root": "sentinel",
+      "path": "platform/game-agnostic/schemas/zeknova-shadow-record.schema.json",
+      "expected": "f9cc56c55aeb112e4712f57a001a8913fad43bea839d454305cf68dfdd71414b",
+      "actual": "f9cc56c55aeb112e4712f57a001a8913fad43bea839d454305cf68dfdd71414b",
+      "match": true
+    },
+    {
+      "root": "sentinel",
+      "path": "platform/game-agnostic/schemas/zeknova-stage2f-campaign-manifest.schema.json",
+      "expected": "7b15a596f05915dc2d62177b00a212c71ecad3ce650b7cf498c02aeffe701b15",
+      "actual": "7b15a596f05915dc2d62177b00a212c71ecad3ce650b7cf498c02aeffe701b15",
+      "match": true
+    },
+    {
+      "root": "sentinel",
+      "path": "platform/game-agnostic/scripts/certify-r0-runtime-identity.mjs",
+      "expected": "58d594c9c9dfb0e643b9005c417db76ed5966235f039290dc10ae05270e33edc",
+      "actual": "403abcb2d3222df99465f13d9bc2fdc89ce06de95116881364702fbc20487b7e",
+      "match": false
+    },
+    {
+      "root": "sentinel",
+      "path": "platform/game-agnostic/scripts/certify-zeknova-stage2f-campaign.mjs",
+      "expected": "562e813b534f59531df6d3626093c36c7b1b450b071c2d731876a537a539c0c8",
+      "actual": "562e813b534f59531df6d3626093c36c7b1b450b071c2d731876a537a539c0c8",
+      "match": true
+    },
+    {
+      "root": "sentinel",
+      "path": "platform/game-agnostic/scripts/prepare-stage2f-campaign.mjs",
+      "expected": "8684ed6f3100b5ef83d29c85d931cf21fec3e2af840e6f6432c7f9fb05de4db4",
+      "actual": "8684ed6f3100b5ef83d29c85d931cf21fec3e2af840e6f6432c7f9fb05de4db4",
+      "match": true
+    },
+    {
+      "root": "sentinel",
+      "path": "platform/game-agnostic/scripts/verify-r0-runtime-identity.mjs",
+      "expected": "44fab94403b0770ead1d673126494139a90b783399b7b0236c05465b8fd78d9b",
+      "actual": "6594580fd2ac1599616c8c36faf4cc4e344e9ec86f22a03f11e805248f5140ce",
+      "match": false
+    },
+    {
+      "root": "sentinel",
+      "path": "platform/game-agnostic/src/lab/zeknova-controlled-evaluation.js",
+      "expected": "d4817da2ab11ba365439dae5e8ada4d807e13779d6860eeb60c83d4110af8fa5",
+      "actual": "d4817da2ab11ba365439dae5e8ada4d807e13779d6860eeb60c83d4110af8fa5",
+      "match": true
+    },
+    {
+      "root": "sentinel",
+      "path": "platform/game-agnostic/src/lab/zeknova-real-state-shadow.js",
+      "expected": "c239a0826c8b237cf38a6f50d8700bc99fe4f8ee9bb0bd59dbe8157ffc1ccd09",
+      "actual": "c239a0826c8b237cf38a6f50d8700bc99fe4f8ee9bb0bd59dbe8157ffc1ccd09",
+      "match": true
+    },
+    {
+      "root": "sentinel",
+      "path": "platform/game-agnostic/src/lab/zeknova-stage2f-identity.js",
+      "expected": "cf1fb2d176d2db0a068359e77367b4288a11c5326d36b6932b04775089eb4221",
+      "actual": "cf1fb2d176d2db0a068359e77367b4288a11c5326d36b6932b04775089eb4221",
+      "match": true
+    },
+    {
+      "root": "zeknova",
+      "path": "artifacts/runtime-reconstruction/index-reconstructed.js",
+      "expected": "7a9cdfeec0c7b2ffe6e3f0f250fafb0e0d41ef0bd66d823240086985f36f5dab",
+      "actual": "3d255bf156e398a9baf4e4a76269f402c12ff79652268f4796641632051713d7",
+      "match": false
+    },
+    {
+      "root": "zeknova",
+      "path": "artifacts/runtime-reconstruction/model-runtime-reconstructed.js",
+      "expected": "e6af33cdf1f56c098d16156ce34ff435c7fa7a5490ed640a63c6e5e43ca726d0",
+      "actual": "65336070de62ebc5aa18981e486240fe9059bff9d24cd0602879439992461e2d",
+      "match": false
+    },
+    {
+      "root": "zeknova",
+      "path": "assets/index-02987539.js",
+      "expected": "7a9cdfeec0c7b2ffe6e3f0f250fafb0e0d41ef0bd66d823240086985f36f5dab",
+      "actual": "a872d57c03530fbbe383b2b69a87d229ad4ec1495458d507a33bbf0d77d8ee42",
+      "match": false
+    },
+    {
+      "root": "zeknova",
+      "path": "assets/model-runtime-c96327ba.js",
+      "expected": "e6af33cdf1f56c098d16156ce34ff435c7fa7a5490ed640a63c6e5e43ca726d0",
+      "actual": "65336070de62ebc5aa18981e486240fe9059bff9d24cd0602879439992461e2d",
+      "match": false
+    },
+    {
+      "root": "zeknova",
+      "path": "azl/zeknova-authority-readiness-contract-v1.js",
+      "expected": "d08c9aaa70d6a23f96889ae51d555dd411f6ae0f1885d162c2a0c3137ed7bf37",
+      "actual": "d08c9aaa70d6a23f96889ae51d555dd411f6ae0f1885d162c2a0c3137ed7bf37",
+      "match": true
+    },
+    {
+      "root": "zeknova",
+      "path": "azl/zeknova-prime-shadow-contract-v1.js",
+      "expected": "d8938f0f02a450a79a5326708a378eae6c31dbc1d839b30bd424853d5f897866",
+      "actual": "d8938f0f02a450a79a5326708a378eae6c31dbc1d839b30bd424853d5f897866",
+      "match": true
+    },
+    {
+      "root": "zeknova",
+      "path": "azl/zeknova-strategic-state-contract-v2.js",
+      "expected": "d2049187be8459a209cb37b8911c407fca4eb9eeb2ea759cc78aa68f69f2bbec",
+      "actual": "d2049187be8459a209cb37b8911c407fca4eb9eeb2ea759cc78aa68f69f2bbec",
+      "match": true
+    },
+    {
+      "root": "zeknova",
+      "path": "scripts/build-reconstructed-runtime.mjs",
+      "expected": "4f220ff1b8360ace6126b1061dea280a6a3e130a03ea27acc00f33caec6d6979",
+      "actual": "4f220ff1b8360ace6126b1061dea280a6a3e130a03ea27acc00f33caec6d6979",
+      "match": true
+    },
+    {
+      "root": "zeknova",
+      "path": "sentinel-grid/live-parity/runtime-collector/browser-client.js",
+      "expected": "5b4b7f94dbd43018ec18b287a018f0b54e790a390b954452bfcff718b29bfb74",
+      "actual": "5b4b7f94dbd43018ec18b287a018f0b54e790a390b954452bfcff718b29bfb74",
+      "match": true
+    },
+    {
+      "root": "zeknova",
+      "path": "sentinel-grid/live-parity/runtime-collector/collector-core.mjs",
+      "expected": "d26db82fd88c6abc76118647de5fe4787e31aeeb4e988c1d9ece44fd57ddd761",
+      "actual": "d26db82fd88c6abc76118647de5fe4787e31aeeb4e988c1d9ece44fd57ddd761",
+      "match": true
+    },
+    {
+      "root": "zeknova",
+      "path": "sentinel-grid/live-parity/runtime-collector/config.json",
+      "expected": "880f32043cac3300c581857640f2b5a2e28b58d11a61bf5192e17121ccc86853",
+      "actual": "880f32043cac3300c581857640f2b5a2e28b58d11a61bf5192e17121ccc86853",
+      "match": true
+    },
+    {
+      "root": "zeknova",
+      "path": "sentinel-grid/live-parity/runtime-collector/Stage2FExactProviderBridgeSafe.js",
+      "expected": "bbb740160441de17867d7e6728e13c48eb8f9b0b53d1e6824bcb4ba120cf0f74",
+      "actual": "bbb740160441de17867d7e6728e13c48eb8f9b0b53d1e6824bcb4ba120cf0f74",
+      "match": true
+    },
+    {
+      "root": "zeknova",
+      "path": "src/game/BossSystem.js",
+      "expected": "02bfbeec4a8b64a6fa08fb9ea2afb7ced0c77fa07eb10673bef702286c8b6f1b",
+      "actual": "f9365fb8305b14ad043fdac70d4e6a9c25d5dddcdddfdc1a029091c9dae24441",
+      "match": false
+    },
+    {
+      "root": "zeknova",
+      "path": "src/game/Game.js",
+      "expected": "c87b9c26fdf5a09ce741a72aace21a0a3627f608350bff4b75d8a3c5ededeba3",
+      "actual": "54a89107122b2ff1ebaf6ceafad395bd3fef450a7a01381dcc79451e7fc73496",
+      "match": false
+    },
+    {
+      "root": "zeknova",
+      "path": "src/game/Missions.js",
+      "expected": "9049ef8f1371c4b07362905f8375633fbd37648676943836051a400ea0b144a3",
+      "actual": "32afc32f864a198b5fa626d32264e21e0cbf6135061002ac1427bd6d2a835c52",
+      "match": false
+    },
+    {
+      "root": "zeknova",
+      "path": "src/game/SentinelExpertRouter.js",
+      "expected": "772ba3e43f046a44c4aabc09495c2cd50fe5ea12ceb8eb1b10c5c9881ca222a9",
+      "actual": "772ba3e43f046a44c4aabc09495c2cd50fe5ea12ceb8eb1b10c5c9881ca222a9",
+      "match": true
+    },
+    {
+      "root": "zeknova",
+      "path": "src/game/Stage2FRuntimeCollectorClient.js",
+      "expected": "5b4b7f94dbd43018ec18b287a018f0b54e790a390b954452bfcff718b29bfb74",
+      "actual": "757ac2899af2082aac269d58e2ead52bb5f0ea876f37e2ade1a5d582840a55f2",
+      "match": false
+    },
+    {
+      "root": "zeknova",
+      "path": "src/game/Stage2FRuntimeCollectorConfig.js",
+      "expected": "b5b04f08d9d0e5ee202b36e2b95a077add1370d9877b5ad438f8c828423db2f3",
+      "actual": "b5b04f08d9d0e5ee202b36e2b95a077add1370d9877b5ad438f8c828423db2f3",
+      "match": true
+    },
+    {
+      "root": "zeknova",
+      "path": "src/game/Stage2FStrategicProjectionV2.js",
+      "expected": "a10f66a647e5d21d6335e111ee8a377f99b76921807c3f3e75f61de646a998d4",
+      "actual": "a10f66a647e5d21d6335e111ee8a377f99b76921807c3f3e75f61de646a998d4",
+      "match": true
+    },
+    {
+      "root": "zeknova",
+      "path": "src/game/StrategicStateClock.js",
+      "expected": "38744f6bb0f09a19cb879d1842c491c573ab9191e21089c46769f509c40d81dc",
+      "actual": "38744f6bb0f09a19cb879d1842c491c573ab9191e21089c46769f509c40d81dc",
+      "match": true
+    },
+    {
+      "root": "zeknova",
+      "path": "src/runtime-reconstructed/compat/segments/01-vendor-and-bootstrap.js",
+      "expected": "bdb9d4b1bc6582966b441d4bfe5d44be9a17e823b6f25bbe79b9e2f1e0175eb4",
+      "actual": "16d200239e0b0939480b5cc199751ca068a7d7dd94d6c908a0b3818614f63699",
+      "match": false
+    },
+    {
+      "root": "zeknova",
+      "path": "src/runtime-reconstructed/compat/segments/02-missions-and-ui.js",
+      "expected": "59960aadc7f1e4b7d84e18dbca40126a1f552af03329132f0c1b6c182054667d",
+      "actual": "101f5e8165e92263489d56fb820d8e97d32f2176dc950b33800e7acf6efbeec8",
+      "match": false
+    },
+    {
+      "root": "zeknova",
+      "path": "src/runtime-reconstructed/compat/segments/03-world-and-game-core.js",
+      "expected": "4a968175e0d7b618f1ddab1b6a33aaef4f60b1742d1906496105f35711a8b403",
+      "actual": "f9227bae69d75f2cbcfc5ca7125408da713febc12064b3ceda72e9b02f2bab57",
+      "match": false
+    },
+    {
+      "root": "zeknova",
+      "path": "src/runtime-reconstructed/compat/segments/04-gameplay-systems.js",
+      "expected": "0f1d5bf2d5bfaa742af0775180fa952ef22e40f1260144e86c6bedaf825e4a2f",
+      "actual": "0d7dc61aa6dd7af92e0e34b5205d6e8ff9ae902859df1313ad23686d6cda51e3",
+      "match": false
+    },
+    {
+      "root": "zeknova",
+      "path": "src/runtime-reconstructed/compat/segments/05-legacy-bridge-and-combat.js",
+      "expected": "b8b86c0569ded6838706cc8a1cabe188619fcc49344b099a79f4be7aaa8934b9",
+      "actual": "75ac25e2c95133bdf89ab83ba440784bd275fb0b2a5374ed594a10220b613003",
+      "match": false
+    },
+    {
+      "root": "zeknova",
+      "path": "src/runtime-reconstructed/compat/segments/06-world-missions-and-bosses.js",
+      "expected": "2122424f23f548f81d8d45fdb5eab248894a37c4f47c2ae9b6617bd903d4c8a5",
+      "actual": "2d6ccb157e5ea7b2efcf4b94aed8117f6414f708234689f2452f403aa7c23e59",
+      "match": false
+    },
+    {
+      "root": "zeknova",
+      "path": "src/runtime-reconstructed/compat/segments/07-boss-runtime-and-visuals.js",
+      "expected": "b008ce67d7b428b529ee931730e2dc843e5b39f7a8977e52a322d679199f998e",
+      "actual": "b008ce67d7b428b529ee931730e2dc843e5b39f7a8977e52a322d679199f998e",
+      "match": true
+    },
+    {
+      "root": "zeknova",
+      "path": "src/runtime-reconstructed/compat/segments/08-picasso-certification-and-entry.js",
+      "expected": "8b59f7a8f5876004608b8d2ebf6637e95fa9ee1e93ea35a96f16365a4a7a5ac1",
+      "actual": "dcae7120b8de60f0f311ae9f11ad5a9ae7189b48a6ac16313376de8d64780abf",
+      "match": false
+    },
+    {
+      "root": "zeknova",
+      "path": "src/runtime-reconstructed/model/model-runtime.js",
+      "expected": "e6af33cdf1f56c098d16156ce34ff435c7fa7a5490ed640a63c6e5e43ca726d0",
+      "actual": "65336070de62ebc5aa18981e486240fe9059bff9d24cd0602879439992461e2d",
+      "match": false
+    },
+    {
+      "root": "zeknova",
+      "path": "src/runtime-reconstructed/runtime-build.json",
+      "expected": "cc3a8073985fce0b63c292a0a627c8ff220a8fb9100613088dcc4cfd067adb9d",
+      "actual": "cc3a8073985fce0b63c292a0a627c8ff220a8fb9100613088dcc4cfd067adb9d",
+      "match": true
+    },
+    {
+      "root": "zeknova",
+      "path": "src/world/PrimeShadow.js",
+      "expected": "fce8f18a9003967306fdb8f47f82095127ca9a70a3272a3db7dbb91c3a54f51e",
+      "actual": "fce8f18a9003967306fdb8f47f82095127ca9a70a3272a3db7dbb91c3a54f51e",
+      "match": true
+    }
+  ]
+}

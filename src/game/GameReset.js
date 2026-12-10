@@ -256,11 +256,9 @@ export function resetMissionUi(doc) {
  * The one entry point. Coordinates persisted, per-run and runtime resets in
  * an order that cannot re-save the dirty world.
  *
- * ORDERING MATTERS, and got this wrong before:
- *   1. clear the RUNTIME world first, so any save triggered by the reload
- *      writes the fresh state and not the old one;
- *   2. then ask the server for a fresh save + room world;
- *   3. then reload.
+ * A bound campaign closes the server generation before clearing local state.
+ * The local-only path clears the runtime first. Neither path saves the old
+ * world after the reset.
  *
  * @returns {Promise<boolean>} false when the player cancelled.
  */
@@ -286,7 +284,21 @@ export async function resetGameToInitialState({
 
   const teamCode = game?.user?.teamCode;
 
-  // 1. RUNTIME first — see the ordering note above.
+  // Shared play can leave the old runtime intact until the server closes it.
+  // Retain the same ID on a retry after an ambiguous network failure.
+  const generation = globalThis.ZekNovaWorldGeneration;
+  let serverReset = false;
+  if (generation) {
+    game.resetOperation ??= { expectedGeneration: generation, operationId: crypto.randomUUID() };
+    const response = await fetchFn("./api/reset.php", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(game.resetOperation),
+    });
+    if (!response.ok) throw new Error(`Reset failed: ${response.status}`);
+    serverReset = true;
+  }
+
+  // Local-only and historical callers keep their original reset sequence.
   resetRuntimeWorld(game);
   resetBossProgression({ teamCode, storage: session });
   clearProgressStorage(session);
@@ -296,8 +308,7 @@ export async function resetGameToInitialState({
 
   // 2. PERSISTED. The server owns the fresh save and clears the shared room
   //    world so other clients cannot re-sync the old buildings back.
-  let serverReset = false;
-  try {
+  if (!generation) try {
     const res = await fetchFn?.("./api/reset.php", {
       method: "POST",
       headers: { "Content-Type": "application/json" },

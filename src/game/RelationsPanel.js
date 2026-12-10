@@ -57,7 +57,7 @@ const clamp = (value, minimum, maximum) => Math.max(minimum, Math.min(maximum, N
 export class RelationsPanel {
   constructor({ game }) {
     this.game = game;
-    this.storageKey = `zeknova.reconciliation.v1.${game.user?.teamCode || "local"}.${game.user?.id || "crew"}`;
+    this.storageKey = `zeknova.reconciliation.v1.${game.user?.teamCode || "local"}.${game.user?.id || "crew"}`+(globalThis.ZekNovaWorldGeneration ? "."+globalThis.ZekNovaWorldGeneration : "");
     this.state = this.restore();
     this.ceasefire = null;
   }

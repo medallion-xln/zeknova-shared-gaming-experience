@@ -1,6 +1,5 @@
 import { createWorldState, immutableData, canonicalJSON, GameplayEventJournal } from '../../core/src/index.js';
 import { reduceMission } from '../../gameplay-missions/src/index.js';
-import { rankFromRecords } from '../../../src/game/OfficerRank.js';
 import { Construction } from './index.js';
 import { ConstructionRuntime } from './ConstructionRuntime.js';
 
@@ -21,19 +20,22 @@ const baseState = state => {
  *
  * Team completion XP is collective. Personal placement XP follows the observed
  * +14 pointer effect. Personal build-type achievements are sets, with no invented
- * achievement reward. Rank follows the source standing-infrastructure policy for
- * structures whose actor attribution is known. Old shared state is never assigned
- * to the first player who authenticates. */
+ * achievement reward. Rank is derived from a game-supplied `resolveRank(buildings)`
+ * resolver (returning `{ rank }`). The engine is game-agnostic: callers inject the
+ * game's standing-infrastructure policy; the default keeps every actor an ensign.
+ * Old shared state is never assigned to the first player who authenticates. */
 export class MultiplayerConstructionRuntime {
   #state; #options; #roster; #busy = false; #disposed = false; #journal = new GameplayEventJournal();
   constructor({ multiPlayer = false, players = [], worldId = 'source-world', owner = 'php-staging-server', epoch = 0,
     definitions, inventory = {}, terrain, costFor, canWalk = () => true, beforeCommit = null,
+    resolveRank = (() => ({ rank: 'ensign' })),
     player = { id: 'player', x: 0, y: 0, z: -5, radius: .4, xp: 0 },
     mission = { id: 'first-colony', objectives: [{ id: 'shelters', key: 'built', target: 2 }], rewards: [{ xp: 25 }] } } = {}) {
     if (multiPlayer !== true) throw new Error('multiplayer runtime requires explicit server opt-in');
+    if (typeof resolveRank !== 'function') throw new TypeError('resolveRank must be a function');
     if (!unique(players.map(p => p.id)) || players.some(p => !validId(p.id) || !['builder', 'viewer'].includes(p.role))) throw new TypeError('invalid trusted membership roster');
     this.#roster = new Map(players.map(p => [p.id, p.role]));
-    this.#options = { multiPlayer, players: immutableData(players), worldId, owner, epoch, definitions: immutableData(definitions), inventory: immutableData(inventory), terrain, costFor, canWalk, beforeCommit, player: immutableData(player), mission: immutableData(mission) };
+    this.#options = { multiPlayer, players: immutableData(players), worldId, owner, epoch, definitions: immutableData(definitions), inventory: immutableData(inventory), terrain, costFor, canWalk, beforeCommit, resolveRank, player: immutableData(player), mission: immutableData(mission) };
     const construction = new Construction({ definitions, inventory, terrain, costFor });
     const initial = { schema: MULTIPLAYER_RUNTIME_SCHEMA, worldId, revision: 0, construction: construction.snapshot(),
       team: { xp: player.xp ?? 0, built: 0, mission: { status: 'active', commands: [] }, rewardIds: [] }, players: [],
@@ -144,7 +146,7 @@ export class MultiplayerConstructionRuntime {
               events.push({ type: 'PersonalProgressChanged', visibility: 'private', playerId, xp: actor.xp, placementXP: 14, personalMission: actor.personalMission, achievementIds: actor.achievementIds });
             } else events.push({ type: 'BuildingRemoved', building: result.building });
             for (const p of next.players) {
-              const rank = rankFromRecords(next.construction.buildings.filter(b => b.ownerPlayerId === p.id)).rank;
+              const rank = this.#options.resolveRank(next.construction.buildings.filter(b => b.ownerPlayerId === p.id)).rank;
               if (rank !== p.rank) { p.rank = rank; events.push({ type: 'PlayerRankChanged', actorId: p.id, rank }); }
             }
           }
@@ -170,7 +172,7 @@ export class MultiplayerConstructionRuntime {
     for (const p of state.players) {
       if (!validId(p.id) || p.entityId !== JSON.stringify(['player', p.id]) || !integer(p.revision) || !integer(p.xp) || !['ensign', 'lieutenant', 'captain'].includes(p.rank) || ![p.pose?.x, p.pose?.y, p.pose?.z, p.pose?.rotation, p.pose?.radius].every(Number.isFinite) || p.pose.radius < 0 || !unique(p.achievementIds) || !unique(p.rewardIds) || !unique(p.personalMission?.completedTypes) || !integer(p.personalMission?.successfulPlacements) || p.inventory?.schema !== 'zge.private-inventory.v1') throw new TypeError('invalid private player state');
       if (p.achievementIds.some(id => typeof id !== 'string' || !id.startsWith('build-')) || canonicalJSON(p.personalMission.completedTypes.map(type => 'build-' + type)) !== canonicalJSON(p.achievementIds)) throw new TypeError('inconsistent personal achievements');
-      if (p.rank !== rankFromRecords(state.construction.buildings.filter(b => b.ownerPlayerId === p.id)).rank) throw new TypeError('inconsistent infrastructure rank');
+      if (p.rank !== this.#options.resolveRank(state.construction.buildings.filter(b => b.ownerPlayerId === p.id)).rank) throw new TypeError('inconsistent infrastructure rank');
     }
     if (!state.checkpoint || !integer(state.checkpoint.eventSequence) || !integer(state.checkpoint.revision) || state.checkpoint.revision !== state.checkpoint.state?.revision || state.checkpoint.state?.worldId !== state.worldId || state.checkpoint.revision > state.revision) throw new TypeError('invalid multiplayer checkpoint');
     if (!unique(state.ledger?.map(e => e.transactionId))) throw new TypeError('invalid actor receipt ledger');

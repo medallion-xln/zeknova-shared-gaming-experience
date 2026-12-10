@@ -8,7 +8,8 @@ const LOD_MODELS = new Set([
   "environment/zeknovan-village-shrine-arctic.glb",
   "environment/zeknovan-village-habitat-arctic.glb",
   "ensign-support-scout.glb",
-  "lieutenant-astronaut.glb",
+  // ZGE-29 D007: "lieutenant-astronaut.glb" removed. Its .high/.medium/.low files were never built,
+  // so every load 404ed before falling back to the source model. Re-add after `npm run assets:lod lieutenant-astronaut.glb`.
   "lieutenant-mech-walk.glb",
   "captain-mech-walk.glb",
   "zeknovan-juggernaut-walk.glb",

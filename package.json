@@ -12,6 +12,8 @@
     "check": "node scripts/check-source.mjs",
     "audit:animations": "node scripts/audit-model-animations.mjs",
     "benchmark:adaptive": "node scripts/benchmark-adaptive-runtime.mjs",
+    "build:navigation": "node scripts/build-recast-worker.mjs",
+    "test:navigation": "node --test tests/recast-navigation.test.mjs",
     "benchmark:physics": "node scripts/benchmark-physics.mjs",
     "runtime:reconstruct:build": "node scripts/build-reconstructed-runtime.mjs",
     "runtime:reconstruct:test": "node tests/runtime-reconstruction.test.mjs",
@@ -27,13 +29,13 @@
     "evaluate:expert-ablation": "node scripts/run-sentinel-expert-ablation.mjs",
     "evaluate:prime-compatibility": "node scripts/run-sentinel-prime-compatibility.mjs",
     "test:game-modes": "node tests/game-mode.test.mjs && node tests/mission-clarity.test.mjs",
-    "test:boss-physics": "node tests/boss-encounter-director.test.mjs && node tests/physics-world.test.mjs",
+    "test:boss-physics": "node tests/boss-encounter-director.test.mjs && node tests/physics-world.test.mjs && node --test tests/jolt-physics.test.mjs",
     "test:music": "node tests/music-director.test.mjs",
     "test:finale": "node tests/campaign-finale.test.mjs && node tests/zeknovan-aid-objective.test.mjs",
     "test:officer-rank": "node tests/officer-rank.test.mjs && node tests/officer-rank-parity.test.mjs",
     "test:worldclaw": "node tests/worldclaw.test.mjs",
     "test:campaign-certification": "node tests/campaign-lifecycle-certification.test.mjs",
-    "test:persistence-certification": "node tests/persistence-session-certification.test.mjs",
+    "test:persistence-certification": "node tests/persistence-session-certification.test.mjs && node tests/shared-generation.test.mjs && node --test tests/returning-officer-migration.test.mjs",
     "test:network-recovery-certification": "node tests/network-recovery-certification.test.mjs",
     "test:render-performance-certification": "node tests/render-performance-certification.test.mjs",
     "test:renderer-ownership-certification": "node tests/renderer-ownership-certification.test.mjs",
@@ -42,11 +44,13 @@
     "test:zek18c": "node tests/fixture-render-residency.test.mjs",
     "test:zek18d": "node tests/resource-residency-closure.test.mjs",
     "test:zek19": "node tests/static-world-submission-metric.test.mjs",
-    "test:zek20": "node tests/combat-feedback-director.test.mjs",
+    "test:zek20": "node tests/combat-feedback-director.test.mjs && node --test tests/effekseer-director.test.mjs",
     "test:zek21": "node tests/combat-result-semantics.test.mjs",
     "test:zek22": "node tests/combat-choreography.test.mjs",
+    "test:audio": "node tests/audio-mix.test.mjs && node tests/music-director.test.mjs && node tests/combat-choreography.test.mjs",
+    "test:audio:browser": "node scripts/audio/zge31-mix.mjs",
     "test:gameplay-release": "npm run test:campaign-feasibility && npm run test:game-modes && npm run test:boss-physics && node tests/game-reset.test.mjs && npm run runtime:reconstruct:test && npm run test:campaign-certification && npm run test:officer-rank && npm run test:music && npm run test:finale",
-    "test": "npm run check && npm run audit:animations && npm run test:adaptive && npm run test:picasso && npm run test:gameplay-release && npm run test:persistence-certification && npm run test:network-recovery-certification && npm run test:render-performance-certification && npm run test:renderer-ownership-certification && npm run test:zek18 && npm run test:zek18b && npm run test:zek18c && npm run test:zek18d && npm run test:zek19 && npm run test:zek20 && npm run test:zek21 && npm run test:zek22 && npm run test:worldclaw && node tests/azl-zeknova-adapter.test.cjs && node tests/azl-engine.test.cjs && node tests/w0o-identity-contract.test.cjs && node tests/w0o-identity-integration.test.cjs && node tests/w0o1-perception-event-contract.test.cjs && node tests/w0o1-perception-event-integration.test.cjs && node tests/stage1az2-prime-search-observability-contract.test.cjs",
+    "test": "npm run check && npm run test:navigation && npm run audit:animations && npm run test:adaptive && npm run test:picasso && npm run test:gameplay-release && npm run test:persistence-certification && npm run test:network-recovery-certification && npm run test:render-performance-certification && npm run test:renderer-ownership-certification && npm run test:zek18 && npm run test:zek18b && npm run test:zek18c && npm run test:zek18d && npm run test:zek19 && npm run test:zek20 && npm run test:zek21 && npm run test:zek22 && node tests/audio-mix.test.mjs && npm run test:worldclaw && node tests/azl-zeknova-adapter.test.cjs && node tests/azl-engine.test.cjs && node tests/w0o-identity-contract.test.cjs && node tests/w0o-identity-integration.test.cjs && node tests/w0o1-perception-event-contract.test.cjs && node tests/w0o1-perception-event-integration.test.cjs && node tests/stage1az2-prime-search-observability-contract.test.cjs",
     "test:engine": "node --test --test-concurrency=1 packages/*/test/*.test.mjs",
     "demo:engine": "node examples/construction-world/main.mjs",
     "test:engine:browser": "node scripts/zge03-browser-certification.mjs",
@@ -95,17 +99,35 @@
     "verify:external:v12": "node scripts/zge12-external.mjs",
     "benchmark:studio:large": "node scripts/zge12-large-scenes.mjs",
     "diagnose:world-retention:v12": "node --expose-gc scripts/zge12-retention.mjs",
-    "diagnose:sqlite:v12": "node scripts/zge12-db-probe.mjs"
+    "diagnose:sqlite:v12": "node scripts/zge12-db-probe.mjs",
+    "test:runtime:behaviours": "node --experimental-vm-modules --test tests/runtime-required-behaviours.test.mjs",
+    "test:runtime:lineage": "node --test tests/runtime-lineage.test.mjs",
+    "verify:sdk:release": "node scripts/zge18a-sdk-consumer.mjs",
+    "verify:reproducible": "node scripts/zge18a-reproduce.mjs",
+    "test:improvements": "node --test tests/project-improvements.test.mjs tests/cooperation.test.mjs",
+    "test:browser:smoke": "node scripts/project-browser-smoke.mjs",
+    "test:studio:game": "node --test tests/studio-game-connection.test.mjs tests/studio-missions.test.mjs tests/terrain3d-voxel.test.mjs",
+    "dev:authority": "node scripts/zge21-local.mjs",
+    "test:authority": "node --test tests/authority.test.mjs",
+    "test:authority:browser": "node scripts/zge21-browser.mjs",
+    "test:combat22": "php tests/forest-encounter.php && node --test tests/forest-pattern.test.mjs tests/campaign-scores.test.mjs tests/forest-transport.test.mjs tests/authority.test.mjs",
+    "test:authority:legacy": "node scripts/zge21-legacy-browser.mjs"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=22.22.2 <23"
   },
   "devDependencies": {
-    "@gltf-transform/cli": "^4.4.2",
-    "esbuild": "^0.25.11",
-    "three": "^0.185.0"
+    "@gltf-transform/cli": "4.4.2",
+    "esbuild": "0.25.11",
+    "playwright": "1.65.1",
+    "three": "0.185.0",
+    "typescript": "5.9.3"
   },
   "workspaces": [
     "packages/sdk"
-  ]
+  ],
+  "dependencies": {
+    "jolt-physics": "1.1.2",
+    "recast-navigation": "0.44.0"
+  }
 }

@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
-import { buildingRecognitionSummary, classifyObjective, projectWorldPoint, rankAllowsBuilding } from "../src/ui/MissionClarityDirector.js";
+import { MissionClarityDirector, buildingRecognitionSummary, classifyObjective, projectWorldPoint, rankAllowsBuilding } from "../src/ui/MissionClarityDirector.js";
 import { HUMAN_BUILDINGS } from "../src/game/Buildings.js";
+import { MISSION_OBJECTIVES, objectiveComplete } from "../src/game/Missions.js";
+import { missionBossConfig } from "../src/game/BossSystem.js";
+import { BIOMES } from "../src/world/Biomes.js";
 import { restartGame } from "../src/ui/PauseMenuDirector.js";
 
 assert.equal(classifyObjective("Survey solar exposure · Forest AO"), "Exploration");
@@ -32,6 +35,70 @@ assert.deepEqual(buildingRecognitionSummary({ buildings: { records: [
   misplacedBiomes: ["HIGHLANDS AO"],
 });
 assert.equal(buildingRecognitionSummary({ buildings: { records: [{ type: "capitol", x: -36 }] } }, "capitol", "desert").valid, 1);
+
+// Desert is secured, but the last Solar Grid on another continent is still missing.
+{
+  const biomes = Object.fromEntries(BIOMES.map(({ id }) => [id, { visited: true, buildings: { power: id === "wetlands" ? 0 : 1 } }]));
+  const context = { biomes };
+  const config = missionBossConfig("grid");
+  const arena = { x: -34, z: 5 };
+  const manager = { active: false, findArena: () => arena };
+  const director = new MissionClarityDirector({ game: {
+    gameMode: "battle", getMissionContext: () => context, bossManager: manager,
+    buildings: { records: [{ type: "power", x: -36, z: 20 }] },
+  } });
+  director.source = { querySelectorAll: () => MISSION_OBJECTIVES.grid.map(objective => ({
+    dataset: {}, querySelector: () => ({ textContent: objective.label }),
+    textContent: objectiveComplete(objective, context) ? "1/1" : "0/1",
+    classList: { contains: () => objectiveComplete(objective, context) },
+  })) };
+  director.paintNextActions = director.paintMissionArchive = () => {};
+  director.refreshObjectives();
+  const [build] = director.nextObjectives();
+  assert.match(build.label, /Solar Grid in the Wetlands/);
+  assert.equal(director.resolveTarget(build).label, "WETLANDS AO");
+  assert.match(director.instructionsFor(director.objectives.at(-1)), /Solar Grid in the Wetlands/);
+
+  biomes.wetlands.buildings.power = 1;
+  director.refreshObjectives();
+  const [guardian] = director.nextObjectives();
+  assert.equal(guardian.guardian.bossId, config.id);
+  assert.deepEqual(director.resolveTarget(guardian).position, arena);
+  Object.assign(manager, { active: true, config, boss: { position: { x: -32, z: 4 } } });
+  assert.equal(director.resolveTarget(guardian).object, manager.boss);
+  assert.deepEqual(director.mapMarkers().find(marker => marker.kind === "boss").position, manager.boss.position);
+}
+
+// A surviving hub only clears the outage if it reaches the disconnected site.
+{
+  const power = { id: "grid", type: "power", x: -74, z: 0 };
+  const hub = { id: "wreck", type: "communications", x: -74, z: -10, health: 0 };
+  const alternate = { id: "backup", type: "communications", x: -74, z: 24 };
+  const tower = { id: "tower", type: "defense", x: -74, z: -17 };
+  const director = new MissionClarityDirector({ game: { buildings: { records: [power, hub, alternate, tower] } } });
+  const heading = {}, impact = {}, instructions = {}, button = {};
+  director.recoveryRow = {
+    querySelector: (selector) => selector === "strong" ? heading : button,
+    querySelectorAll: () => [impact, instructions],
+  };
+
+  director.refreshRecovery();
+  assert.match(heading.textContent, /destroyed · FOREST AO/);
+  assert.match(impact.textContent, /Missing data link for .*Defense/);
+  assert.match(instructions.textContent, /press E to rebuild/);
+  assert.equal(button.textContent, "Locate wreck");
+
+  alternate.z = 18;
+  director.refreshRecovery();
+  assert.equal(director.recoveryRow.hidden, true, "the live backup now reaches the tower");
+
+  hub.health = 1000;
+  power.health = 0;
+  director.refreshRecovery();
+  assert.match(heading.textContent, /unpowered · FOREST AO/);
+  assert.match(instructions.textContent, /Solar Grid within 30 m/);
+  assert.equal(button.textContent, "Locate hub");
+}
 
 /* restartGame is a FULL reset, not a save-and-reload.
  *

@@ -1,0 +1,210 @@
+{
+  "label": "after",
+  "timings": {
+    "fresh": {
+      "usable": 3287,
+      "native": 414,
+      "controllers": 2925,
+      "start": "launch button",
+      "stages": [
+        [
+          "wasm",
+          285
+        ],
+        [
+          "world",
+          315
+        ],
+        [
+          "terrain",
+          327
+        ],
+        [
+          "terrain-ready",
+          399
+        ],
+        [
+          "ready",
+          414
+        ]
+      ],
+      "planetKitResponse": 1123.5
+    },
+    "resume": {
+      "usable": 3938,
+      "native": 314,
+      "controllers": 3429,
+      "start": "launch button",
+      "stages": [
+        [
+          "wasm",
+          215
+        ],
+        [
+          "world",
+          222
+        ],
+        [
+          "terrain",
+          242
+        ],
+        [
+          "terrain-ready",
+          304
+        ],
+        [
+          "ready",
+          314
+        ],
+        [
+          "officer-assets",
+          3523
+        ]
+      ],
+      "planetKitResponse": 1081.3000000044703
+    },
+    "visit": {
+      "usable": 4360,
+      "native": 1205,
+      "controllers": 4000,
+      "start": "launch button unavailable, from navigation",
+      "stages": [
+        [
+          "wasm",
+          987
+        ],
+        [
+          "world",
+          1009
+        ],
+        [
+          "terrain",
+          1071
+        ],
+        [
+          "terrain-ready",
+          1197
+        ],
+        [
+          "ready",
+          1205
+        ]
+      ],
+      "planetKitResponse": null
+    },
+    "coop": {
+      "usable": 16401,
+      "native": 812,
+      "controllers": 15431,
+      "start": "launch button",
+      "stages": [
+        [
+          "wasm",
+          399
+        ],
+        [
+          "world",
+          414
+        ],
+        [
+          "terrain",
+          434
+        ],
+        [
+          "terrain-ready",
+          770
+        ],
+        [
+          "ready",
+          812
+        ],
+        [
+          "officer-assets",
+          4029
+        ]
+      ],
+      "planetKitResponse": null
+    }
+  },
+  "checks": [
+    {
+      "name": "Training civilian and patrol motion",
+      "input": "Launch and stand still for 2 seconds",
+      "data": {
+        "residentCount": 54,
+        "patrolCount": 10,
+        "health": 100
+      }
+    },
+    {
+      "name": "Sprinting turn and retained movement",
+      "input": "Hold W+Shift, add Right for 360 ms, release Right before W and Shift",
+      "data": {
+        "body": 0.8784,
+        "view": 0.8784
+      }
+    },
+    {
+      "name": "Strafing turn and retained movement",
+      "input": "Hold A, add Left for 360 ms, release Left before A",
+      "data": {
+        "body": 0.8817600000143051,
+        "view": 0.8817600000143051
+      }
+    },
+    {
+      "name": "Aimed shot during mouse turn",
+      "input": "Hold right mouse, drag 140 pixels, click left while right is held, then release right",
+      "data": {
+        "body": 0.5599999999999999,
+        "view": 0.5599999999999999
+      }
+    },
+    {
+      "name": "Build Mode and return",
+      "input": "Tab, hold J for 300 ms, Tab, hold L and press W",
+      "data": {
+        "body": 0.7444800000071525,
+        "view": 0.7444800000071528,
+        "afterReturn": {
+          "body": 0.7202399999856949,
+          "view": 0.7202399999856948
+        }
+      }
+    },
+    {
+      "name": "Pause and resume",
+      "input": "P, press W, P, hold W for 300 ms"
+    },
+    {
+      "name": "Finale returns keyboard focus",
+      "input": "Open the developer finale preview, press Escape, then hold Right",
+      "data": {
+        "body": 0.7588800000071524,
+        "view": 0.758880000007152
+      }
+    },
+    {
+      "name": "First contact freezes the world and restores controls",
+      "input": "Leave training, hold W and press P while First Contact is open, select Negotiate a Safe Zone, then hold W",
+      "data": {
+        "health": 100,
+        "position": [
+          0.020594810329548442,
+          1.818003115025138,
+          11.083482418733695
+        ]
+      }
+    },
+    {
+      "name": "Defeat recovery returns control",
+      "input": "Set up a defeated officer in the separate test save, wait for extraction, hold Right",
+      "data": {
+        "body": 0.7996800000071528,
+        "view": 0.7996800000071527
+      }
+    }
+  ],
+  "failures": [],
+  "errors": []
+}

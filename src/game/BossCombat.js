@@ -11,8 +11,8 @@ import { MISSION_OBJECTIVES, COMMISSIONING_CONFIG, COMMISSIONING_REGEN_MS, commi
 // permanent: zeknova.save.v1.<teamCode> (buildings, resources, commissioningEncounters, permanent boss unlocks)
 // per-run:  zeknova.bossRun.v1.<teamCode> in sessionStorage (bosses fought since refresh, reset on new run)
 // QA:       zeknova.qa.* — debug only, never merged into production save
-export const BOSS_RUN_KEY = (teamCode) => `zeknova.bossRun.v1.${teamCode || "default"}`;
-export const QA_BOSS_KEY = (teamCode) => `zeknova.qa.bossDefeats.v1.${teamCode || "default"}`;
+export const BOSS_RUN_KEY = (teamCode) => `zeknova.bossRun.v1.${teamCode || "default"}`+(globalThis.ZekNovaWorldGeneration ? "."+globalThis.ZekNovaWorldGeneration : "");
+export const QA_BOSS_KEY = (teamCode) => `zeknova.qa.bossDefeats.v1.${teamCode || "default"}`+(globalThis.ZekNovaWorldGeneration ? "."+globalThis.ZekNovaWorldGeneration : "");
 
 function readRunState(teamCode) {
   try {

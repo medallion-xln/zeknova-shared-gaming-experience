@@ -1,0 +1,144 @@
+diff --git a/src/game/OfficerPresentation.js b/src/game/OfficerPresentation.js
+index fbc466768a3b5b16a2595d884addc5c7d89b94b6..54c638cc6b1c1f06cfe51d37d656a26ae7ba48ae 100644
+--- a/src/game/OfficerPresentation.js
++++ b/src/game/OfficerPresentation.js
+@@ -9,7 +9,7 @@ import { poseBurrower, poseJuggernaut } from './animation/CreatureAccents.js';
+ import { bindEncounterPresentation } from './animation/EncounterPresentation.js';
+ import { Box3, OrthographicCamera, Vector3 } from '../../assets/vendor/three.module.min.js';
+ import {
+-  OFFICER_GRAVITY, OFFICER_HEIGHT, OFFICER_JUMP_SPEED, OFFICER_MUZZLE_HEIGHT, OFFICER_RADIUS,
++  OFFICER_GRAVITY, OFFICER_HEIGHT, OFFICER_JUMP_SPEED, OFFICER_MUZZLE_HEIGHT, OFFICER_RADIUS, canSprint,
+ } from './OfficerScale.js';
+ 
+ const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+@@ -193,7 +193,12 @@ export function installOfficerPresentation(game) {
+       state.phase='ascent';state.vertical=OFFICER_JUMP_SPEED;
+     }
+     jumpRequested=false;
+-    const movement=nativeUpdate.call(this,dt,terrain,forward,enabled,traverse);
++    // The native step owns speed and stamina; hide Shift from it while backpedalling.
++    const sprintHeld=this.controls.sprint;
++    if(sprintHeld&&!canSprint(this.controls))this.controls.sprint=false;
++    let movement;
++    try{movement=nativeUpdate.call(this,dt,terrain,forward,enabled,traverse);}
++    finally{this.controls.sprint=sprintHeld;}
+     if(solids&&enabled){
+       verticalProbe.set(position.x,y,position.z);
+       const fraction=solids.clipOfficer(previousPosition,verticalProbe);
+diff --git a/src/game/OfficerScale.js b/src/game/OfficerScale.js
+index 76701b94bc42913996c332e9ce23cf2d50b0acd7..c7264b837988e7afb5bd2a9a7dc33ce565e4e2dc 100644
+--- a/src/game/OfficerScale.js
++++ b/src/game/OfficerScale.js
+@@ -5,3 +5,12 @@ export const OFFICER_SPRINT_RATIO = 1.55;
+ export const OFFICER_MUZZLE_HEIGHT = 1.27;
+ export const OFFICER_GRAVITY = 17;
+ export const OFFICER_JUMP_SPEED = 5.15;
++
++/**
++ * Sprint applies to forward and sideways input. Backpedalling never sprints:
++ * the walk clip reversed at sprint speed reads as sliding, so Shift+S keeps
++ * normal backward speed (and does not spend stamina).
++ */
++export function canSprint(controls) {
++  return Boolean(controls?.sprint) && !(controls.backward && !controls.forward);
++}
+diff --git a/src/game/animation/CharacterMotion.js b/src/game/animation/CharacterMotion.js
+index 4ae71c57867c8a3a3675da284b25ec30af4da1a3..18fb7b53d4b3082c0235ac694bff70045d3a0a47 100644
+--- a/src/game/animation/CharacterMotion.js
++++ b/src/game/animation/CharacterMotion.js
+@@ -97,10 +97,11 @@ export function createCharacterMotion(root, clips, { fadeSeconds = .14, onMarker
+       defeated = false;
+       if (base) transition(base, false);
+     },
+-    update(delta, { advancePlayback = true } = {}) {
++    update(delta, { advancePlayback = true, playbackRate = 1 } = {}) {
+       if (disposed || !Number.isFinite(delta) || delta < 0) return;
+       advanceFade(delta);
+-      mixer.update(advancePlayback ? delta : 0);
++      const rate = Number.isFinite(playbackRate) && playbackRate > 0 ? playbackRate : 1;
++      mixer.update(advancePlayback ? delta * rate : 0);
+       const played = cue;
+       if (played && current) {
+         const time = current.time;
+diff --git a/src/multiplayer/AuthorityGame.js b/src/multiplayer/AuthorityGame.js
+index 7bc258d30760b6f7921b9bfa11995dfa58c668ea..ccefdc153990aa3b636b58e4fde0dd9baa8ae6e5 100644
+--- a/src/multiplayer/AuthorityGame.js
++++ b/src/multiplayer/AuthorityGame.js
+@@ -1,4 +1,5 @@
+ import { createShoulderCamera } from '../game/ShoulderCamera.js';
++import { canSprint } from '../game/OfficerScale.js';
+ import { shoulderMovement } from '../game/ShoulderMovement.js';
+ import { bindShoulderLook } from '../game/ShoulderLookInput.js';
+ import { AuthorityClient, authorityWorldId } from './AuthorityClient.js';
+@@ -97,7 +98,7 @@ async function mountAuthorityDeck(game, client, restoreFetch) {
+         anchor.add(capsule);
+         anchor.position.set(player.x, layout.y, player.z);
+         deck.add(anchor);
+-        view = { anchor, capsule, motion: createRemoteOfficerMotion(anchor, capsule) };
++        view = { anchor, capsule, motion: createRemoteOfficerMotion(anchor, capsule, { walkSpeed: Number(layout?.speed) || undefined }) };
+         if (forest) {
+           view.tracer = new THREE.Mesh(new THREE.CylinderGeometry(.028,.028,1,6), new THREE.MeshBasicMaterial({color:0x9fe6ff}));
+           view.tracer.visible = false;
+@@ -154,7 +155,7 @@ async function mountAuthorityDeck(game, client, restoreFetch) {
+       if (length < .5) { direction.x=direction.z=0; this.moveTarget=null; } else { direction.x/=length; direction.z/=length; }
+     }
+     if(choir)choir.frame(dt,direction);
+-    const sprint = active && c.sprint && (direction.x !== 0 || direction.z !== 0);
++    const sprint = active && canSprint(c) && (direction.x !== 0 || direction.z !== 0);
+     client.advance(dt, direction, sprint);
+     const p = client.predicted;
+     this.group.position.set(p.x, layout.y, p.z); this.velocity.set(p.vx, 0, p.vz);
+diff --git a/src/multiplayer/RemoteOfficerMotion.js b/src/multiplayer/RemoteOfficerMotion.js
+index b8ec91b2c6e6a7ec869acef7c0d8756b56e64e6c..b482a3a4c5d8ba585c9b3ac4f4afc07ee8f3e79a 100644
+--- a/src/multiplayer/RemoteOfficerMotion.js
++++ b/src/multiplayer/RemoteOfficerMotion.js
+@@ -3,13 +3,18 @@ import { clone } from '../../assets/vendor/SkeletonUtils.js';
+ import { getThreeAssetService } from '../../packages/assets/src/threeAssetService.js';
+ import { createCharacterMotion } from '../game/animation/CharacterMotion.js';
+ import { rotationClip } from '../game/animation/MotionClips.js';
+-import { OFFICER_HEIGHT } from '../game/OfficerScale.js';
++import { OFFICER_HEIGHT, OFFICER_WALK_SPEED } from '../game/OfficerScale.js';
+ 
+ /** Interprets accepted replica state. The caller owns the network actor's position. */
+-export function createRemoteOfficerMotion(anchor, capsule) {
++/** walkSpeed is the authority layout's normal speed; stride and sprint state are relative to it. */
++export function createRemoteOfficerMotion(anchor, capsule, { walkSpeed = OFFICER_WALK_SPEED } = {}) {
+   const tilt = new Group();
+   const skeletons = new Set();
+   let lease, motion, disposed = false, shotRemaining = 0, shotYaw = 0, state = 'idle';
++  // The server publishes a player's velocity only when its inputs arrive. If that player
++  // drops off the network the last velocity persists, so motion is also gated on the
++  // replicated position actually changing.
++  let lastX = null, lastZ = null, stillFor = 0;
+ 
+   function releaseRig() {
+     motion?.dispose();
+@@ -66,7 +71,12 @@ export function createRemoteOfficerMotion(anchor, capsule) {
+     },
+     update(dt, player) {
+       const down = player.hp === 0;
+-      const moving = !down && Math.hypot(player.vx ?? 0, player.vz ?? 0) > .12;
++      const x = Number(player.x ?? 0), z = Number(player.z ?? 0);
++      stillFor = lastX !== null && Math.hypot(x - lastX, z - lastZ) < 1e-4 ? stillFor + dt : 0;
++      lastX = x; lastZ = z;
++      const stale = stillFor > .35;
++      const speed = stale ? 0 : Math.hypot(player.vx ?? 0, player.vz ?? 0);
++      const moving = !down && speed > .12;
+       shotRemaining = down ? 0 : Math.max(0, shotRemaining - dt);
+       const firing = shotRemaining > 0;
+       const yaw = firing ? shotYaw : moving ? Math.atan2(player.vx, player.vz) : anchor.rotation.y;
+@@ -77,10 +87,11 @@ export function createRemoteOfficerMotion(anchor, capsule) {
+       tilt.rotation.z += ((down ? -1.46 : 0) - tilt.rotation.z) * weight;
+       tilt.rotation.x = firing ? -.15 * Math.sin(Math.PI * shotRemaining / .18) : 0;
+       motion?.setBase(moving ? 'walk' : 'idle', { phase: .52 });
+-      motion?.update(dt, { advancePlayback: moving });
+-      state = down ? 'down' : firing ? 'fire' : moving ? 'walk' : 'idle';
++      // Match stride to accepted replica speed so a sprinting teammate does not slide.
++      motion?.update(dt, { advancePlayback: moving, playbackRate: Math.max(.28, Math.min(1.65, speed / walkSpeed)) });
++      state = down ? 'down' : firing ? 'fire' : moving ? (speed > walkSpeed * 1.2 ? 'sprint' : 'walk') : 'idle';
+     },
+-    get status() { return { rigged: Boolean(motion), state, cycle: motion?.state.phase ?? null }; },
++    get status() { return { rigged: Boolean(motion), state, cycle: motion?.state.phase ?? null, staleVelocity: stillFor > .35 }; },
+     dispose() { disposed = true; releaseRig(); },
+   };
+ }

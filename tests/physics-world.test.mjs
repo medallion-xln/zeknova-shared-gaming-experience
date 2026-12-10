@@ -1,6 +1,20 @@
 import assert from "node:assert/strict";
 import { PhysicsBody } from "../src/game/physics/PhysicsBody.js";
 import { PhysicsWorld } from "../src/game/physics/PhysicsWorld.js";
+import { PhysicsRuntimeBridge } from "../src/game/physics/PhysicsRuntimeBridge.js";
+import { OFFICER_HEIGHT } from "../src/game/OfficerScale.js";
+
+const bridge = new PhysicsRuntimeBridge();
+for (const id of ["player", "guardian"]) {
+  const actor = { position: { x: 0, y: 2, z: 0, set(x, y, z) { Object.assign(this, { x, y, z }); } } };
+  const body = bridge.syncActor(actor, id, { kind: "capsule" });
+  assert.equal(bridge.applyKnockback(actor, { x: 6, y: 0, z: 0 }), true);
+  assert.equal(body.type, "kinematic");
+  assert.equal(actor.position.x, 6 * bridge.world.fixedDt);
+  assert.ok(Math.abs(actor.position.y - 2) < 1e-9);
+  assert.equal(body.position.y, id === "player" ? 2 + OFFICER_HEIGHT / 2 : 2);
+}
+
 
 function run(frameDeltas) {
   const world = new PhysicsWorld({ gravity: { x: 0, y: 0, z: 0 } });

@@ -40,8 +40,8 @@ for (const [key, value] of Object.entries(PICASSO_COMBAT_AUTHORITY)) {
 }
 assert.equal(PICASSO_PROJECTILE_FAMILIES.length, 12);
 assert.equal(new Set(PICASSO_PROJECTILE_FAMILIES).size, 12);
-assert.equal(combatIdentityFor({ bossId: "forest_spore_cantor" }), "organic");
-assert.equal(combatIdentityFor({ bossId: "highlands_arc_gunner" }), "mechanical");
+assert.equal(combatIdentityFor({ bossId: "forest_serephina" }), "mystical");
+assert.equal(combatIdentityFor({ bossId: "highlands_sentinel_prime" }), "mechanical");
 assert.equal(combatIdentityFor({ bossId: "arctic_white_screecher" }), "mystical");
 assert.equal(projectileShapeFor({ patternId: "thorn_lance" }), "lance");
 assert.equal(projectileShapeFor({ patternId: "arc_grid" }), "energy_wall");
@@ -97,8 +97,8 @@ for (const name of [
   "player-character",
   "settlement-building",
   "wetlands_drowned_tremor-boss-arena",
-  "forest_spore_cantor-boss_projectile",
-  "highlands_arc_gunner-electric",
+  "forest_serephina-boss_projectile",
+  "highlands_sentinel_prime-electric",
 ]) {
   const mesh = new Mesh(new BoxGeometry(1, 1, 1), new MeshStandardMaterial());
   mesh.name = name;
@@ -143,8 +143,8 @@ assert.deepEqual(manager.verticalSliceReport(), {
   player: 1,
   settlement: 1,
   drownedTremor: 1,
-  sporeCantor: 1,
-  arcGunner: 1,
+  serephina: 1,
+  sentinelPrime: 1,
   other: 0,
 });
 assert.equal(manager.compatibility().webgl2Fallback, true);

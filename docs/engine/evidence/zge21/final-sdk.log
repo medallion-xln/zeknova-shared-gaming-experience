@@ -1,0 +1,434 @@
+
+> zeknova-shared-gaming-experience@0.1.0 test:sdk
+> node --test packages/sdk/test/*.test.mjs
+
+TAP version 13
+# Subtest: public SDK project, detached entities and versioned roundtrip
+ok 1 - public SDK project, detached entities and versioned roundtrip
+  ---
+  duration_ms: 23.295125
+  type: 'test'
+  ...
+# Subtest: transactions are atomic, finite, revision/existence/component checked
+ok 2 - transactions are atomic, finite, revision/existence/component checked
+  ---
+  duration_ms: 8.700042
+  type: 'test'
+  ...
+# Subtest: all authoring operations roundtrip, repeated undo/redo, ID allocator never reuses undone IDs
+ok 3 - all authoring operations roundtrip, repeated undo/redo, ID allocator never reuses undone IDs
+  ---
+  duration_ms: 16.819792
+  type: 'test'
+  ...
+# Subtest: invalid restored scenes never clear current data or history
+ok 4 - invalid restored scenes never clear current data or history
+  ---
+  duration_ms: 0.357041
+  type: 'test'
+  ...
+# Subtest: components, systems, plugin lifecycle, permission-aware private inspection
+ok 5 - components, systems, plugin lifecycle, permission-aware private inspection
+  ---
+  duration_ms: 1.483209
+  type: 'test'
+  ...
+# Subtest: AI mock is detached preview only, reject/approve/undo and immutable provenance
+ok 6 - AI mock is detached preview only, reject/approve/undo and immutable provenance
+  ---
+  duration_ms: 2.507625
+  type: 'test'
+  ...
+# Subtest: independent game collision, collectible, build objective and isolated simulation
+ok 7 - independent game collision, collectible, build objective and isolated simulation
+  ---
+  duration_ms: 6.007875
+  type: 'test'
+  ...
+# Subtest: asset lease coalescing, detached mutable instances, bounded eviction/disposal
+ok 8 - asset lease coalescing, detached mutable instances, bounded eviction/disposal
+  ---
+  duration_ms: 1.014833
+  type: 'test'
+  ...
+# Subtest: plain schema rejects unsafe keys, non-JSON, cycles and unsupported renderer
+ok 9 - plain schema rejects unsafe keys, non-JSON, cycles and unsupported renderer
+  ---
+  duration_ms: 0.496666
+  type: 'test'
+  ...
+# Subtest: public asset identities resolve through registered loader and unknown scene references fail atomically
+ok 10 - public asset identities resolve through registered loader and unknown scene references fail atomically
+  ---
+  duration_ms: 1.6155
+  type: 'test'
+  ...
+# Subtest: renderer preference and owned backend lifecycle are explicit
+ok 11 - renderer preference and owned backend lifecycle are explicit
+  ---
+  duration_ms: 0.688083
+  type: 'test'
+  ...
+# Subtest: v1 project migration is detached and v2 roundtrips, future versions reject with typed codes
+ok 12 - v1 project migration is detached and v2 roundtrips, future versions reject with typed codes
+  ---
+  duration_ms: 8.154458
+  type: 'test'
+  ...
+# Subtest: declarative component reflection, typed validation and permission/read-only edits
+ok 13 - declarative component reflection, typed validation and permission/read-only edits
+  ---
+  duration_ms: 15.497583
+  type: 'test'
+  ...
+# Subtest: hierarchy cycles/dangling references fail atomically, rename/duplicate/no-op history remains bounded
+ok 14 - hierarchy cycles/dangling references fail atomically, rename/duplicate/no-op history remains bounded
+  ---
+  duration_ms: 34.267917
+  type: 'test'
+  ...
+# Subtest: portable JSON assets, exact reflected references, prefab overrides and independent instance transforms
+ok 15 - portable JSON assets, exact reflected references, prefab overrides and independent instance transforms
+  ---
+  duration_ms: 25.425125
+  type: 'test'
+  ...
+# Subtest: malicious project rules/assets stay data-only and are rejected before any source execution
+ok 16 - malicious project rules/assets stay data-only and are rejected before any source execution
+  ---
+  duration_ms: 4.526708
+  type: 'test'
+  ...
+# Subtest: plugin cleanup runs before shared asset disposal and repeated dispose is idempotent
+ok 17 - plugin cleanup runs before shared asset disposal and repeated dispose is idempotent
+  ---
+  duration_ms: 2.890625
+  type: 'test'
+  ...
+# Subtest: batch offsets have one history record, all selected move and exact undo/redo
+ok 18 - batch offsets have one history record, all selected move and exact undo/redo
+  ---
+  duration_ms: 24.11425
+  type: 'test'
+  ...
+# Subtest: batch locked, missing, duplicate, nonfinite, stale and out-of-range reject without partial updates
+ok 19 - batch locked, missing, duplicate, nonfinite, stale and out-of-range reject without partial updates
+  ---
+  duration_ms: 4.096292
+  type: 'test'
+  ...
+# Subtest: static GLB import, canonical custody, shared leases and portable prefab references
+ok 20 - static GLB import, canonical custody, shared leases and portable prefab references
+  ---
+  duration_ms: 69.8145
+  type: 'test'
+  ...
+# Subtest: GLB corrupt headers, lengths, bounds, external buffers, extensions, textures and rigs fail closed
+ok 21 - GLB corrupt headers, lengths, bounds, external buffers, extensions, textures and rigs fail closed
+  ---
+  duration_ms: 0.89975
+  type: 'test'
+  ...
+# Subtest: model failure and malicious embedded portable geometry cannot mutate project
+ok 22 - model failure and malicious embedded portable geometry cannot mutate project
+  ---
+  duration_ms: 11.564917
+  type: 'test'
+  ...
+# Subtest: multi-entity mock approval is atomic, cancel and stale conflicts preserve provenance
+ok 23 - multi-entity mock approval is atomic, cancel and stale conflicts preserve provenance
+  ---
+  duration_ms: 3.676833
+  type: 'test'
+  ...
+# Subtest: multi-operation unknown asset/component errors prevent partial AI mutation
+ok 24 - multi-operation unknown asset/component errors prevent partial AI mutation
+  ---
+  duration_ms: 0.71525
+  type: 'test'
+  ...
+# Subtest: optional reflected fields and v1/preview11 schemas still work; future version fails
+ok 25 - optional reflected fields and v1/preview11 schemas still work; future version fails
+  ---
+  duration_ms: 1.162542
+  type: 'test'
+  ...
+# Subtest: missing prefab identity fails before replacing a working scene
+ok 26 - missing prefab identity fails before replacing a working scene
+  ---
+  duration_ms: 0.611833
+  type: 'test'
+  ...
+# Subtest: asset path aliases and concurrent duplicate IDs are rejected without ambiguous cache ownership
+ok 27 - asset path aliases and concurrent duplicate IDs are rejected without ambiguous cache ownership
+  ---
+  duration_ms: 23.964166
+  type: 'test'
+  ...
+# Subtest: hierarchical multi-mesh GLB opt-in preserves old strict API, bakes transforms and bounds
+ok 28 - hierarchical multi-mesh GLB opt-in preserves old strict API, bakes transforms and bounds
+  ---
+  duration_ms: 1.922084
+  type: 'test'
+  ...
+# Subtest: rule document is atomic, versioned in export, undoable and rejects stale/missing references
+ok 29 - rule document is atomic, versioned in export, undoable and rejects stale/missing references
+  ---
+  duration_ms: 79.116959
+  type: 'test'
+  ...
+# Subtest: Haven collection, build cost, one-shot interaction and objective execute through data rules
+ok 30 - Haven collection, build cost, one-shot interaction and objective execute through data rules
+  ---
+  duration_ms: 86.052042
+  type: 'test'
+  ...
+# Subtest: bounded embedded base-color texture opt-in parses to a portable static model
+ok 31 - bounded embedded base-color texture opt-in parses to a portable static model
+  ---
+  duration_ms: 8.838875
+  type: 'test'
+  ...
+# Subtest: embedded image outside hierarchy opt-in is rejected
+ok 32 - embedded image outside hierarchy opt-in is rejected
+  ---
+  duration_ms: 0.279417
+  type: 'test'
+  ...
+# Subtest: hostile/corrupt textured-GLB corpus fails closed
+ok 33 - hostile/corrupt textured-GLB corpus fails closed
+  ---
+  duration_ms: 0.579083
+  type: 'test'
+  ...
+# Subtest: camera director registers presentation-only and defaults to isometric
+ok 34 - camera director registers presentation-only and defaults to isometric
+  ---
+  duration_ms: 37.476542
+  type: 'test'
+  ...
+# Subtest: following a target yields an orthographic pose without mutating the entity
+ok 35 - following a target yields an orthographic pose without mutating the entity
+  ---
+  duration_ms: 21.316292
+  type: 'test'
+  ...
+# Subtest: three modes resolve to their respective projections
+ok 36 - three modes resolve to their respective projections
+  ---
+  duration_ms: 2.144334
+  type: 'test'
+  ...
+# Subtest: mode transitions interpolate and resolve to the target projection after completion
+ok 37 - mode transitions interpolate and resolve to the target projection after completion
+  ---
+  duration_ms: 0.727
+  type: 'test'
+  ...
+# Subtest: invalid modes and transition durations are rejected
+ok 38 - invalid modes and transition durations are rejected
+  ---
+  duration_ms: 0.738792
+  type: 'test'
+  ...
+# Subtest: pointer look and follow never mutate authoritative scene state
+ok 39 - pointer look and follow never mutate authoritative scene state
+  ---
+  duration_ms: 0.506875
+  type: 'test'
+  ...
+# Subtest: getMovementBasis returns a unit camera-relative ground basis
+ok 40 - getMovementBasis returns a unit camera-relative ground basis
+  ---
+  duration_ms: 0.399959
+  type: 'test'
+  ...
+# Subtest: installProjectRules moves a controlled entity camera-relative
+ok 41 - installProjectRules moves a controlled entity camera-relative
+  ---
+  duration_ms: 5.300917
+  type: 'test'
+  ...
+# Subtest: resolveOcclusion slides the camera in front of a blocking collider without mutating
+ok 42 - resolveOcclusion slides the camera in front of a blocking collider without mutating
+  ---
+  duration_ms: 0.432541
+  type: 'test'
+  ...
+# Subtest: camera director occludes presentation-only and never mutates authority
+ok 43 - camera director occludes presentation-only and never mutates authority
+  ---
+  duration_ms: 1.339292
+  type: 'test'
+  ...
+# Subtest: camera presets are versioned, validated, and applied data-only
+ok 44 - camera presets are versioned, validated, and applied data-only
+  ---
+  duration_ms: 0.721916
+  type: 'test'
+  ...
+# Subtest: resolveRig is pure and MODES exposes the three modes
+ok 45 - resolveRig is pure and MODES exposes the three modes
+  ---
+  duration_ms: 0.0785
+  type: 'test'
+  ...
+# Subtest: AC9: double jump — a second jump in the air, and no third
+ok 46 - AC9: double jump — a second jump in the air, and no third
+  ---
+  duration_ms: 2.15925
+  type: 'test'
+  ...
+# Subtest: AC9: dash commits to a direction, overrides steering, and respects its cooldown
+ok 47 - AC9: dash commits to a direction, overrides steering, and respects its cooldown
+  ---
+  duration_ms: 0.375834
+  type: 'test'
+  ...
+# Subtest: AC9: air dashes are limited and refill on landing
+ok 48 - AC9: air dashes are limited and refill on landing
+  ---
+  duration_ms: 0.56125
+  type: 'test'
+  ...
+# Subtest: AC10: motion begins within two frames of input
+ok 49 - AC10: motion begins within two frames of input
+  ---
+  duration_ms: 0.315083
+  type: 'test'
+  ...
+# Subtest: AC10: zero drift after release — exactly zero, not an asymptote
+ok 50 - AC10: zero drift after release — exactly zero, not an asymptote
+  ---
+  duration_ms: 1.190375
+  type: 'test'
+  ...
+# Subtest: AC10: dash cooldown, i-frames and air control are data, not constants
+ok 51 - AC10: dash cooldown, i-frames and air control are data, not constants
+  ---
+  duration_ms: 0.227833
+  type: 'test'
+  ...
+# Subtest: AC10: configuration is validated rather than trusted
+ok 52 - AC10: configuration is validated rather than trusted
+  ---
+  duration_ms: 0.418
+  type: 'test'
+  ...
+# Subtest: AC10: the step is deterministic and the simulation is frame-rate independent
+ok 53 - AC10: the step is deterministic and the simulation is frame-rate independent
+  ---
+  duration_ms: 1.029625
+  type: 'test'
+  ...
+# Subtest: AC11: a dash emits a timestamped window, and never asserts the damage outcome
+ok 54 - AC11: a dash emits a timestamped window, and never asserts the damage outcome
+  ---
+  duration_ms: 0.3525
+  type: 'test'
+  ...
+# Subtest: AC11: a server accepts an honest window and rejects every forged one
+ok 55 - AC11: a server accepts an honest window and rejects every forged one
+  ---
+  duration_ms: 2.859166
+  type: 'test'
+  ...
+# Subtest: AC11: coverage is decided by timestamp, so a hit outside the window still lands
+ok 56 - AC11: coverage is decided by timestamp, so a hit outside the window still lands
+  ---
+  duration_ms: 0.235
+  type: 'test'
+  ...
+# Subtest: AC12: identical trajectories match, with nothing unobservable
+ok 57 - AC12: identical trajectories match, with nothing unobservable
+  ---
+  duration_ms: 5.109917
+  type: 'test'
+  ...
+# Subtest: AC12: each divergence class is detected
+ok 58 - AC12: each divergence class is detected
+  ---
+  duration_ms: 9.103667
+  type: 'test'
+  ...
+# Subtest: AC12: a missing side is reported as unobservable, never as a match
+ok 59 - AC12: a missing side is reported as unobservable, never as a match
+  ---
+  duration_ms: 0.135709
+  type: 'test'
+  ...
+# Subtest: AC12: the report accumulates classes and snapshots under a schema
+ok 60 - AC12: the report accumulates classes and snapshots under a schema
+  ---
+  duration_ms: 0.753875
+  type: 'test'
+  ...
+# Subtest: AC9: the plugin drives a real entity through the engine and declares its authority
+ok 61 - AC9: the plugin drives a real entity through the engine and declares its authority
+  ---
+  duration_ms: 29.611416
+  type: 'test'
+  ...
+# Subtest: AC12: the committed baseline reflects the real bundle capture
+ok 62 - AC12: the committed baseline reflects the real bundle capture
+  ---
+  duration_ms: 8.082083
+  type: 'test'
+  ...
+# Subtest: AC6: every model in the subset describes cleanly with no unrecognised extensions
+ok 63 - AC6: every model in the subset describes cleanly with no unrecognised extensions
+  ---
+  duration_ms: 1.32075
+  type: 'test'
+  ...
+# Subtest: AC6: materials and textures survive description, and the subset spans every decoder path
+ok 64 - AC6: materials and textures survive description, and the subset spans every decoder path
+  ---
+  duration_ms: 0.17575
+  type: 'test'
+  ...
+# Subtest: AC6: descriptions are deterministic and anchored to file content
+ok 65 - AC6: descriptions are deterministic and anchored to file content
+  ---
+  duration_ms: 79.07275
+  type: 'test'
+  ...
+# Subtest: AC7: importing carries sha256 custody and licence for every model, and round-trips
+ok 66 - AC7: importing carries sha256 custody and licence for every model, and round-trips
+  ---
+  duration_ms: 46.427958
+  type: 'test'
+  ...
+# Subtest: AC7: licence defaults to unknown redistribution, as the untrusted tier does
+ok 67 - AC7: licence defaults to unknown redistribution, as the untrusted tier does
+  ---
+  duration_ms: 4.419667
+  type: 'test'
+  ...
+# Subtest: the trusted tier rejects bad input rather than trusting its name
+ok 68 - the trusted tier rejects bad input rather than trusting its name
+  ---
+  duration_ms: 9.179541
+  type: 'test'
+  ...
+# Subtest: the untrusted tier is unchanged and still refuses this art
+ok 69 - the untrusted tier is unchanged and still refuses this art
+  ---
+  duration_ms: 1.85575
+  type: 'test'
+  ...
+# Subtest: AC6: the subset carries both geometry and retargetable clip files
+ok 70 - AC6: the subset carries both geometry and retargetable clip files
+  ---
+  duration_ms: 0.153459
+  type: 'test'
+  ...
+1..70
+# tests 70
+# suites 0
+# pass 70
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 523.25025

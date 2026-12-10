@@ -53,8 +53,18 @@ zR.prototype.zeknovanAidCooldownRemaining=function(now=Date.now()){return Math.m
 zR.prototype.beginZeknovanAidCooldown=function(record,project){const milliseconds=zkAidCooldownMs(project),until=Date.now()+milliseconds;this.zeknovanAidCooldownUntil=Math.max(Number(this.zeknovanAidCooldownUntil??0),until),record&&(record.aidCooldownMs=milliseconds,record.aidCooldownUntil=this.zeknovanAidCooldownUntil);return milliseconds};
 zR.prototype.renderZeknovanAidCooldown=function(){const remaining=this.zeknovanAidCooldownRemaining(),banner=document.getElementById("zeknovan-aid-cooldown"),active=remaining>0;document.documentElement.dataset.zeknovanAidCooldown=String(Math.ceil(remaining/1e3));if(banner){banner.classList.toggle("hidden",!active),banner.innerHTML=active?`<strong>DIPLOMATIC BUILD WINDOW</strong><span>Next ZekNovan project in ${zkAidCooldownLabel(remaining)}</span>`:""}for(const button of document.querySelectorAll('.build-button[data-build-audience="zeknovan"]'))button.classList.toggle("cooldown",active),button.setAttribute("aria-disabled",active?"true":"false");return remaining};
 zR.prototype.canPlaceZeknovanAid=function(project,{announce=!0}={}){const remaining=this.renderZeknovanAidCooldown();if(!project||remaining<=0)return!0;if(announce&&Date.now()-Number(this.lastAidCooldownToastAt??0)>900){this.lastAidCooldownToastAt=Date.now();const windowMinutes=Math.round(zkAidCooldownMs(project)/6e4);this.ui.showToast("ZekNovan aid crews unavailable",`${zkAidCooldownLabel(remaining)} until another diplomatic infrastructure project can begin. ${project.label} carries a ${windowMinutes}-minute stabilization window.`,"warning")}return!1};
-const zkApplyAidProject=zR.prototype.applyZeknovanAidProject;
-zR.prototype.applyZeknovanAidProject=function(record,project){if(!record||!project||record.aidEffectAppliedAt)return;this.beginZeknovanAidCooldown(record,project);return zkApplyAidProject.call(this,record,project)};
+zR.prototype.applyZeknovanAidProject=function(record,project){
+  if(!record||!project||record.aidEffectAppliedAt||!this.simulation)return;
+  const {resources,indicators}=this.simulation;
+  const tensionDelta=Number(project.tension)||0,trustDelta=Number(project.trust)||0;
+  this.beginZeknovanAidCooldown(record,project);
+  this.diplomacyTension=zkClampDiplomacy(Number(this.diplomacyTension??50)+tensionDelta);
+  resources.trust=He(Number(resources.trust??0)+trustDelta,0,100);
+  if(project.indicator)indicators[project.indicator]=He(Number(indicators[project.indicator]??0)+Number(project.indicatorDelta??0),0,100);
+  record.aidEffectAppliedAt=Date.now();
+  zkSaveDiplomacyCycle(this);
+  this.multiplayerRoom?.queueRelationEvent?.({tensionDelta,trustDelta,reason:`${project.label} completed`});
+};
 const zkAidInitialize=zR.prototype.initialize;
 zR.prototype.initialize=async function(){const result=await zkAidInitialize.call(this);if(this.buildings)this.buildings.onZeknovanAidPlaced=(record,project)=>this.applyZeknovanAidProject(record,project);const local=location.hostname==="127.0.0.1"||location.hostname==="localhost";if(local&&new URLSearchParams(location.search).has("qaAid")){for(const enemy of this.enemies)this.scene.remove(enemy);this.enemies.length=0,this.enemyTimer=0,this.enemySpawnDelay=3600,this.diplomacyOutcome="negotiate",this.diplomacyTension=60,Object.assign(this.simulation.resources,{minerals:999,credits:999,iron:999,biomass:999,energy:999,data:999,trust:40}),this.updateHud(!0),console.info("ZekNova ZekNovan-aid QA profile ready with nine mineral-and-credit projects at 60 tension and 40 trust.")}return result};
 const zkAidCooldownInitialize=zR.prototype.initialize;
@@ -94,12 +104,12 @@ PR.prototype.rebuildWorldObstacleIndexes=function(force=false){
   if(force||this.zkEnvironmentIndexRecords!==environment||this.zkEnvironmentIndexCount!==environment.length){this.zkEnvironmentObstacleIndex??=new zkSpatialHash(8),this.zkEnvironmentObstacleIndex.clear();for(const obstacle of environment)this.zkEnvironmentObstacleIndex.insert(obstacle,Number(obstacle.x),Number(obstacle.z),Number(obstacle.radius??.7));this.zkEnvironmentIndexRecords=environment,this.zkEnvironmentIndexCount=environment.length}
 };
 PR.prototype.indexBuildingRecord=function(record){if(!record)return;this.zkBuildingObstacleIndex??=new zkSpatialHash(8),this.zkBuildingObstacleIndex.insert(record,Number(record.x),Number(record.z),zkBuildingCollisionRadius(record.type)),this.zkBuildingIndexRecords=this.worldBuildings?.records??null,this.zkBuildingIndexCount=this.worldBuildings?.records?.length??0};
-PR.prototype.isObstacleAt=function(x,z,radius=.65){
+PR.prototype.isObstacleAt=function(x,z,radius=.65,motion){
   if(this.zkWasmRocksReady&&zkWasmCore?zkWasmCore.rock_obstacle_at(x,z,radius):zkBaseTerrainObstacle.call(this,x,z,radius))return!0;
-  for(const object of this.nearby(x,z,radius+3)){if(!object.visible||object.userData.falling||!object.userData.harvestableTree)continue;const proceduralRadius=.18+Number(object.userData.widthScale??1)*Number(object.userData.treeSize==="large"?.24:object.userData.treeSize==="medium"?.18:.12),trunkRadius=Number(object.userData.highDetailCollisionRadius??proceduralRadius);if(Math.hypot(object.position.x-x,object.position.z-z)<trunkRadius+radius)return!0}
+  for(const object of this.nearby(x,z,radius+3)){if(!object.visible||object.userData.falling||!object.userData.harvestableTree)continue;const proceduralRadius=.18+Number(object.userData.widthScale??1)*Number(object.userData.treeSize==="large"?.24:object.userData.treeSize==="medium"?.18:.12),trunkRadius=Number(object.userData.highDetailCollisionRadius??proceduralRadius);if(blocksTerrainDisc(x,z,object.position.x,object.position.z,trunkRadius+radius,motion))return!0}
   this.rebuildWorldObstacleIndexes();
   const buildings=this.zkBuildingObstacleIndex?.query(x,z,radius+3)??[];for(const record of buildings){if(record===this.collisionIgnoreRecord||record.type==="bridge"||record.type==="boat"||Number(record.health??1000)<=0)continue;if(Math.hypot(Number(record.x)-x,Number(record.z)-z)<zkBuildingCollisionRadius(record.type)+radius)return!0}
-  const obstacles=this.zkEnvironmentObstacleIndex?.query(x,z,radius+3)??[];for(const obstacle of obstacles)if(Math.hypot(Number(obstacle.x)-x,Number(obstacle.z)-z)<Number(obstacle.radius??.7)+radius)return!0;return!1
+  const obstacles=this.zkEnvironmentObstacleIndex?.query(x,z,radius+3)??[];for(const obstacle of obstacles)if(blocksTerrainDisc(x,z,Number(obstacle.x),Number(obstacle.z),Number(obstacle.radius??.7)+radius,motion))return!0;return!1
 };
 
 function zkEnsureUtilityState(manager){
@@ -138,11 +148,12 @@ zR.prototype.updateEnemies=function(delta){
   for(const enemy of this.enemies){const start=before.get(enemy);if(!start||Number(enemy.userData.health)<=0)continue;const target=enemy.position.clone(),targetRotation=enemy.rotation.y;if(target.distanceToSquared(start.position)<1e-8&&Math.abs(targetRotation-start.rotation)<1e-5)continue;enemy.position.copy(start.position),enemy.rotation.y=start.rotation,this.zkEnemyInterpolation.set(enemy,{start:start.position,target,startRotation:start.rotation,targetRotation,elapsed:0})}return result
 };
 
+import { syncQualityShadows } from "../src/game/ShadowQuality.js";
 const zkQualityOrder=["low","balanced","high"];
 zR.prototype.applyGraphicsQuality=function(tier,reason="auto"){
   if(!this.renderer)return;const normalized=zkQualityOrder.includes(tier)?tier:"balanced";if(this.graphicsQuality===normalized&&reason!=="initialize")return;this.graphicsQuality=normalized,document.documentElement.dataset.graphicsQuality=normalized;
   const ratioLimit=normalized==="low"?.8:normalized==="high"?Be.maxPixelRatio:1,ratio=Math.min(Number(devicePixelRatio)||1,ratioLimit);/* Pixel ratio is fixed at renderer construction and is NOT changed per tier. setPixelRatio()+resize() rebuild the swapchain and depth attachments; doing that from the adaptive scaler - which runs inside the render loop - destroys textures that already-submitted WebGPU command buffers still reference, black-screening the game. That is why the crash only appeared without ?quality=: a forced quality disables the scaler entirely. Tiers now only change settings that allocate nothing. */
-  const shadowSize=0;this.renderer.shadowMap.enabled=normalized!=="low";/* Shadow map size is fixed at initialize() and never reallocated. Resizing it here destroyed the depth texture while queued WebGPU command buffers still referenced it, which produced a flood of "Destroyed texture [ShadowDepthTexture] used in a submit" validation errors and a black viewport. Quality tiers now only toggle shadows on/off and change pixel ratio. */
+  syncQualityShadows(this);
   this.aoEnvironment?.setQuality?.(normalized),this.rendererLabel=`${zkBackendLabel(this.renderer)} · AUTO ${normalized.toUpperCase()}`,this.updateHud(!0),globalThis.dispatchEvent?.(new CustomEvent("zeknova:quality-change",{detail:{tier:normalized,reason,pixelRatio:ratio}}));console.info(`ZekNova graphics quality: ${normalized} (${reason}, pixel ratio ${ratio.toFixed(2)}).`)
 };
 zR.prototype.startGraphicsQualityMonitor=function(){
@@ -589,14 +600,14 @@ const rain=(count=9,options={})=>{const{delay=1.2,damage=12,fall=9,homing=0,tigh
     // BossCombat: mark per-run defeat (replay 1..12) and also permanent for unlock
     try{
       const team=String(this.game.user?.teamCode||"default");
-      const runKey="zeknova.bossRun.v1."+team;
+      const runKey="zeknova.bossRun.v1."+team+(globalThis.ZekNovaWorldGeneration ? "."+globalThis.ZekNovaWorldGeneration : "");
       let runState={bossDefeats:{}};
       try{ const raw=sessionStorage.getItem(runKey); if(raw) runState=JSON.parse(raw); }catch(e){}
       runState.bossDefeats=runState.bossDefeats||{};
       runState.bossDefeats[missionId]=defeat;
       try{ sessionStorage.setItem(runKey, JSON.stringify(runState)); }catch(e){}
       // Also mark QA defeats separately, never as production authority, but keep production bossDefeats for unlock
-      const qaKey="zeknova.qa.bossDefeats.v1."+team;
+      const qaKey="zeknova.qa.bossDefeats.v1."+team+(globalThis.ZekNovaWorldGeneration ? "."+globalThis.ZekNovaWorldGeneration : "");
       let qa={}; try{ qa=JSON.parse(localStorage.getItem(qaKey)||"{}"); }catch(e){}
       qa[missionId]=defeat; try{ localStorage.setItem(qaKey, JSON.stringify(qa)); }catch(e){}
     }catch(e){}
@@ -775,8 +786,6 @@ zR.prototype.updateVillageResidents=function(delta){
 
 const zkRenewableResidentsInitialize=zR.prototype.initialize;
 zR.prototype.initialize=async function(){const result=await zkRenewableResidentsInitialize.call(this);this.missionStats.rockMinedAt??={};this.ensureBiomeMissionMines();const repaired=this.reconcileLegacyMineProgress();const respawned=this.refreshOreFormations(Date.now(),!1);this.oreRegrowthTimer=window.setInterval(()=>{const count=this.refreshOreFormations(Date.now(),!0);count&&this.save()},60e3),this.createVillageResidents(),(repaired||respawned)&&(this.updateHud(!0),this.save());return result};
-const zkRenewableResidentEnemyUpdate=zR.prototype.updateEnemies;
-zR.prototype.updateEnemies=function(delta){const result=zkRenewableResidentEnemyUpdate.call(this,delta);this.updateVillageResidents(delta);return result};
 const zkQaIsolatedBossApplyShared=zkBossManager.prototype.applyShared;
 zkBossManager.prototype.applyShared=function(state){const params=new URLSearchParams(globalThis.location?.search??""),local=["localhost","127.0.0.1","::1"].includes(globalThis.location?.hostname);if(local&&(params.has("mission")||params.has("boss")||params.has("qaNoBoss")))return;return zkQaIsolatedBossApplyShared.call(this,state)};
 const zkResidentBossStart=zkBossManager.prototype.startEncounter;
@@ -821,7 +830,7 @@ zR.prototype.initialize=async function(){const result=await zkGameplayStateIniti
     // BossCombat: per-run boss state — new run/refresh resets run defeats, keeps permanent unlocks
     try{
       const team=String(this.user?.teamCode||"default");
-      const runKey="zeknova.bossRun.v1."+team;
+      const runKey="zeknova.bossRun.v1."+team+(globalThis.ZekNovaWorldGeneration ? "."+globalThis.ZekNovaWorldGeneration : "");
       // New run/refresh: reset run-specific defeats for 1..12, preserve permanent campaign (buildings/resources)
       sessionStorage.setItem(runKey, JSON.stringify({bossDefeats:{}, startedAt:Date.now()}));
       // Ensure no flash: do not auto-start any boss here; considerStart will deterministically pick Boss 1
@@ -831,7 +840,7 @@ zR.prototype.initialize=async function(){const result=await zkGameplayStateIniti
   // BossCombat: QA state is debug-only, never merged into production save
   this.qaGameplayState=state;this.qaGameplayProgress=createGameplayProgress(state);this.qaGameplayBaselineBuildings=new Set((this.buildings?.records??[]).map(zkGameplayStateRecordId));
   // Keep QA progress isolated for QA overlay only; do NOT merge into missionStats.bossDefeats
-  let _qaMirror={};try{const k="zeknova.qa.bossDefeats.v1."+(this.user?.teamCode||'default');_qaMirror=JSON.parse(localStorage.getItem(k)||"{}");}catch{}
+  let _qaMirror={};try{const k="zeknova.qa.bossDefeats.v1."+(this.user?.teamCode||'default')+(globalThis.ZekNovaWorldGeneration ? "."+globalThis.ZekNovaWorldGeneration : "");_qaMirror=JSON.parse(localStorage.getItem(k)||"{}");}catch{}
   // Preserve permanent campaign progress (buildings/resources) but not QA boss defeats
   const _qaPrevVisited=[...this.missionStats.biomeVisited],_qaPrevBiomeStats={...this.missionStats.biomeStats};
   this.missionStats.biomeVisited=[...new Set([..._qaPrevVisited, ...Object.keys(this.qaGameplayProgress.biomes).filter(id=>this.qaGameplayProgress.biomes[id]?.visited)])];
@@ -841,5 +850,5 @@ zR.prototype.initialize=async function(){const result=await zkGameplayStateIniti
   // Ensure run state exists
   try{
     const team=String(this.user?.teamCode||"default");
-    const runKey="zeknova.bossRun.v1."+team;
+    const runKey="zeknova.bossRun.v1."+team+(globalThis.ZekNovaWorldGeneration ? "."+globalThis.ZekNovaWorldGeneration : "");
     if(!sessionStorage.getItem(runKey)) sessionStorage.setItem(runKey, JSON.stringify({bossDefeats:{}, startedAt:Date.now()}));

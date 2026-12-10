@@ -17,14 +17,14 @@ import { validateSnapshot, operationId } from "./schema.js";
 export const SAVE_STATES = Object.freeze(["idle", "saving", "retrying", "degraded", "auth-expired", "rejected", "saved"]);
 
 export class SaveTransport {
-  constructor({ endpoint = "./api/save.php", fetchImpl = globalThis.fetch?.bind(globalThis), now = () => Date.now(), setTimeoutImpl = (fn, ms) => setTimeout(fn, ms), clearTimeoutImpl = (h) => clearTimeout(h), beacon = null, pendingStore = null, teamCode, userId, maxRetries = 6, baseBackoffMs = 800, maxBackoffMs = 30000, requestTimeoutMs = 8000, onEvent = null, log = null } = {}) {
+  constructor({ endpoint = "./api/save.php", fetchImpl = globalThis.fetch?.bind(globalThis), now = () => Date.now(), setTimeoutImpl = (fn, ms) => setTimeout(fn, ms), clearTimeoutImpl = (h) => clearTimeout(h), beacon = null, pendingStore = null, generation = null, teamCode, userId, maxRetries = 6, baseBackoffMs = 800, maxBackoffMs = 30000, requestTimeoutMs = 8000, onEvent = null, log = null } = {}) {
     if (typeof fetchImpl !== "function") throw new TypeError("SaveTransport needs fetch");
     if (!teamCode || !userId) throw new TypeError("SaveTransport needs teamCode and userId");
-    Object.assign(this, { endpoint, fetchImpl, now, setTimeoutImpl, clearTimeoutImpl, beacon, pendingStore, teamCode, userId, maxRetries, baseBackoffMs, maxBackoffMs, requestTimeoutMs, onEvent, log });
+    Object.assign(this, { endpoint, fetchImpl, now, setTimeoutImpl, clearTimeoutImpl, beacon, pendingStore, generation, teamCode, userId, maxRetries, baseBackoffMs, maxBackoffMs, requestTimeoutMs, onEvent, log });
     this.state = "idle"; this.seq = 0; this.pending = null; this.inFlight = null; this.timer = null; this.failures = 0; this.revision = null; this.lastAck = null; this.lastError = null; this.unloading = false; this.disposed = false;
     this.counters = { submitted: 0, coalesced: 0, posted: 0, acked: 0, retried: 0, rejected: 0, conflicts: 0, authExpired: 0, beacons: 0, recoveredFromStore: 0 };
     this.waiters = [];
-    this.pendingKey = `zge.persistence.pending.v1.${teamCode}.${userId}`;
+    this.pendingKey = `zge.persistence.pending.v1.${teamCode}.${userId}${generation ? "." + generation : ""}`;
     this._recoverPending();
   }
 
@@ -45,7 +45,7 @@ export class SaveTransport {
     catch (error) { this.counters.rejected += 1; this.lastError = { kind: "rejected", status: null, message: error.message }; if (!this.pending && !this.inFlight) this._setState("rejected", { message: error.message }); this._emit("persistence:rejected", { seq: null, status: null, message: error.message, stage: "client-validation" }); return Promise.resolve({ ok: false, reason: "rejected", status: null, message: error.message }); }
     const seq = ++this.seq;
     if (this.pending) this.counters.coalesced += 1;
-    this.pending = { seq, body: snapshot, at: this.now(), source, operationId:operationId(seq,this.teamCode,this.userId) };
+    this.pending = { seq, body: this.generation ? { ...snapshot, expectedGeneration: this.generation } : snapshot, at: this.now(), source, operationId:operationId(seq,this.teamCode,this.userId) };
     this._storePending();
     if (this.state === "saved" || this.state === "idle" || this.state === "rejected") this._setState("saving");
     const promise = new Promise((resolve) => this.waiters.push({ seq, resolve }));
@@ -92,7 +92,7 @@ export class SaveTransport {
       if (response.ok && json && json.ok !== false) return { ok: true, status, revision: Number.isFinite(json.revision) ? json.revision : null, duplicate: !!json.duplicate };
       if (status === 401 || status === 403) return { ok: false, kind: "auth-expired", status, message: json?.error ?? "authentication required" };
       if (status === 409) return { ok: false, kind: "conflict", status, message: json?.error ?? "stale revision" };
-      if (status === 400 || status === 413 || status === 422) return { ok: false, kind: "rejected", status, message: json?.error ?? `rejected (${status})` };
+      if (status === 412 || status === 428 || status === 400 || status === 413 || status === 422) return { ok: false, kind: "rejected", status, message: json?.error ?? `rejected (${status})` };
       return { ok: false, kind: "transient", status, message: json?.error ?? `server error (${status})` };
     } catch (error) { return { ok: false, kind: "transient", status: 0, message: error?.name === "AbortError" ? `timeout after ${this.requestTimeoutMs} ms` : String(error?.message ?? error) }; }
     finally { if (timer !== null) this.clearTimeoutImpl(timer); }

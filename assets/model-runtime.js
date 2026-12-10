@@ -1,3 +1,4 @@
+import { lightScannedMaterial } from '../src/game/CharacterMaterials.js';
 import {
   AnimationMixer,
   Box3,
@@ -16,6 +17,7 @@ function prepareModel(scene, targetHeight, name) {
 
   scene.traverse((object) => {
     if (!object.isMesh) return;
+    for (const material of [object.material].flat()) lightScannedMaterial(material);
     object.castShadow = true;
     object.receiveShadow = true;
     object.frustumCulled = true;

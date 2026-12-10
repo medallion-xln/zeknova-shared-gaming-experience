@@ -1,0 +1,2015 @@
+{
+  "id": "zeknova-verdant-reclamation",
+  "errors": [],
+  "warnings": [
+    "THREE.WARNING: Multiple instances of Three.js being imported.",
+    "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+    "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+    "THREE.WARNING: Multiple instances of Three.js being imported.",
+    "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+    "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+  ],
+  "sections": {
+    "movement": {
+      "ok": true,
+      "meters": 2.127927011472263,
+      "key": "w"
+    },
+    "camera": {
+      "ok": true,
+      "initial": {
+        "length": 5,
+        "follow": 5,
+        "clearance": 2.824624218836764,
+        "yaw": 0,
+        "pitch": 0.23,
+        "aim": false
+      },
+      "after": {
+        "length": 5,
+        "follow": 5,
+        "clearance": 2.9581405358413146,
+        "yaw": -0.35600000000000004,
+        "pitch": 0.29400000000000004,
+        "aim": false
+      }
+    },
+    "jump": {
+      "ok": true,
+      "apex": 0.7799999999999976,
+      "transitions": [
+        {
+          "action": "interact",
+          "rigBones": 24,
+          "atY": 10.28651279449463,
+          "velocityY": 0,
+          "t": 20742.29999999702
+        },
+        {
+          "action": "idle",
+          "rigBones": 24,
+          "atY": 10.28651279449463,
+          "velocityY": 0,
+          "t": 21159.39999999851
+        },
+        {
+          "action": "walk",
+          "rigBones": 24,
+          "atY": 10.28717669188562,
+          "velocityY": 0,
+          "t": 39442.5
+        },
+        {
+          "action": "ascent",
+          "rigBones": 24,
+          "atY": 10.41717739415787,
+          "velocityY": 4.866100000012667,
+          "t": 40192.29999999702
+        },
+        {
+          "action": "fall",
+          "rigBones": 24,
+          "atY": 11.112053834161491,
+          "velocityY": -0.2304999999999992,
+          "t": 40492
+        },
+        {
+          "action": "land",
+          "rigBones": 24,
+          "atY": 10.332255233254203,
+          "velocityY": 0,
+          "t": 40792.199999999255
+        },
+        {
+          "action": "ascent",
+          "rigBones": 24,
+          "atY": 10.415402973261457,
+          "velocityY": 4.867799999974668,
+          "t": 40808.699999999255
+        },
+        {
+          "action": "fall",
+          "rigBones": 24,
+          "atY": 11.110696193254025,
+          "velocityY": -0.23560000001266496,
+          "t": 41108.89999999851
+        }
+      ]
+    },
+    "combat": {
+      "ok": true,
+      "start": {
+        "hp": 84.5,
+        "role": "spitter",
+        "model": true,
+        "e": [
+          -25.58105686269922,
+          6.062472848606794,
+          -58.798548973184985
+        ],
+        "p": [
+          -38,
+          7.86853186489889,
+          -52.99999938257082
+        ],
+        "hpPlayer": 100,
+        "shots": 0,
+        "defeats": 0
+      },
+      "done": {
+        "hp": null,
+        "model": false,
+        "p": [
+          -38,
+          7.86853186489889,
+          -52.99999938257082
+        ],
+        "hpPlayer": 32.239999999999995,
+        "shots": 52655.199999999255,
+        "defeats": 1
+      }
+    },
+    "refresh": {
+      "ok": true,
+      "revision": "5"
+    }
+  },
+  "biomes": {
+    "desert": {
+      "contact": {
+        "role": "spitter",
+        "slot": "desert-patrol",
+        "model": true,
+        "perception": "patrol",
+        "position": [
+          -25.959660786336872,
+          6.168580095762889,
+          -59.79294073571093
+        ]
+      },
+      "frames": {
+        "n": 89,
+        "median": 16.69999999999709,
+        "p95": 16.799999999995634,
+        "max": 16.80000000000291,
+        "memory": {
+          "attributes": 1550,
+          "attributesSize": 16304708,
+          "geometries": 837,
+          "indexAttributes": 547,
+          "indexAttributesSize": 5546328,
+          "indirectStorageAttributes": 0,
+          "indirectStorageAttributesSize": 0,
+          "programs": 71,
+          "programsSize": 574845,
+          "readbackBuffers": 0,
+          "readbackBuffersSize": 0,
+          "renderTargets": 4,
+          "storageAttributes": 0,
+          "storageAttributesSize": 0,
+          "textures": 36,
+          "texturesSize": 97164861,
+          "uniformBuffers": 1507,
+          "uniformBuffersSize": 356656,
+          "total": 119947398
+        },
+        "controller": {
+          "officer": 99.60000023245811,
+          "camera": 46.10000002011657,
+          "enemy": 83.59999994561076,
+          "frames": 1354
+        }
+      }
+    },
+    "forest": {
+      "contact": {
+        "role": "stalker",
+        "slot": "forest-patrol",
+        "model": true,
+        "perception": "engaged",
+        "position": [
+          -57.36061857313715,
+          9.8488446356126,
+          22.28
+        ]
+      },
+      "frames": {
+        "n": 89,
+        "median": 16.69999999999709,
+        "p95": 16.700000000004366,
+        "max": 16.80000000000291,
+        "memory": {
+          "attributes": 1559,
+          "attributesSize": 16313660,
+          "geometries": 841,
+          "indexAttributes": 550,
+          "indexAttributesSize": 5558376,
+          "indirectStorageAttributes": 0,
+          "indirectStorageAttributesSize": 0,
+          "programs": 76,
+          "programsSize": 630337,
+          "readbackBuffers": 0,
+          "readbackBuffersSize": 0,
+          "renderTargets": 4,
+          "storageAttributes": 0,
+          "storageAttributesSize": 0,
+          "textures": 36,
+          "texturesSize": 97164861,
+          "uniformBuffers": 1526,
+          "uniformBuffersSize": 363072,
+          "total": 120030306
+        },
+        "controller": {
+          "officer": 155.60000026971102,
+          "camera": 59.40000004321337,
+          "enemy": 115.69999993219972,
+          "frames": 2084
+        }
+      }
+    },
+    "highlands": {
+      "contact": {
+        "role": "saboteur",
+        "slot": "highlands-patrol",
+        "model": true,
+        "perception": "patrol",
+        "position": [
+          -1.2715153115384588,
+          16.94081858959895,
+          -53.196435518640726
+        ]
+      },
+      "frames": {
+        "n": 89,
+        "median": 16.69999999999709,
+        "p95": 16.799999999995634,
+        "max": 16.80000000000291,
+        "memory": {
+          "attributes": 1657,
+          "attributesSize": 16805708,
+          "geometries": 862,
+          "indexAttributes": 565,
+          "indexAttributesSize": 5605128,
+          "indirectStorageAttributes": 0,
+          "indirectStorageAttributesSize": 0,
+          "programs": 73,
+          "programsSize": 580966,
+          "readbackBuffers": 0,
+          "readbackBuffersSize": 0,
+          "renderTargets": 4,
+          "storageAttributes": 0,
+          "storageAttributesSize": 0,
+          "textures": 36,
+          "texturesSize": 97164861,
+          "uniformBuffers": 1568,
+          "uniformBuffersSize": 374976,
+          "total": 120531639
+        },
+        "controller": {
+          "officer": 165.40000023320317,
+          "camera": 63.200000032782555,
+          "enemy": 122.4999999217689,
+          "frames": 2211
+        }
+      }
+    },
+    "arctic": {
+      "contact": {
+        "role": "skyray",
+        "slot": "arctic-patrol",
+        "model": true,
+        "perception": "engaged",
+        "position": [
+          24.23971381669869,
+          14.812584384598384,
+          -54.81746877031904
+        ]
+      },
+      "frames": {
+        "n": 89,
+        "median": 16.69999999999709,
+        "p95": 16.799999999995634,
+        "max": 16.80000000000291,
+        "memory": {
+          "attributes": 1755,
+          "attributesSize": 17578040,
+          "geometries": 892,
+          "indexAttributes": 583,
+          "indexAttributesSize": 5788860,
+          "indirectStorageAttributes": 0,
+          "indirectStorageAttributesSize": 0,
+          "programs": 76,
+          "programsSize": 588832,
+          "readbackBuffers": 0,
+          "readbackBuffersSize": 0,
+          "renderTargets": 4,
+          "storageAttributes": 0,
+          "storageAttributesSize": 0,
+          "textures": 37,
+          "texturesSize": 97164862,
+          "uniformBuffers": 1647,
+          "uniformBuffersSize": 397200,
+          "total": 121517794
+        },
+        "controller": {
+          "officer": 172.900000218302,
+          "camera": 67.20000000670552,
+          "enemy": 128.8999999165535,
+          "frames": 2340
+        }
+      }
+    },
+    "wetlands": {
+      "contact": {
+        "role": "burrower",
+        "slot": "wetlands-patrol",
+        "model": true,
+        "perception": "patrol",
+        "position": [
+          82.12592214530677,
+          3.7835781695761344,
+          -42.21366267205415
+        ]
+      },
+      "frames": {
+        "n": 89,
+        "median": 16.69999999999709,
+        "p95": 16.700000000004366,
+        "max": 16.80000000000291,
+        "memory": {
+          "attributes": 1973,
+          "attributesSize": 18486596,
+          "geometries": 964,
+          "indexAttributes": 648,
+          "indexAttributesSize": 5942436,
+          "indirectStorageAttributes": 0,
+          "indirectStorageAttributesSize": 0,
+          "programs": 80,
+          "programsSize": 617531,
+          "readbackBuffers": 0,
+          "readbackBuffersSize": 0,
+          "renderTargets": 4,
+          "storageAttributes": 0,
+          "storageAttributesSize": 0,
+          "textures": 38,
+          "texturesSize": 97164863,
+          "uniformBuffers": 1841,
+          "uniformBuffersSize": 470976,
+          "total": 122682402
+        },
+        "controller": {
+          "officer": 183.30000020936131,
+          "camera": 70.20000001043081,
+          "enemy": 136.49999993294477,
+          "frames": 2468
+        }
+      }
+    }
+  },
+  "baseline": {
+    "p": [
+      -66,
+      10.28651279449463,
+      23
+    ],
+    "f": {
+      "length": 5,
+      "follow": 5,
+      "clearance": 3.0117285700858574,
+      "yaw": 0,
+      "pitch": 0.23,
+      "aim": false
+    },
+    "dimensions": {
+      "height": 1.82,
+      "radius": 0.34,
+      "renderHeight": 1.7313622154524264,
+      "footGap": 0,
+      "bones": 24
+    },
+    "health": 100
+  },
+  "trace": {
+    "officer": [
+      {
+        "action": "interact",
+        "rigBones": 24,
+        "atY": 10.28651279449463,
+        "velocityY": 0,
+        "t": 20742.29999999702
+      },
+      {
+        "action": "idle",
+        "rigBones": 24,
+        "atY": 10.28651279449463,
+        "velocityY": 0,
+        "t": 21159.39999999851
+      },
+      {
+        "action": "walk",
+        "rigBones": 24,
+        "atY": 10.28717669188562,
+        "velocityY": 0,
+        "t": 39442.5
+      },
+      {
+        "action": "ascent",
+        "rigBones": 24,
+        "atY": 10.41717739415787,
+        "velocityY": 4.866100000012667,
+        "t": 40192.29999999702
+      },
+      {
+        "action": "fall",
+        "rigBones": 24,
+        "atY": 11.112053834161491,
+        "velocityY": -0.2304999999999992,
+        "t": 40492
+      },
+      {
+        "action": "land",
+        "rigBones": 24,
+        "atY": 10.332255233254203,
+        "velocityY": 0,
+        "t": 40792.199999999255
+      },
+      {
+        "action": "ascent",
+        "rigBones": 24,
+        "atY": 10.415402973261457,
+        "velocityY": 4.867799999974668,
+        "t": 40808.699999999255
+      },
+      {
+        "action": "fall",
+        "rigBones": 24,
+        "atY": 11.110696193254025,
+        "velocityY": -0.23560000001266496,
+        "t": 41108.89999999851
+      },
+      {
+        "action": "land",
+        "rigBones": 24,
+        "atY": 7.868531855832685,
+        "velocityY": 0,
+        "t": 41375.79999999702
+      },
+      {
+        "action": "interact",
+        "rigBones": 24,
+        "atY": 7.868531863374598,
+        "velocityY": 0,
+        "t": 41558.699999999255
+      },
+      {
+        "action": "idle",
+        "rigBones": 24,
+        "atY": 7.868531864848713,
+        "velocityY": 0,
+        "t": 41908.599999997765
+      },
+      {
+        "action": "fire",
+        "rigBones": 24,
+        "atY": 7.86853186489889,
+        "velocityY": 0,
+        "t": 44158.199999999255
+      },
+      {
+        "action": "idle",
+        "rigBones": 24,
+        "atY": 7.86853186489889,
+        "velocityY": 0,
+        "t": 44375.5
+      },
+      {
+        "action": "fire",
+        "rigBones": 24,
+        "atY": 7.86853186489889,
+        "velocityY": 0,
+        "t": 44574.599999997765
+      },
+      {
+        "action": "idle",
+        "rigBones": 24,
+        "atY": 7.86853186489889,
+        "velocityY": 0,
+        "t": 44792.099999997765
+      },
+      {
+        "action": "fire",
+        "rigBones": 24,
+        "atY": 7.86853186489889,
+        "velocityY": 0,
+        "t": 44841.199999999255
+      },
+      {
+        "action": "idle",
+        "rigBones": 24,
+        "atY": 7.86853186489889,
+        "velocityY": 0,
+        "t": 45058.29999999702
+      },
+      {
+        "action": "fire",
+        "rigBones": 24,
+        "atY": 7.86853186489889,
+        "velocityY": 0,
+        "t": 45107.89999999851
+      },
+      {
+        "action": "idle",
+        "rigBones": 24,
+        "atY": 7.86853186489889,
+        "velocityY": 0,
+        "t": 45325.39999999851
+      },
+      {
+        "action": "fire",
+        "rigBones": 24,
+        "atY": 7.86853186489889,
+        "velocityY": 0,
+        "t": 45374.5
+      },
+      {
+        "action": "hit",
+        "rigBones": 24,
+        "atY": 7.86853186489889,
+        "velocityY": 0,
+        "t": 45525.39999999851
+      },
+      {
+        "action": "fire",
+        "rigBones": 24,
+        "atY": 7.86853186489889,
+        "velocityY": 0,
+        "t": 45808.199999999255
+      },
+      {
+        "action": "idle",
+        "rigBones": 24,
+        "atY": 7.86853186489889,
+        "velocityY": 0,
+        "t": 45857.699999999255
+      },
+      {
+        "action": "fire",
+        "rigBones": 24,
+        "atY": 7.86853186489889,
+        "velocityY": 0,
+        "t": 45924.599999997765
+      },
+      {
+        "action": "idle",
+        "rigBones": 24,
+        "atY": 7.86853186489889,
+        "velocityY": 0,
+        "t": 46141.199999999255
+      },
+      {
+        "action": "fire",
+        "rigBones": 24,
+        "atY": 7.86853186489889,
+        "velocityY": 0,
+        "t": 46192.199999999255
+      },
+      {
+        "action": "idle",
+        "rigBones": 24,
+        "atY": 7.86853186489889,
+        "velocityY": 0,
+        "t": 46407.699999999255
+      },
+      {
+        "action": "fire",
+        "rigBones": 24,
+        "atY": 7.86853186489889,
+        "velocityY": 0,
+        "t": 46458
+      },
+      {
+        "action": "idle",
+        "rigBones": 24,
+        "atY": 7.86853186489889,
+        "velocityY": 0,
+        "t": 46674.5
+      },
+      {
+        "action": "hit",
+        "rigBones": 24,
+        "atY": 7.86853186489889,
+        "velocityY": 0,
+        "t": 47858.39999999851
+      },
+      {
+        "action": "idle",
+        "rigBones": 24,
+        "atY": 7.86853186489889,
+        "velocityY": 0,
+        "t": 48141.099999997765
+      },
+      {
+        "action": "hit",
+        "rigBones": 24,
+        "atY": 7.86853186489889,
+        "velocityY": 0,
+        "t": 48907.79999999702
+      },
+      {
+        "action": "idle",
+        "rigBones": 24,
+        "atY": 7.86853186489889,
+        "velocityY": 0,
+        "t": 49624.5
+      },
+      {
+        "action": "hit",
+        "rigBones": 24,
+        "atY": 7.86853186489889,
+        "velocityY": 0,
+        "t": 50207.79999999702
+      },
+      {
+        "action": "idle",
+        "rigBones": 24,
+        "atY": 7.86853186489889,
+        "velocityY": 0,
+        "t": 50492
+      },
+      {
+        "action": "fire",
+        "rigBones": 24,
+        "atY": 7.86853186489889,
+        "velocityY": 0,
+        "t": 51574.39999999851
+      },
+      {
+        "action": "idle",
+        "rigBones": 24,
+        "atY": 7.86853186489889,
+        "velocityY": 0,
+        "t": 51807.89999999851
+      },
+      {
+        "action": "fire",
+        "rigBones": 24,
+        "atY": 7.86853186489889,
+        "velocityY": 0,
+        "t": 51857.89999999851
+      },
+      {
+        "action": "idle",
+        "rigBones": 24,
+        "atY": 7.86853186489889,
+        "velocityY": 0,
+        "t": 52074.5
+      },
+      {
+        "action": "fire",
+        "rigBones": 24,
+        "atY": 7.86853186489889,
+        "velocityY": 0,
+        "t": 52125.29999999702
+      },
+      {
+        "action": "idle",
+        "rigBones": 24,
+        "atY": 7.86853186489889,
+        "velocityY": 0,
+        "t": 52341.199999999255
+      },
+      {
+        "action": "fire",
+        "rigBones": 24,
+        "atY": 7.86853186489889,
+        "velocityY": 0,
+        "t": 52391.699999999255
+      },
+      {
+        "action": "hit",
+        "rigBones": 24,
+        "atY": 7.86853186489889,
+        "velocityY": 0,
+        "t": 52574.5
+      },
+      {
+        "action": "fire",
+        "rigBones": 24,
+        "atY": 7.86853186489889,
+        "velocityY": 0,
+        "t": 52858.199999999255
+      },
+      {
+        "action": "interact",
+        "rigBones": 24,
+        "atY": 7.86853186489889,
+        "velocityY": 0,
+        "t": 52874.5
+      },
+      {
+        "action": "idle",
+        "rigBones": 24,
+        "atY": 7.86853186489889,
+        "velocityY": 0,
+        "t": 53207.699999999255
+      },
+      {
+        "action": "interact",
+        "rigBones": 24,
+        "atY": 15.505156545605004,
+        "velocityY": 0,
+        "t": 55639.29999999702
+      },
+      {
+        "action": "idle",
+        "rigBones": 24,
+        "atY": 15.505156545605004,
+        "velocityY": 0,
+        "t": 56141.099999997765
+      },
+      {
+        "action": "interact",
+        "rigBones": 24,
+        "atY": 7.191601912180584,
+        "velocityY": 0,
+        "t": 57757.89999999851
+      },
+      {
+        "action": "idle",
+        "rigBones": 24,
+        "atY": 7.191601912180584,
+        "velocityY": 0,
+        "t": 58274.39999999851
+      },
+      {
+        "action": "interact",
+        "rigBones": 24,
+        "atY": 1.766892605357698,
+        "velocityY": 0,
+        "t": 59957.79999999702
+      },
+      {
+        "action": "idle",
+        "rigBones": 24,
+        "atY": 1.766892605357698,
+        "velocityY": 0,
+        "t": 60463.699999999255
+      }
+    ],
+    "enemy": [
+      {
+        "id": "55a4e06a-662b-4d02-b4d4-4468a2eaaff2",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 20742.89999999851
+      },
+      {
+        "id": "0d650201-6e85-4bf9-8f9d-01837fc118d2",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 20942.199999999255
+      },
+      {
+        "id": "forest-patrol",
+        "role": "stalker",
+        "state": "patrol",
+        "rigBones": 0,
+        "t": 21092.199999999255
+      },
+      {
+        "id": "b2eb6916-ecf8-4328-9165-e2cac30885b3",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 21242.199999999255
+      },
+      {
+        "id": "a2dc1e9a-675f-4796-8722-da2d108940fb",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 21392.099999997765
+      },
+      {
+        "id": "0c1c01e5-8bf0-47c7-8fca-58ec4fd891ee",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 21542.199999999255
+      },
+      {
+        "id": "cca16050-501b-41a5-af03-366ace7cf10b",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 21692.199999999255
+      },
+      {
+        "id": "9fbcb891-edc8-40ad-b41b-a6ab9587f487",
+        "role": "juggernaut",
+        "state": "pursuit",
+        "rigBones": 24,
+        "t": 21842.29999999702
+      },
+      {
+        "id": "921ed211-45c1-4bbc-ab64-6fe92c023d88",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 21992.29999999702
+      },
+      {
+        "id": "9d6fd44a-abf7-4e33-ab0b-c891a0b1a833",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 22208.79999999702
+      },
+      {
+        "id": "9d6fd44a-abf7-4e33-ab0b-c891a0b1a833",
+        "role": "juggernaut",
+        "state": "hit",
+        "rigBones": 24,
+        "t": 22358.89999999851
+      },
+      {
+        "id": "55a4e06a-662b-4d02-b4d4-4468a2eaaff2",
+        "role": "juggernaut",
+        "state": "pursuit",
+        "rigBones": 24,
+        "t": 22525.699999999255
+      },
+      {
+        "id": "55a4e06a-662b-4d02-b4d4-4468a2eaaff2",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 22675.39999999851
+      },
+      {
+        "id": "9d6fd44a-abf7-4e33-ab0b-c891a0b1a833",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 22825.699999999255
+      },
+      {
+        "id": "c23e46e4-2f7b-406c-957a-2ceee7c668f9",
+        "role": "juggernaut",
+        "state": "pursuit",
+        "rigBones": 24,
+        "t": 23042.29999999702
+      },
+      {
+        "id": "9d6fd44a-abf7-4e33-ab0b-c891a0b1a833",
+        "role": "juggernaut",
+        "state": "hit",
+        "rigBones": 24,
+        "t": 23742.29999999702
+      },
+      {
+        "id": "9d6fd44a-abf7-4e33-ab0b-c891a0b1a833",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 24042.29999999702
+      },
+      {
+        "id": "55a4e06a-662b-4d02-b4d4-4468a2eaaff2",
+        "role": "juggernaut",
+        "state": "pursuit",
+        "rigBones": 24,
+        "t": 24575.599999997765
+      },
+      {
+        "id": "55a4e06a-662b-4d02-b4d4-4468a2eaaff2",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 24725.39999999851
+      },
+      {
+        "id": "9d6fd44a-abf7-4e33-ab0b-c891a0b1a833",
+        "role": "juggernaut",
+        "state": "hit",
+        "rigBones": 24,
+        "t": 25176.199999999255
+      },
+      {
+        "id": "9d6fd44a-abf7-4e33-ab0b-c891a0b1a833",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 25409
+      },
+      {
+        "id": "55a4e06a-662b-4d02-b4d4-4468a2eaaff2",
+        "role": "juggernaut",
+        "state": "pursuit",
+        "rigBones": 24,
+        "t": 26598.79999999702
+      },
+      {
+        "id": "55a4e06a-662b-4d02-b4d4-4468a2eaaff2",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 26758.79999999702
+      },
+      {
+        "id": "9d6fd44a-abf7-4e33-ab0b-c891a0b1a833",
+        "role": "juggernaut",
+        "state": "hit",
+        "rigBones": 24,
+        "t": 28125.89999999851
+      },
+      {
+        "id": "9d6fd44a-abf7-4e33-ab0b-c891a0b1a833",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 28425.599999997765
+      },
+      {
+        "id": "55a4e06a-662b-4d02-b4d4-4468a2eaaff2",
+        "role": "juggernaut",
+        "state": "pursuit",
+        "rigBones": 24,
+        "t": 28659.29999999702
+      },
+      {
+        "id": "55a4e06a-662b-4d02-b4d4-4468a2eaaff2",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 28808.79999999702
+      },
+      {
+        "id": "9d6fd44a-abf7-4e33-ab0b-c891a0b1a833",
+        "role": "juggernaut",
+        "state": "hit",
+        "rigBones": 24,
+        "t": 29575.599999997765
+      },
+      {
+        "id": "9d6fd44a-abf7-4e33-ab0b-c891a0b1a833",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 29875.5
+      },
+      {
+        "id": "55a4e06a-662b-4d02-b4d4-4468a2eaaff2",
+        "role": "juggernaut",
+        "state": "pursuit",
+        "rigBones": 24,
+        "t": 30699.79999999702
+      },
+      {
+        "id": "55a4e06a-662b-4d02-b4d4-4468a2eaaff2",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 30858.79999999702
+      },
+      {
+        "id": "9d6fd44a-abf7-4e33-ab0b-c891a0b1a833",
+        "role": "juggernaut",
+        "state": "hit",
+        "rigBones": 24,
+        "t": 31025.599999997765
+      },
+      {
+        "id": "9d6fd44a-abf7-4e33-ab0b-c891a0b1a833",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 31308.89999999851
+      },
+      {
+        "id": "9d6fd44a-abf7-4e33-ab0b-c891a0b1a833",
+        "role": "juggernaut",
+        "state": "hit",
+        "rigBones": 24,
+        "t": 32492.199999999255
+      },
+      {
+        "id": "55a4e06a-662b-4d02-b4d4-4468a2eaaff2",
+        "role": "juggernaut",
+        "state": "pursuit",
+        "rigBones": 24,
+        "t": 32733.39999999851
+      },
+      {
+        "id": "55a4e06a-662b-4d02-b4d4-4468a2eaaff2",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 32892.099999997765
+      },
+      {
+        "id": "9d6fd44a-abf7-4e33-ab0b-c891a0b1a833",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 33042.199999999255
+      },
+      {
+        "id": "9d6fd44a-abf7-4e33-ab0b-c891a0b1a833",
+        "role": "juggernaut",
+        "state": "hit",
+        "rigBones": 24,
+        "t": 33975.599999997765
+      },
+      {
+        "id": "9d6fd44a-abf7-4e33-ab0b-c891a0b1a833",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 34192.79999999702
+      },
+      {
+        "id": "55a4e06a-662b-4d02-b4d4-4468a2eaaff2",
+        "role": "juggernaut",
+        "state": "pursuit",
+        "rigBones": 24,
+        "t": 34742.29999999702
+      },
+      {
+        "id": "55a4e06a-662b-4d02-b4d4-4468a2eaaff2",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 34942.199999999255
+      },
+      {
+        "id": "9d6fd44a-abf7-4e33-ab0b-c891a0b1a833",
+        "role": "juggernaut",
+        "state": "hit",
+        "rigBones": 24,
+        "t": 35425.699999999255
+      },
+      {
+        "id": "9d6fd44a-abf7-4e33-ab0b-c891a0b1a833",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 35726.099999997765
+      },
+      {
+        "id": "55a4e06a-662b-4d02-b4d4-4468a2eaaff2",
+        "role": "juggernaut",
+        "state": "pursuit",
+        "rigBones": 24,
+        "t": 36775.699999999255
+      },
+      {
+        "id": "55a4e06a-662b-4d02-b4d4-4468a2eaaff2",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 36925.599999997765
+      },
+      {
+        "id": "9d6fd44a-abf7-4e33-ab0b-c891a0b1a833",
+        "role": "juggernaut",
+        "state": "hit",
+        "rigBones": 24,
+        "t": 38342.29999999702
+      },
+      {
+        "id": "9d6fd44a-abf7-4e33-ab0b-c891a0b1a833",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 38625.79999999702
+      },
+      {
+        "id": "55a4e06a-662b-4d02-b4d4-4468a2eaaff2",
+        "role": "juggernaut",
+        "state": "pursuit",
+        "rigBones": 24,
+        "t": 38792.29999999702
+      },
+      {
+        "id": "55a4e06a-662b-4d02-b4d4-4468a2eaaff2",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 38942.199999999255
+      },
+      {
+        "id": "forest-patrol",
+        "role": "stalker",
+        "state": "pursuit",
+        "rigBones": 24,
+        "t": 39792.79999999702
+      },
+      {
+        "id": "9d6fd44a-abf7-4e33-ab0b-c891a0b1a833",
+        "role": "juggernaut",
+        "state": "hit",
+        "rigBones": 24,
+        "t": 39959.099999997765
+      },
+      {
+        "id": "9d6fd44a-abf7-4e33-ab0b-c891a0b1a833",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 40126
+      },
+      {
+        "id": "forest-patrol",
+        "role": "stalker",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 40825.5
+      },
+      {
+        "id": "921ed211-45c1-4bbc-ab64-6fe92c023d88",
+        "role": "juggernaut",
+        "state": "pursuit",
+        "rigBones": 24,
+        "t": 40975.79999999702
+      },
+      {
+        "id": "b2eb6916-ecf8-4328-9165-e2cac30885b3",
+        "role": "juggernaut",
+        "state": "pursuit",
+        "rigBones": 24,
+        "t": 41125.599999997765
+      },
+      {
+        "id": "forest-patrol",
+        "role": "stalker",
+        "state": "hit",
+        "rigBones": 24,
+        "t": 41277.89999999851
+      },
+      {
+        "id": "b2eb6916-ecf8-4328-9165-e2cac30885b3",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 41425.699999999255
+      },
+      {
+        "id": "desert-patrol",
+        "role": "spitter",
+        "state": "patrol",
+        "rigBones": 0,
+        "t": 41575.699999999255
+      },
+      {
+        "id": "c23e46e4-2f7b-406c-957a-2ceee7c668f9",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 41742.5
+      },
+      {
+        "id": "9fbcb891-edc8-40ad-b41b-a6ab9587f487",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 41975.699999999255
+      },
+      {
+        "id": "9fbcb891-edc8-40ad-b41b-a6ab9587f487",
+        "role": "juggernaut",
+        "state": "pursuit",
+        "rigBones": 24,
+        "t": 42192.199999999255
+      },
+      {
+        "id": "9fbcb891-edc8-40ad-b41b-a6ab9587f487",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 42442.199999999255
+      },
+      {
+        "id": "9fbcb891-edc8-40ad-b41b-a6ab9587f487",
+        "role": "juggernaut",
+        "state": "pursuit",
+        "rigBones": 24,
+        "t": 42642.5
+      },
+      {
+        "id": "desert-patrol",
+        "role": "spitter",
+        "state": "hit",
+        "rigBones": 24,
+        "t": 42792.29999999702
+      },
+      {
+        "id": "desert-patrol",
+        "role": "spitter",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 43008.5
+      },
+      {
+        "id": "b2eb6916-ecf8-4328-9165-e2cac30885b3",
+        "role": "juggernaut",
+        "state": "pursuit",
+        "rigBones": 24,
+        "t": 43158.89999999851
+      },
+      {
+        "id": "b2eb6916-ecf8-4328-9165-e2cac30885b3",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 43308.89999999851
+      },
+      {
+        "id": "9fbcb891-edc8-40ad-b41b-a6ab9587f487",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 43475.699999999255
+      },
+      {
+        "id": "9fbcb891-edc8-40ad-b41b-a6ab9587f487",
+        "role": "juggernaut",
+        "state": "pursuit",
+        "rigBones": 24,
+        "t": 43708.79999999702
+      },
+      {
+        "id": "9fbcb891-edc8-40ad-b41b-a6ab9587f487",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 43942.099999997765
+      },
+      {
+        "id": "desert-patrol",
+        "role": "spitter",
+        "state": "hit",
+        "rigBones": 24,
+        "t": 44175.5
+      },
+      {
+        "id": "9fbcb891-edc8-40ad-b41b-a6ab9587f487",
+        "role": "juggernaut",
+        "state": "pursuit",
+        "rigBones": 24,
+        "t": 44341.79999999702
+      },
+      {
+        "id": "9fbcb891-edc8-40ad-b41b-a6ab9587f487",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 44574.89999999851
+      },
+      {
+        "id": "desert-patrol",
+        "role": "spitter",
+        "state": "attack",
+        "rigBones": 24,
+        "t": 44724.5
+      },
+      {
+        "id": "desert-patrol",
+        "role": "spitter",
+        "state": "hit",
+        "rigBones": 24,
+        "t": 44875.699999999255
+      },
+      {
+        "id": "desert-patrol",
+        "role": "spitter",
+        "state": "pursuit",
+        "rigBones": 24,
+        "t": 45108.099999997765
+      },
+      {
+        "id": "desert-patrol",
+        "role": "spitter",
+        "state": "hit",
+        "rigBones": 24,
+        "t": 45275.199999999255
+      },
+      {
+        "id": "9fbcb891-edc8-40ad-b41b-a6ab9587f487",
+        "role": "juggernaut",
+        "state": "pursuit",
+        "rigBones": 24,
+        "t": 45441.39999999851
+      },
+      {
+        "id": "9fbcb891-edc8-40ad-b41b-a6ab9587f487",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 45674.79999999702
+      },
+      {
+        "id": "9fbcb891-edc8-40ad-b41b-a6ab9587f487",
+        "role": "juggernaut",
+        "state": "pursuit",
+        "rigBones": 24,
+        "t": 45891.29999999702
+      },
+      {
+        "id": "9fbcb891-edc8-40ad-b41b-a6ab9587f487",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 46124.5
+      },
+      {
+        "id": "9fbcb891-edc8-40ad-b41b-a6ab9587f487",
+        "role": "juggernaut",
+        "state": "pursuit",
+        "rigBones": 24,
+        "t": 46342.29999999702
+      },
+      {
+        "id": "9fbcb891-edc8-40ad-b41b-a6ab9587f487",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 46574.89999999851
+      },
+      {
+        "id": "9fbcb891-edc8-40ad-b41b-a6ab9587f487",
+        "role": "juggernaut",
+        "state": "pursuit",
+        "rigBones": 24,
+        "t": 46808
+      },
+      {
+        "id": "55a4e06a-662b-4d02-b4d4-4468a2eaaff2",
+        "role": "juggernaut",
+        "state": "pursuit",
+        "rigBones": 24,
+        "t": 46958.199999999255
+      },
+      {
+        "id": "55a4e06a-662b-4d02-b4d4-4468a2eaaff2",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 47107.79999999702
+      },
+      {
+        "id": "9fbcb891-edc8-40ad-b41b-a6ab9587f487",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 47308
+      },
+      {
+        "id": "desert-patrol",
+        "role": "spitter",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 47491.099999997765
+      },
+      {
+        "id": "desert-patrol",
+        "role": "spitter",
+        "state": "attack",
+        "rigBones": 24,
+        "t": 47741.39999999851
+      },
+      {
+        "id": "9fbcb891-edc8-40ad-b41b-a6ab9587f487",
+        "role": "juggernaut",
+        "state": "pursuit",
+        "rigBones": 24,
+        "t": 48024.699999999255
+      },
+      {
+        "id": "9fbcb891-edc8-40ad-b41b-a6ab9587f487",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 48241.89999999851
+      },
+      {
+        "id": "desert-patrol",
+        "role": "spitter",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 48474.699999999255
+      },
+      {
+        "id": "desert-patrol",
+        "role": "spitter",
+        "state": "hit",
+        "rigBones": 24,
+        "t": 48624.39999999851
+      },
+      {
+        "id": "9fbcb891-edc8-40ad-b41b-a6ab9587f487",
+        "role": "juggernaut",
+        "state": "pursuit",
+        "rigBones": 24,
+        "t": 48774.79999999702
+      },
+      {
+        "id": "desert-patrol",
+        "role": "spitter",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 48925.29999999702
+      },
+      {
+        "id": "9fbcb891-edc8-40ad-b41b-a6ab9587f487",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 49157.89999999851
+      },
+      {
+        "id": "desert-patrol",
+        "role": "spitter",
+        "state": "attack",
+        "rigBones": 24,
+        "t": 49308.79999999702
+      },
+      {
+        "id": "desert-patrol",
+        "role": "spitter",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 49557.89999999851
+      },
+      {
+        "id": "9fbcb891-edc8-40ad-b41b-a6ab9587f487",
+        "role": "juggernaut",
+        "state": "pursuit",
+        "rigBones": 24,
+        "t": 49708.099999997765
+      },
+      {
+        "id": "9fbcb891-edc8-40ad-b41b-a6ab9587f487",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 49925.29999999702
+      },
+      {
+        "id": "desert-patrol",
+        "role": "spitter",
+        "state": "hit",
+        "rigBones": 24,
+        "t": 50074.699999999255
+      },
+      {
+        "id": "desert-patrol",
+        "role": "spitter",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 50224.39999999851
+      },
+      {
+        "id": "9fbcb891-edc8-40ad-b41b-a6ab9587f487",
+        "role": "juggernaut",
+        "state": "pursuit",
+        "rigBones": 24,
+        "t": 50442.099999997765
+      },
+      {
+        "id": "9fbcb891-edc8-40ad-b41b-a6ab9587f487",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 50674.599999997765
+      },
+      {
+        "id": "9fbcb891-edc8-40ad-b41b-a6ab9587f487",
+        "role": "juggernaut",
+        "state": "pursuit",
+        "rigBones": 24,
+        "t": 50891.29999999702
+      },
+      {
+        "id": "55a4e06a-662b-4d02-b4d4-4468a2eaaff2",
+        "role": "juggernaut",
+        "state": "pursuit",
+        "rigBones": 24,
+        "t": 51041.29999999702
+      },
+      {
+        "id": "55a4e06a-662b-4d02-b4d4-4468a2eaaff2",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 51191.199999999255
+      },
+      {
+        "id": "b2eb6916-ecf8-4328-9165-e2cac30885b3",
+        "role": "juggernaut",
+        "state": "pursuit",
+        "rigBones": 24,
+        "t": 51357.79999999702
+      },
+      {
+        "id": "desert-patrol",
+        "role": "spitter",
+        "state": "hit",
+        "rigBones": 24,
+        "t": 51507.89999999851
+      },
+      {
+        "id": "desert-patrol",
+        "role": "spitter",
+        "state": "attack",
+        "rigBones": 24,
+        "t": 51658.199999999255
+      },
+      {
+        "id": "b2eb6916-ecf8-4328-9165-e2cac30885b3",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 51808
+      },
+      {
+        "id": "desert-patrol",
+        "role": "spitter",
+        "state": "hit",
+        "rigBones": 24,
+        "t": 52024.599999997765
+      },
+      {
+        "id": "9fbcb891-edc8-40ad-b41b-a6ab9587f487",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 52175.39999999851
+      },
+      {
+        "id": "desert-patrol",
+        "role": "spitter",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 52391.89999999851
+      },
+      {
+        "id": "desert-patrol",
+        "role": "spitter",
+        "state": "hit",
+        "rigBones": 24,
+        "t": 52541.29999999702
+      },
+      {
+        "id": "desert-patrol",
+        "role": "spitter",
+        "state": "death",
+        "rigBones": 24,
+        "t": 52675.199999999255
+      },
+      {
+        "id": "9fbcb891-edc8-40ad-b41b-a6ab9587f487",
+        "role": "juggernaut",
+        "state": "pursuit",
+        "rigBones": 24,
+        "t": 52824.599999997765
+      },
+      {
+        "id": "55a4e06a-662b-4d02-b4d4-4468a2eaaff2",
+        "role": "juggernaut",
+        "state": "pursuit",
+        "rigBones": 24,
+        "t": 53059
+      },
+      {
+        "id": "55a4e06a-662b-4d02-b4d4-4468a2eaaff2",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 53275
+      },
+      {
+        "id": "921ed211-45c1-4bbc-ab64-6fe92c023d88",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 53507.89999999851
+      },
+      {
+        "id": "forest-patrol",
+        "role": "stalker",
+        "state": "pursuit",
+        "rigBones": 0,
+        "t": 53725.099999997765
+      },
+      {
+        "id": "c23e46e4-2f7b-406c-957a-2ceee7c668f9",
+        "role": "juggernaut",
+        "state": "pursuit",
+        "rigBones": 24,
+        "t": 53875.39999999851
+      },
+      {
+        "id": "forest-patrol",
+        "role": "stalker",
+        "state": "hit",
+        "rigBones": 24,
+        "t": 55124.39999999851
+      },
+      {
+        "id": "forest-patrol",
+        "role": "stalker",
+        "state": "pursuit",
+        "rigBones": 24,
+        "t": 55341.599999997765
+      },
+      {
+        "id": "forest-patrol",
+        "role": "stalker",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 55574.599999997765
+      },
+      {
+        "id": "cca16050-501b-41a5-af03-366ace7cf10b",
+        "role": "juggernaut",
+        "state": "pursuit",
+        "rigBones": 24,
+        "t": 55726.29999999702
+      },
+      {
+        "id": "highlands-patrol",
+        "role": "saboteur",
+        "state": "patrol",
+        "rigBones": 0,
+        "t": 55891.699999999255
+      },
+      {
+        "id": "9fbcb891-edc8-40ad-b41b-a6ab9587f487",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 56041.199999999255
+      },
+      {
+        "id": "921ed211-45c1-4bbc-ab64-6fe92c023d88",
+        "role": "juggernaut",
+        "state": "pursuit",
+        "rigBones": 24,
+        "t": 56191.199999999255
+      },
+      {
+        "id": "c23e46e4-2f7b-406c-957a-2ceee7c668f9",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 56341.79999999702
+      },
+      {
+        "id": "0c1c01e5-8bf0-47c7-8fca-58ec4fd891ee",
+        "role": "juggernaut",
+        "state": "pursuit",
+        "rigBones": 24,
+        "t": 56574.699999999255
+      },
+      {
+        "id": "highlands-patrol",
+        "role": "saboteur",
+        "state": "hit",
+        "rigBones": 24,
+        "t": 56724.599999997765
+      },
+      {
+        "id": "highlands-patrol",
+        "role": "saboteur",
+        "state": "pursuit",
+        "rigBones": 24,
+        "t": 56941.199999999255
+      },
+      {
+        "id": "0c1c01e5-8bf0-47c7-8fca-58ec4fd891ee",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 57091.199999999255
+      },
+      {
+        "id": "0c1c01e5-8bf0-47c7-8fca-58ec4fd891ee",
+        "role": "juggernaut",
+        "state": "pursuit",
+        "rigBones": 24,
+        "t": 57307.89999999851
+      },
+      {
+        "id": "0c1c01e5-8bf0-47c7-8fca-58ec4fd891ee",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 57524.89999999851
+      },
+      {
+        "id": "9d6fd44a-abf7-4e33-ab0b-c891a0b1a833",
+        "role": "juggernaut",
+        "state": "pursuit",
+        "rigBones": 24,
+        "t": 57674.699999999255
+      },
+      {
+        "id": "b2eb6916-ecf8-4328-9165-e2cac30885b3",
+        "role": "juggernaut",
+        "state": "pursuit",
+        "rigBones": 24,
+        "t": 57891.29999999702
+      },
+      {
+        "id": "arctic-patrol",
+        "role": "skyray",
+        "state": "patrol",
+        "rigBones": 0,
+        "t": 58041.39999999851
+      },
+      {
+        "id": "arctic-patrol",
+        "role": "skyray",
+        "state": "hit",
+        "rigBones": 24,
+        "t": 58191.199999999255
+      },
+      {
+        "id": "arctic-patrol",
+        "role": "skyray",
+        "state": "pursuit",
+        "rigBones": 24,
+        "t": 58391.599999997765
+      },
+      {
+        "id": "b2eb6916-ecf8-4328-9165-e2cac30885b3",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 58558
+      },
+      {
+        "id": "a2dc1e9a-675f-4796-8722-da2d108940fb",
+        "role": "juggernaut",
+        "state": "pursuit",
+        "rigBones": 24,
+        "t": 58724.89999999851
+      },
+      {
+        "id": "cca16050-501b-41a5-af03-366ace7cf10b",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 58874.599999997765
+      },
+      {
+        "id": "921ed211-45c1-4bbc-ab64-6fe92c023d88",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 59024.5
+      },
+      {
+        "id": "55a4e06a-662b-4d02-b4d4-4468a2eaaff2",
+        "role": "juggernaut",
+        "state": "pursuit",
+        "rigBones": 24,
+        "t": 59174.599999997765
+      },
+      {
+        "id": "55a4e06a-662b-4d02-b4d4-4468a2eaaff2",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 59324.5
+      },
+      {
+        "id": "arctic-patrol",
+        "role": "skyray",
+        "state": "hit",
+        "rigBones": 24,
+        "t": 59541.099999997765
+      },
+      {
+        "id": "b2eb6916-ecf8-4328-9165-e2cac30885b3",
+        "role": "juggernaut",
+        "state": "pursuit",
+        "rigBones": 24,
+        "t": 59691.599999997765
+      },
+      {
+        "id": "arctic-patrol",
+        "role": "skyray",
+        "state": "attack",
+        "rigBones": 24,
+        "t": 59857.79999999702
+      },
+      {
+        "id": "55a4e06a-662b-4d02-b4d4-4468a2eaaff2",
+        "role": "juggernaut",
+        "state": "pursuit",
+        "rigBones": 24,
+        "t": 60008.099999997765
+      },
+      {
+        "id": "wetlands-patrol",
+        "role": "burrower",
+        "state": "patrol",
+        "rigBones": 0,
+        "t": 60157.79999999702
+      },
+      {
+        "id": "0d650201-6e85-4bf9-8f9d-01837fc118d2",
+        "role": "juggernaut",
+        "state": "pursuit",
+        "rigBones": 24,
+        "t": 60464.099999997765
+      },
+      {
+        "id": "b2eb6916-ecf8-4328-9165-e2cac30885b3",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 60642
+      },
+      {
+        "id": "9d6fd44a-abf7-4e33-ab0b-c891a0b1a833",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 60791.699999999255
+      },
+      {
+        "id": "wetlands-patrol",
+        "role": "burrower",
+        "state": "hit",
+        "rigBones": 13,
+        "t": 61025.099999997765
+      },
+      {
+        "id": "wetlands-patrol",
+        "role": "burrower",
+        "state": "pursuit",
+        "rigBones": 13,
+        "t": 61341
+      },
+      {
+        "id": "0c1c01e5-8bf0-47c7-8fca-58ec4fd891ee",
+        "role": "juggernaut",
+        "state": "pursuit",
+        "rigBones": 24,
+        "t": 61791.39999999851
+      },
+      {
+        "id": "0c1c01e5-8bf0-47c7-8fca-58ec4fd891ee",
+        "role": "juggernaut",
+        "state": "idle",
+        "rigBones": 24,
+        "t": 61957.89999999851
+      }
+    ],
+    "patrols": [
+      {
+        "id": "forest-patrol",
+        "role": "stalker",
+        "state": "spawned",
+        "t": 21078.39999999851
+      },
+      {
+        "id": "forest-patrol",
+        "role": "stalker",
+        "state": "patrol",
+        "t": 21092.199999999255
+      },
+      {
+        "id": "forest-patrol",
+        "role": "stalker",
+        "state": "detected",
+        "t": 39792.199999999255
+      },
+      {
+        "id": "forest-patrol",
+        "role": "stalker",
+        "state": "out of range",
+        "t": 41459.599999997765
+      },
+      {
+        "id": "desert-patrol",
+        "role": "spitter",
+        "state": "spawned",
+        "t": 41461.199999999255
+      },
+      {
+        "id": "desert-patrol",
+        "role": "spitter",
+        "state": "patrol",
+        "t": 41492.199999999255
+      },
+      {
+        "id": "desert-patrol",
+        "role": "spitter",
+        "state": "detected",
+        "t": 42725.5
+      },
+      {
+        "id": "desert-patrol",
+        "role": "spitter",
+        "state": "defeated",
+        "t": 52941.099999997765
+      },
+      {
+        "id": "desert-patrol",
+        "role": "spitter",
+        "state": "cleaned",
+        "t": 53292
+      },
+      {
+        "id": "forest-patrol",
+        "role": "stalker",
+        "state": "spawned",
+        "t": 53646
+      },
+      {
+        "id": "forest-patrol",
+        "role": "stalker",
+        "state": "detected",
+        "t": 53725
+      },
+      {
+        "id": "forest-patrol",
+        "role": "stalker",
+        "state": "out of range",
+        "t": 55792.099999997765
+      },
+      {
+        "id": "highlands-patrol",
+        "role": "saboteur",
+        "state": "spawned",
+        "t": 55793.29999999702
+      },
+      {
+        "id": "highlands-patrol",
+        "role": "saboteur",
+        "state": "patrol",
+        "t": 55808.39999999851
+      },
+      {
+        "id": "highlands-patrol",
+        "role": "saboteur",
+        "state": "detected",
+        "t": 56641.79999999702
+      },
+      {
+        "id": "highlands-patrol",
+        "role": "saboteur",
+        "state": "out of range",
+        "t": 57924.79999999702
+      },
+      {
+        "id": "arctic-patrol",
+        "role": "skyray",
+        "state": "spawned",
+        "t": 57926
+      },
+      {
+        "id": "arctic-patrol",
+        "role": "skyray",
+        "state": "patrol",
+        "t": 57957.89999999851
+      },
+      {
+        "id": "arctic-patrol",
+        "role": "skyray",
+        "state": "detected",
+        "t": 58108.199999999255
+      },
+      {
+        "id": "arctic-patrol",
+        "role": "skyray",
+        "state": "out of range",
+        "t": 60091.79999999702
+      },
+      {
+        "id": "wetlands-patrol",
+        "role": "burrower",
+        "state": "spawned",
+        "t": 60093.099999997765
+      },
+      {
+        "id": "wetlands-patrol",
+        "role": "burrower",
+        "state": "patrol",
+        "t": 60157.79999999702
+      },
+      {
+        "id": "wetlands-patrol",
+        "role": "burrower",
+        "state": "detected",
+        "t": 61024.89999999851
+      }
+    ]
+  }
+}

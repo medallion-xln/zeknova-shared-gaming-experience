@@ -1,4 +1,5 @@
 import { forestDefensiveCommandContractV2 } from "../world/ForestDefensiveCommandsV2.js";
+import { forestStructureHealthAfterRepair } from "../world/ForestStructureRepair.js";
 import "../../azl/zeknova-forest-defensive-command-adapter-v2.js";
 
 const I = () => globalThis.ZekNovaIdentityContract;
@@ -103,11 +104,12 @@ export class ForestDefensiveCommandIntegrationV2 {
 
   createId(prefix, body) { return `${prefix}:${I().hash64x2(body)}`; }
   readinessFor(factionId) { if (!this.readiness.has(factionId)) this.readiness.set(factionId, this.initialReadiness); return this.readiness.get(factionId); }
+  initialMaterialsForWorld() {
+    const live = Number(this.game.simulation?.resources?.minerals);
+    return Number.isFinite(live) ? Math.max(0, Math.trunc(live)) : this.initialMaterials;
+  }
   materialsFor(factionId) {
-    if (!this.materials.has(factionId)) {
-      const live = Number(this.game.simulation?.resources?.minerals);
-      this.materials.set(factionId, Number.isFinite(live) ? Math.max(0, Math.trunc(live)) : this.initialMaterials);
-    }
+    if (!this.materials.has(factionId)) this.materials.set(factionId, this.initialMaterialsForWorld());
     return this.materials.get(factionId);
   }
   setMaterials(factionId, value) {
@@ -183,7 +185,16 @@ export class ForestDefensiveCommandIntegrationV2 {
   }
   captureCommandContext(factionId, options = {}) {
     const quantum = options.quantum == null ? this.currentQuantum : Math.trunc(options.quantum);
-    return this.forestActionIntegration.captureForFaction(factionId, { quantum, capacities: { materials: this.materialsFor(factionId), patrolSlots: this.patrolsFor(factionId).length, readiness: this.readinessFor(factionId), repairCrewSlots: this.crewsFor(factionId).length }, capacitySource: "w0p2-live-command-runtime-v2", lifecycle: this.lifecycleFor(factionId, quantum), terminal: options.terminal ?? false, replanBoundary: options.replanBoundary ?? false });
+    const materials = options.readOnly ? this.materials.get(factionId) ?? this.initialMaterialsForWorld() : this.materialsFor(factionId);
+    const capacities = {
+      // W0-AF bounds its planning input at 100. Command acceptance and
+      // deductions still use the uncapped inventory.
+      materials: Math.min(100, materials),
+      readiness: options.readOnly ? this.readiness.get(factionId) ?? this.initialReadiness : this.readinessFor(factionId),
+      patrolSlots: this.patrolsFor(factionId).length,
+      repairCrewSlots: this.crewsFor(factionId).length,
+    };
+    return this.forestActionIntegration.captureForFaction(factionId, { quantum, capacities, capacitySource: "w0p2-live-command-runtime-v2", lifecycle: this.lifecycleFor(factionId, quantum), terminal: options.terminal ?? false, replanBoundary: options.replanBoundary ?? false });
   }
 
   targetDetails(bundle, actionIndex, targetId) {
@@ -262,11 +273,17 @@ export class ForestDefensiveCommandIntegrationV2 {
         if (!live) return this.fail(command, quantum, "live_structure_unavailable");
         if (run.stage++ === 0) { this.moveAssignment(patrol, run.targetPosition); return this.advanceOnly(command, quantum, ["patrol_reached_threatened_structure"]); }
         this.updateLiveStatus(live, live.status, { reinforcedUntilQuantum: quantum + 4, reinforcementActive: true }); return this.complete(command, quantum, "structure_reinforcement_completed", ["structure_reinforcement_activated"]);
-      case 6:
+      case 6: {
         if (!live) return this.fail(command, quantum, "live_structure_unavailable");
         this.moveAssignment(crew, run.targetPosition); run.stage += 1; if (run.stage < 3) return this.advanceOnly(command, quantum, ["structure_repair_progressed"]);
-        this.updateLiveStatus(live, "operational", { health: 100, statusBand: "operational" }); if (live.object) { live.object.health = Math.max(100, Number(live.object.health || 0)); live.object.statusBand = "operational"; }
+        const structure = live.object;
+        const health = forestStructureHealthAfterRepair(structure.health, structure.maxHealth);
+        this.updateLiveStatus(live, "operational", { health, statusBand: "operational" });
+        structure.health = health;
+        structure.statusBand = "operational";
+        if (structure.integrity != null) structure.integrity = 100;
         return this.complete(command, quantum, "structure_repair_completed", ["structure_restored_operational"]);
+      }
       case 7:
         if (!live) return this.fail(command, quantum, "live_route_unavailable");
         this.moveAssignment(patrol, run.targetPosition); this.moveAssignment(crew, run.targetPosition); run.stage += 1; if (run.stage < 3) return this.advanceOnly(command, quantum, ["route_fortification_progressed"]);

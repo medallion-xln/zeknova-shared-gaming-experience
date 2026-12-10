@@ -13,6 +13,10 @@ html.zk-clarity.zk-paused[data-zk-tab="missions"] .objective-card { display:none
 .zk-next-actions details { color:#8fb1bb; font-size:.58rem; line-height:1.45; }
 .zk-next-actions details summary { cursor:pointer; }
 .zk-next-actions details p { margin:5px 0 0; }
+.zk-next-actions [data-recovery] > article { grid-template-columns:1fr auto; border-color:rgba(255,208,100,.42); }
+.zk-next-actions [data-recovery] > article[hidden] { display:none; }
+.zk-next-actions [data-recovery] p { margin:0; color:#c5dbe0; font-size:.68rem; line-height:1.4; }
+.zk-next-actions [data-recovery] p:first-of-type { color:#ffd064; }
 .zk-guide-waypoint { position:absolute; left:50%; top:17%; transform:translateX(-50%); z-index:18; display:flex; align-items:center; gap:10px; padding:8px 11px; border:1px solid #5df1c4; background:rgba(3,16,25,.92); box-shadow:0 0 24px rgba(93,241,196,.2); pointer-events:auto; }
 .zk-guide-waypoint.hidden { display:none; }
 .zk-guide-waypoint > i { color:#5df1c4; animation:zkGuidePulse 1.2s infinite; }

@@ -48,9 +48,8 @@ export async function restartMission({ game, confirmFn = globalThis.confirm?.bin
  * on reload. It also never cleared boss run state, so a "new game" began with
  * bosses already defeated.
  *
- * GameReset.js now owns the ordering: runtime first, then the server, then
- * reload — and no save() call in between. The archive-to-leaderboard behaviour
- * is unchanged, because api/reset.php still does it.
+ * GameReset.js owns the shared generation transition, local cleanup and reload.
+ * The reset endpoint archives the team result.
  */
 export async function restartGame(options = {}) {
   const result = await resetGameToInitialState(options);

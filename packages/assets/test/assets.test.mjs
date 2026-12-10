@@ -50,7 +50,7 @@ test("index.html import map covers every ?v= variant the bundle imports and maps
   assert.ok(Object.keys(expected.imports).length >= 6, JSON.stringify(expected));
   const html = readFileSync(new URL("index.html", root), "utf8"); const actual = parseImportMapFromHtml(html);
   assert.ok(actual, "index.html must declare an import map before the module entry");
-  assert.deepEqual(actual.imports, expected.imports);
+  assert.deepEqual(actual.imports, { ...expected.imports, three: './node_modules/three/build/three.module.min.js' });
   assert.ok(html.indexOf('type="importmap"') < html.indexOf('type="module"'), "import map must precede the module script");
-  for (const value of Object.values(actual.imports)) assert.ok(["./assets/model-runtime-c96327ba.js", "./assets/environment-runtime.js", "./assets/model-runtime.js"].includes(value));
+  for (const value of Object.values(actual.imports)) assert.ok(["./assets/model-runtime-c96327ba.js", "./assets/environment-runtime.js", "./assets/model-runtime.js", "./node_modules/three/build/three.module.min.js"].includes(value));
 });

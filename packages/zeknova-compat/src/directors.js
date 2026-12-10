@@ -19,6 +19,7 @@
  */
 import { installLegacySaveInterceptor } from "../../persistence/src/index.js";
 import { installAssetRequestCache, LoaderWatchdog, installWorkerObserver } from "../../assets/src/index.js";
+import { loadOrderedModules } from './sourceModules.js';
 
 const MODULES = Object.freeze([
   "./game/Game.js", "./game/Player.js", "./game/Enemies.js", "./game/Missions.js", "./game/Buildings.js",
@@ -32,18 +33,26 @@ const MODULES = Object.freeze([
   "./game/ForestObjectiveScenarioIntegration.js", "./game/SentinelPrimePolicyEvaluationIntegration.js",
 ]);
 
-export const GAMEPLAY_BRIDGES = Object.freeze(["./game/HarvestRewards.js", "./game/BossReplaySettings.js", "./game/StructureDesign.js", "./game/DefenseTowers.js", "./game/OfficerRank.js"]);
+// Only repository-owned modules belong here. The four historical, nonexistent
+// extension paths relied on built-in fallbacks and generated startup 404s.
+export const GAMEPLAY_BRIDGES = Object.freeze(["./game/OfficerRank.js"]);
 
 export const GAME_STYLES = Object.freeze([
   ["./assets/index-Bjdqeidf.css", "game-core"], ["./assets/campaign-35cfe1bd.css", "game-campaign"],
   ["./assets/message-center.css?v=azl1", "game-messages"], ["./assets/team-chat.css?v=azl1", "game-chat"],
-  ["./assets/weapon-system.css?v=officer-armory1", "game-weapons"], ["./assets/hud-focus.css?v=utility-layout4", "game-hud-focus"],
+  ["./assets/weapon-system.css?v=officer-armory1", "game-weapons"], ["./assets/hud-focus.css?v=pause-hud1", "game-hud-focus"],
+  ["./assets/mission-clarity.css", "game-missions"], ["./assets/game-modes.css", "game-modes"],
+  ["./assets/relations-multiplayer.css", "game-relations"], ["./assets/picasso-theme.css", "game-themes"],
+  ["./assets/boss-system.css", "game-bosses"], ["./assets/combat-feedback.css", "game-combat"],
+  ["./assets/music-score.css", "game-music"], ["./assets/campaign-finale.css", "game-finale"],
+  ["./assets/building-relocate.css", "game-relocation"], ["./assets/experience.css", "game-experience"],
 ]);
 
 const mod = (ctx, path) => { const m = ctx.legacy.modules.get(path); if (!m) throw new Error(`source module ${path} was not preloaded`); return m; };
 const game = (ctx) => ctx.legacy.game();
 const setFlag = (ctx, key, value) => { const root = ctx.legacy.document?.documentElement; if (root) root.dataset[key] = value; };
 const disposer = (object, method = "dispose") => () => { if (object && typeof object[method] === "function") object[method](); };
+const EPHEMERAL_R0_STORAGE = Object.freeze({ getItem: () => null, setItem: () => {} });
 
 /** @type {Array<{ id: string, requires?: string[], optional?: string[], phase: 'pre-runtime'|'runtime'|'post-runtime', restart: 'disposable'|'page-only', description: string, install: Function, dispose?: Function }>} */
 export const DIRECTORS = Object.freeze([
@@ -88,9 +97,9 @@ export const DIRECTORS = Object.freeze([
     },
   },
   {
-    id: "legacy-source-modules", phase: "pre-runtime", restart: "page-only", description: "Preloads the 28 readable source modules and publishes window.ZekNovaSource (kept for unknown external readers).",
+    id: "legacy-source-modules", phase: "pre-runtime", restart: "page-only", failurePolicy: 'fatal', description: "Loads readable modules in dependency order and publishes window.ZekNovaSource; prerequisite failures stop launch visibly.",
     async install(ctx) {
-      const entries = await Promise.all(MODULES.map(async (path) => [path, await ctx.legacy.importModule(path)]));
+      const entries = await loadOrderedModules(MODULES, ctx.legacy.importModule);
       for (const [path, module] of entries) ctx.legacy.modules.set(path, module);
       const m = (p) => ctx.legacy.modules.get(p);
       const source = Object.freeze({
@@ -113,7 +122,7 @@ export const DIRECTORS = Object.freeze([
     },
   },
   {
-    id: "legacy-styles", phase: "pre-runtime", restart: "page-only", description: "Injects the six game stylesheets (idempotent by data-zeknova-style id).",
+    id: "legacy-styles", phase: "pre-runtime", restart: "page-only", description: "Loads the game and source-owned director styles (idempotent by data-zeknova-style id).",
     install(ctx) {
       const document = ctx.legacy.document; if (!document) return { injected: 0 };
       let injected = 0;
@@ -140,6 +149,11 @@ export const DIRECTORS = Object.freeze([
   },
   // ───────────── post-runtime directors (order = src/main.js order) ─────────────
   {
+    id: 'cooperation', phase: 'post-runtime', restart: 'disposable', requires: ['legacy-runtime', 'team-chat'], description: 'Shared starter objective and team location signals over the existing heartbeat.',
+    async install(ctx) { const { CooperationDirector } = await ctx.legacy.importModule('./ui/CooperationDirector.js'); return new CooperationDirector({ game: game(ctx) }).install(); },
+    dispose(_ctx, director) { director?.dispose(); },
+  },
+  {
     id: "construction-shadow", phase: "post-runtime", restart: "disposable", requires: ["legacy-runtime"],
     description: "Optional construction rule comparison; legacy remains the sole live mutator.",
     async install(ctx) {
@@ -158,7 +172,7 @@ export const DIRECTORS = Object.freeze([
   {
     id: "music", phase: "post-runtime", restart: "disposable", requires: ["legacy-runtime"], description: "Authored background score; armed inside the launch gesture.",
     async install(ctx) {
-      const { MusicDirector } = await ctx.legacy.importModule("./game/MusicDirector.js"); const music = new MusicDirector({ game: game(ctx) });
+      const { MusicDirector } = await ctx.legacy.importModule("./game/MusicDirector.js"); const music = new MusicDirector({ game: game(ctx), storage: ctx.legacy.flags.musicStorage });
       if (music.install()) { music.arm(); globalThis.ZekNovaMusic = Object.freeze({ director: music, snapshot: () => music.snapshot(), setMuted: (m) => music.setMuted(m), setVolume: (v) => music.setVolume(v) }); setFlag(ctx, "zeknovaMusic", "authored-score-v1"); }
       return music;
     },
@@ -177,6 +191,20 @@ export const DIRECTORS = Object.freeze([
     id: "render-performance", phase: "post-runtime", restart: "disposable", requires: ["legacy-runtime"], description: "Distance LOD / shadow budget + frame capture.",
     async install(ctx) { const { RenderPerformanceDirector } = await ctx.legacy.importModule("./game/RenderPerformanceDirector.js"); const d = new RenderPerformanceDirector({ game: game(ctx) }).install(); setFlag(ctx, "zeknovaRenderPerformance", "distance-lod-shadow-budget-v1"); ctx.setResource("legacy.renderPerformance", d); return d; },
     dispose(ctx, d) { disposer(d)(); ctx.world.deleteResource("legacy.renderPerformance"); },
+  },
+  {
+    id: 'canopy-occlusion', phase: 'post-runtime', restart: 'disposable', requires: ['legacy-runtime'], description: 'Fades trees between the exploration camera and officer without changing collision or harvesting.',
+    async install(ctx) { const { CanopyOcclusionDirector } = await ctx.legacy.importModule('./game/CanopyOcclusionDirector.js'); return new CanopyOcclusionDirector({ game: game(ctx) }).install(); },
+    dispose(_ctx, director) { director?.dispose(); },
+  },
+  {
+    id: "campaign-planet", phase: "post-runtime", restart: "disposable", requires: ["legacy-runtime"], description: "Blender-authored regional terrain dressing, landmarks, and encounter environments.",
+    async install(ctx) {
+      if (ctx.legacy.flags.campaignPlanet === false) return null;
+      const { PlanetDirector } = await ctx.legacy.importModule("./world/PlanetDirector.js");
+      return new PlanetDirector(game(ctx)).install();
+    },
+    dispose(_ctx, director) { director?.dispose(); },
   },
   {
     id: "graphics-ownership", phase: "post-runtime", restart: "disposable", requires: ["legacy-runtime"], optional: ["render-performance"], description: "RuntimeGraphicsContext + RenderModelRegistry + performance fixtures/materializer. ZGE-02: dispose() calls both runtime disposers, removes the fixture output node and drops the global (fixture controller owns no timers/listeners).",
@@ -252,7 +280,7 @@ export const DIRECTORS = Object.freeze([
     dispose(_ctx, d) { disposer(d)(); },
   },
   {
-    id: "physics-bridge", phase: "post-runtime", restart: "disposable", requires: ["legacy-runtime"], description: "Shadow fixed-step physics diagnostics (wraps three bundle update methods; dispose() stops its loop).",
+    id: "physics-bridge", phase: "post-runtime", restart: "disposable", requires: ["legacy-runtime"], description: "Native Jolt projectile sweeps with a fixed-step JavaScript fallback.",
     async install(ctx) { const { PhysicsRuntimeBridge } = await ctx.legacy.importModule("./game/physics/PhysicsRuntimeBridge.js"); return new PhysicsRuntimeBridge({ game: game(ctx) }).install(); },
     dispose(_ctx, d) { disposer(d)(); },
   },
@@ -268,12 +296,12 @@ export const DIRECTORS = Object.freeze([
   },
   {
     id: "perception", phase: "post-runtime", restart: "disposable", requires: ["identity"], optional: ["strategic-state-clock"], description: "W0-O.1 grounded perception events.",
-    install(ctx) { const { PerceptionEventIntegration } = mod(ctx, "./game/PerceptionEventIntegration.js"); const q = ctx.getResource("legacy.quantumProvider"); const p = new PerceptionEventIntegration({ game: game(ctx), identityIntegration: ctx.getResource("legacy.identity"), ...(q ? { quantumProvider: q } : {}) }); p.install(); ctx.setResource("legacy.perception", p); return p; },
+    install(ctx) { const { PerceptionEventIntegration } = mod(ctx, "./game/PerceptionEventIntegration.js"); const q = ctx.getResource("legacy.quantumProvider"); const p = new PerceptionEventIntegration({ game: game(ctx), identityIntegration: ctx.getResource("legacy.identity"), ...(q ? { quantumProvider: q } : {}), ...(ctx.legacy.flags.sentinelR0Diagnostics ? { storage: EPHEMERAL_R0_STORAGE } : {}) }); p.install(); ctx.setResource("legacy.perception", p); return p; },
     dispose(ctx, p) { disposer(p)(); ctx.world.deleteResource("legacy.perception"); },
   },
   {
     id: "knowledge", phase: "post-runtime", restart: "disposable", requires: ["identity", "perception"], optional: ["strategic-state-clock"], description: "W0-O.2 private faction knowledge ledger.",
-    install(ctx) { const { FactionKnowledgeIntegration } = mod(ctx, "./game/FactionKnowledgeIntegration.js"); const q = ctx.getResource("legacy.quantumProvider"); const k = new FactionKnowledgeIntegration({ game: game(ctx), identityIntegration: ctx.getResource("legacy.identity"), perceptionIntegration: ctx.getResource("legacy.perception"), ...(q ? { quantumProvider: q } : {}) }); k.install(); ctx.setResource("legacy.knowledge", k); return k; },
+    install(ctx) { const { FactionKnowledgeIntegration } = mod(ctx, "./game/FactionKnowledgeIntegration.js"); const q = ctx.getResource("legacy.quantumProvider"); const k = new FactionKnowledgeIntegration({ game: game(ctx), identityIntegration: ctx.getResource("legacy.identity"), perceptionIntegration: ctx.getResource("legacy.perception"), ...(q ? { quantumProvider: q } : {}), ...(ctx.legacy.flags.sentinelR0Diagnostics ? { storage: EPHEMERAL_R0_STORAGE } : {}) }); k.install(); ctx.setResource("legacy.knowledge", k); return k; },
     dispose(ctx, k) { disposer(k)(); ctx.world.deleteResource("legacy.knowledge"); },
   },
   {
@@ -293,7 +321,7 @@ export const DIRECTORS = Object.freeze([
   },
   {
     id: "prime-shadow", phase: "post-runtime", restart: "disposable", requires: ["identity", "observation-legality"], description: "W0-O.6 Sentinel Prime shadow policy (R0; runs a local shadow immediately).",
-    install(ctx) { const { PrimeShadowIntegration } = mod(ctx, "./game/PrimeShadowIntegration.js"); const s = new PrimeShadowIntegration({ game: game(ctx), identityIntegration: ctx.getResource("legacy.identity"), observationLegalityIntegration: ctx.getResource("legacy.legality"), autoRunOnPerception: true }); s.install(); s.runLocalShadow({ upstreamMaskSource: "w0o6-development-all-open-projection" }); ctx.setResource("legacy.primeShadow", s); return s; },
+    install(ctx) { const { PrimeShadowIntegration } = mod(ctx, "./game/PrimeShadowIntegration.js"); const s = new PrimeShadowIntegration({ game: game(ctx), identityIntegration: ctx.getResource("legacy.identity"), observationLegalityIntegration: ctx.getResource("legacy.legality"), autoRunOnPerception: !ctx.legacy.flags.sentinelR0Diagnostics }); s.install(); s.runLocalShadow({ upstreamMaskSource: "w0o6-development-all-open-projection" }); ctx.setResource("legacy.primeShadow", s); return s; },
     dispose(ctx, s) { disposer(s)(); ctx.world.deleteResource("legacy.primeShadow"); },
   },
   {
@@ -318,11 +346,47 @@ export const DIRECTORS = Object.freeze([
         killSwitch: (reason) => primeExecutor.killSwitch(reason),
       });
       globalThis.ZekNovaSentinelPrimeR1 = controller; setFlag(ctx, "zeknovaPrimeAuthority", "r0-awaiting-human-authorization");
-      const canary = new SentinelPrimeR1CanarySession({ executor: primeExecutor, shadowIntegration: primeShadowIntegration, commandIntegration, user: ctx.legacy.user });
-      const evidence = await canary.run(); if (evidence) globalThis.ZekNovaSentinelPrimeCanaryEvidence = Object.freeze(evidence);
+      const canary = ctx.legacy.flags.sentinelR0Diagnostics ? null : new SentinelPrimeR1CanarySession({ executor: primeExecutor, shadowIntegration: primeShadowIntegration, commandIntegration, user: ctx.legacy.user });
+      const evidence = await canary?.run(); if (evidence) globalThis.ZekNovaSentinelPrimeCanaryEvidence = Object.freeze(evidence);
       return { primeExecutor, controller, canary };
     },
     dispose(_ctx, h) { if (globalThis.ZekNovaSentinelPrimeR1 === h?.controller) delete globalThis.ZekNovaSentinelPrimeR1; delete globalThis.ZekNovaSentinelPrimeCanaryEvidence; },
+  },
+  {
+    id: "sentinel-r0-diagnostics", phase: "post-runtime", restart: "disposable",
+    requires: ["perception", "prime-executor", "combat-feedback", "adaptive-runtime"],
+    description: "Opt-in local officer perception and read-only Forest command provenance.",
+    async install(ctx) {
+      if (!ctx.legacy.flags.sentinelR0Diagnostics) return null;
+      const [{ NativePerceptionProducers }, { createForestIncumbentRecorder }, { captureForestDecisionMenu }, { decideForestDefensiveBaseline }] = await Promise.all([
+        ctx.legacy.importModule("./game/NativePerceptionProducers.js"),
+        ctx.legacy.importModule("./game/ForestIncumbentRecorder.js"),
+        ctx.legacy.importModule("./game/ForestDecisionMenu.js"),
+        ctx.legacy.importModule("./game/ForestDefensiveBaseline.js"),
+      ]);
+      const runtime = ctx.getResource("legacy.forestCommands");
+      const recorder = createForestIncumbentRecorder(runtime, game(ctx));
+      const producers = new NativePerceptionProducers({
+        game: game(ctx), identity: ctx.getResource("legacy.identity"), perception: ctx.getResource("legacy.perception"),
+        combatResults: globalThis.ZekNovaCombatResults?.publisher,
+        onError: (message, error) => ctx.log("warn", message, error),
+      }).install();
+      ctx.setResource("legacy.incumbentRecorder", recorder.view);
+      const quantum = ctx.getResource("legacy.quantumProvider");
+      ctx.setResource("legacy.forestDecisionMenu", Object.freeze({
+        capture: () => {
+          const evidence = captureForestDecisionMenu(runtime, { quantum: quantum?.() ?? runtime.currentQuantum });
+          return { ...evidence, baseline: decideForestDefensiveBaseline(evidence) };
+        },
+      }));
+      return { producers, recorder };
+    },
+    dispose(ctx, diagnostics) {
+      diagnostics?.producers.dispose();
+      diagnostics?.recorder.dispose();
+      ctx.world.deleteResource("legacy.incumbentRecorder");
+      ctx.world.deleteResource("legacy.forestDecisionMenu");
+    },
   },
   {
     id: "live-parity", phase: "post-runtime", restart: "disposable", requires: ["identity", "forest-actions"], optional: ["perception", "relations-panel"], description: "W0-P live parity evidence capture.",
@@ -384,6 +448,17 @@ export const DIRECTORS = Object.freeze([
       if (globalThis.ZekNovaVisualThemeManager === h?.vtm) delete globalThis.ZekNovaVisualThemeManager;
     },
   },
+  {
+    id: 'game-project', phase: 'post-runtime', restart: 'page-only', requires: ['legacy-runtime'], failurePolicy: 'fatal',
+    description: 'Applies the ZekNova source project and connects the real runtime to the Studio authoring viewport.',
+    async install(ctx) {
+      const session=ctx.legacy.flags.projectSession;if(!session)return null;
+      const { GameProjectRuntime } = await ctx.legacy.importModule('./authoring/GameProjectRuntime.js');
+      const runtime=await new GameProjectRuntime({game:game(ctx),session}).install();ctx.setResource('game.project',runtime);return runtime;
+    },
+    dispose(ctx,runtime){runtime?.dispose();ctx.world.deleteResource('game.project');},
+  },
+
 ]);
 
 /**
@@ -392,6 +467,8 @@ export const DIRECTORS = Object.freeze([
  * wording, and scripts/check-source.mjs asserts the governance phrases here.
  */
 export const FALLBACK_WARNINGS = Object.freeze({
+  'cooperation': 'Team coordination is unavailable; team saves and chat remain available.',
+  'canopy-occlusion': 'Camera foliage fading is unavailable; the world remains playable.',
   "first-fifteen": "First-fifteen onboarding unavailable; core gameplay is unchanged.",
   "music": "Background score unavailable; gameplay audio is unchanged.",
   "campaign-finale": "Campaign finale unavailable; the campaign still completes.",

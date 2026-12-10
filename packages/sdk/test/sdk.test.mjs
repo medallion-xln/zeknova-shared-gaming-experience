@@ -13,3 +13,24 @@ test('asset lease coalescing, detached mutable instances, bounded eviction/dispo
 test('plain schema rejects unsafe keys, non-JSON, cycles and unsupported renderer',async()=>{assert.throws(()=>plain({x:undefined}));assert.throws(()=>plain(JSON.parse('{"__proto__":{}}')));const circular={};circular.x=circular;assert.throws(()=>plain(circular));await assert.rejects(createEngine({renderer:'neural'}));});
 test('public asset identities resolve through registered loader and unknown scene references fail atomically',async()=>{const p=structuredClone(project);p.assets=[{id:'sample',path:'sample.json',sha256:'0'.repeat(64)}];const e=await createEngine({project:p}),s=await e.loadWorld();e.assets.register('json',{load:async()=>({bones:[{pose:0}]}),clone:structuredClone});assert.equal(e.assetReference('sample').path,'sample.json');const lease=await e.acquireAsset('sample',{type:'json'});assert.deepEqual(lease.instantiate(),{bones:[{pose:0}]});s.createEntity({id:'asset-instance',components:{asset:{id:'sample'}}});const before=s.serialize();assert.throws(()=>s.setComponent('asset-instance','asset',{id:'missing'}));assert.deepEqual(s.serialize(),before);assert.throws(()=>e.assetReference('missing'));lease.release();await e.dispose();});
 test('renderer preference and owned backend lifecycle are explicit',async()=>{const e=await createEngine({renderer:'webgl'});await e.loadWorld();let draws=0,disposals=0;e.attachRenderer({render(){draws++;},dispose(){disposals++;}});await e.start();e.frame(0);assert.equal(draws,1);assert.equal(e.renderer,'webgl');await e.dispose();assert.equal(disposals,1);});
+
+test('standalone outpost forward and backward inputs traverse the ground plane', async () => {
+  const engine = await setup();
+  const keys = new Set(['w']);
+  installOutpost(engine, keys);
+  try {
+    await engine.start();
+    engine.pause();
+    const position = () => engine.world.findEntity('pilot').components.transform.position;
+    const start = position();
+    engine.step();
+    assert.equal(position()[0], start[0]);
+    assert.ok(position()[2] < start[2]);
+    keys.clear();
+    keys.add('s');
+    engine.step();
+    assert.ok(Math.abs(position()[2] - start[2]) < 1e-8);
+  } finally {
+    await engine.dispose();
+  }
+});

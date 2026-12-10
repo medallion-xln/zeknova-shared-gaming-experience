@@ -1,7 +1,7 @@
 export const ANIMATION_CAPABILITIES = Object.freeze({
   ordinaryEnemies: Object.freeze({ directionalHit: false, genericHit: false, stagger: false, death: true, fallback: "bounded-procedural-yaw" }),
   ancientThornwarden: Object.freeze({ attack: ["idle", "run", "slam"], stagger: "slam", phase: "slam", death: true }),
-  sporeCantor: Object.freeze({ attack: ["walk", "run"], stagger: null, phase: null, death: true, fallback: "boss-emissive-pulse" }),
+  serephina: Object.freeze({ attack: ["Resonance"], stagger: null, phase: "Resonance", death: false, fallback: "boss-emissive-pulse" }),
   whiteScreecher: Object.freeze({ attack: ["run", "judgment", "combo", "dive"], stagger: "judgment", phase: "dive", death: true }),
 });
 
@@ -10,7 +10,7 @@ const finite = (value, fallback = 0) => Number.isFinite(Number(value)) ? Number(
 
 const bossProfile = (id = "") => id === "forest_ancient_thornwarden" ? { stagger: "root_ground_wave", phase: "targeted_root_eruptions" }
   : id === "arctic_white_screecher" ? { stagger: "screecher_judgment", phase: "screecher_dive" }
-    : id === "forest_spore_cantor" ? { stagger: null, phase: "spore_spiral_bloom" } : { stagger: null, phase: null };
+    : id === "forest_serephina" ? { stagger: null, phase: "Resonance" } : { stagger: null, phase: null };
 
 export class CombatReactionDirector {
   constructor({ windowRef = globalThis, now = () => globalThis.performance?.now?.() ?? Date.now() } = {}) { this.window = windowRef; this.now = now; this.active = new WeakMap(); this.requests = []; }

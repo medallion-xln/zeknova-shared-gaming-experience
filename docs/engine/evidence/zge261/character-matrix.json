@@ -1,0 +1,1254 @@
+{
+  "scope": "This milestone. All ratings are scoped to observed samples. Certified requires every applicable gate.",
+  "ratingScale": {
+    "visual": "Silhouette, material and damage readability, silhouette preservation across the three inspection angles",
+    "animation": "Continuity, balance and contact, native response and authored motion coverage"
+  },
+  "phaseStates": [
+    "NOT_STARTED",
+    "BLOCKED",
+    "IN_PROGRESS",
+    "TESTED",
+    "CERTIFIED"
+  ],
+  "characters": [
+    {
+      "id": "ensign",
+      "name": "Ensign",
+      "category": "officer",
+      "rig": "Skinned",
+      "asset": "assets/models/ensign-engineer.glb",
+      "state": "TESTED",
+      "certified": false,
+      "sourceClipLabelsWithoutExactFileId": [
+        "idle",
+        "strafe_left",
+        "strafe_right",
+        "jump",
+        "land",
+        "dodge",
+        "reload",
+        "hit",
+        "respawn"
+      ],
+      "specificActionApplicability": [],
+      "visualQuality": 7,
+      "animationQuality": 7,
+      "studioViews": [
+        {
+          "view": "front",
+          "file": "ensign-front.jpg"
+        },
+        {
+          "view": "side",
+          "file": "ensign-side.jpg"
+        },
+        {
+          "view": "rear",
+          "file": "ensign-rear.jpg"
+        }
+      ],
+      "tested": [
+        {
+          "observed": "Six world routes, all three weapons, jumps and native extraction",
+          "evidence": "native-worlds.json"
+        },
+        {
+          "observed": "Continuous contact and shot receipt measurements",
+          "evidence": "continuous-candidate.json"
+        }
+      ],
+      "openGate": "Sole contact tail and rolling-fire extremes remain open."
+    },
+    {
+      "id": "ensign-support",
+      "name": "Ensign support unit",
+      "category": "support",
+      "rig": "Rigid unskinned scout",
+      "asset": "assets/models/ensign-support-scout.glb",
+      "state": "TESTED",
+      "certified": false,
+      "sourceClipLabelsWithoutExactFileId": [
+        "idle",
+        "walk",
+        "run"
+      ],
+      "specificActionApplicability": [
+        {
+          "action": "Independent biped foot IK on the flying scout",
+          "state": "NOT_APPLICABLE"
+        }
+      ],
+      "visualQuality": 7,
+      "animationQuality": 6,
+      "studioViews": [
+        {
+          "view": "front",
+          "file": "ensign-support-front.jpg"
+        },
+        {
+          "view": "side",
+          "file": "ensign-support-side.jpg"
+        },
+        {
+          "view": "rear",
+          "file": "ensign-support-rear.jpg"
+        }
+      ],
+      "tested": [
+        {
+          "observed": "Attached companion moved with the native officer",
+          "evidence": "companions.json"
+        }
+      ],
+      "openGate": "Rigid craft travels with the officer. Independent hover, hit and defeat timing remain open."
+    },
+    {
+      "id": "lieutenant",
+      "name": "Lieutenant",
+      "category": "officer",
+      "rig": "Skinned",
+      "asset": "assets/models/lieutenant-astronaut.glb",
+      "state": "TESTED",
+      "certified": false,
+      "sourceClipLabelsWithoutExactFileId": [
+        "idle",
+        "strafe_left",
+        "strafe_right",
+        "jump",
+        "land",
+        "dodge",
+        "fire_rifle",
+        "fire_heavy",
+        "reload",
+        "hit",
+        "death",
+        "respawn"
+      ],
+      "specificActionApplicability": [
+        {
+          "action": "Ensign-only V rolling fire",
+          "state": "NOT_APPLICABLE"
+        }
+      ],
+      "visualQuality": 7,
+      "animationQuality": 7,
+      "studioViews": [
+        {
+          "view": "front",
+          "file": "lieutenant-front.jpg"
+        },
+        {
+          "view": "side",
+          "file": "lieutenant-side.jpg"
+        },
+        {
+          "view": "rear",
+          "file": "lieutenant-rear.jpg"
+        }
+      ],
+      "tested": [
+        {
+          "observed": "Six world routes, all three weapons, jumps and native extraction",
+          "evidence": "native-worlds.json"
+        },
+        {
+          "observed": "Continuous contact and shot receipt measurements",
+          "evidence": "continuous-candidate.json"
+        }
+      ],
+      "openGate": "Slope and pivot boot intersections remain visible in the trace."
+    },
+    {
+      "id": "lieutenant-support",
+      "name": "Lieutenant support unit",
+      "category": "support",
+      "rig": "Skinned",
+      "asset": "assets/models/lieutenant-mech-walk.glb",
+      "state": "TESTED",
+      "certified": false,
+      "sourceClipLabelsWithoutExactFileId": [
+        "idle"
+      ],
+      "specificActionApplicability": [],
+      "visualQuality": 7,
+      "animationQuality": 6,
+      "studioViews": [
+        {
+          "view": "front",
+          "file": "lieutenant-support-front.jpg"
+        },
+        {
+          "view": "side",
+          "file": "lieutenant-support-side.jpg"
+        },
+        {
+          "view": "rear",
+          "file": "lieutenant-support-rear.jpg"
+        }
+      ],
+      "tested": [
+        {
+          "observed": "Attached companion moved with the native officer",
+          "evidence": "companions.json"
+        }
+      ],
+      "openGate": "Walk motion and attached rig passed. Command, firing, damage and cleanup extremes remain open."
+    },
+    {
+      "id": "captain",
+      "name": "Captain",
+      "category": "officer",
+      "rig": "Skinned",
+      "asset": "assets/models/captain-engineer-walk.glb",
+      "state": "TESTED",
+      "certified": false,
+      "sourceClipLabelsWithoutExactFileId": [
+        "idle",
+        "strafe_left",
+        "strafe_right",
+        "jump",
+        "land",
+        "dodge",
+        "fire_rifle",
+        "fire_heavy",
+        "reload",
+        "hit",
+        "death",
+        "respawn"
+      ],
+      "specificActionApplicability": [
+        {
+          "action": "Ensign-only V rolling fire",
+          "state": "NOT_APPLICABLE"
+        }
+      ],
+      "visualQuality": 7,
+      "animationQuality": 7,
+      "studioViews": [
+        {
+          "view": "front",
+          "file": "captain-front.jpg"
+        },
+        {
+          "view": "side",
+          "file": "captain-side.jpg"
+        },
+        {
+          "view": "rear",
+          "file": "captain-rear.jpg"
+        }
+      ],
+      "tested": [
+        {
+          "observed": "Six world routes, all three weapons, jumps and native extraction",
+          "evidence": "native-worlds.json"
+        },
+        {
+          "observed": "Continuous contact and shot receipt measurements",
+          "evidence": "continuous-candidate.json"
+        }
+      ],
+      "openGate": "The full weapon transition and armor clipping sweep remains open."
+    },
+    {
+      "id": "captain-support",
+      "name": "Captain support unit",
+      "category": "support",
+      "rig": "Skinned",
+      "asset": "assets/models/captain-mech-walk.glb",
+      "state": "TESTED",
+      "certified": false,
+      "sourceClipLabelsWithoutExactFileId": [
+        "idle"
+      ],
+      "specificActionApplicability": [],
+      "visualQuality": 7,
+      "animationQuality": 6,
+      "studioViews": [
+        {
+          "view": "front",
+          "file": "captain-support-front.jpg"
+        },
+        {
+          "view": "side",
+          "file": "captain-support-side.jpg"
+        },
+        {
+          "view": "rear",
+          "file": "captain-support-rear.jpg"
+        }
+      ],
+      "tested": [
+        {
+          "observed": "Attached companion moved with the native officer",
+          "evidence": "companions.json"
+        }
+      ],
+      "openGate": "Walk motion and attached rig passed. Command, firing, damage and cleanup extremes remain open."
+    },
+    {
+      "id": "stalker",
+      "name": "Stalker",
+      "category": "enemy",
+      "rig": "Skinned",
+      "asset": "assets/models/zeknovan-stalker-walk.glb",
+      "state": "TESTED",
+      "certified": false,
+      "sourceClipLabelsWithoutExactFileId": [
+        "idle",
+        "attack",
+        "hit",
+        "death"
+      ],
+      "specificActionApplicability": [],
+      "visualQuality": 7,
+      "animationQuality": 6,
+      "studioViews": [
+        {
+          "view": "front",
+          "file": "stalker-front.jpg"
+        },
+        {
+          "view": "side",
+          "file": "stalker-side.jpg"
+        },
+        {
+          "view": "rear",
+          "file": "stalker-rear.jpg"
+        }
+      ],
+      "tested": [
+        {
+          "observed": "Native asset load and changing joints",
+          "evidence": "enemy-archetypes.json"
+        },
+        {
+          "observed": "Native patrol defeat in 5 published worlds",
+          "evidence": "published-patrols.json",
+          "worlds": [
+            "zeknova-ancient-convergence",
+            "zeknova-ashfall-meridian",
+            "zeknova-eclipse-basin",
+            "zeknova-shattered-frontier",
+            "zeknova-verdant-reclamation"
+          ]
+        }
+      ],
+      "openGate": "Pursuit and native defeat exercised. Authored attack, hit and defeat actions and deformation remain open."
+    },
+    {
+      "id": "saboteur",
+      "name": "Saboteur",
+      "category": "enemy",
+      "rig": "Skinned",
+      "asset": "assets/models/zeknovan-saboteur-walk.glb",
+      "state": "TESTED",
+      "certified": false,
+      "sourceClipLabelsWithoutExactFileId": [
+        "idle",
+        "attack",
+        "hit",
+        "death"
+      ],
+      "specificActionApplicability": [],
+      "visualQuality": 7,
+      "animationQuality": 6,
+      "studioViews": [
+        {
+          "view": "front",
+          "file": "saboteur-front.jpg"
+        },
+        {
+          "view": "side",
+          "file": "saboteur-side.jpg"
+        },
+        {
+          "view": "rear",
+          "file": "saboteur-rear.jpg"
+        }
+      ],
+      "tested": [
+        {
+          "observed": "Native asset load and changing joints",
+          "evidence": "enemy-archetypes.json"
+        },
+        {
+          "observed": "Native patrol defeat in 5 published worlds",
+          "evidence": "published-patrols.json",
+          "worlds": [
+            "zeknova-ancient-convergence",
+            "zeknova-ashfall-meridian",
+            "zeknova-eclipse-basin",
+            "zeknova-shattered-frontier",
+            "zeknova-verdant-reclamation"
+          ]
+        }
+      ],
+      "openGate": "Native defeat exercised. Infrastructure sabotage poses and authored hit and defeat acceptance remain open."
+    },
+    {
+      "id": "spitter",
+      "name": "Spitter",
+      "category": "enemy",
+      "rig": "Skinned",
+      "asset": "assets/models/zeknovan-spitter-walk.glb",
+      "state": "TESTED",
+      "certified": false,
+      "sourceClipLabelsWithoutExactFileId": [
+        "idle",
+        "attack",
+        "hit",
+        "death"
+      ],
+      "specificActionApplicability": [],
+      "visualQuality": 7,
+      "animationQuality": 6,
+      "studioViews": [
+        {
+          "view": "front",
+          "file": "spitter-front.jpg"
+        },
+        {
+          "view": "side",
+          "file": "spitter-side.jpg"
+        },
+        {
+          "view": "rear",
+          "file": "spitter-rear.jpg"
+        }
+      ],
+      "tested": [
+        {
+          "observed": "Native asset load and changing joints",
+          "evidence": "enemy-archetypes.json"
+        },
+        {
+          "observed": "Native patrol defeat in 5 published worlds",
+          "evidence": "published-patrols.json",
+          "worlds": [
+            "zeknova-ancient-convergence",
+            "zeknova-ashfall-meridian",
+            "zeknova-eclipse-basin",
+            "zeknova-shattered-frontier",
+            "zeknova-verdant-reclamation"
+          ]
+        }
+      ],
+      "openGate": "Native ranged patrol and defeat exercised. Full attack and hit deformation remains open."
+    },
+    {
+      "id": "skyray",
+      "name": "Skyray",
+      "category": "enemy",
+      "rig": "Skinned",
+      "asset": "assets/models/zeknovan-skyray-walk.glb",
+      "state": "TESTED",
+      "certified": false,
+      "sourceClipLabelsWithoutExactFileId": [
+        "idle",
+        "attack",
+        "hit",
+        "death"
+      ],
+      "specificActionApplicability": [],
+      "visualQuality": 7,
+      "animationQuality": 6,
+      "studioViews": [
+        {
+          "view": "front",
+          "file": "skyray-front.jpg"
+        },
+        {
+          "view": "side",
+          "file": "skyray-side.jpg"
+        },
+        {
+          "view": "rear",
+          "file": "skyray-rear.jpg"
+        }
+      ],
+      "tested": [
+        {
+          "observed": "Native asset load and changing joints",
+          "evidence": "enemy-archetypes.json"
+        },
+        {
+          "observed": "Native patrol defeat in 5 published worlds",
+          "evidence": "published-patrols.json",
+          "worlds": [
+            "zeknova-ancient-convergence",
+            "zeknova-ashfall-meridian",
+            "zeknova-eclipse-basin",
+            "zeknova-shattered-frontier",
+            "zeknova-verdant-reclamation"
+          ]
+        }
+      ],
+      "openGate": "Native patrol and defeat exercised. Wing and forearm sweep under rapid strafe remains open."
+    },
+    {
+      "id": "burrower",
+      "name": "Burrower",
+      "category": "enemy",
+      "rig": "Skinned",
+      "asset": "assets/models/zeknovan-burrower.glb",
+      "state": "TESTED",
+      "certified": false,
+      "sourceClipLabelsWithoutExactFileId": [
+        "idle",
+        "attack",
+        "hit",
+        "death"
+      ],
+      "specificActionApplicability": [],
+      "visualQuality": 6,
+      "animationQuality": 6,
+      "studioViews": [
+        {
+          "view": "front",
+          "file": "burrower-front.jpg"
+        },
+        {
+          "view": "side",
+          "file": "burrower-side.jpg"
+        },
+        {
+          "view": "rear",
+          "file": "burrower-rear.jpg"
+        }
+      ],
+      "tested": [
+        {
+          "observed": "Native asset load and changing joints",
+          "evidence": "enemy-archetypes.json"
+        },
+        {
+          "observed": "Native patrol defeat in 5 published worlds",
+          "evidence": "published-patrols.json",
+          "worlds": [
+            "zeknova-ancient-convergence",
+            "zeknova-ashfall-meridian",
+            "zeknova-eclipse-basin",
+            "zeknova-shattered-frontier",
+            "zeknova-verdant-reclamation"
+          ]
+        }
+      ],
+      "openGate": "Native patrol and defeat exercised. Emergence has custom joint offsets. Full tail, jaw and foreclaw deformation remains open."
+    },
+    {
+      "id": "juggernaut",
+      "name": "Juggernaut",
+      "category": "enemy",
+      "rig": "Skinned",
+      "asset": "assets/models/zeknovan-juggernaut-walk.glb",
+      "state": "TESTED",
+      "certified": false,
+      "sourceClipLabelsWithoutExactFileId": [
+        "idle",
+        "attack",
+        "hit",
+        "death"
+      ],
+      "specificActionApplicability": [],
+      "visualQuality": 7,
+      "animationQuality": 7,
+      "studioViews": [
+        {
+          "view": "front",
+          "file": "juggernaut-front.jpg"
+        },
+        {
+          "view": "side",
+          "file": "juggernaut-side.jpg"
+        },
+        {
+          "view": "rear",
+          "file": "juggernaut-rear.jpg"
+        }
+      ],
+      "tested": [
+        {
+          "observed": "Native asset load and changing joints",
+          "evidence": "enemy-archetypes.json"
+        },
+        {
+          "observed": "Native fight and animated defeat",
+          "evidence": "juggernaut.json"
+        }
+      ],
+      "openGate": "Native encounter, articulated weight and defeat sampled. Clip and impact signoff across charger states remains open."
+    },
+    {
+      "id": "desert_sunscar_colossus",
+      "name": "The Sunscar Colossus",
+      "category": "guardian",
+      "rig": "Skinned",
+      "asset": "assets/models/boss-sunscar-colossus.glb",
+      "state": "TESTED",
+      "certified": false,
+      "sourceClipLabelsWithoutExactFileId": [
+        "attack",
+        "defeat"
+      ],
+      "specificActionApplicability": [],
+      "visualQuality": 7,
+      "animationQuality": 6,
+      "studioViews": [
+        {
+          "view": "front",
+          "file": "desert_sunscar_colossus-front.jpg"
+        },
+        {
+          "view": "side",
+          "file": "desert_sunscar_colossus-side.jpg"
+        },
+        {
+          "view": "rear",
+          "file": "desert_sunscar_colossus-rear.jpg"
+        }
+      ],
+      "tested": [
+        {
+          "observed": "Three staged phases, native patterns, moving joints and verified model release at exit",
+          "evidence": "guardian-phases.json"
+        }
+      ],
+      "openGate": "Three formations and pose changes sampled. Authored attack and collapse extremes remain open."
+    },
+    {
+      "id": "wetlands_mire_siren",
+      "name": "The Mire Siren",
+      "category": "guardian",
+      "rig": "Skinned",
+      "asset": "assets/models/boss-mire-siren.glb",
+      "state": "TESTED",
+      "certified": false,
+      "sourceClipLabelsWithoutExactFileId": [
+        "idle",
+        "attack",
+        "defeat"
+      ],
+      "specificActionApplicability": [],
+      "visualQuality": 7,
+      "animationQuality": 6,
+      "studioViews": [
+        {
+          "view": "front",
+          "file": "wetlands_mire_siren-front.jpg"
+        },
+        {
+          "view": "side",
+          "file": "wetlands_mire_siren-side.jpg"
+        },
+        {
+          "view": "rear",
+          "file": "wetlands_mire_siren-rear.jpg"
+        }
+      ],
+      "tested": [
+        {
+          "observed": "Three staged phases, native patterns, moving joints and verified model release at exit",
+          "evidence": "guardian-phases.json"
+        }
+      ],
+      "openGate": "Three formations and pose changes sampled. Sleeve, caster hold and defeat signoff remain open."
+    },
+    {
+      "id": "forest_ancient_thornwarden",
+      "name": "The Ancient Thornwarden",
+      "category": "guardian",
+      "rig": "Skinned",
+      "asset": "assets/models/boss-ancient-thornwarden.glb",
+      "state": "TESTED",
+      "certified": false,
+      "sourceClipLabelsWithoutExactFileId": [
+        "attack",
+        "defeat"
+      ],
+      "specificActionApplicability": [],
+      "visualQuality": 7,
+      "animationQuality": 6,
+      "studioViews": [
+        {
+          "view": "front",
+          "file": "forest_ancient_thornwarden-front.jpg"
+        },
+        {
+          "view": "side",
+          "file": "forest_ancient_thornwarden-side.jpg"
+        },
+        {
+          "view": "rear",
+          "file": "forest_ancient_thornwarden-rear.jpg"
+        }
+      ],
+      "tested": [
+        {
+          "observed": "Three staged phases, native patterns, moving joints and verified model release at exit",
+          "evidence": "guardian-phases.json"
+        }
+      ],
+      "openGate": "Three formations and pose changes sampled. Root and branch clearance and defeat signoff remain open."
+    },
+    {
+      "id": "highlands_stormback",
+      "name": "The Stormback",
+      "category": "guardian",
+      "rig": "Skinned",
+      "asset": "assets/models/boss-stormback.glb",
+      "state": "TESTED",
+      "certified": false,
+      "sourceClipLabelsWithoutExactFileId": [
+        "attack",
+        "defeat"
+      ],
+      "specificActionApplicability": [],
+      "visualQuality": 7,
+      "animationQuality": 6,
+      "studioViews": [
+        {
+          "view": "front",
+          "file": "highlands_stormback-front.jpg"
+        },
+        {
+          "view": "side",
+          "file": "highlands_stormback-side.jpg"
+        },
+        {
+          "view": "rear",
+          "file": "highlands_stormback-rear.jpg"
+        }
+      ],
+      "tested": [
+        {
+          "observed": "Three staged phases, native patterns, moving joints and verified model release at exit",
+          "evidence": "guardian-phases.json"
+        }
+      ],
+      "openGate": "Three formations and pose changes sampled. Hook, slam and defeat extremes remain open."
+    },
+    {
+      "id": "arctic_white_screecher",
+      "name": "The White Screecher",
+      "category": "guardian",
+      "rig": "Skinned",
+      "asset": "assets/models/boss-white-screecher.glb",
+      "state": "TESTED",
+      "certified": false,
+      "sourceClipLabelsWithoutExactFileId": [
+        "idle",
+        "attack",
+        "defeat"
+      ],
+      "specificActionApplicability": [],
+      "visualQuality": 7,
+      "animationQuality": 6,
+      "studioViews": [
+        {
+          "view": "front",
+          "file": "arctic_white_screecher-front.jpg"
+        },
+        {
+          "view": "side",
+          "file": "arctic_white_screecher-side.jpg"
+        },
+        {
+          "view": "rear",
+          "file": "arctic_white_screecher-rear.jpg"
+        }
+      ],
+      "tested": [
+        {
+          "observed": "Three staged phases, native patterns, moving joints and verified model release at exit",
+          "evidence": "guardian-phases.json"
+        }
+      ],
+      "openGate": "Three formations and pose changes sampled. Wing and rear extremity deformation remain open."
+    },
+    {
+      "id": "wetlands_drowned_tremor",
+      "name": "The Drowned Tremor",
+      "category": "guardian",
+      "rig": "Skinned",
+      "asset": "assets/models/boss-drowned-tremor.glb",
+      "state": "TESTED",
+      "certified": false,
+      "sourceClipLabelsWithoutExactFileId": [
+        "idle",
+        "attack",
+        "defeat"
+      ],
+      "specificActionApplicability": [],
+      "visualQuality": 7,
+      "animationQuality": 6,
+      "studioViews": [
+        {
+          "view": "front",
+          "file": "wetlands_drowned_tremor-front.jpg"
+        },
+        {
+          "view": "side",
+          "file": "wetlands_drowned_tremor-side.jpg"
+        },
+        {
+          "view": "rear",
+          "file": "wetlands_drowned_tremor-rear.jpg"
+        }
+      ],
+      "tested": [
+        {
+          "observed": "Three staged phases, native patterns, moving joints and verified model release at exit",
+          "evidence": "guardian-phases.json"
+        }
+      ],
+      "openGate": "Three phases and pose changes sampled. Leap contact and defeat acceptance remain open."
+    },
+    {
+      "id": "arctic_archive_shade",
+      "name": "The Archive Shade",
+      "category": "guardian",
+      "rig": "Skinned",
+      "asset": "assets/models/boss-archive-shade.glb",
+      "state": "TESTED",
+      "certified": false,
+      "sourceClipLabelsWithoutExactFileId": [
+        "attack",
+        "defeat"
+      ],
+      "specificActionApplicability": [],
+      "visualQuality": 7,
+      "animationQuality": 6,
+      "studioViews": [
+        {
+          "view": "front",
+          "file": "arctic_archive_shade-front.jpg"
+        },
+        {
+          "view": "side",
+          "file": "arctic_archive_shade-side.jpg"
+        },
+        {
+          "view": "rear",
+          "file": "arctic_archive_shade-rear.jpg"
+        }
+      ],
+      "tested": [
+        {
+          "observed": "Three staged phases, native patterns, moving joints and verified model release at exit",
+          "evidence": "guardian-phases.json"
+        }
+      ],
+      "openGate": "Three formations and pose changes sampled. Axe socket, cloth and defeat extremes remain open."
+    },
+    {
+      "id": "forest_serephina",
+      "name": "Serephina",
+      "category": "guardian",
+      "rig": "Skinned",
+      "asset": "assets/models/boss-serephina.glb",
+      "state": "TESTED",
+      "certified": false,
+      "sourceClipLabelsWithoutExactFileId": [
+        "attack",
+        "defeat"
+      ],
+      "specificActionApplicability": [],
+      "visualQuality": 8,
+      "animationQuality": 7,
+      "studioViews": [
+        {
+          "view": "front",
+          "file": "forest_serephina-front.jpg"
+        },
+        {
+          "view": "side",
+          "file": "forest_serephina-side.jpg"
+        },
+        {
+          "view": "rear",
+          "file": "forest_serephina-rear.jpg"
+        }
+      ],
+      "tested": [
+        {
+          "observed": "Three staged phases, native patterns, moving joints and verified model release at exit",
+          "evidence": "guardian-phases.json"
+        }
+      ],
+      "openGate": "Three distinct cues measured. Staff and finger contact, cloth extremes and defeat need signoff."
+    },
+    {
+      "id": "desert_cinder_scrapper",
+      "name": "The Obsidian Demon Knight",
+      "category": "guardian",
+      "rig": "Skinned",
+      "asset": "assets/models/boss-obsidian-knight.glb",
+      "state": "TESTED",
+      "certified": false,
+      "sourceClipLabelsWithoutExactFileId": [
+        "idle",
+        "attack",
+        "defeat"
+      ],
+      "specificActionApplicability": [],
+      "visualQuality": 7,
+      "animationQuality": 6,
+      "studioViews": [
+        {
+          "view": "front",
+          "file": "desert_cinder_scrapper-front.jpg"
+        },
+        {
+          "view": "side",
+          "file": "desert_cinder_scrapper-side.jpg"
+        },
+        {
+          "view": "rear",
+          "file": "desert_cinder_scrapper-rear.jpg"
+        }
+      ],
+      "tested": [
+        {
+          "observed": "Three staged phases, native patterns, moving joints and verified model release at exit",
+          "evidence": "guardian-phases.json"
+        }
+      ],
+      "openGate": "Three formations and blade pose changes sampled. Cleave, armor clearance and defeat signoff remain open."
+    },
+    {
+      "id": "wetlands_broodwarden",
+      "name": "The Insect King",
+      "category": "guardian",
+      "rig": "Skinned",
+      "asset": "assets/models/boss-insect-king.glb",
+      "state": "TESTED",
+      "certified": false,
+      "sourceClipLabelsWithoutExactFileId": [
+        "idle",
+        "attack",
+        "defeat"
+      ],
+      "specificActionApplicability": [],
+      "visualQuality": 7,
+      "animationQuality": 6,
+      "studioViews": [
+        {
+          "view": "front",
+          "file": "wetlands_broodwarden-front.jpg"
+        },
+        {
+          "view": "side",
+          "file": "wetlands_broodwarden-side.jpg"
+        },
+        {
+          "view": "rear",
+          "file": "wetlands_broodwarden-rear.jpg"
+        }
+      ],
+      "tested": [
+        {
+          "observed": "Three staged phases, native patterns, moving joints and verified model release at exit",
+          "evidence": "guardian-phases.json"
+        }
+      ],
+      "openGate": "Three formations and pose changes sampled. Wings, limbs and defeat extremes remain open."
+    },
+    {
+      "id": "highlands_sentinel_prime",
+      "name": "Sentinel Prime",
+      "category": "guardian",
+      "rig": "Rigid articulated drives and clips",
+      "asset": "assets/models/boss-sentinel-prime.glb",
+      "state": "TESTED",
+      "certified": false,
+      "sourceClipLabelsWithoutExactFileId": [
+        "idle",
+        "attack",
+        "defeat"
+      ],
+      "specificActionApplicability": [],
+      "visualQuality": 8,
+      "animationQuality": 7,
+      "studioViews": [
+        {
+          "view": "front",
+          "file": "highlands_sentinel_prime-front.jpg"
+        },
+        {
+          "view": "side",
+          "file": "highlands_sentinel_prime-side.jpg"
+        },
+        {
+          "view": "rear",
+          "file": "highlands_sentinel_prime-rear.jpg"
+        }
+      ],
+      "tested": [
+        {
+          "observed": "Three staged phases, native patterns, moving joints and verified model release at exit",
+          "evidence": "guardian-phases.json"
+        }
+      ],
+      "openGate": "Three stance and attack pairs measured. Mechanical clearance and defeat signoff remain open."
+    },
+    {
+      "id": "forest_max_orphanage",
+      "name": "Max",
+      "category": "guardian",
+      "rig": "Rigid articulated thorax and limbs",
+      "asset": "assets/models/boss-max-orphanage.glb",
+      "state": "TESTED",
+      "certified": false,
+      "sourceClipLabelsWithoutExactFileId": [
+        "idle",
+        "attack",
+        "defeat"
+      ],
+      "specificActionApplicability": [],
+      "visualQuality": 8,
+      "animationQuality": 6,
+      "studioViews": [
+        {
+          "view": "front",
+          "file": "forest_max_orphanage-front.jpg"
+        },
+        {
+          "view": "side",
+          "file": "forest_max_orphanage-side.jpg"
+        },
+        {
+          "view": "rear",
+          "file": "forest_max_orphanage-rear.jpg"
+        }
+      ],
+      "tested": [
+        {
+          "observed": "Three staged phases, native patterns, moving joints and verified model release at exit",
+          "evidence": "guardian-phases.json"
+        }
+      ],
+      "openGate": "Rigid body and torso-coupled cannon recoil measured. Independent cannon pivot and clearance remain open."
+    },
+    {
+      "id": "resident-villager",
+      "name": "Local villager",
+      "category": "npc",
+      "rig": "Skinned",
+      "asset": "assets/models/zeknovan-saboteur-walk.glb",
+      "state": "TESTED",
+      "certified": false,
+      "sourceClipLabelsWithoutExactFileId": [],
+      "specificActionApplicability": [
+        {
+          "action": "Officer weapon handling",
+          "state": "NOT_APPLICABLE"
+        }
+      ],
+      "visualQuality": 7,
+      "animationQuality": 6,
+      "studioViews": [
+        {
+          "view": "front",
+          "file": "resident-villager-front.jpg"
+        },
+        {
+          "view": "side",
+          "file": "resident-villager-side.jpg"
+        },
+        {
+          "view": "rear",
+          "file": "resident-villager-rear.jpg"
+        }
+      ],
+      "tested": [
+        {
+          "observed": "Native NPC displacement and skeletal motion",
+          "evidence": "residents.json"
+        }
+      ],
+      "openGate": "Shared enemy mesh with peaceful resident behavior. Route, pause and collision extremes remain open."
+    },
+    {
+      "id": "resident-traveler",
+      "name": "Traveling resident",
+      "category": "npc",
+      "rig": "Skinned",
+      "asset": "assets/models/zeknovan-stalker-walk.glb",
+      "state": "TESTED",
+      "certified": false,
+      "sourceClipLabelsWithoutExactFileId": [],
+      "specificActionApplicability": [
+        {
+          "action": "Officer weapon handling",
+          "state": "NOT_APPLICABLE"
+        }
+      ],
+      "visualQuality": 7,
+      "animationQuality": 6,
+      "studioViews": [
+        {
+          "view": "front",
+          "file": "resident-traveler-front.jpg"
+        },
+        {
+          "view": "side",
+          "file": "resident-traveler-side.jpg"
+        },
+        {
+          "view": "rear",
+          "file": "resident-traveler-rear.jpg"
+        }
+      ],
+      "tested": [
+        {
+          "observed": "Native NPC displacement and skeletal motion",
+          "evidence": "residents.json"
+        }
+      ],
+      "openGate": "Shared enemy mesh with resident behavior. Route, pause and collision extremes remain open."
+    },
+    {
+      "id": "remote-officer",
+      "name": "Remote officer",
+      "category": "network",
+      "rig": "Skinned",
+      "asset": "assets/models/ensign-engineer.glb",
+      "state": "TESTED",
+      "certified": false,
+      "sourceClipLabelsWithoutExactFileId": [],
+      "specificActionApplicability": [],
+      "visualQuality": 7,
+      "animationQuality": 7,
+      "studioViews": [
+        {
+          "view": "front",
+          "file": "remote-officer-front.jpg"
+        },
+        {
+          "view": "side",
+          "file": "remote-officer-side.jpg"
+        },
+        {
+          "view": "rear",
+          "file": "remote-officer-rear.jpg"
+        }
+      ],
+      "tested": [
+        {
+          "observed": "Forest peer walk, fire and reauthentication",
+          "evidence": "forest-expedition.json"
+        }
+      ],
+      "openGate": "Walk and fire observed after reconnect. Remote deformation, defeat and recovery extremes remain open."
+    },
+    {
+      "id": "officer-placeholder",
+      "name": "Officer loading/legacy fallback",
+      "category": "fallback",
+      "rig": "Procedural geometry group",
+      "asset": null,
+      "state": "TESTED",
+      "certified": false,
+      "sourceClipLabelsWithoutExactFileId": [],
+      "specificActionApplicability": [
+        {
+          "action": "Standalone skin asset review",
+          "state": "NOT_APPLICABLE"
+        }
+      ],
+      "visualQuality": 5,
+      "animationQuality": 5,
+      "studioViews": [],
+      "tested": [
+        {
+          "observed": "Native officer moved in the noModels fixture",
+          "evidence": "companions.json"
+        }
+      ],
+      "openGate": "Procedural officer sample moved without HQ assets. Other ranks and animation extremes remain open."
+    },
+    {
+      "id": "enemy-placeholder",
+      "name": "Enemy procedural fallback and allied roles",
+      "category": "fallback",
+      "rig": "Procedural geometry group",
+      "asset": null,
+      "state": "TESTED",
+      "certified": false,
+      "sourceClipLabelsWithoutExactFileId": [],
+      "specificActionApplicability": [
+        {
+          "action": "Standalone skin asset review",
+          "state": "NOT_APPLICABLE"
+        }
+      ],
+      "visualQuality": 5,
+      "animationQuality": 5,
+      "studioViews": [],
+      "tested": [
+        {
+          "observed": "Model denied in a browser fixture. Native fallback stayed active.",
+          "evidence": "fallbacks.json"
+        }
+      ],
+      "openGate": "Procedural Stalker moved with its GLB denied. The other allied and enemy variants remain open."
+    },
+    {
+      "id": "guardian-placeholder",
+      "name": "Guardian procedural fallback",
+      "category": "fallback",
+      "rig": "Procedural geometry group",
+      "asset": null,
+      "state": "TESTED",
+      "certified": false,
+      "sourceClipLabelsWithoutExactFileId": [],
+      "specificActionApplicability": [
+        {
+          "action": "Standalone skin asset review",
+          "state": "NOT_APPLICABLE"
+        }
+      ],
+      "visualQuality": 5,
+      "animationQuality": 5,
+      "studioViews": [],
+      "tested": [
+        {
+          "observed": "Model denied in a browser fixture. Native fallback stayed active.",
+          "evidence": "fallbacks.json"
+        }
+      ],
+      "openGate": "Procedural Serephina emitted a native phase-one attack. The other guardian fallback variants remain open."
+    },
+    {
+      "id": "lieutenant-companion-source",
+      "name": "Alternate Lieutenant companion asset",
+      "category": "alternate",
+      "rig": "Unskinned alternate",
+      "asset": "assets/models/lieutenant-companion-mech.glb",
+      "state": "BLOCKED",
+      "certified": false,
+      "sourceClipLabelsWithoutExactFileId": [],
+      "specificActionApplicability": [],
+      "visualQuality": 7,
+      "animationQuality": null,
+      "studioViews": [
+        {
+          "view": "front",
+          "file": "lieutenant-companion-source-front.jpg"
+        },
+        {
+          "view": "side",
+          "file": "lieutenant-companion-source-side.jpg"
+        },
+        {
+          "view": "rear",
+          "file": "lieutenant-companion-source-rear.jpg"
+        }
+      ],
+      "tested": [],
+      "openGate": "Inactive unskinned alternate asset. No supported gameplay entry uses this source."
+    }
+  ]
+}

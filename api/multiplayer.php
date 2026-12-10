@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 require __DIR__ . '/bootstrap.php';
+require_once __DIR__ . '/cooperation.php';
+require_once __DIR__ . '/world-records.php';
 
 $user = zeknova_require_user();
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
@@ -19,16 +21,12 @@ if ($clientId === '' || strlen($clientId) > 80) {
     zeknova_error('Invalid multiplayer client id.', 422);
 }
 
-$path = zeknova_room_path($teamCode);
-$handle = fopen($path, 'c+');
-if ($handle === false || !flock($handle, LOCK_EX)) {
-    if (is_resource($handle)) fclose($handle);
-    zeknova_error('Unable to lock multiplayer room.', 503);
-}
-
-$raw = stream_get_contents($handle);
-$room = $raw !== false && trim($raw) !== '' ? json_decode($raw, true) : null;
-if (!is_array($room)) {
+require_once __DIR__ . '/world-generation.php';
+[$generationLock, $shared] = world_open($teamCode);
+world_expect($shared, $input);
+$path = world_path(zeknova_room_path($teamCode), $shared);
+$room = world_json($path);
+if (!$room) {
     $room = [
         'version' => 1,
         'revision' => 0,
@@ -61,6 +59,15 @@ if (!empty($input['leaving'])) {
     $player = is_array($input['player'] ?? null) ? $input['player'] : [];
     $class = in_array(($user['officerClass'] ?? ''), ['ensign', 'lieutenant', 'captain'], true)
         ? (string)$user['officerClass'] : 'ensign';
+    // Peer presentation only. The room never interprets sound as a hit or action.
+    $sound = is_array($player['sound'] ?? null) ? $player['sound'] : [];
+    $cues = [];
+    foreach (array_slice(is_array($sound['events'] ?? null) ? $sound['events'] : [], -18) as $cue) {
+        if (!is_array($cue) || !is_string($cue['key'] ?? null) || !is_int($cue['seq'] ?? null) || !is_int($cue['age'] ?? null)) continue;
+        if ($cue['seq'] < 1 || $cue['age'] < 0 || $cue['age'] > 1450) continue;
+        if (!preg_match('/^(?:step\.(?:grass|dirt|sand|rock|snow|metal|floor|water)|weapon\.(?:(?:(?:captain|lieutenant)\.)?(?:pulse|rifle|minigun)|rocket)|move\.(?:takeoff|land|dodge))$/D', $cue['key'])) continue;
+        $cues[] = ['key'=>$cue['key'], 'seq'=>$cue['seq'], 'age'=>$cue['age']];
+    }
     $room['players'][$clientId] = [
         'clientId' => $clientId,
         'userId' => (string)($user['id'] ?? ''),
@@ -72,6 +79,8 @@ if (!empty($input['leaving'])) {
         'rotation' => (float)($player['rotation'] ?? 0),
         'health' => max(0.0, min(100.0, (float)($player['health'] ?? 100))),
         'moving' => !empty($player['moving']),
+        'soundSentAtMs' => (int)floor(microtime(true) * 1000),
+        'sound' => ['stream'=>substr(preg_replace('/[^a-zA-Z0-9-]/', '', is_string($sound['stream'] ?? null) ? $sound['stream'] : '') ?? '', 0, 40), 'events'=>$cues],
         'sprinting' => !empty($player['sprinting']),
         'action' => substr(preg_replace('/[^a-zA-Z0-9_-]/', '', (string)($player['action'] ?? 'idle')) ?? 'idle', 0, 24),
         'weapon' => substr(preg_replace('/[^a-zA-Z0-9_-]/', '', (string)($player['weapon'] ?? '')) ?? '', 0, 32),
@@ -120,14 +129,17 @@ $chatMessages = array_slice($chatMessages, -50);
 $changed = false;
 $bossDamageEventAcks = [];
 $world = is_array($input['world'] ?? null) ? $input['world'] : [];
-$allowedTypes = ['power', 'water', 'habitat', 'research', 'culture', 'governance', 'defense', 'bridge', 'boat', 'zek_clinic', 'zek_watershed', 'zek_beacon', 'zek_grove', 'zek_habitat', 'zek_archive', 'zek_market', 'zek_watch', 'zek_transit'];
+$allowedTypes = zeknova_building_types();
 $storedBuildings = is_array($room['world']['buildings'] ?? null) ? $room['world']['buildings'] : [];
 foreach (($world['buildings'] ?? []) as $building) {
     if (!is_array($building)) continue;
-    $id = preg_replace('/[^a-zA-Z0-9_-]/', '', (string)($building['id'] ?? '')) ?? '';
+    $building = zeknova_world_record($building, (int)floor(microtime(true) * 1000));
+    if ($building === null) continue;
+    $id = (string)$building['id'];
     $type = (string)($building['type'] ?? '');
     if ($id === '' || strlen($id) > 80 || !in_array($type, $allowedTypes, true)) continue;
     if (!isset($storedBuildings[$id])) {
+        if (count($storedBuildings) >= 3000) continue;
         $storedBuildings[$id] = [
             'id' => $id,
             'type' => $type,
@@ -420,23 +432,10 @@ if ($changed) {
     $room['revision'] = (int)($room['revision'] ?? 0) + 1;
 }
 $room['updatedAt'] = gmdate('c');
+$cooperation = zeknova_team_signals($room, $input, $user, $now);
+$cooperation['objective'] = zeknova_first_outpost(array_values($storedBuildings));
 
-$encoded = json_encode($room, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-if ($encoded === false) {
-    flock($handle, LOCK_UN);
-    fclose($handle);
-    zeknova_error('Unable to encode multiplayer state.', 500);
-}
-rewind($handle);
-ftruncate($handle, 0);
-if (fwrite($handle, $encoded) === false) {
-    flock($handle, LOCK_UN);
-    fclose($handle);
-    zeknova_error('Unable to persist multiplayer state.', 500);
-}
-fflush($handle);
-flock($handle, LOCK_UN);
-fclose($handle);
+world_publish($path, $room);
 
 $playersByUser = [];
 foreach ($room['players'] as $player) {
@@ -446,6 +445,16 @@ foreach ($room['players'] as $player) {
     $identityKey = $playerUserId !== '' ? $playerUserId : (string)($player['clientId'] ?? '');
     if ($identityKey === '') continue;
     if (!isset($playersByUser[$identityKey]) || (int)($player['seenAt'] ?? 0) > (int)($playersByUser[$identityKey]['seenAt'] ?? 0)) {
+        if (isset($player['sound']['events'])) {
+            $elapsed = max(0, $nowMs - ($player['soundSentAtMs'] ?? $nowMs));
+            $fresh = [];
+            foreach ($player['sound']['events'] as $event) {
+                $event['age'] += $elapsed;
+                if ($event['age'] <= 2650) $fresh[] = $event;
+            }
+            $player['sound']['events'] = $fresh;
+        }
+        unset($player['soundSentAtMs']);
         $playersByUser[$identityKey] = $player;
     }
 }
@@ -459,8 +468,10 @@ unset($responseWorld['bossDamageEventIds']);
 zeknova_response([
     'ok' => true,
     'revision' => (int)$room['revision'],
+    'generation' => $shared['generation'],
     'serverTime' => gmdate('c'),
     'players' => $players,
+    'cooperation' => $cooperation,
     'world' => $responseWorld,
     'relationEventAcks' => array_values(array_unique($ackedRelationIds)),
     'bossDamageEventAcks' => array_values(array_unique($bossDamageEventAcks)),

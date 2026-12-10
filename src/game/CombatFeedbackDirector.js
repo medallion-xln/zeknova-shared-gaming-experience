@@ -1,3 +1,5 @@
+import { EffekseerDirector } from "./effects/EffekseerDirector.js";
+
 /** Presentation-only combat feedback. Authoritative combat methods remain the sole damage owners. */
 export const COMBAT_FEEDBACK_AUTHORITY = Object.freeze({
   tier: "R0_PRESENTATION",
@@ -68,6 +70,7 @@ export class CombatFeedbackDirector {
     if (this.installed || !this.game) return this;
     this.installed = true;
     this.mount();
+    this.effects = new EffekseerDirector({ game: this.game, documentRef: this.document, windowRef: this.window }).install();
     if (this.resultSource?.subscribe) {
       this.unsubscribe = this.resultSource.subscribe((result, target) => this.consume(result, target));
     } else this.wrap("damageWeaponTarget", (original, target, damage, color, weaponId) => {
@@ -177,7 +180,8 @@ export class CombatFeedbackDirector {
     }
     this.spawnSparks(event);
     this.haptic(power);
-    if (!this.audioDirector?.play(event)) this.sound(event, power);
+    if (this.game?.sound) this.game.sound.impact(event);
+    else if (!this.audioDirector?.play(event)) this.sound(event, power);
     try { this.window?.dispatchEvent?.(new CustomEvent("zeknova:combat-impact", { detail: event })); } catch {}
     return event;
   }
@@ -234,11 +238,13 @@ export class CombatFeedbackDirector {
       this.flash(this.marker, "phase", 420);
       const phaseId = `boss-phase:${phase}`;
       this.reactionDirector?.phase(this.game?.bossManager?.boss, phase);
-      this.audioDirector?.phase(phaseId);
+      if (this.game?.sound) this.game.sound.guardianCue();
+      else this.audioDirector?.phase(phaseId);
       this.impulses.push({ started: this.now(), power: .9, playerDamage: false });
       if (this.impulses.length > 12) this.impulses.shift();
     }
     this.lastBossPhase = phase ?? this.lastBossPhase;
+    this.effects?.draw(time);
     this.frame = this.requestFrame((next) => this.tick(next));
   }
 
@@ -269,6 +275,7 @@ export class CombatFeedbackDirector {
     this.installed = false;
     this.cancelFrame(this.frame);
     this.unsubscribe?.();
+    this.effects?.dispose();
     for (const restore of this.restores.splice(0).reverse()) restore();
     if (this.game?.renderer?.domElement?.style) this.game.renderer.domElement.style.transform = "";
     this.layer?.remove?.();

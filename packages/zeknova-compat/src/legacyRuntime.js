@@ -33,7 +33,7 @@ export class LegacyRuntimeHost {
     return Object.freeze({
       runtimeOwner: "legacy-bundle (assets/index-02987539.js)",
       timeOwner: "legacy-bundle animate() — engine clock is in delegated mode",
-      physicsOwner: "legacy-bundle (shadow PhysicsWorld is diagnostics only)",
+      physicsOwner: "legacy movement and damage, Jolt projectile sweeps with a JavaScript fallback",
       gameplayOwner: "legacy-bundle", persistenceOwner: "legacy-bundle save client + api/save.php", multiplayerOwner: "legacy-bundle client + api/multiplayer.php",
       renderOwner: "legacy-bundle WebGPURenderer (inline three r185)",
       bundleUrl: this.instance?.runtimeUrl?.href ?? this.bundleUrl, started: !!this.instance, ready: !!this.readyDetail, readyDetail: this.readyDetail,

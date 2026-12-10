@@ -41,7 +41,7 @@ export const PICASSO_ATTACK_LANGUAGES = Object.freeze({
 });
 
 const ORGANIC = /spore|fung|thorn|root|mire|mud|bloom|pod|brood|swarm|tremor|undertow/i;
-const MECHANICAL = /arc_gunner|\barc\b|rail|electric|grid|lightning|solar|sunscar|cinder|scrapper|hex|gunner/i;
+const MECHANICAL = /sentinel_prime|\barc\b|rail|electric|grid|lightning|solar|sunscar|cinder|scrapper|hex|gunner/i;
 const MYSTICAL = /shade|screecher|whiteout|frost|ice|blizzard|storm|thunder|crown|cryo|dream/i;
 
 function stableHash(value) {
@@ -51,6 +51,7 @@ function stableHash(value) {
 }
 
 export function combatIdentityFor({ bossId = "", enemyType = "", patternId = "" } = {}) {
+  if (bossId === "forest_serephina") return "mystical";
   const key = `${bossId} ${enemyType} ${patternId}`;
   if (ORGANIC.test(key)) return "organic";
   if (MECHANICAL.test(key)) return "mechanical";

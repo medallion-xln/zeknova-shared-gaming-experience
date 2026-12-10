@@ -25,7 +25,7 @@ function client(cookie = '') {
   return {
     cookie,
     async request(path, init={}) {
-      const response = await fetch(`${base}${path}`, { ...init, headers: { Accept:'application/json', ...(init.body ? {'Content-Type':'application/json'} : {}), ...(this.cookie ? {Cookie:this.cookie} : {}), ...init.headers } });
+      const response = await fetch(`${base}${path}`, { ...init, headers: { Accept:'application/json', ...(init.body && this.generation ? {'X-ZekNova-Generation':this.generation} : {}), ...(init.body ? {'Content-Type':'application/json'} : {}), ...(this.cookie ? {Cookie:this.cookie} : {}), ...init.headers } });
       const setCookie = response.headers.get('set-cookie'); if (setCookie) this.cookie = setCookie.split(';')[0];
       const body = await response.json(); return { response, body };
     }
@@ -48,6 +48,9 @@ try {
   let result = await a.request('/session.php',{method:'POST',body:enroll('Officer A','a@example.test')}); assert.equal(result.response.status,201); const userA=result.body.user;
   result = await b.request('/session.php',{method:'POST',body:enroll('Officer B','b@example.test')}); assert.equal(result.response.status,201); const userB=result.body.user;
   assert.notEqual(userA.id,userB.id);
+  a.generation=(await a.request('/save.php')).body.generation;
+  b.generation=(await b.request('/save.php')).body.generation;
+  assert.equal(a.generation,b.generation);
 
   const missions=[1,4,8,12]; let revision=0;
   for (const mission of missions) {

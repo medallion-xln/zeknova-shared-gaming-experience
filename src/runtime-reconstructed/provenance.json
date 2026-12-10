@@ -1,0 +1,65 @@
+{
+  "schema": "zge.runtime-lineage.v1",
+  "baselineCommit": "f91da08de12474990e4379b4b6ed906acb8a836b",
+  "policy": "ZGE-25 updates the live and reconstructed action and weapon rig modules. The compatibility candidate retains the RB-1 correction. ZGE-27 replaces the inline officer weapon ranges with an import of src/game/WeaponProfiles.js (values unchanged: 38/42/44 m).",
+  "compatibility": {
+    "shipping": "assets/index-02987539.js",
+    "sha256": "576cfb0a6791cad73fdf7a8c9c3f75ce67cece326b71fa1d60dbbddc29ba5c70",
+    "candidate": "artifacts/runtime-reconstruction/index-reconstructed.js",
+    "deploymentPath": "assets/index-02987539.js",
+    "historicalSha256": "7a9cdfeec0c7b2ffe6e3f0f250fafb0e0d41ef0bd66d823240086985f36f5dab",
+    "disposition": "Reconcile only shipping lines 1122 (RB-1), 1144 (RB-2), 1168 (RB-3) into segment 04. Protect actual functions with runtime-required-behaviours tests. Candidate-only RB-1 correction: final staged wrapper had another unbounded HQ await. Bound it to 3000ms, skip a duplicate HQ wait in the inner implementation, and fence disposal around the unchanged 5500ms staging pause. Shipping reference is preserved, not deployed. HQ rejection in the staged wrapper retains procedural fallback rather than leaking a rejected detached promise. ZGE-24 applies the officer dimensions, weapon origin, and asset retry changes to the live local modules and source segments.",
+    "shippingSha256": "afa7817b3980afe6dc2c8c302cac6b8e14bfb79aaa832b0703db5da17de05e5b",
+    "beforeZge24": {
+      "source": "891b673401bf3e823ebb46e63822671112286de0ebc4107af74e3869c28ca791",
+      "shipping": "25665bd856768b89f2283f6e44a8f93efafe074f9d0fcace5efd8296c991d115"
+    },
+    "beforeZge25": {
+      "source": "9b99a99f5fb5d3b3421afeecea8e413e4534b94ab461a623d3bc70f06baca03b",
+      "shipping": "d6ea8252700bc239660ba3f8b841ae48f329728a66ffa3bc4dab3d339f8d7bd4"
+    },
+    "beforeZge27": {
+      "source": "fd7285415c0097a05949e0f41580dd06553684d01e631f6cc3c1f7aaef4ce0b0",
+      "shipping": "f489f5bd52fa36d1ded356bf89565a1652c062463b28a1818abed730fbfb6c79"
+    },
+    "beforeZge29": {
+      "source": "d48f806c367c97550ebe883fbdb016146036a2b4768353c9d203cecdcb031299",
+      "shipping": "b736af08639a1494b2e2accd76c37155661422647acce30f8f8ce4d84169242e"
+    },
+    "zge29": "D008: world Juggernaut slots keep 26 m clearance from officer arrival points (segment 08 and shipping, identical edit).",
+    "beforeRecastNavigation": {
+      "source": "e4e1f21fea674a9e715398d54aa7518b2073c2eca704c4251be82922d9ffbbd0",
+      "shipping": "43a220feb875143557930e4c8417bb0533bd06d4b21b1de6b387b91ef3244793"
+    },
+    "recastNavigation": "Ground pursuit roles delegate heading to the optional Recast director before native movement.",
+    "beforeZge35": {
+      "source": "f4062caabe493c7222903e3ace019fba447bea09d438d9d3a6193f2a69b2f5ca",
+      "shipping": "a683c81b111b8f2f9748d9cfc120ce2929340b0e622930d762aac2819a4eeccf"
+    },
+    "zge35": "Shared campaign browser state uses a server generation. Fresh reset markers restore without an old player pose.",
+    "beforeSunscarArrowFix": {
+      "source": "a9cc37452d731a936a38291d0b880fe409dd1a595d4953f32ccebe622ba7b01d",
+      "shipping": "b48ddce36752fd548b4792e4c65aee69479f9225ac076429fcc3a7ad9b2b41c5"
+    }
+  },
+  "model": {
+    "shipping": "assets/model-runtime-c96327ba.js",
+    "sha256": "67f772f5f6aac7d128dc3a39804f9cb3c27b46775681c5f4eba0986ed3a895e6",
+    "candidate": "artifacts/runtime-reconstruction/model-runtime-reconstructed.js",
+    "deploymentPath": "assets/model-runtime-c96327ba.js",
+    "historicalSha256": "e6af33cdf1f56c098d16156ce34ff435c7fa7a5490ed640a63c6e5e43ca726d0",
+    "disposition": "Reconcile shared getThreeAssetService loader ownership and remove historical independent GLTF/KTX2 construction. Preserve all other shipping model bytes. ZGE-24 applies the officer dimensions, weapon origin, and asset retry changes to the live local modules and source segments.",
+    "beforeZge24": {
+      "source": "078bd4e54aa7d7de6890779b1c9c7e945ab069c37f84dfd236643f3eb6a43f8e",
+      "shipping": "078bd4e54aa7d7de6890779b1c9c7e945ab069c37f84dfd236643f3eb6a43f8e"
+    },
+    "beforeZge25": {
+      "source": "69c06bdafaa3bbfda2748035f00ae0b55ffed8aca1a0c2c0b76856a4a02b4b93",
+      "shipping": "69c06bdafaa3bbfda2748035f00ae0b55ffed8aca1a0c2c0b76856a4a02b4b93"
+    },
+    "shippingSha256": "67f772f5f6aac7d128dc3a39804f9cb3c27b46775681c5f4eba0986ed3a895e6"
+  },
+  "optionalDeploymentImports": {
+    "assets/wasm/zeknova_core.js": "Generated optional WASM module, disabled unless wasm query flag is explicitly enabled. Ignored locally; not required by default launch or this milestone. WASM-on certification is excluded."
+  }
+}
