@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { localProjectServer } from '../tests/helpers/local-project-server.mjs';
 import { showFullHud } from '../tests/helpers/hud-preferences.mjs';
+import { countShaderCompiles, waitForRendererSettled } from '../tests/helpers/renderer-settle.mjs';
 import { createGameProject } from '../src/authoring/GameProject.js';
 import { verifyMissionAuthoring } from './studio-mission-smoke.mjs';
 
@@ -20,6 +21,7 @@ try {
     const server = await localProjectServer({ subpath, project:createGameProject() });
     const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, serviceWorkers: 'block' });
     await showFullHud(context);
+    await countShaderCompiles(context);
     const page = await context.newPage(), failures = [], missing = [], runtimeRequests = [];
     page.on('pageerror', error => failures.push(error.message));
     page.on('response', response => { if (response.status() === 404 && response.url().startsWith(server.base)) missing.push(response.url()); });
@@ -57,6 +59,9 @@ try {
       await dock.waitFor();
       const a = await training.boundingBox(), b = await dock.boundingBox();
       assert.ok(a && b && a.y + a.height <= b.y, 'training does not obscure construction');
+      // The overhead command camera brings new art into view; let its shaders
+      // finish compiling before driving the build menu.
+      await waitForRendererSettled(page);
       await page.getByRole('button', { name: /Solar Grid/ }).click();
       const geometry = await page.locator('#viewport').evaluate(node => ({ top: node.getBoundingClientRect().top, height: node.getBoundingClientRect().height }));
       assert.equal(Math.round(geometry.top), 0, 'construction selection keeps viewport at origin');
