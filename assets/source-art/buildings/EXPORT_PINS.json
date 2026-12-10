@@ -1,0 +1,24 @@
+{
+  "schema": "zge27-scc.export-pins.v1",
+  "kit": "zge27-3",
+  "blender": "5.2.1 LTS",
+  "blenderBuildHash": "9e2066aef7ef",
+  "io_scene_gltf2": "5.2.40",
+  "python": "3.13.13",
+  "command": "Blender -b --factory-startup --python assets/source-art/buildings/export_all.py -- <out-dir> [--blend <file>]",
+  "gltfExportSettings": {
+    "export_format": "GLB",
+    "use_selection": true,
+    "export_apply": true,
+    "export_extras": true,
+    "export_yup": true,
+    "export_animations": false,
+    "export_texcoords": true,
+    "export_normals": true,
+    "export_materials": "EXPORT",
+    "export_cameras": false,
+    "export_lights": false
+  },
+  "determinism": "Vertex data, materials, nodes and extras are reproducible (verified 26/26 with scripts/zge27-scc-probes/compare_glb_geometry.py). The exporter may split some quads along the other diagonal between runs (2-30 triangle pairs in 9 files), so bytes are not identical; geometry is equivalent.",
+  "sceneMetadata": "Scene custom properties are stripped during export so tool state (e.g. the Blender MCP addon) never ships."
+}
