@@ -139,6 +139,22 @@ npm run dev:production
 Production remains the default whenever `ZEKNOVA_ENV=local` is absent. The old
 `?demo=1` browser-only mode remains available as an offline fallback.
 
+## Dependencies are not committed
+
+`node_modules/` is no longer tracked (it is in `.gitignore`). After cloning, or after switching from a
+branch that still tracked it, run:
+
+```bash
+npm ci
+```
+
+The page imports three.js from `node_modules/three` (see the import map in `index.html`), so a server
+that deploys straight from a git checkout must run `npm ci` too. Alternatively, deploy `dist/` from
+`npm run build`, which copies the three.js files it needs.
+
+Switching an existing checkout from a branch that tracked `node_modules/` to one that does not makes git
+delete those files from the working tree; `npm ci` puts them back.
+
 ## Production build
 
 ```bash
