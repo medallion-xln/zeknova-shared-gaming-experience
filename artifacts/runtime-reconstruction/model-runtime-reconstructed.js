@@ -1,3 +1,4 @@
+import { lightScannedMaterial } from '../src/game/CharacterMaterials.js';
 import { OFFICER_HEIGHT } from '../src/game/OfficerScale.js';
 import { createCharacterMotion } from '../src/game/animation/CharacterMotion.js';
 import { COMPACT_RUN_CLIPS } from '../src/game/animation/RunClips.js';
@@ -153,6 +154,7 @@ function prepareModel(scene, targetHeight, name) {
 
   scene.traverse((object) => {
     if (!object.isMesh) return;
+    for (const material of [object.material].flat()) lightScannedMaterial(material);
     object.castShadow = false;
     object.receiveShadow = true;
     // Animated Meshy bounds are authored under nested rig transforms and are

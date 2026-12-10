@@ -1,6 +1,6 @@
 import { officerGroundHeight } from './OfficerTerrainMovement.js';
 import { createOfficerWeaponIK } from './OfficerWeaponIK.js';
-import { cameraTerrainHeight, createShoulderCamera, DEFAULT_SHOULDER_PITCH } from './ShoulderCamera.js';
+import { cameraTerrainHeight, createShoulderCamera, DEFAULT_FOLLOW_DISTANCE, DEFAULT_SHOULDER_PITCH } from './ShoulderCamera.js';
 import { coverCylinder, isHostileTarget, pickAimTarget, segmentHitsCylinder } from './AimAssist.js';
 import { weaponRange } from './WeaponProfiles.js';
 import { bindShoulderLook } from './ShoulderLookInput.js';
@@ -35,6 +35,10 @@ export function installOfficerPresentation(game) {
   const nativeControlsUpdate = controls?.update;
   const nativeToggleMode = game.toggleMode, nativeResize = game.resize;
   const combatCamera = game.camera;
+  const originalFov = combatCamera.fov;
+  // Keep a little more of the arena visible where terrain limits the follow distance.
+  combatCamera.fov = originalFov + 2;
+  combatCamera.updateProjectionMatrix();
   const buildCamera = new OrthographicCamera(-1, 1, 1, -1, combatCamera.near, combatCamera.far);
   const orbitSettings = controls && {
     object: controls.object, enableRotate: controls.enableRotate, enableDamping: controls.enableDamping,
@@ -46,7 +50,7 @@ export function installOfficerPresentation(game) {
     clipSolid:(from,to)=>game.interiorCollision?.clipCamera(from,to)??1,
   });
   const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
-  let options={distance:4.3,sensitivity:1,invert:false};
+  let options={distance:DEFAULT_FOLLOW_DISTANCE,sensitivity:1,invert:false};
   try{options={...options,...JSON.parse(sessionStorage.getItem('zeknova.camera.v1')||'{}')};}catch{}
   const sample=new Vector3(),horizontal=new Vector3(), aimPoint=new Vector3();
   const previousPosition=new Vector3(),verticalProbe=new Vector3();
@@ -476,7 +480,7 @@ export function installOfficerPresentation(game) {
       }
       const height=guardianHeight??3;
       const range=Math.hypot(boss.position.x-p.x,boss.position.z-p.z);
-      distance=Math.max(distance,Math.min(6.8,3.6+height*.22));
+      distance=Math.max(distance,Math.min(7.3,4.1+height*.22));
       const elevation=boss.position.y+height*.49-p.y-OFFICER_HEIGHT*.79;
       const facing=Math.sin(yaw)*(boss.position.x-p.x)+Math.cos(yaw)*(boss.position.z-p.z);
       if(facing>range*.55)viewPitch=Math.min(pitch,clamp(-Math.atan2(elevation,distance+range),-.38,.45));
@@ -587,6 +591,8 @@ export function installOfficerPresentation(game) {
     grounding?.reset();rig(groundRoot)?.restore();
     look.dispose();clearPointerAim();controller.abort();config.remove();cursor.remove();prototype.update=nativeUpdate;
     restoreCombatCamera();
+    combatCamera.fov = originalFov;
+    combatCamera.updateProjectionMatrix();
     game.resize=nativeResize;
     game.alignExploreCameraToPlayer=nativeAlign;game.updateExploreCamera=nativeCamera;game.toggleMode=nativeToggleMode;
     if(game.controls)game.controls.update=nativeControlsUpdate;

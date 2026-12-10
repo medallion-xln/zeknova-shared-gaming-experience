@@ -37,7 +37,15 @@ test('Forest expedition strafe, Alt-click dodge and camera tracking', async () =
     await page.getByRole('button', { name: 'LAUNCH ZEKNOVA', exact: true }).click();
     await page.waitForFunction(() => window.ZekNovaAuthority?.client.state === 'online' &&
       ZekNovaAuthority.client.release?.digest && !document.documentElement.hasAttribute('data-game-input-modal'), null, { timeout: 105000 });
+    assert.equal(await page.locator('#forest-choir').isVisible(), false);
+    const openExpedition = async () => {
+      await page.getByRole('button', { name: 'Pause game' }).click();
+      await page.getByRole('button', { name: 'EXPEDITION', exact: true }).click();
+    };
+    await openExpedition();
     await page.getByRole('button', { name: 'Begin expedition', exact: true }).click();
+    await page.waitForFunction(() => !ZekNovaGame.paused);
+    assert.equal(await page.locator('#forest-choir').isVisible(), false);
     await page.locator('#viewport canvas').first().focus();
     await page.waitForFunction(() => ZekNovaAuthority.client.replica.state.objective.stage === 'warning');
     await page.evaluate(() => {
@@ -193,6 +201,7 @@ test('Forest expedition strafe, Alt-click dodge and camera tracking', async () =
     await page.waitForFunction(()=>ZekNovaAuthority.client.predicted.hp===0);
     await page.keyboard.up('d');
     await mark('respawn');
+    await openExpedition();
     await page.locator('#forest-choir [data-act=ready]').click();
     await page.waitForFunction(()=>ZekNovaAuthority.client.predicted.hp===100);
     await page.waitForTimeout(750);

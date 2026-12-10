@@ -1,9 +1,4 @@
-/* HUD focus tiers. Active gameplay keeps only survival, mission, resources,
-   and combat visible; colony panels gate behind Command mode; standings,
-   history, and full comms gate behind Pause. All rules hang off html.zk-hud
-   so the layer is inert until HudDirector arms after gameplay-ready. */
-
-/* ---------- Tier 1 · active gameplay ---------- */
+/* Live HUD panels can be enabled independently from the pause menu. */
 
 /* Top-left: compact identity + survival. */
 html.zk-hud .crew-card { padding: 8px 10px; }
@@ -12,9 +7,8 @@ html.zk-hud .crew-card span { font-size: 0.5rem; }
 html.zk-hud .status-card { padding: 8px 10px; }
 html.zk-hud .left-hud { width: 260px; }
 
-/* Mission card: collapsed to title + progress; click (or pause) expands. */
+/* Mission text and objective progress. */
 html.zk-hud .objective-card {
-  cursor: pointer;
   padding: 15px 14px;
 }
 html.zk-hud .objective-card > small {
@@ -55,55 +49,17 @@ html.zk-hud .objective-card .sub-objective-list li.complete span,
 html.zk-hud .objective-card .sub-objective-list li.complete small {
   color: #65f1c6;
 }
-html.zk-obj-collapsed .objective-card #objective-copy,
-html.zk-obj-collapsed .objective-card #diplomacy-status,
-html.zk-obj-collapsed .objective-card #mission-ladder,
-html.zk-obj-collapsed .objective-card #sub-objective-list { display: none; }
-html.zk-obj-collapsed .objective-card::after {
-  content: "CLICK FOR OBJECTIVES";
-  display: block;
-  margin-top: 5px;
-  color: #6f909d;
-  font: 0.58rem/1 "Chakra Petch", sans-serif;
-  letter-spacing: 0.12em;
-}
-
-/* Directional movement remains available through keyboard, controller, and
-   touch input, but its four-button diagram no longer occupies the main HUD. */
-html.zk-hud .movement-pad {
-  display: none !important;
-  pointer-events: none !important;
-}
-
-/* Controls collapse once the player moves; the ? button restores them. */
-html.zk-controls-off .controls-card { display: none; }
-.zk-controls-toggle {
-  position: absolute;
-  right: 16px;
-  bottom: 16px;
-  z-index: 14;
-  width: 34px;
-  height: 34px;
-  border: 1px solid rgba(112, 230, 255, 0.3);
-  background: rgba(4, 16, 24, 0.9);
-  color: #9fd8e4;
-  font: 0.72rem/1 "Chakra Petch", sans-serif;
-  cursor: pointer;
-}
-.zk-controls-toggle:hover { border-color: var(--class-accent, #5df1c4); color: #efffff; }
-html.zk-hud:not(.zk-controls-off) .zk-controls-toggle { border-color: var(--class-accent, #5df1c4); }
-
 /* Top-right: resource strip. Card chrome stripped, five key resources only. */
-html.zk-hud:not(.zk-command) .resources-card {
+html.zk-hud:not(.zk-command):not(.zk-paused) .resources-card {
   padding: 6px 8px;
 }
-html.zk-hud:not(.zk-command) .resources-card .section-title span { display: none; }
-html.zk-hud:not(.zk-command) .resource-grid {
+html.zk-hud:not(.zk-command):not(.zk-paused) .resources-card .section-title span { display: none; }
+html.zk-hud:not(.zk-command):not(.zk-paused) .resource-grid {
   display: flex;
   gap: 10px;
 }
-html.zk-hud:not(.zk-command) .resource-item span { display: none; }
-html.zk-hud:not(.zk-command) .resource-item {
+html.zk-hud:not(.zk-command):not(.zk-paused) .resource-item span { display: none; }
+html.zk-hud:not(.zk-command):not(.zk-paused) .resource-item {
   display: flex;
   align-items: center;
   gap: 4px;
@@ -112,13 +68,13 @@ html.zk-hud:not(.zk-command) .resource-item {
   background: none;
 }
 /* Order: energy, water, minerals, iron, biomass, timber, data, credits, trust */
-html.zk-hud:not(.zk-command) .resource-item:nth-child(3),
-html.zk-hud:not(.zk-command) .resource-item:nth-child(5),
-html.zk-hud:not(.zk-command) .resource-item:nth-child(7),
-html.zk-hud:not(.zk-command) .resource-item:nth-child(9) { display: none; }
+html.zk-hud:not(.zk-command):not(.zk-paused) .resource-item:nth-child(3),
+html.zk-hud:not(.zk-command):not(.zk-paused) .resource-item:nth-child(5),
+html.zk-hud:not(.zk-command):not(.zk-paused) .resource-item:nth-child(7),
+html.zk-hud:not(.zk-command):not(.zk-paused) .resource-item:nth-child(9) { display: none; }
 
 /* Readiness matrix belongs to Command/Pause, not active play. */
-html.zk-hud:not(.zk-command) .readiness-card { display: none; }
+html.zk-hud:not(.zk-command):not(.zk-paused) .readiness-card { display: none; }
 
 /* Standings + message center strip out of active play; the injected status
    sections (utility, AO, special, weapons) remain as flow children. */
@@ -147,54 +103,12 @@ html.zk-hud .toast-stack {
 html.zk-hud .toast-stack .toast { display: none; }
 html.zk-hud .toast-stack .toast:last-child { display: block; }
 
-/* Message-log chip: latest stays as toast; count + history behind the chip. */
-.zk-log-chip {
-  position: absolute;
-  top: 74px;
-  right: 16px;
-  z-index: 17;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 10px;
-  border: 1px solid rgba(112, 230, 255, 0.3);
-  background: rgba(4, 16, 24, 0.9);
-  color: #9fd8e4;
-  font: 0.52rem/1.2 "Chakra Petch", sans-serif;
-  letter-spacing: 0.1em;
-  cursor: pointer;
-}
-.zk-log-chip:hover { border-color: var(--class-accent, #5df1c4); color: #efffff; }
-.zk-log-chip b {
-  min-width: 15px;
-  padding: 1px 4px;
-  border-radius: 8px;
-  background: #ff6072;
-  color: #fff;
-  font-size: 0.5rem;
-  text-align: center;
-}
-.zk-log-chip b[data-zero="true"] { display: none; }
-
-/* Log open: team-card returns as a right-side overlay with its history. */
-html.zk-log-open .team-card {
-  position: fixed;
-  top: 74px;
-  right: 16px;
-  width: min(300px, calc(100vw - 32px));
-  max-height: min(430px, calc(100vh - 120px));
-  overflow-y: auto;
-  z-index: 35;
-}
-html.zk-log-open .team-card > #utility-network-status,
-html.zk-log-open .team-card > #ao-operation-status { display: none; }
-
 /* Utility network: only in Command mode or while something is disconnected. */
-html.zk-hud:not(.zk-command) #utility-network-status:not(.warning) { display: none; }
+html.zk-hud:not(.zk-command):not(.zk-paused) #utility-network-status:not(.warning) { display: none; }
 
 /* AO status collapses to its region label during play. */
-html.zk-hud:not(.zk-command) #ao-operation-status > span { display: none; }
-html.zk-hud:not(.zk-command) #ao-operation-status {
+html.zk-hud:not(.zk-command):not(.zk-paused) #ao-operation-status > span { display: none; }
+html.zk-hud:not(.zk-command):not(.zk-paused) #ao-operation-status {
   padding: 5px 8px;
 }
 
@@ -247,12 +161,6 @@ html.zk-hud .advisor-orb {
   bottom: 84px;
 }
 html.zk-hud:not(.zk-paused) .logout-button { display: none; }
-html.zk-hud .zk-controls-toggle {
-  left: auto;
-  right: 24px;
-  bottom: 154px;
-}
-
 /* ---------- Tier 2 · focused construction workspace ---------- */
 
 /* Combat and movement controls intercept terrain clicks and visually compete
@@ -265,8 +173,6 @@ html.zk-command:not(.zk-paused) .movement-pad,
 html.zk-command:not(.zk-paused) .team-chat,
 html.zk-command:not(.zk-paused) .advisor-orb,
 html.zk-command:not(.zk-paused) .advisor-panel,
-html.zk-command:not(.zk-paused) .zk-controls-toggle,
-html.zk-command:not(.zk-paused) .zk-log-chip,
 html.zk-command:not(.zk-paused) .interaction-prompt {
   display: none !important;
   pointer-events: none !important;
@@ -396,78 +302,6 @@ html.zk-command:not(.zk-paused) .build-dock[data-build-filter="zeknovan"] .build
 /* Non-overview tabs hide the default pause card. */
 html.zk-paused[data-zk-tab]:not([data-zk-tab="overview"]) .pause-card { display: none; }
 
-/* Missions tab: the mission card expands front and center. */
-html.zk-paused[data-zk-tab="missions"] .objective-card,
-html.zk-paused[data-zk-tab="comms"] .objective-card {
-  position: fixed;
-  top: 90px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(460px, calc(100vw - 32px));
-  max-height: calc(100vh - 140px);
-  overflow-y: auto;
-  z-index: 60;
-}
-html.zk-paused[data-zk-tab="missions"] .objective-card #objective-copy,
-html.zk-paused[data-zk-tab="missions"] .objective-card #diplomacy-status,
-html.zk-paused[data-zk-tab="missions"] .objective-card #mission-ladder,
-html.zk-paused[data-zk-tab="missions"] .objective-card #sub-objective-list { display: block; }
-
-/* Comms tab: chat panel front-left, mission summary beside it. */
-html.zk-paused[data-zk-tab="comms"] .team-chat {
-  position: fixed;
-  left: 30px;
-  top: 90px;
-  bottom: auto;
-  z-index: 62;
-}
-html.zk-paused[data-zk-tab="comms"] .team-chat-toggle { display: none; }
-html.zk-paused[data-zk-tab="comms"] .team-chat-panel {
-  width: min(700px, calc(100vw - 430px));
-  height: calc(100vh - 130px);
-  grid-template-rows: auto minmax(0, 1fr) auto;
-}
-html.zk-paused[data-zk-tab="comms"] .team-chat .team-chat-log { max-height: none; min-height: 0; }
-html.zk-paused[data-zk-tab="comms"] .objective-card {
-  left: auto;
-  right: 16px;
-  transform: none;
-  width: min(340px, calc(100vw - 420px));
-}
-
-/* Colony tab: full resources, readiness, utility, and AO detail. */
-html.zk-paused[data-zk-tab="colony"] .resources-card,
-html.zk-paused[data-zk-tab="colony"] .readiness-card,
-html.zk-paused[data-zk-tab="colony"] .team-card {
-  position: fixed;
-  z-index: 60;
-  display: block;
-  width: min(320px, calc(50vw - 30px));
-  max-height: calc(100vh - 160px);
-  overflow-y: auto;
-}
-html.zk-paused[data-zk-tab="colony"] .resources-card { top: 90px; left: calc(50% - 330px); }
-html.zk-paused[data-zk-tab="colony"] .readiness-card { top: 90px; left: calc(50% + 10px); }
-html.zk-paused[data-zk-tab="colony"] .team-card { top: 340px; left: calc(50% - 330px); width: min(660px, calc(100vw - 32px)); }
-html.zk-paused[data-zk-tab="colony"] .resources-card .section-title span,
-html.zk-paused[data-zk-tab="colony"] .resource-item span { display: initial; }
-html.zk-paused[data-zk-tab="colony"] .resource-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-html.zk-paused[data-zk-tab="colony"] #utility-network-status,
-html.zk-paused[data-zk-tab="colony"] #utility-network-status:not(.warning),
-html.zk-paused[data-zk-tab="colony"] #ao-operation-status,
-html.zk-paused[data-zk-tab="colony"] #ao-operation-status > span { display: block; }
-
-/* Controls tab: the controls card front and center. */
-html.zk-paused[data-zk-tab="controls"] .controls-card {
-  display: block;
-  position: fixed;
-  top: 90px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(420px, calc(100vw - 32px));
-  z-index: 60;
-}
-
 /* Picasso tab: R0 visual style control, isolated from gameplay settings. */
 .zk-picasso-panel {
   display: none;
@@ -533,7 +367,66 @@ html.zk-paused[data-zk-tab="picasso"] .zk-picasso-panel { display: block; }
   cursor: pointer;
 }
 .zk-mission-action-guide small { display: block; margin-top: 6px; color: #91b9c3; }
-html.zk-obj-collapsed .zk-mission-action-guide { display: none; }
 .zk-restart-option{border-color:rgba(255,190,92,.42)!important;background:linear-gradient(135deg,rgba(89,52,21,.72),rgba(26,30,39,.9))!important}
 .zk-restart-option:hover,.zk-restart-option:focus-visible{border-color:#ffc95a!important;box-shadow:0 0 0 2px rgba(255,201,90,.18),0 12px 30px rgba(0,0,0,.28)}
 .zk-restart-option:disabled{opacity:.62;cursor:wait}
+
+/* A quiet field view; the native pause action is always within reach. */
+.zk-field-pause {
+  position: absolute; top: 12px; right: 12px; z-index: 24;
+  display: flex; align-items: center; gap: 7px; min-height: 40px;
+  padding: 0 12px; border: 1px solid #55757b; border-radius: 6px;
+  background: #07171ee8; color: #daeeee; cursor: pointer;
+  font: 650 .68rem system-ui, sans-serif;
+}
+.zk-field-pause kbd { color: #9dbbbd; }
+html.zk-paused .zk-field-pause,
+html.zk-hud #qa-gameplay-state-badge,
+html.zk-paused :is(#build-dock, #advisor-toggle, .officer-aim) { display: none !important; }
+html.zk-hud:not([data-zk-hud~="aim"]) canvas.officer-pointer-aim { cursor: crosshair; }
+html.zk-hud :is(.left-hud, .right-hud, .team-card) { pointer-events: none; }
+html.zk-hud :is(.left-hud, .right-hud, .team-card) > :not(.team-card) { pointer-events: auto; }
+html.zk-hud:not(.zk-paused) .controls-card { display: none; }
+html.zk-hud:not(.zk-command)[data-zk-hud~="actions"] .movement-pad { display: grid; }
+html.zk-hud:not(.zk-paused) .zk-field-pause { display: flex; }
+html.zk-hud:not([data-zk-hud~="team"]).zk-command #build-dock { right: 16px; }
+html.zk-paused :is(#advisor-panel, #logout-button) { z-index: 64; }
+html.zk-hud .zk-pause-tabs {
+  top: 10px; max-width: calc(100% - 24px); overflow-x: auto; scrollbar-width: thin;
+  padding: 3px 0 6px; overscroll-behavior-x: contain;
+}
+.zk-pause-tabs button { flex: none; min-height: 38px; white-space: nowrap; }
+#pause-overlay > #resume-button {
+  position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+  z-index: 64; width: auto; min-width: 10rem; margin: 0;
+}
+#pause-overlay > :is(.pause-card, .zk-pause-content, .zk-hud-settings) {
+  width: min(620px, calc(100% - 24px)); max-height: calc(100dvh - 148px);
+  box-sizing: border-box; overflow: auto; overscroll-behavior: contain;
+}
+.zk-hud-settings, .zk-pause-content {
+  margin: 0; padding: clamp(16px, 3vw, 28px); color: #e5f4f4;
+  background: #091c24; border: 1px solid #406369; border-radius: 8px;
+}
+.zk-hud-settings { display: none; }
+html.zk-paused[data-zk-tab="hud"] .zk-hud-settings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 12px; }
+.zk-hud-settings legend { padding: 5px 10px; background: #091c24; font-size: 1.1rem; font-weight: 650; }
+.zk-hud-settings label { display: flex; align-items: center; gap: 9px; min-height: 42px; font: .88rem/1.3 system-ui, sans-serif; cursor: pointer; }
+.zk-hud-settings input { width: 18px; height: 18px; flex-shrink: 0; accent-color: #74ddc5; }
+.zk-pause-content:not([hidden]) { display: grid; gap: 12px; }
+#pause-overlay .zk-pause-content > * {
+  position: static !important; inset: auto !important; transform: none !important; margin: 0;
+  width: 100% !important; max-width: 100%; min-width: 0; max-height: none; box-sizing: border-box;
+  pointer-events: auto;
+}
+#pause-overlay .zk-pause-content > :is(.controls-card, .objective-card, .zeknova-first-fifteen, .zk-game-mode-badge):not(.hidden):not([hidden]) { display: block !important; }
+html.zk-civilian-mode #pause-overlay .zk-pause-content > .zk-civilian-hud { display: block; }
+#pause-overlay .zk-pause-content .team-chat-toggle { display: none; }
+#pause-overlay .zk-pause-content .team-chat-panel { width: 100%; max-width: none; }
+#pause-overlay .zk-pause-content #weapon-system-status { flex-wrap: wrap; }
+#pause-overlay .zk-pause-content .zk-next-actions { max-height: none; }
+#pause-overlay > .pause-message-panel { top: 65px; bottom: 72px; }
+@media (max-width: 500px) {
+  html.zk-paused[data-zk-tab="hud"] .zk-hud-settings { grid-template-columns: 1fr; }
+  #pause-overlay .pause-actions { grid-template-columns: 1fr; }
+}

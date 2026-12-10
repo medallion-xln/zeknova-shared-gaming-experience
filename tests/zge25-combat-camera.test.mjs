@@ -74,10 +74,10 @@ test('shoulder boom contracts against an exact hit and returns smoothly after cl
   const shoulder = createShoulderCamera(camera, {
     heightAt: () => 0, obstructed: () => false, clipSolid: () => available,
   });
-  approx(shoulder.update(1/60, v(0,0,0), {yaw:0}).length,4.3);
+  approx(shoulder.update(1/60, v(0,0,0), {yaw:0}).length,4.8);
   available = .31;
   const contracted = shoulder.update(1/60, v(0,0,0), {yaw:0});
-  approx(contracted.length,4.3*.31);
+  approx(contracted.length,4.8*.31);
   assert.ok(contracted.shoulderOffset > 0);
   available = 1;
   const next = shoulder.update(1/60,v(0,0,0),{yaw:0});

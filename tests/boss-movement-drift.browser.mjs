@@ -8,7 +8,7 @@ const position = () => {
   return { x, z };
 };
 
-async function withGuardian(encounter, verify) {
+async function withGame(encounter, verify) {
   const server = await localProjectServer();
   let browser;
   try {
@@ -24,9 +24,9 @@ async function withGuardian(encounter, verify) {
     assert.ok(enrolled.ok());
     await page.goto(server.base + `?game=zeknova&webgl=1&${encounter}`);
     await page.getByRole('button', { name: 'LAUNCH ZEKNOVA', exact: true }).click();
-    await page.waitForFunction(() => window.ZekNovaGame?.officerPresentation?.camera && ZekNovaGame.planetArt?.ready &&
-      ZekNovaGame.bossManager?.boss?.userData.bossHqModel?.root &&
-      !document.documentElement.hasAttribute('data-game-input-modal'), null, { timeout: 120000 });
+    await page.waitForFunction(encounter => window.ZekNovaGame?.officerPresentation?.camera && ZekNovaGame.planetArt?.ready &&
+      (!encounter || ZekNovaGame.bossManager?.boss?.userData.bossHqModel?.root) &&
+      !document.documentElement.hasAttribute('data-game-input-modal'), encounter, { timeout: 120000 });
     await page.locator('#viewport canvas').first().focus();
     await verify(page);
     assert.deepEqual(errors, []);
@@ -83,7 +83,7 @@ async function stageOpenWalk(page) {
 }
 
 test('Serephina dodge cancels an Alt-click walk and leaves the officer at rest', async () => {
-  await withGuardian('boss=8&combat22=1', async page => {
+  await withGame('boss=8&combat22=1', async page => {
     const goal = await stageOpenWalk(page);
     const drag = await page.evaluate(([x, , z]) => {
       const game = ZekNovaGame, p = game.player.group.position;
@@ -127,7 +127,7 @@ test('Serephina dodge cancels an Alt-click walk and leaves the officer at rest',
 });
 
 test('Sunscar Colossus rolling fire preserves held strafe and stops after release', async () => {
-  await withGuardian('boss=1', async page => {
+  await withGame('boss=1', async page => {
     const basis = await page.evaluate(() => {
       const game = ZekNovaGame;
       const { x, z } = game.camera.getWorldDirection(game.player.group.position.clone());
@@ -160,7 +160,7 @@ test('Sunscar Colossus rolling fire preserves held strafe and stops after releas
 });
 
 test('Sunscar stops directed movement on release during fire and a rolling shot', async () => {
-  await withGuardian('boss=1', async page => {
+  await withGame('boss=1', async page => {
     await page.evaluate(() => { ZekNovaGame.bossDamageInvulnerableUntil = performance.now() + 30000; });
     const trace = [];
     const recordRelease = async action => {
@@ -223,7 +223,7 @@ test('Sunscar stops directed movement on release during fire and a rolling shot'
 });
 
 test('Sunscar camera arrows cannot latch strafe across officer recovery', async () => {
-  await withGuardian('boss=1', async page => {
+  await withGame('boss=1', async page => {
     for (const [arrow, strafe] of [['ArrowRight', 'right'], ['ArrowLeft', 'left']]) {
       // Dispatch down synchronously so simulation cannot teleport a dead
       // officer between setting health and sampling the movement handler.
@@ -254,7 +254,7 @@ test('Sunscar camera arrows cannot latch strafe across officer recovery', async 
 });
 
 test('Sunscar fires both burst weapons with the ammo crafting button focused', async () => {
-  await withGuardian('boss=1', async page => {
+  await withGame('boss=1', async page => {
     // Match the recorded magazine counts and the last crafting click before Z.
     await page.evaluate(() => {
       const g = ZekNovaGame;
@@ -264,6 +264,10 @@ test('Sunscar fires both burst weapons with the ammo crafting button focused', a
       // Isolate keyboard routing from bursts interrupted by officer extraction.
       g.bossDamageInvulnerableUntil = performance.now() + 30000;
     });
+    await page.keyboard.press('p');
+    await page.getByRole('button', {name:'HUD', exact:true}).click();
+    await page.getByLabel('Weapons and ammo', {exact:true}).check();
+    await page.locator('#resume-button').click();
     await page.keyboard.press('2');
     const craft = page.locator('[data-weapon-craft]');
     await craft.click();
@@ -306,7 +310,7 @@ test('Sunscar fires both burst weapons with the ammo crafting button focused', a
 });
 
 test('an overdue reload transfers once when fire beats the timer callback', async () => {
-  await withGuardian('boss=1', async page => {
+  await withGame('boss=1', async page => {
     await page.keyboard.press('2');
     await page.evaluate(() => {
       const game = ZekNovaGame;
@@ -333,5 +337,72 @@ test('an overdue reload transfers once when fire beats the timer callback', asyn
     const ammo = await page.evaluate(() => ZekNovaGame.weaponState.ammo.singularity);
     assert.equal(ammo.mag, 20);
     assert.equal(ammo.reserve, 304);
+  });
+});
+
+
+test('Sunscar starts clear and restores independent HUD choices across a reload', async () => {
+  await withGame('boss=1', async page => {
+    const hud = page.locator('.zk-field-pause');
+    const part = name => page.getByLabel(name, {exact:true});
+    const tab = name => page.locator('.zk-pause-tabs').getByRole('button', {name, exact:true});
+    const visible = selector => page.locator(selector).first().isVisible();
+    const open = async () => {
+      await hud.click();
+      await tab('HUD').click();
+    };
+    const resume = async () => {
+      await page.locator('#resume-button').click();
+      await page.waitForFunction(() => !ZekNovaGame.paused && !document.documentElement.classList.contains('zk-paused'));
+    };
+    for (const selector of ['.status-card', '#weapon-system-status', '#boss-encounter-hud', '.zk-minimap', '.team-chat', '.resources-card', '#toast-stack', '.action-pad', '.top-hud']) {
+      assert.equal(await visible(selector), false, selector);
+    }
+    await open();
+    assert.equal(await page.locator('.zk-hud-settings :checked').count(), 0);
+    await part('Officer status').check();
+    await part('Weapons and ammo').check();
+    for (const [section, selector] of [
+      ['OFFICER', '#health-value'], ['MISSIONS', '.zk-mission-archive-panel'], ['WORLD MAP', '.zk-world-map-panel'],
+      ['COLONY', '#save-button'], ['RELATIONS', '.zeknovan-relations-panel'], ['TEAM COMMS', '.team-chat-panel'], ['MESSAGE LOG', '#pause-message-panel'],
+      ['PICASSO', '.zk-picasso-panel'], ['CONTROLS', '.controls-card']
+    ]) {
+      await tab(section).click();
+      assert.equal(await visible(selector), true, section);
+    }
+    await resume();
+    assert.equal(await visible('.status-card'), true);
+    assert.equal(await visible('#weapon-system-status'), true);
+    assert.equal(await visible('.zk-minimap'), false);
+    await open();
+    await part('Officer status').uncheck();
+    await resume();
+    assert.equal(await visible('.status-card'), false);
+    await hud.click();
+    await tab('CONTROLS').click();
+    assert.ok(await page.getByText('Construction unlocks after the Guardian fight.').isVisible());
+    await resume();
+    await page.reload();
+    await page.getByRole('button', {name:'LAUNCH ZEKNOVA', exact:true}).click();
+    await page.waitForFunction(() => document.documentElement.classList.contains('zk-hud') && document.getElementById('weapon-system-status') && !document.documentElement.hasAttribute('data-game-input-modal'));
+    assert.equal(await visible('#weapon-system-status'), true);
+    assert.equal(await visible('.status-card'), false);
+    await page.setViewportSize({width:390,height:720});
+    await open();
+    await part('Weapons and ammo').uncheck();
+    await resume();
+    assert.equal(await visible('#weapon-system-status'), false);
+  });
+});
+
+test('pause controls enter and exit construction in a fresh campaign', async () => {
+  await withGame('', async page => {
+    await page.setViewportSize({width:390,height:720});
+    for (const mode of ['command', 'explore']) {
+      await page.getByRole('button', {name:'Pause game'}).click();
+      await page.locator('.zk-pause-tabs [data-tab=controls]').click();
+      await page.locator('#mode-button').click();
+      await page.waitForFunction(mode => !ZekNovaGame.paused && ZekNovaGame.mode === mode, mode);
+    }
   });
 });

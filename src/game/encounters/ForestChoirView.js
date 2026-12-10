@@ -43,11 +43,14 @@ export class ForestChoirView{
       this.score=score.value;this.boss=clone(boss.value.scene);this.boss.scale.setScalar(2.0);this.root.add(this.boss);
       this.motion=createCharacterMotion(this.boss,serephinaClips(boss.value.animations),{fadeSeconds:.16});
       this.motion.setBase('Reverie');this.motion.update(0);
-      this.environment(kit.value.scene);this.effects();this.interface();
+      await this.environment(kit.value.scene);
+      this.effects();
+      await this.game.renderer.compileAsync?.(this.display,this.game.camera);
+      this.interface();
       this.sync();return this;
     }catch(err){this.dispose();throw err;}
   }
-  environment(kit){
+  async environment(kit){
     // Late native spawns can appear after launch. Render a separate scene so they cannot
     // enter the rehearsal camera or obscure an authoritative threat.
     const scene=new this.game.scene.constructor(),deck=this.root.parent,player=this.game.player.group,renderer=this.game.renderer;
@@ -57,21 +60,41 @@ export class ForestChoirView{
     const before=this.renderBefore,world=this.game.scene;
     this.renderChoir=function(subject,camera,...args){return before.call(this,subject===world?scene:subject,camera,...args);};
     renderer.render=this.renderChoir;
-    scene.background=new T.Color(0x7a9391);scene.fog=new T.FogExp2(0x486763,.031);
+    const loader = new T.TextureLoader();
+    const [sky, reflection, grain, relief] = await Promise.all(
+      ['vesper-daylight','vesper-reflection','regolith-grain','regolith-normal']
+        .map(async name => this.own(await loader.loadAsync(KIT+name+'.webp')))
+    );
+    sky.colorSpace = T.SRGBColorSpace;
+    const dome = this.mesh(new T.SphereGeometry(130,40,20), new T.MeshBasicMaterial({
+      map:sky, side:T.BackSide, fog:false, depthWrite:false, toneMapped:false, color:0xb3c6cb,
+    }));
+    dome.rotation.y = 2.6;
+    dome.renderOrder = -100;
+    reflection.colorSpace = T.SRGBColorSpace;
+    reflection.mapping = T.EquirectangularReflectionMapping;
+    scene.environment = reflection;
+    scene.environmentIntensity = .46;
+    scene.background=new T.Color(0x8ca3a6);scene.fog=new T.FogExp2(0x789898,.025);
     // The flagship renderer embeds its light-node constructors. Clone its supported
     // lights so both its WebGPU and fallback backends illuminate the GLB materials.
     this.game.scene.traverse(light=>{
       if(!light.isHemisphereLight&&!light.isDirectionalLight&&!light.isAmbientLight)return;
       const copy=light.clone();copy.visible=true;copy.castShadow=false;
-      if(copy.isDirectionalLight){copy.position.set(-6,12,7);copy.color.setHex(0xffe6c8);copy.intensity=2.15;}
-      else copy.intensity=1.65;
+      if(copy.isDirectionalLight){
+        if(light.castShadow){copy.position.set(-8,9,5);copy.color.setHex(0xffe4b5);copy.intensity=2.7;}
+        else {copy.position.set(4,6,-7);copy.color.setHex(0xa4cddd);copy.intensity=.85;}
+      } else {
+        copy.color.setHex(0xd4e2ee);copy.groundColor?.setHex(0x465a45);copy.intensity=.92;
+      }
       scene.add(copy);
     });
-    const rim=new T.DirectionalLight(0xf4d9c3,2);rim.position.set(-4,10,5);this.root.add(rim);
-    const floor=this.mesh(new T.CylinderGeometry(16,17,1.4,64),new T.MeshStandardMaterial({color:0x696f61,roughness:.9}));
+    const floor=this.mesh(new T.CylinderGeometry(16,17,1.4,64),new T.MeshStandardMaterial({color:0x888d70,roughness:.87}));
     floor.position.y=-.72;
-    const grain=this.own(new T.TextureLoader().load(KIT+'stone-grain.webp'));grain.colorSpace=T.SRGBColorSpace;
-    grain.wrapS=grain.wrapT=T.RepeatWrapping;grain.repeat.set(6,6);floor.material.map=grain;
+    grain.colorSpace=T.SRGBColorSpace;
+    grain.wrapS=grain.wrapT=T.RepeatWrapping;grain.repeat.set(9,9);grain.anisotropy=4;floor.material.map=grain;
+    relief.wrapS=relief.wrapT=T.RepeatWrapping;relief.repeat.copy(grain.repeat);relief.anisotropy=4;
+    floor.material.normalMap=relief;floor.material.normalScale.setScalar(.53);
     // Visible square boundary corresponds to the server's collision envelope.
     const geo=new T.BufferGeometry().setFromPoints([[-10,-10],[-10,10],[10,10],[10,-10],[-10,-10]].map(([x,z])=>new T.Vector3(x,.045,z)));
     this.root.add(new T.Line(this.own(geo),this.own(new T.LineBasicMaterial({color:0xa1cab2}))));
@@ -87,8 +110,10 @@ export class ForestChoirView{
     for(let i=0;i<42;i++){const a=i*2.39996,r=10.8+i%3*.55;plant('ChoirFlower_L1',Math.cos(a)*r,Math.sin(a)*r,.68,a);}
     for(const s of [-1,1]){
       plant('ChoirCrown_L1',s*7,-9,.68,s*.3);
-      const b=this.mesh(new T.BoxGeometry(1,1.5,2),new T.MeshStandardMaterial({color:0x665d51,roughness:.82}));
-      b.position.set(s*5.8,.75,-1);b.material.map=grain;
+      const plinth = this.mesh(new T.CylinderGeometry(.56,.71,1.48,8),new T.MeshStandardMaterial({
+        color:0xb2a590,map:grain,normalMap:relief,roughness:.86,
+      }));
+      plinth.scale.z=1.46;plinth.position.set(s*5.8,.74,-1);
       const cap=this.mesh(new T.CylinderGeometry(.7,.78,.18,8),new T.MeshStandardMaterial({color:0xb4b294}));
       cap.position.set(s*5.8,1.56,-1);cap.scale.z=1.46;
       plant('ChoirFlower_L1',s*5.8,-1,1.1,s);

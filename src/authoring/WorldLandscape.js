@@ -64,7 +64,7 @@ export function landscapeRefinementWeight(sample, x, z, water, halfSize = 90) {
 // Studio instances share geometry, while each retains a selectable transform.
 function bake(model){
   model.updateMatrixWorld(true);
-  const coords=[],normals=[],colors=[],v=new T.Vector3(),n=new T.Vector3(),nm=new T.Matrix3(),c=new T.Color();
+  const coords=[],normals=[],colors=[],uv=[],v=new T.Vector3(),n=new T.Vector3(),nm=new T.Matrix3(),c=new T.Color();
   model.traverse(o=>{
     if(!o.isMesh)return;
     const g=o.geometry,idx=g.index,p=g.attributes.position,no=g.attributes.normal,vc=g.attributes.color;
@@ -76,10 +76,13 @@ function bake(model){
       normals.push(n.x,n.y,n.z);c.copy(o.material.color??new T.Color(0xffffff));if(vc)c.multiply(new T.Color().fromBufferAttribute(vc,i));
       if(o.material.emissive)c.add(o.material.emissive);
       colors.push(c.r,c.g,c.b);
+      const texcoord=g.attributes.uv;
+      uv.push(texcoord?.getX(i) ?? v.x, texcoord?.getY(i) ?? v.z);
     }
   });
   const geom=new T.BufferGeometry();
   for(const [key,data] of [['position',coords],['normal',normals],['color',colors]])geom.setAttribute(key,new T.Float32BufferAttribute(data,3));
+  geom.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
   geom.computeBoundingSphere();return geom;
 }
 export function prepareLandscapeSampling(project) {
@@ -123,10 +126,18 @@ export async function installLandscape(game,project){
   t.riverCenterAt=x=>riverAt(land.river,x)[1];
   const horizon=new T.Group();game.scene.add(horizon);
   const surfaces=new PlanetSurfaces(game,horizon,textures);
+  const surfaceGrain = textures['regolith-grain'].clone();
+  const surfaceNormal = textures['regolith-normal'].clone();
+  for (const texture of [surfaceGrain, surfaceNormal]) {
+    texture.repeat.setScalar(1);
+    texture.needsUpdate = true;
+  }
+  material.map = surfaceGrain;
+  material.normalMap = surfaceNormal;
+  material.normalScale.setScalar(.28);
   const daylight=({pollen:.41,dust:.36,embers:.31,motes:.37,aurora:.20})[land.weather];
   surfaces.update({x:0,z:0},daylight,.18,0);
   surfaces.skies[0].material.color.set(land.sky).lerp(new T.Color('#ffffff'),.69);
-  t.mesh.material.map=textures['stone-grain'];
   const g=t.mesh.geometry,p=g.attributes.position,col=g.attributes.color,c=new T.Color(),road=new T.Color(land.roadColor);
   const palette=REGIONS.map(r=>r.ground.map(v=>new T.Color(v)));
   for(let i=0;i<p.count;i++){
@@ -311,7 +322,7 @@ export async function installLandscape(game,project){
       for(const f of forests)f.batch.dispose();
       surfaces.dispose();horizon.removeFromParent();game.renderer.render=originalRender;
       for(const geo of catalog.values())geo.dispose();
-      material.dispose();air.removeFromParent();specks.dispose();haze.dispose();lease.release();
+      surfaceGrain.dispose();surfaceNormal.dispose();material.dispose();air.removeFromParent();specks.dispose();haze.dispose();lease.release();
     }};
   game.worldLandscape=result;
   return result;

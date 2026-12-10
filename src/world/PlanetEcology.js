@@ -28,23 +28,87 @@ export class PlanetEcology{
   constructor(game,group,scene,textures){
     this.game=game;this.group=group;this.catalog=new Map();this.batches=new Map();this.records=[];this.discs=[];this.visibility=new Map();
     this.transform=new T.Object3D();this.matrix=new T.Matrix4();this.sites=new Map();this.court=[];this.emissions=new Map();
-    this.grain=textures['masonry-grain'].clone();this.grain.repeat.set(1,1);this.grain.needsUpdate=true;
-    this.micro=textures['weathered-normal'].clone();this.micro.repeat.set(1,1);this.micro.needsUpdate=true;
+    this.materials = new Map();
+    this.grain=textures['regolith-grain'].clone();this.grain.repeat.set(1,1);this.grain.needsUpdate=true;
+    this.micro=textures['regolith-normal'].clone();this.micro.repeat.set(1,1);this.micro.needsUpdate=true;
     scene.updateMatrixWorld(true);
     for(const model of scene.children){
       const match=/^(.+)_L([0-3])$/.exec(model.name);if(!match)continue;
-      const parts=[];model.traverse(m=>{if(m.isMesh){m.material.side=T.DoubleSide;
-        if(!m.material.emissive.getHex()){m.material.map=this.grain;m.material.normalMap=this.micro;m.material.normalScale.setScalar(.18);m.material.needsUpdate=true;}
-        parts.push({geometry:m.geometry,material:m.material,matrix:m.matrixWorld.clone()});if(m.material.emissiveIntensity>0&&m.material.emissive.getHex())this.emissions.set(m.material,m.material.emissiveIntensity);}});
+      const parts=[];
+      model.traverse(mesh => {
+        if (!mesh.isMesh) return;
+        let material = this.materials.get(mesh.material);
+        if (!material) {
+          material = mesh.material.clone();
+          material.side = T.DoubleSide;
+          if (!material.emissive.getHex()) {
+            material.map = this.grain;
+            material.normalMap = this.micro;
+            material.normalScale.setScalar(material.metalness > .4 ? .12 : .36);
+          } else {
+            this.emissions.set(material, material.emissiveIntensity);
+          }
+          this.materials.set(mesh.material, material);
+        }
+        parts.push({geometry:mesh.geometry, material, matrix:mesh.matrixWorld.clone()});
+      });
       this.catalog.set(model.name,parts);
     }
     if(!this.catalog.has('MotherTree_L0'))throw Error('ZEK_WORLD library missing MotherTree');
+    this.surfaceAssignments = [];
+    // Keep native targeting, resource markers and depletion animations attached
+    // to their original meshes. Only the visible ore and collectible surfaces change.
+    this.propMaterials = new Map();
+    this.fieldCase = textures['field-case'];
+    this.fieldCase.colorSpace = T.SRGBColorSpace;
+    this.fieldCase.anisotropy = 4;
+    const terrain = game.terrain;
+    for (const anchor of [...terrain.mineableRocks, ...terrain.resourceNodes]) this.finishProp(anchor);
+    this.finishedDrops = 0;
     this.populate();
-    const terrain=game.terrain,prior=terrain.isObstacleAt;
+    const prior=terrain.isObstacleAt;
     this.nativeObstacle=prior;terrain.planetObstacles=this.discs;
     // Only permanent walls and occupied houses receive proxies. All visual projections pass through.
     this.obstacle=function(x,z,r=.65,motion){return prior.call(this,x,z,r,motion)||ecology.discs.some(d=>!d.site.suppressed&&Math.abs(x-d.x)<d.r+r&&Math.hypot(x-d.x,z-d.z)<d.r+r);};
     const ecology=this;terrain.isObstacleAt=this.obstacle;
+  }
+  finishProp(anchor){
+    anchor.traverse(mesh => {
+      if (!mesh.isMesh || Array.isArray(mesh.material)) return;
+      const original = mesh.material;
+      const ring = mesh.name === 'resourceMarker' || mesh.name === 'powerUpRing' ||
+        (anchor.userData.ammoLabel && mesh.geometry.type === 'TorusGeometry');
+      if (!ring && !original.isMeshStandardMaterial) return;
+      let finish = this.propMaterials.get(original);
+      if (!finish) {
+        finish = original.clone();
+        if (ring) {
+          finish.opacity = .29;
+          finish.depthWrite = false;
+        } else {
+          if (mesh.geometry.attributes.uv) {
+            finish.map = original.map || this.grain;
+            finish.normalMap = original.normalMap || this.micro;
+            finish.normalScale.setScalar(.42);
+          }
+          finish.roughness = anchor.userData.rockId ? .76 : .46;
+          finish.emissiveIntensity *= .23;
+          if (anchor.userData.ammoLabel) {
+            finish.emissiveIntensity *= .30;
+            if (mesh.geometry.type === 'BoxGeometry' && mesh.geometry.parameters.height > .3) {
+              finish.map = this.fieldCase;
+              finish.normalMap = null;
+              finish.roughness = .62;
+              finish.metalness = .28;
+              finish.color.setHex(0xffffff);
+            }
+          }
+        }
+        this.propMaterials.set(original, finish);
+      }
+      this.surfaceAssignments.push([mesh, original, finish]);
+      mesh.material = finish;
+    });
   }
   add(type,x,z,s=1,yaw=0,opts={}){
     const t=this.game.terrain;
@@ -124,6 +188,9 @@ export class PlanetEcology{
     this.refreshSuppression();
   }
   refreshSuppression(){
+    // Ammunition can stream in after the terrain and common resource nodes.
+    const drops = this.game.terrain.powerUpNodes ?? [];
+    while (this.finishedDrops < drops.length) this.finishProp(drops[this.finishedDrops++]);
     const buildings=this.game.buildings?.records??[];
     for(const p of this.sites.values())if(houseParts[p.type])p.suppressed=buildings.some(b=>{
       const q=b.position??b;return Math.hypot(q.x-p.x,q.z-p.z)<10;
@@ -195,6 +262,11 @@ export class PlanetEcology{
     if(this.game.terrain.planetObstacles===this.discs)delete this.game.terrain.planetObstacles;
     for(const [o,visible] of this.visibility)o.visible=visible;
     for(const b of this.batches.values())for(const m of b.meshes)m.dispose();
+    for (const [mesh,original,finish] of this.surfaceAssignments) {
+      if(mesh.material === finish) mesh.material = original;
+    }
+    for (const material of this.propMaterials.values()) material.dispose();
+    for (const material of this.materials.values()) material.dispose();
     this.micro.dispose();this.grain.dispose();
   }
 }

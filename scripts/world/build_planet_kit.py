@@ -61,6 +61,29 @@ def leaf(p,d,length,width,rise,bend,h,edge,material=0):
         mid=p+u*length*t+Vector((0,0,rise*t+bend*sin(pi*t)));gw=width*(sin(pi*t)**.76)*(.93+.07*cos(7*t))
         vv.extend([mid-w*gw,mid+Vector((0,0,.26*gw)),mid+w*gw]);ls.append(mid-w*gw);rs.append(mid+w*gw)
     add(vv,[(i,i+3,i+4,i+1) for i in (0,3,6,9)],edge,material);add(vv,[(i,i+3,i+4,i+1) for i in (1,4,7,10)],h,material)
+def frond(origin, angle, length, lift, color, underside):
+    """A curved rachis with paired, tapered leaflets. Keep the outer fan across LODs."""
+    origin = Vector(origin)
+    axis = Vector((cos(angle), sin(angle), 0))
+    pairs = (7, 5, 3, 2)[lod]
+    def spine(t):
+        return origin + axis * length * t + Vector((0, 0, length * (.22*sin(pi*t) + lift*t)))
+    tube([spine(t) for t in (0, .4, .72, 1)], [length*r for r in (.018, .014, .009, .002)], underside, 4)
+    for j in range(pairs):
+        t = .10 + .82 * j / pairs
+        reach = length * (.10 + .32*sin(pi*t)**.8)
+        for side in (-1, 1):
+            yaw = angle + side*(1.08-.48*t)
+            along = Vector((cos(yaw), sin(yaw), 0))
+            across = Vector((-sin(yaw), cos(yaw), 0))
+            base = spine(t)
+            shoulder = base + along*reach*.44
+            width = reach*(.26 if lod < 2 else .33)
+            blade = [base, shoulder-across*width, shoulder+Vector((0,0,reach*.10)),
+                     shoulder+across*width, base+along*reach-Vector((0,0,reach*.22))]
+            add(blade, [(0,1,2),(1,4,2)], color)
+            add(blade, [(0,2,3),(2,4,3)], underside)
+
 def crystal(p,rad,height,h,lean=.2):
     shell(p,[(0,rad*.55,.65,0,0),(.13*height,rad,.73,0,0),(.74*height,rad*.83,.68,lean*.6,0),(height,.008,.7,lean,0)],[h,h,'b4d3ce'],6,1,.08)
 def plate(c,r,h):
@@ -83,7 +106,7 @@ def vegetation(name):
             rod((0,0,h-H*.13),(x,y,h+H*.07),H*.044,bark,0,H*.018)
             if name=='RimeCoral':crystal((x,y,h+.1),H*.045,H*.21,'b8d3d6')
             else:
-                leaf((x*.72,y*.72,h+.04),a,H*.23,H*.052,H*.05,H*.10,'526e5f','88937a')
+                frond((x*.72,y*.72,h+.04),a,H*.34,.09,'527260','849474')
                 leaf((x*.72,y*.72,h+.04),a+1.25,H*.17,H*.054,H*.075,H*.056,'687d68','778973')
         return
     if name in ['CrownFern','MotherTree']:
@@ -98,7 +121,7 @@ def vegetation(name):
             tube([(0,0,z-H*.21),(w*.43*cos(a),w*.43*sin(a),z-H*.03),tip],[R*.61,R*.35,R*.13],'645748',7)
             # Fan-veined canopy rosettes, with wine-colored undersides and pendant tendrils.
             for k in range(6 if lod<2 else 4):
-                b=a+k*1.04;leaf(tip,b,H*.19,H*.047,H*.028,H*.085,['4e7a60','698363','496c59'][j%3],['84916a','779675'][k%2])
+                b=a+k*1.04;frond(tip,b,H*(.20+.05*cos(j+k)),.11,['456855','738a58','526e57'][j%3],['8c9869','779675'][k%2])
             if j%2==0 and lod<2:
                 x,y,h=tip;tube([tip,(x+.13,y,h-H*.14),(x-.08,y+.12,h-H*.31)],[.035*H,.014*H,.004*H],'62857b',4)
                 ell((x-.08,y+.12,h-H*.31),(.032*H,.032*H,.045*H),'92deaf',2)
@@ -109,7 +132,11 @@ def vegetation(name):
         for j in range(5):
             a=j*2.39;r=.7+.24*(j%3);z=2.2+j*.29;x,y=r*cos(a),r*sin(a)
             tube([(0,0,0),(.16,-.05,1.34),(x*.55,y*.55,z-.27),(x,y,z)], [.33,.25,.20,.10],'745643',7)
-            for k in range(8 if lod<2 else 4):leaf((x,y,z),a+k*.79,1.04,.20,.13,.31,'748076','a4976b',1)
+            for k in range(6 if lod<2 else 4):
+                yaw=a+k*2*pi/(6 if lod<2 else 4)
+                tip=(x+.48*cos(yaw), y+.48*sin(yaw), z+.17)
+                rod((x,y,z),tip,.055,'776349',0,.017)
+                frond(tip,yaw,1.10+.14*sin(j+k),.04,'737f59','b0a474')
             crystal((x,y,z),.12,.64,'78b7a9')
     elif name=='AntennaPine':
         tube([(0,0,0),(.12,0,2.1),(-.12,.05,4.15)],[.31,.23,.06],'524d54',9)

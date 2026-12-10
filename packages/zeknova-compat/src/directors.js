@@ -40,7 +40,7 @@ export const GAMEPLAY_BRIDGES = Object.freeze(["./game/OfficerRank.js"]);
 export const GAME_STYLES = Object.freeze([
   ["./assets/index-Bjdqeidf.css", "game-core"], ["./assets/campaign-35cfe1bd.css", "game-campaign"],
   ["./assets/message-center.css?v=azl1", "game-messages"], ["./assets/team-chat.css?v=azl1", "game-chat"],
-  ["./assets/weapon-system.css?v=officer-armory1", "game-weapons"], ["./assets/hud-focus.css?v=utility-layout4", "game-hud-focus"],
+  ["./assets/weapon-system.css?v=officer-armory1", "game-weapons"], ["./assets/hud-focus.css?v=pause-hud1", "game-hud-focus"],
   ["./assets/mission-clarity.css", "game-missions"], ["./assets/game-modes.css", "game-modes"],
   ["./assets/relations-multiplayer.css", "game-relations"], ["./assets/picasso-theme.css", "game-themes"],
   ["./assets/boss-system.css", "game-bosses"], ["./assets/combat-feedback.css", "game-combat"],

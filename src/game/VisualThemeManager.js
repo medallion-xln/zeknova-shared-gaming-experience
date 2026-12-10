@@ -44,7 +44,17 @@ export class VisualThemeManager{
     if(scene){scene.userData=scene.userData||{};scene.userData.zkVisualTheme=profile.id;scene.userData.zkShading=profile.shading;if(scene.fog){scene.fog.color?.setHex?.(profile.lighting.fogColor);if("density" in scene.fog)scene.fog.density=profile.lighting.fogDensity}}
   }
   _snapshot(material){if(this._materialBaseline.has(material))return this._materialBaseline.get(material);const state={roughness:material.roughness,metalness:material.metalness,emissiveIntensity:material.emissiveIntensity,flatShading:material.flatShading,opacity:material.opacity};this._materialBaseline.set(material,state);return state}
-  _styleMaterial(material,profile,target){const base=this._snapshot(material),m=profile.material;if(typeof material.roughness==="number")material.roughness=Math.min(1,Math.max(0,m.roughness));if(typeof material.metalness==="number")material.metalness=Math.min(1,Math.max(0,m.metalness));if(typeof material.emissiveIntensity==="number")material.emissiveIntensity=(base.emissiveIntensity??1)*m.emissiveBoost;if("flatShading" in material)material.flatShading=!!m.flatShading;material.userData=material.userData||{};material.userData.zkPicasso={theme:profile.id,target,cel:profile.shading.cel,outlineWidth:profile.shading.outlineWidth,pbrIntensity:m.pbrIntensity};material.needsUpdate=true}
+  _styleMaterial(material,profile,target) {
+    const base=this._snapshot(material), style=profile.material;
+    const authored = profile.id === DEFAULT_THEME;
+    if (typeof material.roughness === "number") material.roughness = authored ? base.roughness : Math.min(1, Math.max(0, style.roughness));
+    if (typeof material.metalness === "number") material.metalness = authored ? base.metalness : Math.min(1, Math.max(0, style.metalness));
+    if (typeof material.emissiveIntensity === "number") material.emissiveIntensity = (base.emissiveIntensity ?? 1)*style.emissiveBoost;
+    if ("flatShading" in material) material.flatShading = authored ? base.flatShading : !!style.flatShading;
+    material.userData ||= {};
+    material.userData.zkPicasso={theme:profile.id,target,cel:profile.shading.cel,outlineWidth:profile.shading.outlineWidth,pbrIntensity:style.pbrIntensity};
+    material.needsUpdate=true;
+  }
   refreshVerticalSlice(profile=this.appliedProfile){if(!profile||!this.scene?.traverse)return Object.freeze({});const counts={player:0,settlement:0,drownedTremor:0,serephina:0,sentinelPrime:0,other:0};this.scene.traverse(node=>{if(!node?.material)return;const key=visualKey(node);const target=Object.entries(VISUAL_TARGETS).find(([,pattern])=>pattern.test(key))?.[0]||"other";materialsOf(node).forEach(material=>this._styleMaterial(material,profile,target));counts[target]+=1;node.userData=node.userData||{};node.userData.zkPicassoVisual={theme:profile.id,target,appearanceOnly:true,...(target==="serephina"?{trail:profile.projectileTrails}:{}) ,...(target==="drownedTremor"||target==="sentinelPrime"?{bossVfx:profile.bossVfx}:{})}}
     );return Object.freeze(counts)}
   _applySplatLayer(profile){if(!this.splatLayer){this.splatLayer=new Group();this.splatLayer.name="PicassoScenerySplatLayer";this.splatLayer.userData={zkVisualOnly:true,sceneryOnly:true,authoritativeGeometry:false,collisionEnabled:false}}

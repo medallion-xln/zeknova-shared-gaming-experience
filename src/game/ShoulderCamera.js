@@ -1,6 +1,7 @@
 import { Vector3 } from '../../assets/vendor/three.module.min.js';
 import { OFFICER_HEIGHT } from './OfficerScale.js';
 
+export const DEFAULT_FOLLOW_DISTANCE = 4.8;
 export const DEFAULT_SHOULDER_PITCH = -8 * Math.PI / 180;
 
 // The ground is an indexed PlaneGeometry rotated into XZ. Its rendered
@@ -49,13 +50,13 @@ export function createShoulderCamera(camera, { heightAt, obstructed, clipSolid =
 
   return {
     reset() { pivotY = length = boom = shift = undefined; },
-    update(delta, position, { yaw, pitch = DEFAULT_SHOULDER_PITCH, distance = 4.3, aiming = false, reducedMotion = false }) {
+    update(delta, position, { yaw, pitch = DEFAULT_SHOULDER_PITCH, distance = DEFAULT_FOLLOW_DISTANCE, aiming = false, reducedMotion = false }) {
       pivotY ??= position.y;
       pivotY += (position.y - pivotY) * ease(delta, reducedMotion ? 8 : 11);
       anchor.set(position.x, Math.max(pivotY, heightAt(position.x, position.z)) + OFFICER_HEIGHT * .79, position.z);
       forward.set(Math.sin(yaw) * Math.cos(pitch), -Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
       right.set(-Math.cos(yaw), 0, Math.sin(yaw));
-      const desiredBoom = aiming ? Math.min(3.05, distance) : distance;
+      const desiredBoom = aiming ? Math.min(3.35, distance) : distance;
       const desiredShift = aiming ? .68 : .91;
       boom ??= desiredBoom;
       shift ??= desiredShift;
