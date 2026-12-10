@@ -57,7 +57,9 @@ const nativeFire = instrumented.game.fireEnemyProjectile = function (actor) {
 };
 const recorder = createForestIncumbentRecorder(instrumented.commands, instrumented.game);
 test('the recorder has only a read surface', () => {
-  assert.deepEqual(Object.keys(recorder.view), ['snapshot']);
+  // R0I-2 Z3 adds a read-only Sentinel-format export beside the snapshot.
+  assert.deepEqual(Object.keys(recorder.view), ['snapshot', 'incumbentActionRecords']);
+  assert.equal(Object.keys(recorder.view).some((key) => /execute|dispatch|issue|apply|mutate/i.test(key)), false);
   assert.equal(recorder.view.snapshot().provenance, 'INCUMBENT_ACTION_UNAVAILABLE');
   assert.deepEqual(recorder.view.snapshot().authority, { tier: 'R0', canDispatch: false, canMutateLiveWorld: false });
 });

@@ -365,7 +365,7 @@ export const DIRECTORS = Object.freeze([
         ctx.legacy.importModule("./game/ForestDefensiveBaseline.js"),
       ]);
       const runtime = ctx.getResource("legacy.forestCommands");
-      const recorder = createForestIncumbentRecorder(runtime, game(ctx));
+      const recorder = createForestIncumbentRecorder(runtime, game(ctx), { combatResults: globalThis.ZekNovaCombatResults?.publisher });
       const producers = new NativePerceptionProducers({
         game: game(ctx), identity: ctx.getResource("legacy.identity"), perception: ctx.getResource("legacy.perception"),
         combatResults: globalThis.ZekNovaCombatResults?.publisher,
