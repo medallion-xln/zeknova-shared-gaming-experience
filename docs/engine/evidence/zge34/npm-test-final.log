@@ -1,0 +1,141 @@
+
+> zeknova-shared-gaming-experience@0.1.0 test
+> npm run check && npm run test:navigation && npm run audit:animations && npm run test:adaptive && npm run test:picasso && npm run test:gameplay-release && npm run test:persistence-certification && npm run test:network-recovery-certification && npm run test:render-performance-certification && npm run test:renderer-ownership-certification && npm run test:zek18 && npm run test:zek18b && npm run test:zek18c && npm run test:zek18d && npm run test:zek19 && npm run test:zek20 && npm run test:zek21 && npm run test:zek22 && node tests/audio-mix.test.mjs && npm run test:worldclaw && node tests/azl-zeknova-adapter.test.cjs && node tests/azl-engine.test.cjs && node tests/w0o-identity-contract.test.cjs && node tests/w0o-identity-integration.test.cjs && node tests/w0o1-perception-event-contract.test.cjs && node tests/w0o1-perception-event-integration.test.cjs && node tests/stage1az2-prime-search-observability-contract.test.cjs
+
+
+> zeknova-shared-gaming-experience@0.1.0 check
+> node scripts/check-source.mjs
+
+ZekNova source modules passed structural checks.
+
+> zeknova-shared-gaming-experience@0.1.0 test:navigation
+> node --test tests/recast-navigation.test.mjs
+
+TAP version 13
+# Subtest: Detour takes a grounded route around an obstacle and rejects a disconnected bank
+ok 1 - Detour takes a grounded route around an obstacle and rejects a disconnected bank
+  ---
+  duration_ms: 197.934583
+  type: 'test'
+  ...
+# Subtest: destructible buildings and in-place landscape edits invalidate ground routing
+ok 2 - destructible buildings and in-place landscape edits invalidate ground routing
+  ---
+  duration_ms: 332.706417
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 684.076167
+
+> zeknova-shared-gaming-experience@0.1.0 audit:animations
+> node scripts/audit-model-animations.mjs
+
+┌─────────┬────────────────────────────────────────────────────────┬────────────────────────────────────────────────────┬──────────┬────────┬─────────────────────┐
+│ (index) │ path                                                   │ clip                                               │ duration │ tracks │ purpose             │
+├─────────┼────────────────────────────────────────────────────────┼────────────────────────────────────────────────────┼──────────┼────────┼─────────────────────┤
+│ 0       │ 'assets/models/ensign-engineer.glb'                    │ 'Armature|walking_man|baselayer'                   │ 1.067    │ 72     │ 'locomotion base'   │
+│ 1       │ 'assets/models/ensign-engineer-run-v2.anim.glb'        │ 'Armature|running|baselayer'                       │ 0.667    │ 72     │ 'run'               │
+│ 2       │ 'assets/models/ensign-engineer-roll-fire.anim.glb'     │ 'Armature|Forward_Roll_and_Fire|baselayer'         │ 3.4      │ 72     │ 'roll fire'         │
+│ 3       │ 'assets/models/ensign-engineer-death.anim.glb'         │ 'Armature|Shot_and_Blown_Back|baselayer'           │ 2.7      │ 72     │ 'death'             │
+│ 4       │ 'assets/models/ensign-engineer-heavy-minigun.anim.glb' │ 'Armature|Carry_Heavy_Cannon_Forward|baselayer'    │ 0.967    │ 72     │ 'heavy weapon pose' │
+│ 5       │ 'assets/models/lieutenant-astronaut.glb'               │ 'Armature|walking_man|baselayer'                   │ 1.067    │ 72     │ 'locomotion base'   │
+│ 6       │ 'assets/models/lieutenant-astronaut-run.anim.glb'      │ 'Armature|running|baselayer'                       │ 0.667    │ 72     │ 'run'               │
+│ 7       │ 'assets/models/lieutenant-mech-walk.glb'               │ 'Armature|walking_man|baselayer'                   │ 1.067    │ 72     │ 'locomotion base'   │
+│ 8       │ 'assets/models/lieutenant-mech-run.anim.glb'           │ 'Armature|running|baselayer'                       │ 0.667    │ 72     │ 'run'               │
+│ 9       │ 'assets/models/captain-engineer-walk.glb'              │ 'Armature|walking_man|baselayer'                   │ 1.067    │ 72     │ 'locomotion base'   │
+│ 10      │ 'assets/models/captain-engineer-run.glb'               │ 'Armature|running|baselayer'                       │ 0.667    │ 72     │ 'run'               │
+│ 11      │ 'assets/models/captain-mech-walk.glb'                  │ 'Armature|walking_man|baselayer'                   │ 1.067    │ 72     │ 'locomotion base'   │
+│ 12      │ 'assets/models/captain-mech-run.glb'                   │ 'Armature|running|baselayer'                       │ 0.667    │ 72     │ 'run'               │
+│ 13      │ 'assets/models/zeknovan-juggernaut-walk.glb'           │ 'Armature|walking_man|baselayer'                   │ 1.067    │ 72     │ 'locomotion base'   │
+│ 14      │ 'assets/models/zeknovan-juggernaut-run.glb'            │ 'Armature|running|baselayer'                       │ 0.667    │ 72     │ 'run'               │
+│ 15      │ 'assets/models/zeknovan-burrower.glb'                  │ 'Burrower Run'                                     │ 1.042    │ 39     │ 'static/base model' │
+│ 16      │ 'assets/models/zeknovan-burrower.glb'                  │ 'Burrower Walk'                                    │ 1.542    │ 39     │ 'static/base model' │
+│ 17      │ 'assets/models/zeknovan-stalker-walk.glb'              │ 'Armature|walking_man|baselayer'                   │ 1.067    │ 72     │ 'locomotion base'   │
+│ 18      │ 'assets/models/zeknovan-stalker-run.glb'               │ 'Armature|running|baselayer'                       │ 0.667    │ 72     │ 'run'               │
+│ 19      │ 'assets/models/zeknovan-saboteur-walk.glb'             │ 'Armature|walking_man|baselayer'                   │ 1.067    │ 72     │ 'locomotion base'   │
+│ 20      │ 'assets/models/zeknovan-saboteur-run.glb'              │ 'Armature|running|baselayer'                       │ 0.667    │ 72     │ 'run'               │
+│ 21      │ 'assets/models/zeknovan-spitter-walk.glb'              │ 'Armature|walking_man|baselayer'                   │ 1.067    │ 72     │ 'locomotion base'   │
+│ 22      │ 'assets/models/zeknovan-spitter-run.glb'               │ 'Armature|running|baselayer'                       │ 0.667    │ 72     │ 'run'               │
+│ 23      │ 'assets/models/zeknovan-skyray-walk.glb'               │ 'Armature|walking_man|baselayer'                   │ 1.067    │ 72     │ 'locomotion base'   │
+│ 24      │ 'assets/models/zeknovan-skyray-run.glb'                │ 'Armature|running|baselayer'                       │ 0.667    │ 72     │ 'run'               │
+│ 25      │ 'assets/models/boss-white-screecher.glb'               │ 'Armature|walking_man|baselayer'                   │ 1.067    │ 72     │ 'static/base model' │
+│ 26      │ 'assets/models/boss-white-screecher-run.anim.glb'      │ 'Armature|running|baselayer'                       │ 0.667    │ 72     │ 'run'               │
+│ 27      │ 'assets/models/boss-white-screecher-judgment.anim.glb' │ 'Armature|Sword_Judgment|baselayer'                │ 4.4      │ 72     │ 'boss judgment'     │
+│ 28      │ 'assets/models/boss-white-screecher-combo.anim.glb'    │ 'Armature|Triple_Combo_Attack|baselayer'           │ 4.367    │ 72     │ 'boss combo'        │
+│ 29      │ 'assets/models/boss-white-screecher-dive.anim.glb'     │ 'Armature|Wall_Support_Jump_to_Ground|baselayer'   │ 1.7      │ 72     │ 'boss dive'         │
+│ 30      │ 'assets/models/boss-archive-shade.glb'                 │ 'Armature|Axe_Stance|baselayer'                    │ 6.133    │ 72     │ 'static/base model' │
+│ 31      │ 'assets/models/boss-archive-shade-run.anim.glb'        │ 'Armature|running|baselayer'                       │ 0.667    │ 72     │ 'run'               │
+│ 32      │ 'assets/models/boss-archive-shade-judgment.anim.glb'   │ 'Armature|Skill_03|baselayer'                      │ 1.667    │ 72     │ 'boss judgment'     │
+│ 33      │ 'assets/models/boss-archive-shade-combo.anim.glb'      │ 'Armature|Double_Combo_Attack|baselayer'           │ 2.867    │ 72     │ 'boss combo'        │
+│ 34      │ 'assets/models/boss-archive-shade-spin.anim.glb'       │ 'Armature|Double_Blade_Spin|baselayer'             │ 5.7      │ 72     │ 'boss spin'         │
+│ 35      │ 'assets/models/boss-archive-shade-slash.anim.glb'      │ 'Armature|Right_Hand_Sword_Slash|baselayer'        │ 1.533    │ 72     │ 'boss slash'        │
+│ 36      │ 'assets/models/boss-obsidian-knight.glb'               │ 'Armature|walking_man|baselayer'                   │ 1.067    │ 72     │ 'static/base model' │
+│ 37      │ 'assets/models/boss-obsidian-knight-run.anim.glb'      │ 'Armature|running|baselayer'                       │ 0.667    │ 72     │ 'run'               │
+│ 38      │ 'assets/models/boss-obsidian-knight-judgment.anim.glb' │ 'Armature|Sword_Judgment|baselayer'                │ 4.4      │ 72     │ 'boss judgment'     │
+│ 39      │ 'assets/models/boss-obsidian-knight-combo.anim.glb'    │ 'Armature|Triple_Combo_Attack|baselayer'           │ 4.367    │ 72     │ 'boss combo'        │
+│ 40      │ 'assets/models/boss-obsidian-knight-slash.anim.glb'    │ 'Armature|Weapon_Combo|baselayer'                  │ 3.7      │ 72     │ 'boss slash'        │
+│ 41      │ 'assets/models/boss-insect-king.glb'                   │ 'Armature|walking_man|baselayer'                   │ 1.067    │ 72     │ 'static/base model' │
+│ 42      │ 'assets/models/boss-insect-king-run.anim.glb'          │ 'Armature|running|baselayer'                       │ 0.667    │ 72     │ 'run'               │
+│ 43      │ 'assets/models/boss-insect-king-judgment.anim.glb'     │ 'Armature|Charged_Upward_Slash|baselayer'          │ 3.233    │ 72     │ 'boss judgment'     │
+│ 44      │ 'assets/models/boss-insect-king-spin.anim.glb'         │ 'Armature|360_Power_Spin_Jump|baselayer'           │ 3.1      │ 72     │ 'boss spin'         │
+│ 45      │ 'assets/models/boss-insect-king-dive.anim.glb'         │ 'Armature|Dive_Down_and_Land_2|baselayer'          │ 3.133    │ 72     │ 'boss dive'         │
+│ 46      │ 'assets/models/boss-sunscar-colossus.glb'              │ 'Armature|walking_man|baselayer'                   │ 1.067    │ 72     │ 'static/base model' │
+│ 47      │ 'assets/models/boss-sunscar-colossus-idle.anim.glb'    │ 'Armature|Axe_Breathe_and_Look_Around|baselayer'   │ 11.3     │ 72     │ 'idle'              │
+│ 48      │ 'assets/models/boss-sunscar-colossus-run.anim.glb'     │ 'Armature|running|baselayer'                       │ 0.667    │ 72     │ 'run'               │
+│ 49      │ 'assets/models/boss-sunscar-colossus-slam.anim.glb'    │ 'Armature|Angry_Ground_Stomp_2|baselayer'          │ 1.833    │ 72     │ 'boss slam'         │
+│ 50      │ 'assets/models/boss-sunscar-colossus-throw.anim.glb'   │ 'Armature|baseball_pitching|baselayer'             │ 4        │ 72     │ 'boss throw'        │
+│ 51      │ 'assets/models/boss-mire-siren.glb'                    │ 'Armature|walking_man|baselayer'                   │ 1.067    │ 72     │ 'static/base model' │
+│ 52      │ 'assets/models/boss-mire-siren-run.anim.glb'           │ 'Armature|running|baselayer'                       │ 0.667    │ 72     │ 'run'               │
+│ 53      │ 'assets/models/boss-mire-siren-slash.anim.glb'         │ 'Armature|Charged_Upward_Slash|baselayer'          │ 3.233    │ 72     │ 'boss slash'        │
+│ 54      │ 'assets/models/boss-mire-siren-ritual.anim.glb'        │ 'Armature|Cheer_with_Both_Hands_Up|baselayer'      │ 1.933    │ 72     │ 'boss ritual'       │
+│ 55      │ 'assets/models/boss-drowned-tremor.glb'                │ 'Armature|walking_man|baselayer'                   │ 1.067    │ 72     │ 'static/base model' │
+│ 56      │ 'assets/models/boss-drowned-tremor-run.anim.glb'       │ 'Armature|running|baselayer'                       │ 0.667    │ 72     │ 'run'               │
+│ 57      │ 'assets/models/boss-drowned-tremor-volley.anim.glb'    │ 'Armature|Archery_Shot_1|baselayer'                │ 1.067    │ 72     │ 'boss volley'       │
+│ 58      │ 'assets/models/boss-stormback.glb'                     │ 'Armature|walking_man|baselayer'                   │ 1.067    │ 72     │ 'static/base model' │
+│ 59      │ 'assets/models/boss-stormback-idle.anim.glb'           │ 'Armature|Idle_03|baselayer'                       │ 5.367    │ 72     │ 'idle'              │
+│ 60      │ 'assets/models/boss-stormback-run.anim.glb'            │ 'Armature|running|baselayer'                       │ 0.667    │ 72     │ 'run'               │
+│ 61      │ 'assets/models/boss-stormback-hook.anim.glb'           │ 'Armature|Left_Hook_from_Guard|baselayer'          │ 1.033    │ 72     │ 'boss hook'         │
+│ 62      │ 'assets/models/boss-stormback-slam.anim.glb'           │ 'Armature|Punch_Forward_with_Both_Fists|baselayer' │ 3.5      │ 72     │ 'boss slam'         │
+│ 63      │ 'assets/models/boss-stormback-roar.anim.glb'           │ 'Armature|Agree_Gesture|baselayer'                 │ 13.033   │ 72     │ 'boss roar'         │
+│ 64      │ 'assets/models/boss-ancient-thornwarden.glb'           │ 'Armature|walking_man|baselayer'                   │ 1.067    │ 72     │ 'static/base model' │
+│ 65      │ 'assets/models/boss-ancient-thornwarden-idle.anim.glb' │ 'Armature|Idle_03|baselayer'                       │ 5.367    │ 72     │ 'idle'              │
+│ 66      │ 'assets/models/boss-ancient-thornwarden-run.anim.glb'  │ 'Armature|running|baselayer'                       │ 0.667    │ 72     │ 'run'               │
+│ 67      │ 'assets/models/boss-ancient-thornwarden-slam.anim.glb' │ 'Armature|Charged_Ground_Slam|baselayer'           │ 3.033    │ 72     │ 'boss slam'         │
+└─────────┴────────────────────────────────────────────────────────┴────────────────────────────────────────────────────┴──────────┴────────┴─────────────────────┘
+Animation audit passed: 71 runtime model assets, 68 clips, 6 corrupt exports quarantined.
+
+> zeknova-shared-gaming-experience@0.1.0 test:adaptive
+> node tests/adaptive-simulation-director.test.mjs
+
+Adaptive simulation director tests passed.
+
+> zeknova-shared-gaming-experience@0.1.0 test:picasso
+> node tests/picasso-visual-expert.test.mjs && node tests/picasso-combat-readability.test.mjs && node tests/picasso-performance-report.mjs
+
+Picasso R0 visual expert tests passed.
+Picasso combat readability and encounter identity tests passed.
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: cached switch budget exceeded: 5.273ms
+    at file:///Users/dwaynecampbell/Desktop/zeknova-shared-gaming-experience/tests/picasso-performance-report.mjs:37:8
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:665:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v22.22.2

@@ -1,0 +1,80 @@
+--- a/api/reset.php
++++ b/api/reset.php
+@@ -33,21 +33,31 @@
+ $newGameId = bin2hex(random_bytes(8));
+ $nowIso    = gmdate('c');
+ 
+-// ── Archive the finished run before wiping it ────────────────────────────
+-if (is_file($savePath)) {
+-    $existingJson = file_get_contents($savePath);
+-    $existing = $existingJson !== false ? json_decode($existingJson, true) : null;
+-    if (is_array($existing)) {
+-        $hash = hash('sha256', $teamCode);
+-        $archivePath = ZEKNOVA_DATA_DIR . '/team-' . $hash . '-run-' . $newGameId . '.json';
+-        $existing['archivedAt'] = $nowIso;
+-        $existing['archivedGameId'] = $existing['gameId'] ?? $existing['runId'] ?? null;
+-        $archived = json_encode($existing, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+-        if ($archived !== false) {
+-            @file_put_contents($archivePath, $archived, LOCK_EX);
+-            @chmod($archivePath, 0640);
+-        }
+-    }
++// Serialize the archive and reset with normal writes to the shared projection.
++$sharedLock = fopen($sharedSavePath . '.lock', 'c+');
++if ($sharedLock === false || !flock($sharedLock, LOCK_EX)) {
++    if (is_resource($sharedLock)) fclose($sharedLock);
++    zeknova_error('Unable to lock shared team world data.', 503);
++}
++$decodeSave = static function (string $path): array {
++    $raw = is_file($path) ? file_get_contents($path) : false;
++    $value = $raw === false ? null : json_decode($raw, true);
++    return is_array($value) ? $value : [];
++};
++$shared = $decodeSave($sharedSavePath);
++$archive = $decodeSave($savePath);
++if (is_array($shared['summary'] ?? null)) $archive['summary'] = $shared['summary'];
++if ($archive) {
++    $archivePath = ZEKNOVA_DATA_DIR . '/team-' . hash('sha256', $teamCode) . '-run-' . $newGameId . '.json';
++    $archive['archivedAt'] = $nowIso;
++    $archive['archivedGameId'] = $shared['gameId'] ?? $archive['gameId'] ?? $archive['runId'] ?? null;
++    $archived = json_encode($archive, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
++    $archiveTmp = $archivePath . '.tmp-' . bin2hex(random_bytes(4));
++    if ($archived === false || file_put_contents($archiveTmp, $archived, LOCK_EX) === false || !rename($archiveTmp, $archivePath)) {
++        @unlink($archiveTmp);
++        zeknova_error('Unable to archive the previous team run.', 500);
++    }
++    @chmod($archivePath, 0640);
+ }
+ 
+ // ── Fresh save ───────────────────────────────────────────────────────────
+@@ -107,19 +117,17 @@
+ // Reset the authoritative shared save projection as well; other officers keep
+ // their private campaign files, but a deliberate team-world reset removes the
+ // installations and interactions that are shared by design.
+-$sharedLock = fopen($sharedSavePath . '.lock', 'c+');
+-if ($sharedLock !== false && flock($sharedLock, LOCK_EX)) {
+-    $sharedFresh = json_encode(['version'=>1,'revision'=>1,'buildings'=>[],'worldProgress'=>[
+-        'harvestedTreeIds'=>[],'treeHarvestedAt'=>(object)[],
+-        'collectedPowerUpIds'=>[],'minedRockIds'=>[]
+-    ],'summary'=>zeknova_team_summary($user, ['civilizationScore'=>0, 'phase'=>1]),'updatedAt'=>$nowIso], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+-    if ($sharedFresh !== false) {
+-        $sharedTmp = $sharedSavePath . '.tmp-' . bin2hex(random_bytes(4));
+-        if (file_put_contents($sharedTmp, $sharedFresh, LOCK_EX) !== false) rename($sharedTmp, $sharedSavePath);
+-    }
+-    flock($sharedLock, LOCK_UN);
+-}
+-if (is_resource($sharedLock)) fclose($sharedLock);
++$sharedFresh = json_encode(['version'=>1,'revision'=>1,'buildings'=>[],'worldProgress'=>[
++    'harvestedTreeIds'=>[],'treeHarvestedAt'=>(object)[],
++    'collectedPowerUpIds'=>[],'minedRockIds'=>[]
++],'summary'=>zeknova_team_summary($user, ['civilizationScore'=>0, 'phase'=>1]),'updatedAt'=>$nowIso], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
++$sharedTmp = $sharedSavePath . '.tmp-' . bin2hex(random_bytes(4));
++if ($sharedFresh === false || file_put_contents($sharedTmp, $sharedFresh, LOCK_EX) === false || !rename($sharedTmp, $sharedSavePath)) {
++    @unlink($sharedTmp);
++    zeknova_error('Unable to persist the shared team reset.', 500);
++}
++flock($sharedLock, LOCK_UN);
++fclose($sharedLock);
+ 
+ // ── Clear the shared room world so old buildings cannot re-sync ──────────
+ $roomHandle = fopen($roomPath, 'c+');

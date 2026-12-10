@@ -1,0 +1,13 @@
+JOINED alice
+{"pose":[0,40,0],"camera":[12,56,18],"paused":true}
+JOINED bob
+{"pose":[0,40,0],"camera":[12,56,18],"paused":true}
+PASS two independent browser sessions join the same canonical world
+PASS keyboard movement, shared relay completion and canonical rewards agree
+PASS forged browser teleport is rejected without changing canonical state
+PASS browser reload resumes the same principal without duplicate rewards
+PASS lost acknowledgment and 40–250 ms jitter recover with bounded input queues
+PASS offline client freezes and converges on reconnect without extra rewards
+PASS slice sends no legacy team-save or room writes
+PASS no page exceptions
+PASS adapter disposal stops requests and removes owned UI

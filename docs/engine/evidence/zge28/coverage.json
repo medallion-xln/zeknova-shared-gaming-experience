@@ -1,0 +1,2961 @@
+{
+  "schema": "zge28.audio.coverage.v1",
+  "units": "Registry keys are counted once. Decoding, gameplay routing and measured PCM are separate.",
+  "counts": {
+    "registered": 227,
+    "routed": 224,
+    "measured": 224,
+    "reserved": 3
+  },
+  "characters": [
+    {
+      "id": "ensign",
+      "name": "Ensign",
+      "category": "officer",
+      "events": "step.*, move.*, suit.*, weapon.ensign.special",
+      "scope": "Ranked loadout measured. Ensign movement and arsenal recorded in the campaign."
+    },
+    {
+      "id": "ensign-support",
+      "name": "Ensign support unit",
+      "category": "support",
+      "events": "support.ensign",
+      "scope": "Deployed companion equipment movement"
+    },
+    {
+      "id": "lieutenant",
+      "name": "Lieutenant",
+      "category": "officer",
+      "events": "step.*, move.*, suit.*, weapon.lieutenant.special",
+      "scope": "Ranked loadout measured. Ensign movement and arsenal recorded in the campaign."
+    },
+    {
+      "id": "lieutenant-support",
+      "name": "Lieutenant support unit",
+      "category": "support",
+      "events": "support.lieutenant",
+      "scope": "Deployed companion equipment movement"
+    },
+    {
+      "id": "captain",
+      "name": "Captain",
+      "category": "officer",
+      "events": "step.*, move.*, suit.*, weapon.captain.special",
+      "scope": "Ranked loadout measured. Ensign movement and arsenal recorded in the campaign."
+    },
+    {
+      "id": "captain-support",
+      "name": "Captain support unit",
+      "category": "support",
+      "events": "support.captain",
+      "scope": "Deployed companion equipment movement"
+    },
+    {
+      "id": "stalker",
+      "name": "Stalker",
+      "category": "enemy",
+      "events": "enemy.stalker.*",
+      "scope": "Hurt and defeat measured by role. Alert, attack and movement depend on native behavior."
+    },
+    {
+      "id": "saboteur",
+      "name": "Saboteur",
+      "category": "enemy",
+      "events": "enemy.saboteur.*",
+      "scope": "Hurt and defeat measured by role. Alert, attack and movement depend on native behavior."
+    },
+    {
+      "id": "spitter",
+      "name": "Spitter",
+      "category": "enemy",
+      "events": "enemy.spitter.*",
+      "scope": "Hurt and defeat measured by role. Alert, attack and movement depend on native behavior."
+    },
+    {
+      "id": "skyray",
+      "name": "Skyray",
+      "category": "enemy",
+      "events": "enemy.skyray.*",
+      "scope": "Hurt and defeat measured by role. Alert, attack and movement depend on native behavior."
+    },
+    {
+      "id": "burrower",
+      "name": "Burrower",
+      "category": "enemy",
+      "events": "enemy.burrower.*",
+      "scope": "Hurt and defeat measured by role. Alert, attack and movement depend on native behavior."
+    },
+    {
+      "id": "juggernaut",
+      "name": "Juggernaut",
+      "category": "enemy",
+      "events": "enemy.juggernaut.*",
+      "scope": "Hurt and defeat measured by role. Alert, attack and movement depend on native behavior."
+    },
+    {
+      "id": "desert_sunscar_colossus",
+      "name": "The Sunscar Colossus",
+      "category": "guardian",
+      "events": "boss.desert_sunscar_colossus.*",
+      "scope": "Phase warnings 1–3, launch, motion and defeat. The Sunscar Colossus"
+    },
+    {
+      "id": "wetlands_mire_siren",
+      "name": "The Mire Siren",
+      "category": "guardian",
+      "events": "boss.wetlands_mire_siren.*",
+      "scope": "Phase warnings 1–3, launch, motion and defeat. The Mire Siren"
+    },
+    {
+      "id": "forest_ancient_thornwarden",
+      "name": "The Ancient Thornwarden",
+      "category": "guardian",
+      "events": "boss.forest_ancient_thornwarden.*",
+      "scope": "Phase warnings 1–3, launch, motion and defeat. The Ancient Thornwarden"
+    },
+    {
+      "id": "highlands_stormback",
+      "name": "The Stormback",
+      "category": "guardian",
+      "events": "boss.highlands_stormback.*",
+      "scope": "Phase warnings 1–3, launch, motion and defeat. The Stormback"
+    },
+    {
+      "id": "arctic_white_screecher",
+      "name": "The White Screecher",
+      "category": "guardian",
+      "events": "boss.arctic_white_screecher.*",
+      "scope": "Phase warnings 1–3, launch, motion and defeat. The White Screecher"
+    },
+    {
+      "id": "wetlands_drowned_tremor",
+      "name": "The Drowned Tremor",
+      "category": "guardian",
+      "events": "boss.wetlands_drowned_tremor.*",
+      "scope": "Phase warnings 1–3, launch, motion and defeat. The Drowned Tremor"
+    },
+    {
+      "id": "arctic_archive_shade",
+      "name": "The Archive Shade",
+      "category": "guardian",
+      "events": "boss.arctic_archive_shade.*",
+      "scope": "Phase warnings 1–3, launch, motion and defeat. The Archive Shade"
+    },
+    {
+      "id": "forest_serephina",
+      "name": "Serephina",
+      "category": "guardian",
+      "events": "boss.forest_serephina.*",
+      "scope": "Phase warnings 1–3, launch, motion and defeat. Serephina"
+    },
+    {
+      "id": "desert_cinder_scrapper",
+      "name": "The Obsidian Demon Knight",
+      "category": "guardian",
+      "events": "boss.desert_cinder_scrapper.*",
+      "scope": "Phase warnings 1–3, launch, motion and defeat. The Obsidian Demon Knight"
+    },
+    {
+      "id": "wetlands_broodwarden",
+      "name": "The Insect King",
+      "category": "guardian",
+      "events": "boss.wetlands_broodwarden.*",
+      "scope": "Phase warnings 1–3, launch, motion and defeat. The Insect King"
+    },
+    {
+      "id": "highlands_sentinel_prime",
+      "name": "Sentinel Prime",
+      "category": "guardian",
+      "events": "boss.highlands_sentinel_prime.*",
+      "scope": "Phase warnings 1–3, launch, motion and defeat. Sentinel Prime"
+    },
+    {
+      "id": "forest_max_orphanage",
+      "name": "Max",
+      "category": "guardian",
+      "events": "boss.forest_max_orphanage.*",
+      "scope": "Phase warnings 1–3, launch, motion and defeat. Max"
+    },
+    {
+      "id": "resident-villager",
+      "name": "Local villager",
+      "category": "npc",
+      "events": "resident.villager",
+      "scope": "Stride Foley for nearby moving residents"
+    },
+    {
+      "id": "resident-traveler",
+      "name": "Traveling resident",
+      "category": "npc",
+      "events": "resident.traveler",
+      "scope": "Stride Foley for nearby moving residents"
+    },
+    {
+      "id": "remote-officer",
+      "name": "Remote officer",
+      "category": "network",
+      "events": "step.*, weapon.*, move.*",
+      "scope": "Peer presentation and accepted co-op fire"
+    },
+    {
+      "id": "officer-placeholder",
+      "name": "Officer loading/legacy fallback",
+      "category": "fallback",
+      "events": "step.*, move.*, suit.*, weapon.*",
+      "scope": "Follows the same logical actor. Officer primitive uses the rendered body-bob trough."
+    },
+    {
+      "id": "enemy-placeholder",
+      "name": "Enemy procedural fallback and allied roles",
+      "category": "fallback",
+      "events": "enemy.<role>.*",
+      "scope": "Follows the same logical actor. Officer primitive uses the rendered body-bob trough."
+    },
+    {
+      "id": "guardian-placeholder",
+      "name": "Guardian procedural fallback",
+      "category": "fallback",
+      "events": "boss.<id>.*",
+      "scope": "Follows the same logical actor. Officer primitive uses the rendered body-bob trough."
+    },
+    {
+      "id": "lieutenant-companion-source",
+      "name": "Alternate Lieutenant companion asset",
+      "category": "alternate",
+      "events": "support.lieutenant",
+      "scope": "Alternate art source for the same companion. No independently spawned actor."
+    }
+  ],
+  "weapons": [
+    {
+      "rank": "ensign",
+      "identity": "ballistic",
+      "voidsting": "weapon.pulse",
+      "singularity": "weapon.rifle",
+      "thunderclaw": {
+        "minigun": "weapon.minigun",
+        "rocket": "weapon.rocket"
+      },
+      "special": "weapon.ensign.special",
+      "shared": [
+        "weapon.reload",
+        "weapon.empty",
+        "weapon.confirm",
+        "weapon.spinup",
+        "weapon.rotor",
+        "weapon.spindown",
+        "weapon.flight",
+        "weapon.explosion"
+      ]
+    },
+    {
+      "rank": "lieutenant",
+      "identity": "laser",
+      "voidsting": "weapon.lieutenant.pulse",
+      "singularity": "weapon.lieutenant.rifle",
+      "thunderclaw": {
+        "minigun": "weapon.lieutenant.minigun",
+        "rocket": "weapon.rocket"
+      },
+      "special": "weapon.lieutenant.special",
+      "shared": [
+        "weapon.reload",
+        "weapon.empty",
+        "weapon.confirm",
+        "weapon.spinup",
+        "weapon.rotor",
+        "weapon.spindown",
+        "weapon.flight",
+        "weapon.explosion"
+      ]
+    },
+    {
+      "rank": "captain",
+      "identity": "missile and heavy",
+      "voidsting": "weapon.captain.pulse",
+      "singularity": "weapon.captain.rifle",
+      "thunderclaw": {
+        "minigun": "weapon.captain.minigun",
+        "rocket": "weapon.rocket"
+      },
+      "special": "weapon.captain.special",
+      "shared": [
+        "weapon.reload",
+        "weapon.empty",
+        "weapon.confirm",
+        "weapon.spinup",
+        "weapon.rotor",
+        "weapon.spindown",
+        "weapon.flight",
+        "weapon.explosion"
+      ]
+    }
+  ],
+  "buildings": [
+    {
+      "id": "power",
+      "label": "Solar Grid",
+      "event": "plant.power",
+      "peak": 0.11232932657003403
+    },
+    {
+      "id": "water",
+      "label": "Water Works",
+      "event": "plant.water",
+      "peak": 0.10284091532230377
+    },
+    {
+      "id": "communications",
+      "label": "Quantum Communications Hub",
+      "event": "plant.communications",
+      "peak": 0.12654238939285278
+    },
+    {
+      "id": "habitat",
+      "label": "Habitat",
+      "event": "plant.habitat",
+      "peak": 0.12118443101644516
+    },
+    {
+      "id": "defense",
+      "label": "Defense Tower",
+      "event": "plant.defense",
+      "peak": 0.12172511219978333
+    },
+    {
+      "id": "bridge",
+      "label": "Canopy Bridge",
+      "event": "plant.bridge",
+      "peak": 0.13158486783504486
+    },
+    {
+      "id": "boat",
+      "label": "Survey Skiff",
+      "event": "plant.boat",
+      "peak": 0.12486815452575684
+    },
+    {
+      "id": "capitol",
+      "label": "Regional Capitol",
+      "event": "plant.capitol",
+      "peak": 0.13185089826583862
+    },
+    {
+      "id": "hospital",
+      "label": "Planetary Hospital",
+      "event": "plant.hospital",
+      "peak": 0.11294062435626984
+    },
+    {
+      "id": "university",
+      "label": "University Campus",
+      "event": "plant.university",
+      "peak": 0.1101212203502655
+    },
+    {
+      "id": "transit",
+      "label": "Planetary Transit Hub",
+      "event": "plant.transit",
+      "peak": 0.10357098281383514
+    },
+    {
+      "id": "commerce",
+      "label": "Trade and Civic Center",
+      "event": "plant.commerce",
+      "peak": 0.11866138875484467
+    },
+    {
+      "id": "planetary_capitol",
+      "label": "Planetary Capitol",
+      "event": "plant.planetary_capitol",
+      "peak": 0.12130329012870789
+    },
+    {
+      "id": "war_economy",
+      "label": "War Economy Complex",
+      "event": "plant.war_economy",
+      "peak": 0.12980329990386963
+    },
+    {
+      "id": "defense_contractor",
+      "label": "Defense Contractor Campus",
+      "event": "plant.defense_contractor",
+      "peak": 0.12192688137292862
+    },
+    {
+      "id": "corporate_hq",
+      "label": "Fortune 500 Headquarters",
+      "event": "plant.corporate_hq",
+      "peak": 0.1299162656068802
+    },
+    {
+      "id": "stock_exchange",
+      "label": "ZekNova Stock Exchange",
+      "event": "plant.stock_exchange",
+      "peak": 0.13022801280021667
+    },
+    {
+      "id": "zek_clinic",
+      "label": "Field Clinic",
+      "event": "plant.zek_clinic",
+      "peak": 0.14639604091644287
+    },
+    {
+      "id": "zek_watershed",
+      "label": "Watershed Renewal",
+      "event": "plant.zek_watershed",
+      "peak": 0.14032402634620667
+    },
+    {
+      "id": "zek_beacon",
+      "label": "Peace Beacon",
+      "event": "plant.zek_beacon",
+      "peak": 0.14429868757724762
+    },
+    {
+      "id": "zek_grove",
+      "label": "Sacred Grove Nursery",
+      "event": "plant.zek_grove",
+      "peak": 0.14777852594852448
+    },
+    {
+      "id": "zek_habitat",
+      "label": "Village Habitat",
+      "event": "plant.zek_habitat",
+      "peak": 0.14073385298252106
+    },
+    {
+      "id": "zek_archive",
+      "label": "Cultural Archive",
+      "event": "plant.zek_archive",
+      "peak": 0.1401466727256775
+    },
+    {
+      "id": "zek_market",
+      "label": "Trade Pavilion",
+      "event": "plant.zek_market",
+      "peak": 0.13861535489559174
+    },
+    {
+      "id": "zek_watch",
+      "label": "Guardian Watch",
+      "event": "plant.zek_watch",
+      "peak": 0.141323983669281
+    },
+    {
+      "id": "zek_transit",
+      "label": "Transit Gate",
+      "event": "plant.zek_transit",
+      "peak": 0.1404121071100235
+    }
+  ],
+  "worlds": [
+    "zeknova",
+    "zeknova-shattered-frontier",
+    "zeknova-ashfall-meridian",
+    "zeknova-ancient-convergence",
+    "zeknova-eclipse-basin",
+    "zeknova-verdant-reclamation"
+  ],
+  "catalog": [
+    {
+      "key": "step.grass",
+      "system": "Officer foot plant or rendered stride",
+      "status": "browser PCM measured",
+      "evidence": [
+        "stationary actors, collisions and stagger",
+        "traversal / grass"
+      ]
+    },
+    {
+      "key": "step.dirt",
+      "system": "Officer foot plant or rendered stride",
+      "status": "browser PCM measured",
+      "evidence": [
+        "traversal / dirt"
+      ]
+    },
+    {
+      "key": "step.sand",
+      "system": "Officer foot plant or rendered stride",
+      "status": "browser PCM measured",
+      "evidence": [
+        "field interactions",
+        "traversal / sand"
+      ]
+    },
+    {
+      "key": "step.rock",
+      "system": "Officer foot plant or rendered stride",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / walk",
+        "webgl / sprint",
+        "webgpu / walk",
+        "webgpu / sprint",
+        "traversal / rock"
+      ]
+    },
+    {
+      "key": "step.snow",
+      "system": "Officer foot plant or rendered stride",
+      "status": "browser PCM measured",
+      "evidence": [
+        "traversal / snow"
+      ]
+    },
+    {
+      "key": "step.metal",
+      "system": "Officer foot plant or rendered stride",
+      "status": "browser PCM measured",
+      "evidence": [
+        "traversal / metal"
+      ]
+    },
+    {
+      "key": "step.floor",
+      "system": "Officer foot plant or rendered stride",
+      "status": "browser PCM measured",
+      "evidence": [
+        "traversal / floor"
+      ]
+    },
+    {
+      "key": "step.water",
+      "system": "Officer foot plant or rendered stride",
+      "status": "browser PCM measured",
+      "evidence": [
+        "traversal / water"
+      ]
+    },
+    {
+      "key": "move.takeoff",
+      "system": "Officer movement or traversal",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / jump-land",
+        "webgpu / jump-land"
+      ]
+    },
+    {
+      "key": "move.land",
+      "system": "Officer movement or traversal",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / jump-land",
+        "webgpu / jump-land"
+      ]
+    },
+    {
+      "key": "move.dodge",
+      "system": "Officer movement or traversal",
+      "status": "browser PCM measured",
+      "evidence": [
+        "field interactions"
+      ]
+    },
+    {
+      "key": "move.fall",
+      "system": "Officer movement or traversal",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / jump-land",
+        "webgpu / jump-land"
+      ]
+    },
+    {
+      "key": "move.turn",
+      "system": "Officer movement or traversal",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian desert_sunscar_colossus",
+        "webgl / guardian highlands_stormback",
+        "webgl / guardian wetlands_drowned_tremor",
+        "webgl / guardian desert_cinder_scrapper",
+        "webgl / guardian wetlands_broodwarden",
+        "webgpu / guardian desert_sunscar_colossus",
+        "webgpu / guardian highlands_stormback",
+        "webgpu / guardian arctic_white_screecher",
+        "webgpu / guardian desert_cinder_scrapper",
+        "webgpu / guardian wetlands_broodwarden",
+        "webgpu / guardian highlands_sentinel_prime",
+        "webgpu / guardian forest_max_orphanage",
+        "stationary actors, collisions and stagger",
+        "field interactions"
+      ]
+    },
+    {
+      "key": "move.stop",
+      "system": "Officer movement or traversal",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / walk",
+        "webgl / sprint",
+        "webgpu / walk",
+        "webgpu / sprint",
+        "stationary actors, collisions and stagger",
+        "field interactions",
+        "traversal / grass",
+        "traversal / sand",
+        "traversal / rock",
+        "traversal / snow",
+        "traversal / dirt",
+        "traversal / floor",
+        "traversal / metal",
+        "traversal / water"
+      ]
+    },
+    {
+      "key": "move.contact",
+      "system": "Officer movement or traversal",
+      "status": "browser PCM measured",
+      "evidence": [
+        "stationary actors, collisions and stagger"
+      ]
+    },
+    {
+      "key": "weapon.pulse",
+      "system": "Weapon state, discharge or accepted contact",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / pulse",
+        "webgpu / pulse",
+        "officer controls / ensign",
+        "campaign room reconnect"
+      ]
+    },
+    {
+      "key": "weapon.rifle",
+      "system": "Weapon state, discharge or accepted contact",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / rifle",
+        "webgpu / rifle",
+        "field interactions",
+        "officer controls / ensign"
+      ]
+    },
+    {
+      "key": "weapon.minigun",
+      "system": "Weapon state, discharge or accepted contact",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / minigun",
+        "webgpu / minigun",
+        "officer controls / ensign"
+      ]
+    },
+    {
+      "key": "weapon.spinup",
+      "system": "Weapon state, discharge or accepted contact",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / minigun",
+        "webgpu / minigun",
+        "officer controls / ensign",
+        "officer controls / lieutenant",
+        "officer controls / captain"
+      ]
+    },
+    {
+      "key": "weapon.spindown",
+      "system": "Weapon state, discharge or accepted contact",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / minigun",
+        "webgpu / minigun",
+        "officer controls / ensign",
+        "officer controls / lieutenant",
+        "officer controls / captain"
+      ]
+    },
+    {
+      "key": "weapon.rotor",
+      "system": "Weapon state, discharge or accepted contact",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / minigun",
+        "webgpu / minigun",
+        "officer controls / ensign",
+        "officer controls / lieutenant",
+        "officer controls / captain"
+      ]
+    },
+    {
+      "key": "weapon.rocket",
+      "system": "Weapon state, discharge or accepted contact",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / rocket",
+        "webgpu / rocket"
+      ]
+    },
+    {
+      "key": "weapon.flight",
+      "system": "Weapon state, discharge or accepted contact",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / rocket",
+        "webgpu / rocket"
+      ]
+    },
+    {
+      "key": "weapon.explosion",
+      "system": "Weapon state, discharge or accepted contact",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / rocket",
+        "webgpu / rocket"
+      ]
+    },
+    {
+      "key": "weapon.reload",
+      "system": "Weapon state, discharge or accepted contact",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / reload",
+        "webgpu / reload"
+      ]
+    },
+    {
+      "key": "weapon.empty",
+      "system": "Weapon state, discharge or accepted contact",
+      "status": "browser PCM measured",
+      "evidence": [
+        "empty magazine"
+      ]
+    },
+    {
+      "key": "weapon.equip",
+      "system": "Weapon state, discharge or accepted contact",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / rifle",
+        "webgl / minigun",
+        "webgpu / rifle",
+        "webgpu / minigun",
+        "field interactions",
+        "officer controls / ensign",
+        "officer controls / lieutenant",
+        "officer controls / captain"
+      ]
+    },
+    {
+      "key": "weapon.special",
+      "system": "Weapon state, discharge or accepted contact",
+      "status": "reserved",
+      "evidence": [],
+      "reason": "Supported officers use their rank-specific special."
+    },
+    {
+      "key": "weapon.confirm",
+      "system": "Weapon state, discharge or accepted contact",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / enemy stalker",
+        "webgl / enemy saboteur",
+        "webgl / enemy spitter",
+        "webgl / enemy skyray",
+        "webgl / enemy burrower",
+        "webgl / enemy juggernaut",
+        "webgl / guardian desert_sunscar_colossus",
+        "webgl / guardian wetlands_mire_siren",
+        "webgl / guardian forest_ancient_thornwarden",
+        "webgl / guardian highlands_stormback",
+        "webgl / guardian arctic_white_screecher",
+        "webgl / guardian wetlands_drowned_tremor",
+        "webgl / guardian arctic_archive_shade",
+        "webgl / guardian forest_serephina",
+        "webgl / guardian desert_cinder_scrapper",
+        "webgl / guardian wetlands_broodwarden",
+        "webgl / guardian highlands_sentinel_prime",
+        "webgl / guardian forest_max_orphanage",
+        "webgpu / enemy stalker",
+        "webgpu / enemy saboteur",
+        "webgpu / enemy spitter",
+        "webgpu / enemy skyray",
+        "webgpu / enemy burrower",
+        "webgpu / enemy juggernaut",
+        "webgpu / guardian desert_sunscar_colossus",
+        "webgpu / guardian wetlands_mire_siren",
+        "webgpu / guardian forest_ancient_thornwarden",
+        "webgpu / guardian highlands_stormback",
+        "webgpu / guardian arctic_white_screecher",
+        "webgpu / guardian wetlands_drowned_tremor",
+        "webgpu / guardian arctic_archive_shade",
+        "webgpu / guardian forest_serephina",
+        "webgpu / guardian desert_cinder_scrapper",
+        "webgpu / guardian wetlands_broodwarden",
+        "webgpu / guardian highlands_sentinel_prime",
+        "webgpu / guardian forest_max_orphanage",
+        "stationary actors, collisions and stagger",
+        "officer controls / ensign",
+        "authoritative hit"
+      ]
+    },
+    {
+      "key": "resource.swing",
+      "system": "Harvest, pickup or transfer",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / harvesting",
+        "webgl / enemy stalker",
+        "webgl / enemy saboteur",
+        "webgl / enemy spitter",
+        "webgl / enemy skyray",
+        "webgl / enemy burrower",
+        "webgl / enemy juggernaut",
+        "webgl / guardian wetlands_mire_siren",
+        "webgl / guardian wetlands_broodwarden",
+        "webgpu / harvesting",
+        "webgpu / enemy stalker",
+        "webgpu / enemy saboteur",
+        "webgpu / enemy spitter",
+        "webgpu / enemy skyray",
+        "webgpu / enemy burrower",
+        "webgpu / enemy juggernaut",
+        "webgpu / guardian wetlands_drowned_tremor",
+        "webgpu / guardian wetlands_broodwarden",
+        "field interactions",
+        "traversal / sand",
+        "traversal / rock",
+        "traversal / dirt",
+        "traversal / floor",
+        "traversal / metal"
+      ]
+    },
+    {
+      "key": "resource.wood",
+      "system": "Harvest, pickup or transfer",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / harvesting",
+        "webgl / enemy stalker",
+        "webgl / enemy saboteur",
+        "webgl / enemy spitter",
+        "webgl / enemy skyray",
+        "webgl / enemy burrower",
+        "webgl / enemy juggernaut",
+        "webgl / guardian wetlands_mire_siren",
+        "webgl / guardian wetlands_broodwarden",
+        "webgpu / harvesting",
+        "webgpu / enemy stalker",
+        "webgpu / enemy saboteur",
+        "webgpu / enemy spitter",
+        "webgpu / enemy skyray",
+        "webgpu / enemy burrower",
+        "webgpu / enemy juggernaut",
+        "webgpu / guardian wetlands_drowned_tremor",
+        "webgpu / guardian wetlands_broodwarden",
+        "field interactions",
+        "traversal / sand",
+        "traversal / rock",
+        "traversal / dirt",
+        "traversal / floor",
+        "traversal / metal"
+      ]
+    },
+    {
+      "key": "resource.split",
+      "system": "Harvest, pickup or transfer",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / harvesting",
+        "webgl / enemy saboteur",
+        "webgl / enemy skyray",
+        "webgl / enemy juggernaut",
+        "webgl / guardian wetlands_broodwarden",
+        "webgpu / harvesting",
+        "webgpu / enemy spitter",
+        "webgpu / enemy skyray",
+        "webgpu / guardian wetlands_broodwarden",
+        "field interactions",
+        "traversal / floor"
+      ]
+    },
+    {
+      "key": "resource.fall",
+      "system": "Harvest, pickup or transfer",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / harvesting",
+        "webgl / enemy saboteur",
+        "webgl / enemy skyray",
+        "webgl / enemy juggernaut",
+        "webgl / guardian wetlands_broodwarden",
+        "webgpu / harvesting",
+        "webgpu / enemy spitter",
+        "webgpu / enemy skyray",
+        "webgpu / guardian wetlands_broodwarden",
+        "field interactions",
+        "traversal / floor"
+      ]
+    },
+    {
+      "key": "resource.ground",
+      "system": "Harvest, pickup or transfer",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / harvesting",
+        "webgl / enemy saboteur",
+        "webgl / enemy skyray",
+        "webgl / enemy juggernaut",
+        "webgl / guardian wetlands_broodwarden",
+        "webgpu / harvesting",
+        "webgpu / enemy spitter",
+        "webgpu / enemy skyray",
+        "webgpu / guardian wetlands_broodwarden"
+      ]
+    },
+    {
+      "key": "resource.stone",
+      "system": "Harvest, pickup or transfer",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / harvesting",
+        "webgpu / harvesting",
+        "field interactions",
+        "traversal / dirt"
+      ]
+    },
+    {
+      "key": "resource.ore",
+      "system": "Harvest, pickup or transfer",
+      "status": "browser PCM measured",
+      "evidence": [
+        "traversal / snow"
+      ]
+    },
+    {
+      "key": "resource.fragments",
+      "system": "Harvest, pickup or transfer",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / harvesting",
+        "webgpu / harvesting",
+        "field interactions",
+        "traversal / dirt"
+      ]
+    },
+    {
+      "key": "resource.collect",
+      "system": "Harvest, pickup or transfer",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / harvesting",
+        "webgl / enemy saboteur",
+        "webgl / enemy skyray",
+        "webgl / enemy juggernaut",
+        "webgl / guardian wetlands_broodwarden",
+        "webgpu / harvesting",
+        "webgpu / enemy spitter",
+        "webgpu / enemy skyray",
+        "webgpu / guardian wetlands_broodwarden",
+        "field interactions",
+        "traversal / dirt",
+        "traversal / floor"
+      ]
+    },
+    {
+      "key": "resource.transfer",
+      "system": "Harvest, pickup or transfer",
+      "status": "browser PCM measured",
+      "evidence": [
+        "field interactions"
+      ]
+    },
+    {
+      "key": "build.preview",
+      "system": "Local placement or change to stored building health",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / construction",
+        "webgpu / construction"
+      ]
+    },
+    {
+      "key": "build.invalid",
+      "system": "Local placement or change to stored building health",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / construction",
+        "webgpu / construction"
+      ]
+    },
+    {
+      "key": "build.complete",
+      "system": "Local placement or change to stored building health",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / construction",
+        "webgpu / construction"
+      ]
+    },
+    {
+      "key": "build.damage",
+      "system": "Local placement or change to stored building health",
+      "status": "browser PCM measured",
+      "evidence": [
+        "field interactions"
+      ]
+    },
+    {
+      "key": "build.destroy",
+      "system": "Local placement or change to stored building health",
+      "status": "browser PCM measured",
+      "evidence": [
+        "field interactions"
+      ]
+    },
+    {
+      "key": "build.repair",
+      "system": "Local placement or change to stored building health",
+      "status": "browser PCM measured",
+      "evidence": [
+        "field interactions"
+      ]
+    },
+    {
+      "key": "impact.flesh",
+      "system": "Contact material or accepted defense",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / enemy stalker",
+        "webgl / enemy saboteur",
+        "webgl / enemy spitter",
+        "webgl / enemy skyray",
+        "webgl / enemy burrower",
+        "webgpu / enemy stalker",
+        "webgpu / enemy saboteur",
+        "webgpu / enemy spitter",
+        "webgpu / enemy skyray",
+        "webgpu / enemy burrower"
+      ]
+    },
+    {
+      "key": "impact.armor",
+      "system": "Contact material or accepted defense",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / enemy juggernaut",
+        "webgl / guardian desert_sunscar_colossus",
+        "webgl / guardian wetlands_mire_siren",
+        "webgl / guardian forest_ancient_thornwarden",
+        "webgl / guardian highlands_stormback",
+        "webgl / guardian arctic_white_screecher",
+        "webgl / guardian wetlands_drowned_tremor",
+        "webgl / guardian arctic_archive_shade",
+        "webgl / guardian forest_serephina",
+        "webgl / guardian desert_cinder_scrapper",
+        "webgl / guardian wetlands_broodwarden",
+        "webgl / guardian highlands_sentinel_prime",
+        "webgl / guardian forest_max_orphanage",
+        "webgpu / enemy juggernaut",
+        "webgpu / guardian desert_sunscar_colossus",
+        "webgpu / guardian wetlands_mire_siren",
+        "webgpu / guardian forest_ancient_thornwarden",
+        "webgpu / guardian highlands_stormback",
+        "webgpu / guardian arctic_white_screecher",
+        "webgpu / guardian wetlands_drowned_tremor",
+        "webgpu / guardian arctic_archive_shade",
+        "webgpu / guardian forest_serephina",
+        "webgpu / guardian desert_cinder_scrapper",
+        "webgpu / guardian wetlands_broodwarden",
+        "webgpu / guardian highlands_sentinel_prime",
+        "webgpu / guardian forest_max_orphanage",
+        "stationary actors, collisions and stagger",
+        "field interactions"
+      ]
+    },
+    {
+      "key": "impact.shield",
+      "system": "Contact material or accepted defense",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian desert_sunscar_colossus",
+        "webgl / guardian wetlands_mire_siren",
+        "webgl / guardian forest_ancient_thornwarden",
+        "webgl / guardian highlands_stormback",
+        "webgl / guardian arctic_white_screecher",
+        "webgl / guardian wetlands_drowned_tremor",
+        "webgl / guardian arctic_archive_shade",
+        "webgl / guardian forest_serephina",
+        "webgl / guardian desert_cinder_scrapper",
+        "webgl / guardian wetlands_broodwarden",
+        "webgl / guardian highlands_sentinel_prime",
+        "webgl / guardian forest_max_orphanage",
+        "webgpu / guardian desert_sunscar_colossus",
+        "webgpu / guardian wetlands_mire_siren",
+        "webgpu / guardian forest_ancient_thornwarden",
+        "webgpu / guardian highlands_stormback",
+        "webgpu / guardian arctic_white_screecher",
+        "webgpu / guardian wetlands_drowned_tremor",
+        "webgpu / guardian arctic_archive_shade",
+        "webgpu / guardian forest_serephina",
+        "webgpu / guardian desert_cinder_scrapper",
+        "webgpu / guardian wetlands_broodwarden",
+        "webgpu / guardian highlands_sentinel_prime",
+        "webgpu / guardian forest_max_orphanage"
+      ]
+    },
+    {
+      "key": "impact.metal",
+      "system": "Contact material or accepted defense",
+      "status": "browser PCM measured",
+      "evidence": [
+        "stationary actors, collisions and stagger"
+      ]
+    },
+    {
+      "key": "impact.wood",
+      "system": "Contact material or accepted defense",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / enemy stalker",
+        "webgl / enemy spitter",
+        "webgl / enemy burrower",
+        "webgl / guardian wetlands_mire_siren",
+        "webgpu / enemy saboteur",
+        "webgpu / enemy juggernaut",
+        "webgpu / guardian wetlands_drowned_tremor",
+        "field interactions",
+        "traversal / sand",
+        "traversal / rock",
+        "traversal / floor",
+        "traversal / metal"
+      ]
+    },
+    {
+      "key": "impact.stone",
+      "system": "Contact material or accepted defense",
+      "status": "browser PCM measured",
+      "evidence": [
+        "traversal / snow"
+      ]
+    },
+    {
+      "key": "impact.terrain",
+      "system": "Contact material or accepted defense",
+      "status": "reserved",
+      "evidence": [],
+      "reason": "Ballistic misses have no authoritative terrain contact."
+    },
+    {
+      "key": "impact.structure",
+      "system": "Contact material or accepted defense",
+      "status": "browser PCM measured",
+      "evidence": [
+        "field interactions"
+      ]
+    },
+    {
+      "key": "suit.light",
+      "system": "Health and extraction",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian desert_sunscar_colossus",
+        "webgl / guardian wetlands_mire_siren",
+        "webgl / guardian forest_ancient_thornwarden",
+        "webgl / guardian highlands_stormback",
+        "webgl / guardian arctic_white_screecher",
+        "webgl / guardian wetlands_drowned_tremor",
+        "webgl / guardian arctic_archive_shade",
+        "webgl / guardian forest_serephina",
+        "webgl / guardian desert_cinder_scrapper",
+        "webgl / guardian wetlands_broodwarden",
+        "webgl / guardian highlands_sentinel_prime",
+        "webgl / guardian forest_max_orphanage",
+        "webgpu / guardian desert_sunscar_colossus",
+        "webgpu / guardian wetlands_mire_siren",
+        "webgpu / guardian forest_ancient_thornwarden",
+        "webgpu / guardian highlands_stormback",
+        "webgpu / guardian arctic_white_screecher",
+        "webgpu / guardian wetlands_drowned_tremor",
+        "webgpu / guardian arctic_archive_shade",
+        "webgpu / guardian forest_serephina",
+        "webgpu / guardian desert_cinder_scrapper",
+        "webgpu / guardian wetlands_broodwarden",
+        "webgpu / guardian highlands_sentinel_prime",
+        "webgpu / guardian forest_max_orphanage",
+        "field interactions"
+      ]
+    },
+    {
+      "key": "suit.heavy",
+      "system": "Health and extraction",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian desert_sunscar_colossus",
+        "webgl / guardian wetlands_mire_siren",
+        "webgl / guardian forest_ancient_thornwarden",
+        "webgl / guardian highlands_stormback",
+        "webgl / guardian arctic_white_screecher",
+        "webgl / guardian wetlands_drowned_tremor",
+        "webgl / guardian arctic_archive_shade",
+        "webgl / guardian forest_serephina",
+        "webgl / guardian desert_cinder_scrapper",
+        "webgl / guardian wetlands_broodwarden",
+        "webgl / guardian highlands_sentinel_prime",
+        "webgl / guardian forest_max_orphanage",
+        "webgpu / guardian desert_sunscar_colossus",
+        "webgpu / guardian forest_ancient_thornwarden",
+        "webgpu / guardian highlands_stormback",
+        "webgpu / guardian arctic_white_screecher",
+        "webgpu / guardian wetlands_drowned_tremor",
+        "webgpu / guardian arctic_archive_shade",
+        "webgpu / guardian forest_serephina",
+        "webgpu / guardian desert_cinder_scrapper",
+        "webgpu / guardian wetlands_broodwarden",
+        "webgpu / guardian highlands_sentinel_prime"
+      ]
+    },
+    {
+      "key": "suit.death",
+      "system": "Health and extraction",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian desert_sunscar_colossus",
+        "webgl / guardian highlands_stormback",
+        "webgl / guardian wetlands_drowned_tremor",
+        "webgl / guardian desert_cinder_scrapper",
+        "webgl / guardian wetlands_broodwarden",
+        "webgpu / guardian highlands_stormback",
+        "webgpu / guardian arctic_white_screecher",
+        "webgpu / guardian desert_cinder_scrapper",
+        "webgpu / guardian wetlands_broodwarden"
+      ]
+    },
+    {
+      "key": "suit.respawn",
+      "system": "Health and extraction",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian wetlands_mire_siren",
+        "webgl / guardian forest_ancient_thornwarden",
+        "webgl / guardian highlands_stormback",
+        "webgl / guardian arctic_white_screecher",
+        "webgl / guardian wetlands_drowned_tremor",
+        "webgl / guardian arctic_archive_shade",
+        "webgl / guardian forest_serephina",
+        "webgl / guardian desert_cinder_scrapper",
+        "webgl / guardian wetlands_broodwarden",
+        "webgl / guardian highlands_sentinel_prime",
+        "webgl / guardian forest_max_orphanage",
+        "webgpu / guardian forest_ancient_thornwarden",
+        "webgpu / guardian highlands_stormback",
+        "webgpu / guardian arctic_white_screecher",
+        "webgpu / guardian wetlands_drowned_tremor",
+        "webgpu / guardian arctic_archive_shade",
+        "webgpu / guardian forest_serephina",
+        "webgpu / guardian desert_cinder_scrapper",
+        "webgpu / guardian wetlands_broodwarden",
+        "webgpu / guardian highlands_sentinel_prime",
+        "webgpu / guardian forest_max_orphanage"
+      ]
+    },
+    {
+      "key": "suit.breath",
+      "system": "Health and extraction",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian arctic_white_screecher",
+        "webgl / guardian wetlands_drowned_tremor",
+        "webgl / guardian arctic_archive_shade",
+        "webgl / guardian wetlands_broodwarden",
+        "webgpu / guardian desert_sunscar_colossus",
+        "webgpu / guardian arctic_white_screecher",
+        "webgpu / guardian arctic_archive_shade",
+        "webgpu / guardian desert_cinder_scrapper",
+        "webgpu / guardian wetlands_broodwarden"
+      ]
+    },
+    {
+      "key": "suit.heart",
+      "system": "Health and extraction",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian arctic_white_screecher",
+        "webgl / guardian wetlands_drowned_tremor",
+        "webgl / guardian arctic_archive_shade",
+        "webgl / guardian wetlands_broodwarden",
+        "webgpu / guardian desert_sunscar_colossus",
+        "webgpu / guardian arctic_white_screecher",
+        "webgpu / guardian arctic_archive_shade",
+        "webgpu / guardian desert_cinder_scrapper",
+        "webgpu / guardian wetlands_broodwarden"
+      ]
+    },
+    {
+      "key": "ui.select",
+      "system": "Interface or campaign progression",
+      "status": "browser PCM measured",
+      "evidence": [
+        "stationary actors, collisions and stagger"
+      ]
+    },
+    {
+      "key": "ui.confirm",
+      "system": "Interface or campaign progression",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / walk",
+        "webgl / pulse",
+        "webgl / minigun",
+        "webgl / reload",
+        "webgl / harvesting",
+        "webgl / enemy stalker",
+        "webgl / enemy saboteur",
+        "webgl / enemy spitter",
+        "webgl / enemy skyray",
+        "webgl / enemy burrower",
+        "webgl / enemy juggernaut",
+        "webgl / guardian desert_sunscar_colossus",
+        "webgl / guardian wetlands_mire_siren",
+        "webgl / guardian forest_ancient_thornwarden",
+        "webgl / guardian highlands_stormback",
+        "webgl / guardian arctic_white_screecher",
+        "webgl / guardian wetlands_drowned_tremor",
+        "webgl / guardian arctic_archive_shade",
+        "webgl / guardian forest_serephina",
+        "webgl / guardian desert_cinder_scrapper",
+        "webgl / guardian wetlands_broodwarden",
+        "webgl / guardian highlands_sentinel_prime",
+        "webgl / guardian forest_max_orphanage",
+        "webgpu / walk",
+        "webgpu / pulse",
+        "webgpu / minigun",
+        "webgpu / reload",
+        "webgpu / harvesting",
+        "webgpu / enemy stalker",
+        "webgpu / enemy saboteur",
+        "webgpu / enemy spitter",
+        "webgpu / enemy skyray",
+        "webgpu / enemy burrower",
+        "webgpu / enemy juggernaut",
+        "webgpu / guardian desert_sunscar_colossus",
+        "webgpu / guardian wetlands_mire_siren",
+        "webgpu / guardian forest_ancient_thornwarden",
+        "webgpu / guardian highlands_stormback",
+        "webgpu / guardian arctic_white_screecher",
+        "webgpu / guardian wetlands_drowned_tremor",
+        "webgpu / guardian arctic_archive_shade",
+        "webgpu / guardian forest_serephina",
+        "webgpu / guardian desert_cinder_scrapper",
+        "webgpu / guardian wetlands_broodwarden",
+        "webgpu / guardian highlands_sentinel_prime",
+        "webgpu / guardian forest_max_orphanage",
+        "stationary actors, collisions and stagger",
+        "field interactions",
+        "traversal / grass",
+        "traversal / sand",
+        "traversal / rock",
+        "traversal / snow",
+        "traversal / dirt",
+        "traversal / floor",
+        "traversal / metal",
+        "traversal / water"
+      ]
+    },
+    {
+      "key": "ui.error",
+      "system": "Interface or campaign progression",
+      "status": "browser PCM measured",
+      "evidence": [
+        "FLAC fallback"
+      ]
+    },
+    {
+      "key": "ui.mission",
+      "system": "Interface or campaign progression",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian desert_sunscar_colossus",
+        "webgl / guardian wetlands_mire_siren",
+        "webgl / guardian forest_ancient_thornwarden",
+        "webgl / guardian highlands_stormback",
+        "webgl / guardian arctic_white_screecher",
+        "webgl / guardian wetlands_drowned_tremor",
+        "webgl / guardian arctic_archive_shade",
+        "webgl / guardian forest_serephina",
+        "webgl / guardian desert_cinder_scrapper",
+        "webgl / guardian wetlands_broodwarden",
+        "webgl / guardian highlands_sentinel_prime",
+        "webgl / guardian forest_max_orphanage",
+        "webgpu / guardian desert_sunscar_colossus",
+        "webgpu / guardian wetlands_mire_siren",
+        "webgpu / guardian forest_ancient_thornwarden",
+        "webgpu / guardian highlands_stormback",
+        "webgpu / guardian arctic_white_screecher",
+        "webgpu / guardian wetlands_drowned_tremor",
+        "webgpu / guardian arctic_archive_shade",
+        "webgpu / guardian forest_serephina",
+        "webgpu / guardian desert_cinder_scrapper",
+        "webgpu / guardian wetlands_broodwarden",
+        "webgpu / guardian highlands_sentinel_prime",
+        "webgpu / guardian forest_max_orphanage",
+        "stationary actors, collisions and stagger"
+      ]
+    },
+    {
+      "key": "ui.complete",
+      "system": "Interface or campaign progression",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian desert_sunscar_colossus",
+        "webgl / guardian wetlands_mire_siren",
+        "webgl / guardian forest_ancient_thornwarden",
+        "webgl / guardian highlands_stormback",
+        "webgl / guardian arctic_white_screecher",
+        "webgl / guardian wetlands_drowned_tremor",
+        "webgl / guardian arctic_archive_shade",
+        "webgl / guardian forest_serephina",
+        "webgl / guardian desert_cinder_scrapper",
+        "webgl / guardian wetlands_broodwarden",
+        "webgl / guardian highlands_sentinel_prime",
+        "webgl / guardian forest_max_orphanage",
+        "webgpu / guardian desert_sunscar_colossus",
+        "webgpu / guardian wetlands_mire_siren",
+        "webgpu / guardian forest_ancient_thornwarden",
+        "webgpu / guardian highlands_stormback",
+        "webgpu / guardian arctic_white_screecher",
+        "webgpu / guardian wetlands_drowned_tremor",
+        "webgpu / guardian arctic_archive_shade",
+        "webgpu / guardian forest_serephina",
+        "webgpu / guardian desert_cinder_scrapper",
+        "webgpu / guardian wetlands_broodwarden",
+        "webgpu / guardian highlands_sentinel_prime",
+        "webgpu / guardian forest_max_orphanage"
+      ]
+    },
+    {
+      "key": "ui.rank",
+      "system": "Interface or campaign progression",
+      "status": "browser PCM measured",
+      "evidence": [
+        "field interactions"
+      ]
+    },
+    {
+      "key": "ui.warning",
+      "system": "Interface or campaign progression",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / minigun",
+        "webgl / harvesting",
+        "webgl / enemy saboteur",
+        "webgl / enemy juggernaut",
+        "webgl / guardian desert_sunscar_colossus",
+        "webgl / guardian wetlands_mire_siren",
+        "webgl / guardian forest_ancient_thornwarden",
+        "webgl / guardian highlands_stormback",
+        "webgl / guardian arctic_white_screecher",
+        "webgl / guardian wetlands_drowned_tremor",
+        "webgl / guardian arctic_archive_shade",
+        "webgl / guardian forest_serephina",
+        "webgl / guardian desert_cinder_scrapper",
+        "webgl / guardian wetlands_broodwarden",
+        "webgl / guardian highlands_sentinel_prime",
+        "webgl / guardian forest_max_orphanage",
+        "webgpu / minigun",
+        "webgpu / harvesting",
+        "webgpu / enemy saboteur",
+        "webgpu / enemy juggernaut",
+        "webgpu / guardian desert_sunscar_colossus",
+        "webgpu / guardian wetlands_mire_siren",
+        "webgpu / guardian forest_ancient_thornwarden",
+        "webgpu / guardian highlands_stormback",
+        "webgpu / guardian arctic_white_screecher",
+        "webgpu / guardian wetlands_drowned_tremor",
+        "webgpu / guardian arctic_archive_shade",
+        "webgpu / guardian forest_serephina",
+        "webgpu / guardian desert_cinder_scrapper",
+        "webgpu / guardian wetlands_broodwarden",
+        "webgpu / guardian highlands_sentinel_prime",
+        "webgpu / guardian forest_max_orphanage",
+        "stationary actors, collisions and stagger",
+        "field interactions",
+        "traversal / floor"
+      ]
+    },
+    {
+      "key": "weapon.lieutenant.rifle",
+      "system": "Weapon state, discharge or accepted contact",
+      "status": "browser PCM measured",
+      "evidence": [
+        "field interactions",
+        "officer controls / lieutenant"
+      ]
+    },
+    {
+      "key": "weapon.lieutenant.minigun",
+      "system": "Weapon state, discharge or accepted contact",
+      "status": "browser PCM measured",
+      "evidence": [
+        "officer controls / lieutenant"
+      ]
+    },
+    {
+      "key": "weapon.lieutenant.pulse",
+      "system": "Weapon state, discharge or accepted contact",
+      "status": "browser PCM measured",
+      "evidence": [
+        "officer controls / lieutenant"
+      ]
+    },
+    {
+      "key": "weapon.captain.rifle",
+      "system": "Weapon state, discharge or accepted contact",
+      "status": "browser PCM measured",
+      "evidence": [
+        "officer controls / captain"
+      ]
+    },
+    {
+      "key": "weapon.captain.minigun",
+      "system": "Weapon state, discharge or accepted contact",
+      "status": "browser PCM measured",
+      "evidence": [
+        "officer controls / captain"
+      ]
+    },
+    {
+      "key": "weapon.captain.pulse",
+      "system": "Weapon state, discharge or accepted contact",
+      "status": "browser PCM measured",
+      "evidence": [
+        "officer controls / captain"
+      ]
+    },
+    {
+      "key": "weapon.ensign.special",
+      "system": "Weapon state, discharge or accepted contact",
+      "status": "browser PCM measured",
+      "evidence": [
+        "officer controls / ensign"
+      ]
+    },
+    {
+      "key": "weapon.lieutenant.special",
+      "system": "Weapon state, discharge or accepted contact",
+      "status": "browser PCM measured",
+      "evidence": [
+        "officer controls / lieutenant"
+      ]
+    },
+    {
+      "key": "weapon.captain.special",
+      "system": "Weapon state, discharge or accepted contact",
+      "status": "browser PCM measured",
+      "evidence": [
+        "officer controls / captain"
+      ]
+    },
+    {
+      "key": "support.ensign",
+      "system": "Deployed companion",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / walk",
+        "webgl / sprint",
+        "webgpu / walk",
+        "webgpu / sprint",
+        "stationary actors, collisions and stagger",
+        "traversal / grass",
+        "traversal / sand",
+        "traversal / snow",
+        "traversal / dirt",
+        "traversal / metal",
+        "traversal / water"
+      ]
+    },
+    {
+      "key": "support.lieutenant",
+      "system": "Deployed companion",
+      "status": "browser PCM measured",
+      "evidence": [
+        "field interactions"
+      ]
+    },
+    {
+      "key": "support.captain",
+      "system": "Deployed companion",
+      "status": "browser PCM measured",
+      "evidence": [
+        "field interactions"
+      ]
+    },
+    {
+      "key": "resident.traveler",
+      "system": "Moving resident",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / rocket",
+        "webgl / enemy stalker",
+        "webgl / enemy saboteur",
+        "webgl / guardian wetlands_drowned_tremor",
+        "webgl / guardian forest_serephina",
+        "webgl / guardian wetlands_broodwarden",
+        "webgpu / enemy stalker",
+        "webgpu / enemy saboteur",
+        "webgpu / enemy burrower",
+        "webgpu / guardian wetlands_drowned_tremor",
+        "webgpu / guardian wetlands_broodwarden",
+        "stationary actors, collisions and stagger",
+        "traversal / grass",
+        "traversal / sand"
+      ]
+    },
+    {
+      "key": "resident.villager",
+      "system": "Moving resident",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / enemy stalker",
+        "webgl / enemy spitter",
+        "webgl / enemy burrower",
+        "webgpu / enemy saboteur",
+        "webgpu / enemy spitter",
+        "webgpu / enemy skyray",
+        "webgpu / enemy juggernaut",
+        "stationary actors, collisions and stagger",
+        "traversal / grass"
+      ]
+    },
+    {
+      "key": "move.wake",
+      "system": "Officer movement or traversal",
+      "status": "browser PCM measured",
+      "evidence": [
+        "traversal / water"
+      ]
+    },
+    {
+      "key": "weather.thunder",
+      "system": "Visible storm",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgpu / guardian highlands_sentinel_prime"
+      ]
+    },
+    {
+      "key": "enemy.stalker.idle",
+      "system": "Enemy archetype",
+      "status": "browser PCM measured",
+      "evidence": [
+        "stationary actors, collisions and stagger"
+      ]
+    },
+    {
+      "key": "enemy.stalker.alert",
+      "system": "Enemy archetype",
+      "status": "browser PCM measured",
+      "evidence": [
+        "stationary actors, collisions and stagger",
+        "field interactions"
+      ]
+    },
+    {
+      "key": "enemy.stalker.attack",
+      "system": "Enemy archetype",
+      "status": "browser PCM measured",
+      "evidence": [
+        "field interactions"
+      ]
+    },
+    {
+      "key": "enemy.stalker.hurt",
+      "system": "Enemy archetype",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / enemy stalker",
+        "webgpu / enemy stalker"
+      ]
+    },
+    {
+      "key": "enemy.stalker.death",
+      "system": "Enemy archetype",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / enemy stalker",
+        "webgpu / enemy stalker"
+      ]
+    },
+    {
+      "key": "enemy.stalker.stride",
+      "system": "Enemy archetype",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgpu / enemy stalker",
+        "stationary actors, collisions and stagger",
+        "traversal / grass"
+      ]
+    },
+    {
+      "key": "enemy.saboteur.idle",
+      "system": "Enemy archetype",
+      "status": "browser PCM measured",
+      "evidence": [
+        "stationary actors, collisions and stagger"
+      ]
+    },
+    {
+      "key": "enemy.saboteur.alert",
+      "system": "Enemy archetype",
+      "status": "browser PCM measured",
+      "evidence": [
+        "stationary actors, collisions and stagger",
+        "field interactions"
+      ]
+    },
+    {
+      "key": "enemy.saboteur.attack",
+      "system": "Enemy archetype",
+      "status": "browser PCM measured",
+      "evidence": [
+        "field interactions"
+      ]
+    },
+    {
+      "key": "enemy.saboteur.hurt",
+      "system": "Enemy archetype",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / enemy saboteur",
+        "webgpu / enemy saboteur"
+      ]
+    },
+    {
+      "key": "enemy.saboteur.death",
+      "system": "Enemy archetype",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / enemy saboteur",
+        "webgpu / enemy saboteur"
+      ]
+    },
+    {
+      "key": "enemy.saboteur.stride",
+      "system": "Enemy archetype",
+      "status": "browser PCM measured",
+      "evidence": [
+        "field interactions"
+      ]
+    },
+    {
+      "key": "enemy.spitter.idle",
+      "system": "Enemy archetype",
+      "status": "browser PCM measured",
+      "evidence": [
+        "stationary actors, collisions and stagger"
+      ]
+    },
+    {
+      "key": "enemy.spitter.alert",
+      "system": "Enemy archetype",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / enemy spitter",
+        "webgpu / enemy spitter",
+        "stationary actors, collisions and stagger",
+        "field interactions"
+      ]
+    },
+    {
+      "key": "enemy.spitter.attack",
+      "system": "Enemy archetype",
+      "status": "browser PCM measured",
+      "evidence": [
+        "field interactions"
+      ]
+    },
+    {
+      "key": "enemy.spitter.hurt",
+      "system": "Enemy archetype",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / enemy spitter",
+        "webgpu / enemy spitter"
+      ]
+    },
+    {
+      "key": "enemy.spitter.death",
+      "system": "Enemy archetype",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / enemy spitter",
+        "webgpu / enemy spitter"
+      ]
+    },
+    {
+      "key": "enemy.spitter.stride",
+      "system": "Enemy archetype",
+      "status": "browser PCM measured",
+      "evidence": [
+        "field interactions"
+      ]
+    },
+    {
+      "key": "enemy.skyray.idle",
+      "system": "Enemy archetype",
+      "status": "browser PCM measured",
+      "evidence": [
+        "stationary actors, collisions and stagger"
+      ]
+    },
+    {
+      "key": "enemy.skyray.alert",
+      "system": "Enemy archetype",
+      "status": "browser PCM measured",
+      "evidence": [
+        "stationary actors, collisions and stagger",
+        "field interactions"
+      ]
+    },
+    {
+      "key": "enemy.skyray.attack",
+      "system": "Enemy archetype",
+      "status": "browser PCM measured",
+      "evidence": [
+        "field interactions"
+      ]
+    },
+    {
+      "key": "enemy.skyray.hurt",
+      "system": "Enemy archetype",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / enemy skyray",
+        "webgpu / enemy skyray"
+      ]
+    },
+    {
+      "key": "enemy.skyray.death",
+      "system": "Enemy archetype",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / enemy skyray",
+        "webgpu / enemy skyray"
+      ]
+    },
+    {
+      "key": "enemy.skyray.stride",
+      "system": "Enemy archetype",
+      "status": "reserved",
+      "evidence": [],
+      "reason": "The Skyray flies."
+    },
+    {
+      "key": "enemy.burrower.idle",
+      "system": "Enemy archetype",
+      "status": "browser PCM measured",
+      "evidence": [
+        "stationary actors, collisions and stagger"
+      ]
+    },
+    {
+      "key": "enemy.burrower.alert",
+      "system": "Enemy archetype",
+      "status": "browser PCM measured",
+      "evidence": [
+        "stationary actors, collisions and stagger",
+        "field interactions"
+      ]
+    },
+    {
+      "key": "enemy.burrower.attack",
+      "system": "Enemy archetype",
+      "status": "browser PCM measured",
+      "evidence": [
+        "field interactions"
+      ]
+    },
+    {
+      "key": "enemy.burrower.hurt",
+      "system": "Enemy archetype",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / enemy burrower",
+        "webgpu / enemy burrower"
+      ]
+    },
+    {
+      "key": "enemy.burrower.death",
+      "system": "Enemy archetype",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / enemy burrower",
+        "webgpu / enemy burrower"
+      ]
+    },
+    {
+      "key": "enemy.burrower.stride",
+      "system": "Enemy archetype",
+      "status": "browser PCM measured",
+      "evidence": [
+        "stationary actors, collisions and stagger"
+      ]
+    },
+    {
+      "key": "enemy.juggernaut.idle",
+      "system": "Enemy archetype",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / minigun",
+        "webgl / enemy spitter",
+        "webgpu / rifle",
+        "traversal / metal"
+      ]
+    },
+    {
+      "key": "enemy.juggernaut.alert",
+      "system": "Enemy archetype",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / sprint",
+        "webgl / harvesting",
+        "webgl / construction",
+        "webgpu / walk",
+        "webgpu / harvesting",
+        "traversal / grass",
+        "traversal / dirt",
+        "traversal / water"
+      ]
+    },
+    {
+      "key": "enemy.juggernaut.attack",
+      "system": "Enemy archetype",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / harvesting",
+        "webgpu / harvesting",
+        "traversal / metal",
+        "traversal / water"
+      ]
+    },
+    {
+      "key": "enemy.juggernaut.hurt",
+      "system": "Enemy archetype",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / enemy juggernaut",
+        "webgpu / enemy juggernaut"
+      ]
+    },
+    {
+      "key": "enemy.juggernaut.death",
+      "system": "Enemy archetype",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / enemy juggernaut",
+        "webgpu / enemy juggernaut"
+      ]
+    },
+    {
+      "key": "enemy.juggernaut.stride",
+      "system": "Enemy archetype",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / rifle",
+        "webgl / minigun",
+        "webgl / reload",
+        "webgl / enemy saboteur",
+        "webgl / enemy burrower",
+        "webgpu / rifle",
+        "traversal / metal",
+        "traversal / water"
+      ]
+    },
+    {
+      "key": "boss.desert_sunscar_colossus.1",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian desert_sunscar_colossus",
+        "webgpu / guardian desert_sunscar_colossus"
+      ]
+    },
+    {
+      "key": "boss.desert_sunscar_colossus.2",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian desert_sunscar_colossus",
+        "webgpu / guardian desert_sunscar_colossus"
+      ]
+    },
+    {
+      "key": "boss.desert_sunscar_colossus.3",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian desert_sunscar_colossus",
+        "webgpu / guardian desert_sunscar_colossus"
+      ]
+    },
+    {
+      "key": "boss.desert_sunscar_colossus.strike",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian desert_sunscar_colossus",
+        "webgpu / guardian desert_sunscar_colossus"
+      ]
+    },
+    {
+      "key": "boss.desert_sunscar_colossus.defeat",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian desert_sunscar_colossus",
+        "webgpu / guardian desert_sunscar_colossus"
+      ]
+    },
+    {
+      "key": "boss.wetlands_mire_siren.1",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian wetlands_mire_siren",
+        "webgpu / guardian wetlands_mire_siren"
+      ]
+    },
+    {
+      "key": "boss.wetlands_mire_siren.2",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian wetlands_mire_siren",
+        "webgpu / guardian wetlands_mire_siren"
+      ]
+    },
+    {
+      "key": "boss.wetlands_mire_siren.3",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian wetlands_mire_siren",
+        "webgpu / guardian wetlands_mire_siren"
+      ]
+    },
+    {
+      "key": "boss.wetlands_mire_siren.strike",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian wetlands_mire_siren",
+        "webgpu / guardian wetlands_mire_siren"
+      ]
+    },
+    {
+      "key": "boss.wetlands_mire_siren.defeat",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian wetlands_mire_siren",
+        "webgpu / guardian wetlands_mire_siren"
+      ]
+    },
+    {
+      "key": "boss.highlands_stormback.1",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian highlands_stormback",
+        "webgpu / guardian highlands_stormback"
+      ]
+    },
+    {
+      "key": "boss.highlands_stormback.2",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian highlands_stormback",
+        "webgpu / guardian highlands_stormback"
+      ]
+    },
+    {
+      "key": "boss.highlands_stormback.3",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian highlands_stormback",
+        "webgpu / guardian highlands_stormback"
+      ]
+    },
+    {
+      "key": "boss.highlands_stormback.strike",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian highlands_stormback",
+        "webgpu / guardian highlands_stormback"
+      ]
+    },
+    {
+      "key": "boss.highlands_stormback.defeat",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian highlands_stormback",
+        "webgpu / guardian highlands_stormback"
+      ]
+    },
+    {
+      "key": "boss.forest_ancient_thornwarden.1",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian forest_ancient_thornwarden",
+        "webgpu / guardian forest_ancient_thornwarden"
+      ]
+    },
+    {
+      "key": "boss.forest_ancient_thornwarden.2",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian forest_ancient_thornwarden",
+        "webgpu / guardian forest_ancient_thornwarden"
+      ]
+    },
+    {
+      "key": "boss.forest_ancient_thornwarden.3",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian forest_ancient_thornwarden",
+        "webgpu / guardian forest_ancient_thornwarden"
+      ]
+    },
+    {
+      "key": "boss.forest_ancient_thornwarden.strike",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian forest_ancient_thornwarden",
+        "webgpu / guardian forest_ancient_thornwarden"
+      ]
+    },
+    {
+      "key": "boss.forest_ancient_thornwarden.defeat",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian forest_ancient_thornwarden",
+        "webgpu / guardian forest_ancient_thornwarden"
+      ]
+    },
+    {
+      "key": "boss.desert_cinder_scrapper.1",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian desert_cinder_scrapper",
+        "webgpu / guardian desert_cinder_scrapper"
+      ]
+    },
+    {
+      "key": "boss.desert_cinder_scrapper.2",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian desert_cinder_scrapper",
+        "webgpu / guardian desert_cinder_scrapper"
+      ]
+    },
+    {
+      "key": "boss.desert_cinder_scrapper.3",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian desert_cinder_scrapper",
+        "webgpu / guardian desert_cinder_scrapper"
+      ]
+    },
+    {
+      "key": "boss.desert_cinder_scrapper.strike",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian desert_cinder_scrapper",
+        "webgpu / guardian desert_cinder_scrapper"
+      ]
+    },
+    {
+      "key": "boss.desert_cinder_scrapper.defeat",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian desert_cinder_scrapper",
+        "webgpu / guardian desert_cinder_scrapper"
+      ]
+    },
+    {
+      "key": "boss.wetlands_broodwarden.1",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian wetlands_broodwarden",
+        "webgpu / guardian wetlands_broodwarden"
+      ]
+    },
+    {
+      "key": "boss.wetlands_broodwarden.2",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian wetlands_broodwarden",
+        "webgpu / guardian wetlands_broodwarden"
+      ]
+    },
+    {
+      "key": "boss.wetlands_broodwarden.3",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian wetlands_broodwarden",
+        "webgpu / guardian wetlands_broodwarden"
+      ]
+    },
+    {
+      "key": "boss.wetlands_broodwarden.strike",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian wetlands_broodwarden",
+        "webgpu / guardian wetlands_broodwarden"
+      ]
+    },
+    {
+      "key": "boss.wetlands_broodwarden.defeat",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian wetlands_broodwarden",
+        "webgpu / guardian wetlands_broodwarden"
+      ]
+    },
+    {
+      "key": "boss.arctic_archive_shade.1",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian arctic_archive_shade",
+        "webgpu / guardian arctic_archive_shade"
+      ]
+    },
+    {
+      "key": "boss.arctic_archive_shade.2",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian arctic_archive_shade",
+        "webgpu / guardian arctic_archive_shade"
+      ]
+    },
+    {
+      "key": "boss.arctic_archive_shade.3",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian arctic_archive_shade",
+        "webgpu / guardian arctic_archive_shade"
+      ]
+    },
+    {
+      "key": "boss.arctic_archive_shade.strike",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian arctic_archive_shade",
+        "webgpu / guardian arctic_archive_shade"
+      ]
+    },
+    {
+      "key": "boss.arctic_archive_shade.defeat",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian arctic_archive_shade",
+        "webgpu / guardian arctic_archive_shade"
+      ]
+    },
+    {
+      "key": "boss.forest_serephina.1",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian forest_serephina",
+        "webgpu / guardian forest_serephina"
+      ]
+    },
+    {
+      "key": "boss.forest_serephina.2",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian forest_serephina",
+        "webgpu / guardian forest_serephina"
+      ]
+    },
+    {
+      "key": "boss.forest_serephina.3",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian forest_serephina",
+        "webgpu / guardian forest_serephina"
+      ]
+    },
+    {
+      "key": "boss.forest_serephina.strike",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian forest_serephina",
+        "webgpu / guardian forest_serephina"
+      ]
+    },
+    {
+      "key": "boss.forest_serephina.defeat",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian forest_serephina",
+        "webgpu / guardian forest_serephina"
+      ]
+    },
+    {
+      "key": "boss.wetlands_drowned_tremor.1",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian wetlands_drowned_tremor",
+        "webgpu / guardian wetlands_drowned_tremor"
+      ]
+    },
+    {
+      "key": "boss.wetlands_drowned_tremor.2",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian wetlands_drowned_tremor",
+        "webgpu / guardian wetlands_drowned_tremor"
+      ]
+    },
+    {
+      "key": "boss.wetlands_drowned_tremor.3",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian wetlands_drowned_tremor",
+        "webgpu / guardian wetlands_drowned_tremor"
+      ]
+    },
+    {
+      "key": "boss.wetlands_drowned_tremor.strike",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian wetlands_drowned_tremor",
+        "webgpu / guardian wetlands_drowned_tremor"
+      ]
+    },
+    {
+      "key": "boss.wetlands_drowned_tremor.defeat",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian wetlands_drowned_tremor",
+        "webgpu / guardian wetlands_drowned_tremor"
+      ]
+    },
+    {
+      "key": "boss.forest_max_orphanage.1",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian forest_max_orphanage",
+        "webgpu / guardian forest_max_orphanage"
+      ]
+    },
+    {
+      "key": "boss.forest_max_orphanage.2",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian forest_max_orphanage",
+        "webgpu / guardian forest_max_orphanage"
+      ]
+    },
+    {
+      "key": "boss.forest_max_orphanage.3",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian forest_max_orphanage",
+        "webgpu / guardian forest_max_orphanage"
+      ]
+    },
+    {
+      "key": "boss.forest_max_orphanage.strike",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian forest_max_orphanage",
+        "webgpu / guardian forest_max_orphanage"
+      ]
+    },
+    {
+      "key": "boss.forest_max_orphanage.defeat",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian forest_max_orphanage",
+        "webgpu / guardian forest_max_orphanage"
+      ]
+    },
+    {
+      "key": "boss.highlands_sentinel_prime.1",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian highlands_sentinel_prime",
+        "webgpu / guardian highlands_sentinel_prime"
+      ]
+    },
+    {
+      "key": "boss.highlands_sentinel_prime.2",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian highlands_sentinel_prime",
+        "webgpu / guardian highlands_sentinel_prime"
+      ]
+    },
+    {
+      "key": "boss.highlands_sentinel_prime.3",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian highlands_sentinel_prime",
+        "webgpu / guardian highlands_sentinel_prime"
+      ]
+    },
+    {
+      "key": "boss.highlands_sentinel_prime.strike",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian highlands_sentinel_prime",
+        "webgpu / guardian highlands_sentinel_prime"
+      ]
+    },
+    {
+      "key": "boss.highlands_sentinel_prime.defeat",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian highlands_sentinel_prime",
+        "webgpu / guardian highlands_sentinel_prime"
+      ]
+    },
+    {
+      "key": "boss.arctic_white_screecher.1",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian arctic_white_screecher",
+        "webgpu / guardian arctic_white_screecher"
+      ]
+    },
+    {
+      "key": "boss.arctic_white_screecher.2",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian arctic_white_screecher",
+        "webgpu / guardian arctic_white_screecher"
+      ]
+    },
+    {
+      "key": "boss.arctic_white_screecher.3",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian arctic_white_screecher",
+        "webgpu / guardian arctic_white_screecher"
+      ]
+    },
+    {
+      "key": "boss.arctic_white_screecher.strike",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian arctic_white_screecher",
+        "webgpu / guardian arctic_white_screecher"
+      ]
+    },
+    {
+      "key": "boss.arctic_white_screecher.defeat",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian arctic_white_screecher",
+        "webgpu / guardian arctic_white_screecher"
+      ]
+    },
+    {
+      "key": "env.forest",
+      "system": "Ambience and interior transition",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / harvesting",
+        "webgl / guardian forest_ancient_thornwarden",
+        "webgl / guardian forest_serephina",
+        "webgl / guardian forest_max_orphanage",
+        "webgpu / guardian forest_ancient_thornwarden",
+        "webgpu / guardian forest_serephina",
+        "webgpu / guardian forest_max_orphanage",
+        "stationary actors, collisions and stagger",
+        "traversal / grass",
+        "traversal / metal",
+        "interior transition"
+      ]
+    },
+    {
+      "key": "env.desert",
+      "system": "Ambience and interior transition",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / construction",
+        "webgl / guardian desert_cinder_scrapper",
+        "webgpu / construction",
+        "webgpu / guardian highlands_stormback",
+        "webgpu / guardian desert_cinder_scrapper",
+        "stationary actors, collisions and stagger",
+        "field interactions",
+        "traversal / sand"
+      ]
+    },
+    {
+      "key": "env.highlands",
+      "system": "Ambience and interior transition",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / walk",
+        "webgl / guardian wetlands_mire_siren",
+        "webgl / guardian arctic_white_screecher",
+        "webgl / guardian wetlands_broodwarden",
+        "webgl / guardian highlands_sentinel_prime",
+        "webgpu / guardian arctic_white_screecher",
+        "webgpu / guardian wetlands_drowned_tremor",
+        "webgpu / guardian wetlands_broodwarden",
+        "webgpu / guardian highlands_sentinel_prime",
+        "traversal / rock",
+        "traversal / water"
+      ]
+    },
+    {
+      "key": "env.arctic",
+      "system": "Ambience and interior transition",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian arctic_white_screecher",
+        "webgl / guardian arctic_archive_shade",
+        "webgpu / guardian arctic_white_screecher",
+        "webgpu / guardian arctic_archive_shade",
+        "traversal / snow"
+      ]
+    },
+    {
+      "key": "env.wetlands",
+      "system": "Ambience and interior transition",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian wetlands_mire_siren",
+        "webgl / guardian wetlands_drowned_tremor",
+        "webgl / guardian wetlands_broodwarden",
+        "webgpu / harvesting",
+        "webgpu / guardian wetlands_mire_siren",
+        "webgpu / guardian wetlands_drowned_tremor",
+        "webgpu / guardian wetlands_broodwarden",
+        "traversal / dirt"
+      ]
+    },
+    {
+      "key": "env.interior",
+      "system": "Ambience and interior transition",
+      "status": "browser PCM measured",
+      "evidence": [
+        "traversal / floor",
+        "interior transition"
+      ]
+    },
+    {
+      "key": "env.verdant-reclamation",
+      "system": "Ambience and interior transition",
+      "status": "browser PCM measured",
+      "evidence": [
+        "stationary actors, collisions and stagger",
+        "field interactions",
+        "traversal / grass",
+        "traversal / metal",
+        "published world",
+        "interior transition"
+      ]
+    },
+    {
+      "key": "env.shattered-frontier",
+      "system": "Ambience and interior transition",
+      "status": "browser PCM measured",
+      "evidence": [
+        "published world"
+      ]
+    },
+    {
+      "key": "env.ashfall-meridian",
+      "system": "Ambience and interior transition",
+      "status": "browser PCM measured",
+      "evidence": [
+        "published world"
+      ]
+    },
+    {
+      "key": "env.ancient-convergence",
+      "system": "Ambience and interior transition",
+      "status": "browser PCM measured",
+      "evidence": [
+        "published world"
+      ]
+    },
+    {
+      "key": "env.eclipse-basin",
+      "system": "Ambience and interior transition",
+      "status": "browser PCM measured",
+      "evidence": [
+        "published world"
+      ]
+    },
+    {
+      "key": "plant.power",
+      "system": "Nearest operating construction record",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / construction",
+        "webgl / guardian desert_cinder_scrapper",
+        "webgpu / construction",
+        "webgpu / guardian desert_cinder_scrapper",
+        "field interactions",
+        "operational saved building fixture"
+      ]
+    },
+    {
+      "key": "plant.water",
+      "system": "Nearest operating construction record",
+      "status": "browser PCM measured",
+      "evidence": [
+        "operational saved building fixture"
+      ]
+    },
+    {
+      "key": "plant.communications",
+      "system": "Nearest operating construction record",
+      "status": "browser PCM measured",
+      "evidence": [
+        "operational saved building fixture"
+      ]
+    },
+    {
+      "key": "plant.habitat",
+      "system": "Nearest operating construction record",
+      "status": "browser PCM measured",
+      "evidence": [
+        "operational saved building fixture"
+      ]
+    },
+    {
+      "key": "plant.defense",
+      "system": "Nearest operating construction record",
+      "status": "browser PCM measured",
+      "evidence": [
+        "operational saved building fixture"
+      ]
+    },
+    {
+      "key": "plant.bridge",
+      "system": "Nearest operating construction record",
+      "status": "browser PCM measured",
+      "evidence": [
+        "traversal / metal",
+        "operational saved building fixture"
+      ]
+    },
+    {
+      "key": "plant.boat",
+      "system": "Nearest operating construction record",
+      "status": "browser PCM measured",
+      "evidence": [
+        "operational saved building fixture"
+      ]
+    },
+    {
+      "key": "plant.capitol",
+      "system": "Nearest operating construction record",
+      "status": "browser PCM measured",
+      "evidence": [
+        "operational saved building fixture"
+      ]
+    },
+    {
+      "key": "plant.hospital",
+      "system": "Nearest operating construction record",
+      "status": "browser PCM measured",
+      "evidence": [
+        "operational saved building fixture"
+      ]
+    },
+    {
+      "key": "plant.university",
+      "system": "Nearest operating construction record",
+      "status": "browser PCM measured",
+      "evidence": [
+        "operational saved building fixture"
+      ]
+    },
+    {
+      "key": "plant.transit",
+      "system": "Nearest operating construction record",
+      "status": "browser PCM measured",
+      "evidence": [
+        "operational saved building fixture"
+      ]
+    },
+    {
+      "key": "plant.commerce",
+      "system": "Nearest operating construction record",
+      "status": "browser PCM measured",
+      "evidence": [
+        "operational saved building fixture"
+      ]
+    },
+    {
+      "key": "plant.planetary_capitol",
+      "system": "Nearest operating construction record",
+      "status": "browser PCM measured",
+      "evidence": [
+        "operational saved building fixture"
+      ]
+    },
+    {
+      "key": "plant.war_economy",
+      "system": "Nearest operating construction record",
+      "status": "browser PCM measured",
+      "evidence": [
+        "operational saved building fixture"
+      ]
+    },
+    {
+      "key": "plant.defense_contractor",
+      "system": "Nearest operating construction record",
+      "status": "browser PCM measured",
+      "evidence": [
+        "operational saved building fixture"
+      ]
+    },
+    {
+      "key": "plant.corporate_hq",
+      "system": "Nearest operating construction record",
+      "status": "browser PCM measured",
+      "evidence": [
+        "operational saved building fixture"
+      ]
+    },
+    {
+      "key": "plant.stock_exchange",
+      "system": "Nearest operating construction record",
+      "status": "browser PCM measured",
+      "evidence": [
+        "operational saved building fixture"
+      ]
+    },
+    {
+      "key": "plant.zek_clinic",
+      "system": "Nearest operating construction record",
+      "status": "browser PCM measured",
+      "evidence": [
+        "operational saved building fixture"
+      ]
+    },
+    {
+      "key": "plant.zek_watershed",
+      "system": "Nearest operating construction record",
+      "status": "browser PCM measured",
+      "evidence": [
+        "operational saved building fixture"
+      ]
+    },
+    {
+      "key": "plant.zek_beacon",
+      "system": "Nearest operating construction record",
+      "status": "browser PCM measured",
+      "evidence": [
+        "operational saved building fixture"
+      ]
+    },
+    {
+      "key": "plant.zek_grove",
+      "system": "Nearest operating construction record",
+      "status": "browser PCM measured",
+      "evidence": [
+        "operational saved building fixture"
+      ]
+    },
+    {
+      "key": "plant.zek_habitat",
+      "system": "Nearest operating construction record",
+      "status": "browser PCM measured",
+      "evidence": [
+        "operational saved building fixture"
+      ]
+    },
+    {
+      "key": "plant.zek_archive",
+      "system": "Nearest operating construction record",
+      "status": "browser PCM measured",
+      "evidence": [
+        "operational saved building fixture"
+      ]
+    },
+    {
+      "key": "plant.zek_market",
+      "system": "Nearest operating construction record",
+      "status": "browser PCM measured",
+      "evidence": [
+        "operational saved building fixture"
+      ]
+    },
+    {
+      "key": "plant.zek_watch",
+      "system": "Nearest operating construction record",
+      "status": "browser PCM measured",
+      "evidence": [
+        "operational saved building fixture"
+      ]
+    },
+    {
+      "key": "plant.zek_transit",
+      "system": "Nearest operating construction record",
+      "status": "browser PCM measured",
+      "evidence": [
+        "operational saved building fixture"
+      ]
+    },
+    {
+      "key": "boss.desert_sunscar_colossus.move",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian desert_sunscar_colossus",
+        "webgpu / guardian desert_sunscar_colossus"
+      ]
+    },
+    {
+      "key": "boss.wetlands_mire_siren.move",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian wetlands_mire_siren"
+      ]
+    },
+    {
+      "key": "boss.highlands_stormback.move",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgpu / guardian highlands_stormback"
+      ]
+    },
+    {
+      "key": "boss.forest_ancient_thornwarden.move",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian forest_ancient_thornwarden",
+        "webgpu / guardian forest_ancient_thornwarden"
+      ]
+    },
+    {
+      "key": "boss.desert_cinder_scrapper.move",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian desert_cinder_scrapper",
+        "webgpu / guardian desert_cinder_scrapper"
+      ]
+    },
+    {
+      "key": "boss.wetlands_broodwarden.move",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian wetlands_broodwarden",
+        "webgpu / guardian wetlands_broodwarden"
+      ]
+    },
+    {
+      "key": "boss.arctic_archive_shade.move",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian arctic_archive_shade",
+        "webgpu / guardian arctic_archive_shade"
+      ]
+    },
+    {
+      "key": "boss.forest_serephina.move",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian forest_serephina",
+        "webgpu / guardian forest_serephina"
+      ]
+    },
+    {
+      "key": "boss.wetlands_drowned_tremor.move",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian wetlands_drowned_tremor",
+        "webgpu / guardian wetlands_drowned_tremor"
+      ]
+    },
+    {
+      "key": "boss.forest_max_orphanage.move",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian forest_max_orphanage",
+        "webgpu / guardian forest_max_orphanage"
+      ]
+    },
+    {
+      "key": "boss.highlands_sentinel_prime.move",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian highlands_sentinel_prime",
+        "webgpu / guardian highlands_sentinel_prime"
+      ]
+    },
+    {
+      "key": "boss.arctic_white_screecher.move",
+      "system": "Guardian encounter",
+      "status": "browser PCM measured",
+      "evidence": [
+        "webgl / guardian arctic_white_screecher",
+        "webgpu / guardian arctic_white_screecher"
+      ]
+    }
+  ]
+}

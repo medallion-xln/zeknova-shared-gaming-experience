@@ -1,0 +1,103 @@
+{
+ "renderer": "webgl",
+ "workload": "travel",
+ "backend": "webgl",
+ "longTasks": 2,
+ "longTaskMs": [
+  158,
+  100
+ ],
+ "profiles": 1,
+ "samples": 111614,
+ "attribution": [
+  {
+   "ms": 158,
+   "samples": 1,
+   "selfTop": [
+    "1 (anon) CanopyOcclusionDirector.js:7"
+   ],
+   "inclusiveTop": [
+    "1 (anon) CanopyOcclusionDirector.js:7",
+    "1 (root) :undefined"
+   ],
+   "timeline": [
+    "158ms TimerBase::run",
+    "158ms TimerFire",
+    "158ms AsyncTask Run",
+    "158ms FunctionCall CanopyOcclusionDirector.js",
+    "158ms V8.StackGuard",
+    "158ms V8.HandleInterrupts"
+   ]
+  },
+  {
+   "ms": 100,
+   "samples": 447,
+   "selfTop": [
+    "93 build index-02987539.js:6",
+    "22 build index-02987539.js:19",
+    "22 analyze index-02987539.js:6",
+    "16 getChildren index-02987539.js:6",
+    "14 generateNodeType index-02987539.js:6",
+    "14 generate index-02987539.js:6",
+    "14 n index-02987539.js:6",
+    "13 (program) :undefined"
+   ],
+   "inclusiveTop": [
+    "311 build index-02987539.js:6",
+    "289 build index-02987539.js:19",
+    "187 build index-02987539.js:31",
+    "114 generate index-02987539.js:6",
+    "113 _renderObjectDirect index-02987539.js:42",
+    "110 renderObject index-02987539.js:42",
+    "109 _renderScene index-02987539.js:42",
+    "106 _renderObjects index-02987539.js:42"
+   ],
+   "timeline": [
+    "100ms WebFrameWidgetImpl::BeginMainFrame",
+    "100ms Blink.Animate.UpdateTime",
+    "100ms PageAnimator::serviceScriptedAnimations",
+    "100ms FrameRequestCallbackCollection::ExecuteFrameCallbacks",
+    "100ms FireAnimationFrame",
+    "100ms AsyncTask Run"
+   ]
+  }
+ ],
+ "selfAcrossLongTasks": [
+  [
+   "build index-02987539.js:6",
+   93
+  ],
+  [
+   "build index-02987539.js:19",
+   22
+  ],
+  [
+   "analyze index-02987539.js:6",
+   22
+  ],
+  [
+   "getChildren index-02987539.js:6",
+   16
+  ],
+  [
+   "generateNodeType index-02987539.js:6",
+   14
+  ],
+  [
+   "generate index-02987539.js:6",
+   14
+  ],
+  [
+   "n index-02987539.js:6",
+   14
+  ],
+  [
+   "(program) :undefined",
+   13
+  ],
+  [
+   "(anon) CanopyOcclusionDirector.js:7",
+   1
+  ]
+ ]
+}
