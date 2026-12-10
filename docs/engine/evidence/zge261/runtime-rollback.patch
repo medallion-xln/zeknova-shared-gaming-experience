@@ -1,0 +1,729 @@
+diff --git a/src/game/MaxGuardianModel.js b/src/game/MaxGuardianModel.js
+--- a/src/game/MaxGuardianModel.js
++++ b/src/game/MaxGuardianModel.js
+@@ -24,20 +24,24 @@
+     }));
+     let clock = 0;
+     let recoil = 0;
++    let attackAge = Infinity;
+     let strideWeight = 0;
+     function update(delta, moving, running) {
+-      clock += delta * (running ? 4.1 : 2.7);
+-      recoil = Math.max(0, recoil - delta * 1.8);
+-      strideWeight += (Number(Boolean(moving)) - strideWeight) * (1 - Math.exp(-delta * 8));
++      attackAge += delta;
++      const attack = Math.max(0, 1 - Math.abs(attackAge - .14) / (attackAge < .14 ? .14 : .56));
++      const target = attack * attack * (3 - 2 * attack);
++      recoil += (target - recoil) * (1 - Math.exp(-delta * (target > recoil ? 25 : 7)));
++      strideWeight += (Number(Boolean(moving)) * (1 - .7 * recoil) - strideWeight) * (1 - Math.exp(-delta * 8));
++      clock += delta * (running ? 4.1 : 2.7) * Math.min(1, strideWeight * 2);
+       const stride = Math.sin(clock) * strideWeight;
+-      body.rotation.y = stride * 0.035;
+-      body.rotation.x = -0.065 * recoil;
++      body.rotation.y = stride * .051;
++      body.rotation.x = -.12 * recoil;
+       for (const { sign, arm, elbow, hip, knee } of limbs) {
+         arm.rotation.z = -sign * (1.18 - recoil * 0.21);
+-        arm.rotation.x = sign * stride * 0.095;
++        arm.rotation.x = sign * stride * .11 - .09 * recoil;
+         elbow.rotation.y = -sign * (0.31 + recoil * 0.38);
+         hip.rotation.x = sign * stride * 0.13;
+-        knee.rotation.x = Math.max(0, sign * stride) * 0.15;
++        knee.rotation.x = .14 * recoil + Math.max(0, sign * stride) * .19;
+       }
+     }
+     update(0, false, false);
+@@ -55,7 +59,7 @@
+     game.bossManager.weakPoint?.position.set(0, 4.15 * root.scale.y, 0.06);
+     actor.userData.bossHqModel = {
+       root, update,
+-      playAttack() { recoil = 1; },
++      playAttack() { if (attackAge > .23) attackAge = 0; },
+       dispose() { root.removeFromParent(); lease.release(); },
+     };
+   } catch (error) {
+diff --git a/src/game/OfficerPresentation.js b/src/game/OfficerPresentation.js
+--- a/src/game/OfficerPresentation.js
++++ b/src/game/OfficerPresentation.js
+@@ -3,6 +3,9 @@
+ import { bindShoulderLook } from './ShoulderLookInput.js';
+ import { bindPose } from './animation/PoseLayer.js';
+ import { createOfficerGrounding } from './animation/OfficerGrounding.js';
++import { applyOfficerAccents, WEAPON_RECOIL } from './animation/OfficerAccents.js';
++import { poseBurrower, poseJuggernaut } from './animation/CreatureAccents.js';
++import { bindEncounterPresentation } from './animation/EncounterPresentation.js';
+ import { Box3, Vector3 } from '../../assets/vendor/three.module.min.js';
+ import {
+   OFFICER_GRAVITY, OFFICER_HEIGHT, OFFICER_JUMP_SPEED, OFFICER_MUZZLE_HEIGHT, OFFICER_RADIUS,
+@@ -12,6 +15,7 @@
+ const blend = (dt, rate) => 1-Math.exp(-dt*rate);
+ 
+ export function installOfficerPresentation(game) {
++  bindEncounterPresentation(game);
+   const prototype=Object.getPrototypeOf(game.player), nativeUpdate=prototype.update, nativeCamera=game.updateExploreCamera;
+   const nativeAlign=game.alignExploreCameraToPlayer,nativeDispose=game.dispose;
+   const nativeEnemy=game.updateEnemyUnit,nativeEnemyGroup=game.updateEnemies;
+@@ -19,7 +23,7 @@
+   const rigCache=new WeakMap(), weaponRigs=new WeakMap(), animations=[], enemies=[], shots=[], costs={officer:0,camera:0,enemy:0,frames:0};
+   const groundingEnabled=new URLSearchParams(location.search).get('rigGrounding')!=='0';
+   let groundRoot, grounding, footIK=null;
+-  let previousActor, state, jumpRequested=false, yaw=game.player.group.rotation.y, pitch=.23, aim=false;
++  let previousActor, extractedOfficer, state, jumpRequested=false, yaw=game.player.group.rotation.y, pitch=.23, aim=false;
+   let poseWeight=0, lastEnemySample=0, lastCommandFrame, trackedGuardian, guardianBearing, guardianModel, guardianHeight;
+   const nativeControlsUpdate=game.controls?.update;
+   const nativeToggleMode=game.toggleMode;
+@@ -33,7 +37,7 @@
+   try{options={...options,...JSON.parse(sessionStorage.getItem('zeknova.camera.v1')||'{}')};}catch{}
+   const sample=new Vector3(),horizontal=new Vector3(), aimPoint=new Vector3();
+   const previousPosition=new Vector3(),verticalProbe=new Vector3();
+-  let inputAt, shotFrame, shotEndpoint;
++  let inputAt, shotFrame, shotEndpoint, recoilProfile=WEAPON_RECOIL.pulse;
+   const viewDirection=new Vector3(),targetVector=new Vector3();
+   const canvas=game.renderer.domElement, controller=new AbortController(), {signal}=controller;
+   const add=(target,event,handler,flags={})=>target.addEventListener(event,handler,{...flags,signal});
+@@ -111,16 +115,19 @@
+     if(look.active)player.group.rotation.y=yaw;
+     const forward=horizontal.set(Math.sin(player.group.rotation.y),0,Math.cos(player.group.rotation.y));
+     const grip=weaponRig(root)?.align(weapon,endpoint,forward,1,0,true);
++    const style=weapon==='thunderclaw'?(game.weaponState.thunderMode==='rocket'?'rocket':'minigun')
++      :weapon==='singularity'?'rifle':'pulse';
++    recoilProfile=WEAPON_RECOIL[style];
+     shotEndpoint=endpoint.clone();
+     poseWeight=1;
+     track(shots,{
+-      weapon,rank:player.officerClass,origin:grip?.origin.toArray()??null,endpoint:endpoint.toArray(),
++      weapon,style,rank:player.officerClass,origin:grip?.origin.toArray()??null,endpoint:endpoint.toArray(),
+       barrelErrorDegrees:grip?.barrelErrorDegrees??null,supportGap:grip?.supportGap??null,
+       gripBone:grip?.gripBone??null,inputMs:inputAt===undefined?null:performance.now()-inputAt,
+     });
+     inputAt=undefined;
+     shotFrame=shots.at(-1);
+-    if(state)state.fire=.23;
++    if(state)state.fire=recoilProfile.seconds;
+     return grip?.origin;
+   };
+ 
+@@ -130,7 +137,8 @@
+     look.advance(dt);
+     if(previousActor!==this){
+       previousActor=this;grounding?.reset();
+-      state={vertical:0,phase:'grounded',action:'idle',health:this.health,shot:game.lastShotAt,landing:0,fire:0,hit:0,equip:0,recovery:0,lateral:0,weapon:game.weaponState?.equipped};
++      state={vertical:0,phase:'grounded',action:'idle',health:this.health,shot:game.lastShotAt,landing:0,fire:0,hit:0,equip:0,recovery:0,lateral:0,weapon:game.weaponState?.equipped,
++        air:0, turn:0, stoppedAgo:Infinity, moving:false, facing:this.group.rotation.y, defeat:0};
+     }
+     const root=playerRoot(this),pose=rig(root);pose?.restore();
+     if(root!==groundRoot){
+@@ -166,15 +174,18 @@
+         if(fraction<1){next=y+(next-y)*fraction;state.vertical=0;}
+       }
+       state.vertical-=OFFICER_GRAVITY*dt;
+-      if(state.vertical<=0&&next<=floor+.01){state.phase='grounded';state.vertical=0;state.landing=.19;}
++      if(state.vertical<=0&&next<=floor+.01){state.phase='grounded';state.vertical=0;state.landing=.22;}
+       else {position.y=Math.max(floor,next);state.phase=state.vertical>0?'ascent':'fall';}
+     }
+     if(canLook()&&(!enabled||look.active||performance.now()-(game.lastShotAt??0)>240))this.group.rotation.y=yaw;
+-    if(game.lastShotAt!==state.shot){state.shot=game.lastShotAt;state.fire=.23;}
++    if(game.lastShotAt!==state.shot){state.shot=game.lastShotAt;state.fire=recoilProfile.seconds;}
+     if(this.health<state.health)state.hit=.29;
+-    const extracted=this.health>=100&&state.health<100&&(state.health<=0||state.lastPosition?.distanceToSquared(position)>9);
++    const extracted=this.health>=100&&(extractedOfficer===this
++      ||state.health<100&&(state.health<=0||state.lastPosition?.distanceToSquared(position)>9));
+     if(extracted){
++      extractedOfficer=undefined;
+       state.vertical=0;state.phase='grounded';state.fire=0;state.hit=0;state.landing=0;state.recovery=.36;
++      state.air=state.turn=0;state.stoppedAgo=Infinity;
+       grounding?.reset();
+     }
+     state.lastPosition??=new Vector3();
+@@ -185,19 +196,32 @@
+     const dodging=Number(game.bossRollIFrameUntil)>performance.now()||Number(game.rollingShotCooldownUntil)-performance.now()>3850;
+     const moving=Math.hypot(this.velocity.x,this.velocity.z)>.2;
+     const facing=this.group.rotation.y;
++    const yawDelta = facing - state.facing;
++    const pivot = Math.atan2(Math.sin(yawDelta), Math.cos(yawDelta)) / Math.max(.01, dt);
++    state.facing = facing;
++    state.turn += ((moving ? 0 : clamp(pivot / 3, -1, 1)) - state.turn) * blend(dt, 12);
++    if (state.moving && !moving && state.phase === 'grounded') state.stoppedAgo = 0;
++    state.stoppedAgo += dt * (moving ? 2 : 1);
++    state.moving = moving;
++    const air = state.phase === 'ascent' ? .84 : state.phase === 'fall' ? .48 : 0;
++    state.air += (air - state.air) * blend(dt, state.phase === 'grounded' ? 18 : 14);
++    state.defeat = this.health <= 0 ? Math.min(1, state.defeat + dt / .51) : 0;
+     const forwardSpeed=this.velocity.x*Math.sin(facing)+this.velocity.z*Math.cos(facing);
+     const lateralSpeed=-this.velocity.x*Math.cos(facing)+this.velocity.z*Math.sin(facing);
+     const gait=Math.abs(lateralSpeed)>Math.abs(forwardSpeed) ? (lateralSpeed<0?'strafe-left':'strafe-right') : (forwardSpeed<0?'walk-backward':'walk');
+-    const interacting=this.chopAnimationUntil>performance.now()||this.mineAnimationUntil>performance.now();
++    // A lingering harvest gesture must yield to active aiming or an in-flight burst.
++    const interacting=!aim&&!state.fire&&(this.chopAnimationUntil>performance.now()||this.mineAnimationUntil>performance.now());
+     const reloading=Number(game.weaponReloadUntil)>performance.now();
+     state.recovery=Math.max(0,state.recovery-dt);
+     const action=this.health<=0?'death':state.recovery?'respawn':state.phase!=='grounded'?state.phase:state.landing?'land':dodging?'dodge':state.hit?'hit':state.fire?'fire':reloading?'reload':state.equip?'equip':interacting?'interact':!enabled?'construction':aim?(moving?'aim-strafe':'aim'):moving?this.isSprinting&&gait==='walk'?'sprint':gait:'idle';
+     if(action!==state.action){state.action=action;track(animations,{action,rigBones:pose?.count??0,atY:position.y,velocityY:state.vertical});}
+     poseWeight+=(Number(aim||state.fire>0)-poseWeight)*blend(dt,18);
+     if(pose){
+-      if(!moving)pose.rotate('Spine',Math.sin(performance.now()*.003)*.032,0,.018);
+-      const jump=state.phase==='ascent'?1:state.phase==='fall'?.65:state.landing*2.6;
+-      if(jump){pose.rotate('LeftUpLeg',-.42*jump);pose.rotate('RightUpLeg',-.58*jump);pose.rotate('RightLeg',.88*jump);pose.rotate('LeftLeg',.75*jump);pose.rotate('Spine',.18*jump);}
++      if (this.health > 0) {
++        if(!moving)pose.rotate('Spine',Math.sin(performance.now()*.003)*.032,0,.018);
++        applyOfficerAccents(pose, { stoppedAgo:state.stoppedAgo, landingAgo:.22-state.landing, recoveryAgo:.36-state.recovery,
++          air:state.air, turn:state.phase==='grounded'&&!dodging?state.turn:0 });
++      }
+       const grounded=state.phase==='grounded'&&!dodging&&!state.recovery&&this.health>0&&!this.isFlying()
+         &&!movement.traversalMode&&!terrain.isWaterAt(position.x,position.z,.12);
+       state.lateral+=(clamp(lateralSpeed/4.25,-1,1)*Number(grounded&&moving)-state.lateral)*blend(dt,14);
+@@ -208,24 +232,28 @@
+       footIK=grounding?.update({dt,actorPosition:position,
+         forward:horizontal.set(Math.sin(this.group.rotation.y),0,Math.cos(this.group.rotation.y)),
+         grounded,moving,sampleGround:(x,z)=>terrain.walkHeightAt(x,z,false)})??null;
++      if(state.equip)pose.rotate('RightForeArm',.54*Math.sin(Math.PI*state.equip/.24));
++      if(dodging&&!state.fire)pose.rotate('Spine',.27);
++      if(interacting)pose.rotate('RightArm',-.38+Math.sin(performance.now()*.028)*.45);
++      if(reloading){pose.rotate('RightForeArm',.42);pose.rotate('LeftForeArm',.58);pose.rotate('Spine',.1);}
++      if(this.health<=0&&this.officerClass!=='ensign'){
++        const fall=state.defeat*state.defeat*(3-2*state.defeat);
++        pose.rotate('Hips',1.05*fall,0,.14*fall);pose.rotate('LeftUpLeg',-.38*fall);pose.rotate('RightLeg',.34*fall);
++      }
++      if(state.hit)pose.rotate('Spine',-.21*state.hit/.29,0,.09*state.hit/.29);
+       if(poseWeight>.015&&this.health>0&&!reloading&&!interacting){
+         const lookPitch=clamp(pitch,-.34,.52)*poseWeight;
++        const recoil = state.fire / recoilProfile.seconds;
++        if(recoil>0)pose.rotate('Spine',-recoilProfile.spine*recoil);
+         pose.rotate('neck',lookPitch*.36);
+         pose.rotate('Head',lookPitch*.42);
+         const forward=horizontal.set(Math.sin(this.group.rotation.y),0,Math.cos(this.group.rotation.y));
+         if(aim){aimPoint.copy(game.camera.position).addScaledVector(heading(),32);}
+         else if(state.fire&&shotEndpoint)aimPoint.copy(shotEndpoint);
+         else aimPoint.copy(position).addScaledVector(forward,30).add(sample.set(0,OFFICER_MUZZLE_HEIGHT,0));
+-        weaponRig(root)?.align(game.weaponState?.equipped,aimPoint,forward,poseWeight,state.fire/.23);
+-        if(state.fire)pose.rotate('Spine',-.07*state.fire/.23);
+-      }
+-      if(state.equip)pose.rotate('RightForeArm',.54*Math.sin(Math.PI*state.equip/.24));
+-      if(dodging&&!state.fire)pose.rotate('Spine',.27);
+-      if(interacting)pose.rotate('RightArm',-.38+Math.sin(performance.now()*.028)*.45);
+-      if(reloading){pose.rotate('RightForeArm',.42);pose.rotate('LeftForeArm',.58);pose.rotate('Spine',.1);}
+-      if(this.health<=0){pose.rotate('Hips',1.05);pose.rotate('LeftUpLeg',-.38);}
+-      if(state.recovery){const settle=.18*Math.sin(Math.PI*state.recovery/.36);pose.rotate('Spine',settle);pose.rotate('LeftLeg',settle);pose.rotate('RightLeg',settle);}
+-      if(state.hit)pose.rotate('Spine',-.21*state.hit/.29,0,.09*state.hit/.29);
++        // Apply arm IK after torso, equip and hit offsets to keep both contacts coupled to the weapon.
++        weaponRig(root)?.align(game.weaponState?.equipped,aimPoint,forward,poseWeight,recoil*recoilProfile.travel);
++      }
+     }
+     if(shotFrame){shotFrame.recoilFrameMs=performance.now()-shotFrame.t;shotFrame=undefined;}
+     costs.frames++;costs.officer+=performance.now()-began;
+@@ -300,7 +328,15 @@
+     if(prior.hp>u.health)prior.hit=.22;
+     if(game.enemyProjectiles.length>projectiles||game.player.health<playerHealth||Number(u.attackCooldown)>sabotageTimer+.1)prior.attack=.27;
+     if(prior.hit)pose?.rotate('Spine',-.19*prior.hit/.22,0,.1);
+-    if(prior.attack){
++    if (pose && u.enemyType==='juggernaut') {
++      poseJuggernaut(pose, prior, u.juggernautState, prior.attack/.27, dt);
++      if (prior.juggernautState !== u.juggernautState) {
++        track(enemies,{id:u.authoredPatrol??actor.uuid,role:u.enemyType,state:u.juggernautState,rigBones:pose.count});
++        prior.juggernautState = u.juggernautState;
++      }
++    } else if (pose && u.enemyType==='burrower') {
++      poseBurrower(pose, prior, u.roleState, prior.attack/.27, dt);
++    } else if(prior.attack){
+       const impact=prior.attack/.27;
+       pose?.rotate('Spine',.26*impact);pose?.rotate('Jaw',.42*impact);
+       pose?.rotate('RightArm',-.48*impact);
+@@ -335,7 +371,15 @@
+       pose.rotate('Hips',1.2*f,0,.25*f);pose.rotate('LeftUpLeg',-.65*f);pose.rotate('RightUpLeg',-.8*f);
+       deferred.push(actor);this.enemies.splice(i,1);
+     }
+-    try{return nativeEnemyGroup.call(this,dt);}finally{this.enemies.push(...deferred);}
++    const officer = this.player;
++    const depleted = officer?.health <= 0;
++    try {
++      return nativeEnemyGroup.call(this,dt);
++    } finally {
++      this.enemies.push(...deferred);
++      // Some ranks are extracted in one native step, between officer pose updates.
++      if (depleted && this.player === officer && officer.health >= 100) extractedOfficer = officer;
++    }
+   };
+   game.officerPresentation={
+     animations,enemies,costs,shots,
+diff --git a/src/game/OfficerWeaponIK.js b/src/game/OfficerWeaponIK.js
+--- a/src/game/OfficerWeaponIK.js
++++ b/src/game/OfficerWeaponIK.js
+@@ -77,10 +77,16 @@
+       if (support) {
+         const shoulder = world(left[0]), elbow = world(left[1]);
+         const reach = shoulder.distanceTo(elbow) + elbow.distanceTo(world(left[2]));
+-        const direction = world(support).sub(shoulder);
+-        const excess = direction.length() - reach + .017;
+-        if (weight > .88 && excess > 0) {
+-          grip.addScaledVector(direction.normalize(), -Math.min(excess * 1.16, .16));
++        // Both hands must reach. Each dominant wrist rotation moves the
++        // off-hand socket, so re-evaluate it before locking the support arm.
++        let moved = 0;
++        for (let attempt = 0; weight > .88 && attempt < 3 && moved < .42; attempt++) {
++          const direction = world(support).sub(shoulder);
++          const excess = direction.length() - reach + .017;
++          if (excess <= .004) break;
++          const adjustment = Math.min(excess * 1.18, .42 - moved);
++          grip.addScaledVector(direction.normalize(), -adjustment);
++          moved += adjustment;
+           placeDominantHand();
+         }
+         solve(left, world(support), side.clone().negate().addScaledVector(down, 1.15), weight);
+diff --git a/src/game/SentinelPrimeModel.js b/src/game/SentinelPrimeModel.js
+--- a/src/game/SentinelPrimeModel.js
++++ b/src/game/SentinelPrimeModel.js
+@@ -53,9 +53,9 @@
+         motion.update(delta);
+       },
+       playAttack(pattern) {
+-        const critical = actor.userData.health <= manager.maxHealth * 0.15;
+-        const defensive = /shield|wall|grid|defense/.test(pattern);
+-        motion.playCue(critical ? "SimulationZero" : defensive ? "AegisPulse" : "NullDischarge");
++        const critical = actor.userData.health <= manager.maxHealth * 0.15 || pattern === "score22_pocket";
++        const defensive = /shield|wall|grid|defense|score22_cross/.test(pattern);
++        motion.playCue(critical ? "SimulationZero" : defensive ? "AegisPulse" : "NullDischarge", { restart: false });
+       },
+     };
+   } catch (error) {
+diff --git a/src/game/SerephinaModel.js b/src/game/SerephinaModel.js
+--- a/src/game/SerephinaModel.js
++++ b/src/game/SerephinaModel.js
+@@ -2,6 +2,7 @@
+ import { clone } from "../../assets/vendor/SkeletonUtils.js";
+ import { getThreeAssetService } from "../../packages/assets/src/threeAssetService.js";
+ import { createCharacterMotion } from "./animation/CharacterMotion.js";
++import { serephinaClips, SEREPHINA_PHASE_CUES } from "./animation/SerephinaClips.js";
+ 
+ export async function attachSerephina(game, actor) {
+   const lease = await getThreeAssetService().service.acquire("assets/models/boss-serephina.glb", {
+@@ -34,7 +35,7 @@
+       part.castShadow = part.receiveShadow = true;
+       part.frustumCulled = false;
+     });
+-    motion = createCharacterMotion(root, lease.value.animations, { fadeSeconds: 0.16 });
++    motion = createCharacterMotion(root, serephinaClips(lease.value.animations), { fadeSeconds: 0.16 });
+     motion.setBase("Reverie");
+     motion.update(0);
+     const size = new Box3().setFromObject(root, true).getSize(new Vector3());
+@@ -49,7 +50,10 @@
+       root, dispose,
+       get motion() { return motion.state; },
+       update(delta) { motion.update(delta); },
+-      playAttack() { motion.playCue("Resonance"); },
++      playAttack() {
++        const phase = Number(manager.phase?.id?.at(-1)) || 1;
++        motion.playCue(SEREPHINA_PHASE_CUES[phase - 1], { restart: false });
++      },
+     };
+   } catch (error) {
+     dispose();
+diff --git a/src/game/animation/CharacterMotion.js b/src/game/animation/CharacterMotion.js
+--- a/src/game/animation/CharacterMotion.js
++++ b/src/game/animation/CharacterMotion.js
+@@ -73,9 +73,10 @@
+         transition(name, false, Math.max(0, Math.min(.9999, nextPhase)));
+       }
+     },
+-    playCue(name, { markers = [], terminal = false } = {}) {
++    playCue(name, { markers = [], terminal = false, restart = true } = {}) {
+       if (disposed || defeated) return false;
+       if (!base) throw new Error('Set a base clip before playing a cue');
++      if (!restart && cue?.name === name) return false;
+       const clip = requireClip(name);
+       for (const marker of markers) {
+         if (!Number.isFinite(marker.at) || marker.at < 0 || marker.at > clip.duration) {
+diff --git a/src/game/animation/CreatureAccents.js b/src/game/animation/CreatureAccents.js
+new file mode 100644
+--- /dev/null
++++ b/src/game/animation/CreatureAccents.js
+@@ -0,0 +1,28 @@
++function towards(value, target, dt, rate) {
++  return value + (target - value) * (1 - Math.exp(-dt * rate));
++}
++
++export function poseJuggernaut(pose, cue, native, impact, dt) {
++  const preparing = native === 'telegraph' || native === 'brace';
++  const committed = native === 'charge' || native === 'slam';
++  cue.brace = towards(cue.brace ?? 0, Number(preparing), dt, 8);
++  cue.drive = towards(cue.drive ?? 0, Number(committed), dt, 11);
++  cue.recover = towards(cue.recover ?? 0, Number(native === 'recover'), dt, 4.5);
++  const { brace, drive, recover } = cue;
++  pose.rotate('Spine02', .12 * brace + .18 * drive + .08 * recover);
++  pose.rotate('Spine', .07 * drive + .19 * impact);
++  pose.rotate('Head', -.15 * brace - .1 * drive);
++  pose.rotate('LeftArm', -.22 * brace - .25 * drive - .31 * impact, 0, -.10 * brace);
++  pose.rotate('RightArm', -.22 * brace - .25 * drive - .31 * impact, 0, .10 * brace);
++  pose.rotate('LeftLeg', .24 * brace + .12 * recover);
++  pose.rotate('RightLeg', .24 * brace + .12 * recover);
++}
++
++export function poseBurrower(pose, cue, native, impact, dt) {
++  cue.rise = towards(cue.rise ?? 0, Number(native === 'emerged'), dt, native === 'emerged' ? 8 : 5.5);
++  pose.rotate('Spine', -.13 * cue.rise + .14 * impact);
++  pose.rotate('Jaw', .32 * impact);
++  pose.rotate('Tail', -.2 * cue.rise - .19 * impact);
++  pose.rotate('LeftForeArm', -.28 * impact, 0, -.10 * cue.rise);
++  pose.rotate('RightForeArm', -.28 * impact, 0, .10 * cue.rise);
++}
+diff --git a/src/game/animation/EncounterPresentation.js b/src/game/animation/EncounterPresentation.js
+new file mode 100644
+--- /dev/null
++++ b/src/game/animation/EncounterPresentation.js
+@@ -0,0 +1,41 @@
++function releaseWithdrawnActor(actor) {
++  const data = actor.userData;
++  data.hqModel?.dispose?.();
++  data.hqModel = null;
++  const geometry = new Set(), materials = new Set();
++  for (const part of data.fallbackParts ?? []) {
++    part.traverse(node => {
++      if (node.geometry) geometry.add(node.geometry);
++      const owned = Array.isArray(node.material) ? node.material : [node.material];
++      for (const material of owned) if (material) materials.add(material);
++    });
++  }
++  // The procedural parts are created for this actor. Its loaded GLB
++  // releases its own lease and may share geometry with other actors.
++  for (const item of geometry) item.dispose();
++  for (const material of materials) material.dispose();
++  data.fallbackParts = [];
++}
++
++export function bindEncounterPresentation(game) {
++  const manager = game.bossManager;
++  if (!manager) return;
++  const start = manager.startEncounter, cleanup = manager.cleanup;
++  manager.startEncounter = function (...args) {
++    const withdrawn = this.active ? [] : [...game.enemies];
++    const result = start.apply(this, args);
++    for (const actor of withdrawn) {
++      if (!actor.parent && !game.enemies.includes(actor)) releaseWithdrawnActor(actor);
++    }
++    return result;
++  };
++  manager.cleanup = function (...args) {
++    const actor = this.boss;
++    const result = cleanup.apply(this, args);
++    if (actor && !actor.parent && !game.enemies.includes(actor)) {
++      actor.userData.bossHqModel = null;
++      releaseWithdrawnActor(actor);
++    }
++    return result;
++  };
++}
+diff --git a/src/game/animation/OfficerAccents.js b/src/game/animation/OfficerAccents.js
+new file mode 100644
+--- /dev/null
++++ b/src/game/animation/OfficerAccents.js
+@@ -0,0 +1,38 @@
++// Presentation-only rotation curves, in seconds and radians. Each curve
++// resolves back to the native pose so re-entry can start from a neutral offset.
++const settle = [
++  [0, 0], [.066, 1], [.16, .48], [.27, 0],
++];
++const landing = [
++  [0, 0], [.042, 1], [.106, .68], [.22, 0],
++];
++const recovery = [
++  [0, .42], [.095, 1], [.22, .53], [.36, 0],
++];
++
++export const WEAPON_RECOIL = Object.freeze({
++  pulse: { seconds: .15, spine: .047, travel: .56 },
++  rifle: { seconds: .19, spine: .069, travel: .82 },
++  minigun: { seconds: .12, spine: .045, travel: .42 },
++  rocket: { seconds: .31, spine: .13, travel: 1.42 },
++});
++
++function envelope(keys, elapsed) {
++  if (elapsed < 0 || elapsed >= keys.at(-1)[0]) return 0;
++  const next = keys.findIndex(key => key[0] > elapsed);
++  const [start, low] = keys[next - 1], [end, high] = keys[next];
++  const t = (elapsed - start) / (end - start);
++  return low + (high - low) * t * t * (3 - 2 * t);
++}
++
++export function applyOfficerAccents(pose, { stoppedAgo, landingAgo, recoveryAgo, air, turn = 0 }) {
++  const halt = envelope(settle, stoppedAgo);
++  const touch = envelope(landing, landingAgo);
++  const rise = envelope(recovery, recoveryAgo);
++  if (halt + touch + rise + air + Math.abs(turn) < .001) return;
++  pose.rotate('Spine', .09 * halt + .13 * touch + .18 * rise + .12 * air, -.058 * turn, .026 * turn);
++  for (const [side, sign] of [['Left', 1], ['Right', -1]]) {
++    pose.rotate(side + 'UpLeg', -.11 * halt - .23 * touch - (.46 + sign * .08) * air, -.055 * turn, sign * .036 * touch);
++    pose.rotate(side + 'Leg', .22 * halt + .43 * touch + .17 * rise + (.80 + sign * .12) * air);
++  }
++}
+diff --git a/src/game/animation/OfficerGrounding.js b/src/game/animation/OfficerGrounding.js
+--- a/src/game/animation/OfficerGrounding.js
++++ b/src/game/animation/OfficerGrounding.js
+@@ -3,6 +3,38 @@
+ 
+ const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
+ const up = new Vector3(0, 1, 0);
++
++function findSoleVertices(root, ankle, toe) {
++  const candidates = [];
++  const position = new Vector3();
++  root.traverse(mesh => {
++    if (!mesh.isSkinnedMesh) return;
++    const indices = mesh.geometry.getAttribute('skinIndex');
++    const weights = mesh.geometry.getAttribute('skinWeight');
++    if (!indices || !weights) return;
++    const joints = [ankle, toe].map(bone => mesh.skeleton.bones.indexOf(bone)).filter(index => index >= 0);
++    if (!joints.length) return;
++    for (let vertex = 0; vertex < indices.count; vertex++) {
++      let influence = 0;
++      for (let slot = 0; slot < 4; slot++) {
++        if (joints.includes(indices.getComponent(vertex, slot))) influence += weights.getComponent(vertex, slot);
++      }
++      if (influence < .55) continue;
++      mesh.localToWorld(mesh.getVertexPosition(vertex, position));
++      candidates.push({ mesh, vertex, x: position.x, y: position.y, z: position.z });
++    }
++  });
++  candidates.sort((a, b) => a.y - b.y);
++  const sole = [];
++  const bottom = candidates[0]?.y;
++  for (const candidate of candidates) {
++    if (sole.length === 12 || candidate.y - bottom > .12) break;
++    if (sole.every(point => (point.x - candidate.x) ** 2 + (point.z - candidate.z) ** 2 > .022 ** 2)) {
++      sole.push(candidate);
++    }
++  }
++  return sole;
++}
+ 
+ function steerBone(pose, bone, from, to, strength) {
+   if (from.lengthSq() < 1e-8 || to.lengthSq() < 1e-8) return;
+@@ -21,10 +53,15 @@
+   const hips = root.getObjectByName('Hips');
+   const legs = ['Left', 'Right'].map(side => {
+     const joints = ['UpLeg', 'Leg', 'Foot', 'ToeBase'].map(name => root.getObjectByName(side + name));
+-    return { side, joints, anchor: new Vector3(), planted: false, weight: 0 };
++    return { side, joints, anchor: new Vector3(), facing: new Vector3(), planted: false, weight: 0, cooldown: 0, contact: 0 };
+   });
+   if (!hips?.isBone || legs.some(({ joints }) => joints.some(joint => !joint?.isBone))) return null;
+   const world = joint => joint.getWorldPosition(new Vector3());
++  const solePoint = new Vector3();
++  root.updateWorldMatrix(true, false);
++  root.updateMatrixWorld(true);
++  for (const leg of legs) leg.sole = findSoleVertices(root, ...leg.joints.slice(2));
++  const soleMeshes = new Set(legs.flatMap(leg => leg.sole.map(vertex => vertex.mesh)));
+   let previousPosition = null;
+   let pelvisShift = 0;
+ 
+@@ -34,6 +71,7 @@
+     for (const leg of legs) {
+       leg.planted = false;
+       leg.weight = 0;
++      leg.cooldown = 0;
+     }
+   }
+ 
+@@ -47,17 +85,46 @@
+       if (previousPosition?.distanceToSquared(actorPosition) > .8 ** 2) reset();
+       previousPosition ??= new Vector3();
+       previousPosition.copy(actorPosition);
+-      const smoothing = 1 - Math.exp(-clamp(dt, 0, .05) * 21);
++      const step = clamp(dt, 0, .05);
++      const smoothing = 1 - Math.exp(-step * 25);
++      hips.updateWorldMatrix(true, true);
++      for (const mesh of soleMeshes) {
++        mesh.updateWorldMatrix(true, false);
++        mesh.updateMatrixWorld(true);
++      }
+       const feet = legs.map(leg => {
+-        const [, , ankle, toe] = leg.joints;
++        const [,, ankle, toe] = leg.joints;
+         const point = world(ankle);
+-        const soleOffset = clamp(point.distanceTo(world(toe)) * .85, .075, .19);
+-        return { point, soleOffset, ground: sampleGround(point.x, point.z) };
++        for (const sample of leg.sole) {
++          const { mesh, vertex } = sample;
++          mesh.localToWorld(mesh.getVertexPosition(vertex, solePoint));
++          sample.x = solePoint.x - point.x;
++          sample.y = solePoint.y - point.y;
++          sample.z = solePoint.z - point.z;
++        }
++        const estimate = clamp(point.distanceTo(world(toe)) * .85, .075, .19);
++        return { point, estimate, ground: sampleGround(point.x, point.z) };
+       });
++      function supportHeight(leg, foot, x, z, ground) {
++        let clearance = -Infinity;
++        for (const sample of leg.sole) {
++          const height = sampleGround(x + sample.x, z + sample.z);
++          if (Number.isFinite(height) && Math.abs(height - ground) <= .24) {
++            clearance = Math.max(clearance, height - ground - sample.y);
++          }
++        }
++        return ground + (Number.isFinite(clearance) ? clamp(clearance + .008, .055, .49) : foot.estimate);
++      }
+       const minHeight = Math.min(...feet.map(foot => foot.point.y));
+-      const pelvisTarget = feet.every(foot => Number.isFinite(foot.ground))
+-        ? clamp(Math.min(...feet.map(foot => foot.ground + foot.soleOffset - foot.point.y)) * .38, -.065, .035)
+-        : 0;
++      const errors = feet.flatMap((foot, index) => {
++        const leg=legs[index];
++        const ground=leg.planted?sampleGround(leg.anchor.x,leg.anchor.z):foot.ground;
++        if(!Number.isFinite(ground)||Math.abs(ground-actorPosition.y)>.23)return [];
++        if(moving&&!leg.planted&&foot.point.y-minHeight>.065)return [];
++        const at = leg.planted ? leg.anchor : foot.point;
++        return [supportHeight(leg, foot, at.x, at.z, ground) - foot.point.y];
++      });
++      const pelvisTarget = errors.length ? clamp(Math.min(...errors) * .43, -.086, .035) : 0;
+       pelvisShift += (pelvisTarget - pelvisShift) * smoothing;
+       if (Math.abs(pelvisShift) > .001) {
+         const position = world(hips);
+@@ -65,37 +132,54 @@
+         pose.setPosition(hips, hips.parent.worldToLocal(position));
+       }
+       return legs.map((leg, index) => {
+-        const { point, soleOffset, ground } = feet[index];
++        const foot = feet[index];
++        const { point, ground } = foot;
+         const [thigh, shin, ankle] = leg.joints;
++        leg.cooldown=Math.max(0,leg.cooldown-step);
+         if (!Number.isFinite(ground) || Math.abs(ground - actorPosition.y) > .23) {
+           leg.planted = false;
+           leg.weight = 0;
+           return { side: leg.side, planted: false };
+         }
+-        // Release while the animated foot is in swing or the actor has stepped beyond the anchor.
+-        const stance = !moving || point.y - minHeight < (leg.planted ? .065 : .025);
+-        if (!stance || leg.anchor.distanceToSquared(point.clone().setY(leg.anchor.y)) > .19 ** 2) leg.planted = false;
+-        if (stance && !leg.planted) {
++        const before = world(ankle), hip=world(thigh), knee=world(shin);
++        // Keep a world-space contact until swing, pivot or the available leg reach releases it.
++        const stance = !moving || point.y - minHeight < (leg.planted ? .088 : .033);
++        if(leg.planted){
++          const groundAtAnchor = sampleGround(leg.anchor.x, leg.anchor.z);
++          const y = supportHeight(leg, foot, leg.anchor.x, leg.anchor.z, groundAtAnchor);
++          const reach=hip.distanceTo(knee)+knee.distanceTo(before);
++          const tooFar=Math.hypot(leg.anchor.x-point.x,leg.anchor.z-point.z)>(moving?.25:.16);
++          const pivot=leg.facing.dot(forward)<(moving?.72:.79);
++          const unreachable=moving&&Math.hypot(leg.anchor.x-hip.x,y-hip.y,leg.anchor.z-hip.z)>reach+.009;
++          if(!stance||tooFar||pivot||unreachable){
++            leg.planted=false;
++            leg.cooldown=stance ? .075 : 0;
++          }
++        }
++        if (stance && !leg.planted && leg.cooldown<=0) {
+           leg.anchor.copy(point);
++          leg.facing.copy(forward);
+           leg.planted = true;
+-        }
+-        leg.weight += ((leg.planted ? 1 : 0) - leg.weight) * smoothing;
+-        const before = world(ankle);
+-        const goal = leg.planted ? before.clone().lerp(leg.anchor, moving ? .68 : .84) : before.clone();
++          leg.contact++;
++        }
++        const response=1-Math.exp(-step*(leg.planted?35:22));
++        leg.weight += ((leg.planted ? 1 : 0) - leg.weight) * response;
++        const goal = before.clone();
++        if(leg.planted){goal.x=leg.anchor.x;goal.z=leg.anchor.z;}
+         const anchorGround = sampleGround(goal.x, goal.z);
+         if (!Number.isFinite(anchorGround) || Math.abs(anchorGround - actorPosition.y) > .23) {
+           leg.planted = false;
+           leg.weight = 0;
+           return { side: leg.side, planted: false };
+         }
+-        const desiredY = anchorGround + soleOffset;
+-        goal.y = before.y + clamp(desiredY - before.y, -.24, .16);
++        const desiredY = supportHeight(leg, foot, goal.x, goal.z, anchorGround);
++        goal.y = before.y + clamp(desiredY - before.y, -.24, .31);
+         if (leg.weight > .02) {
+-          const hip = world(thigh), knee = world(shin);
+           const kneeLine = before.clone().sub(hip).normalize();
+-          const pole = knee.clone().sub(hip);
+-          pole.addScaledVector(kneeLine, -pole.dot(kneeLine));
+-          if (pole.lengthSq() < .0005) pole.copy(forward);
++          const pole = forward.clone().addScaledVector(kneeLine, -forward.dot(kneeLine));
++          const authoredPole=knee.clone().sub(hip);
++          authoredPole.addScaledVector(kneeLine,-authoredPole.dot(kneeLine));
++          if(authoredPole.lengthSq()>.0005&&authoredPole.dot(pole)>0)pole.normalize().lerp(authoredPole.normalize(),.35);
+           const ankleRotation = ankle.getWorldQuaternion(new Quaternion());
+           const solution = solveElbow(hip, knee, before, goal, pole);
+           if (solution) {
+@@ -111,7 +195,7 @@
+             pose.setRotation(ankle, ankle.parent.getWorldQuaternion(new Quaternion()).invert().multiply(ankleRotation), leg.weight);
+           }
+         }
+-        return { side: leg.side, planted: leg.planted, weight: leg.weight, targetY: desiredY, target: [goal.x, desiredY, goal.z],
++        return { side: leg.side, planted: leg.planted, contact: leg.contact, weight: leg.weight, targetY: desiredY, target: [goal.x, desiredY, goal.z],
+           baseError: Math.abs(point.y - desiredY), correctedError: Math.abs(world(ankle).y - desiredY) };
+       });
+     },
+diff --git a/src/game/animation/SerephinaClips.js b/src/game/animation/SerephinaClips.js
+new file mode 100644
+--- /dev/null
++++ b/src/game/animation/SerephinaClips.js
+@@ -0,0 +1,39 @@
++import { Quaternion, Vector3 } from '../../../assets/vendor/three.module.min.js';
++
++export const SEREPHINA_PHASE_CUES = Object.freeze(['Resonance', 'Rising Chorus', 'Full Canticle']);
++
++export function serephinaClips(clips) {
++  const resonance = clips.find(clip => clip.name === SEREPHINA_PHASE_CUES[0]);
++  if (!resonance) throw new Error('Serephina is missing the Resonance clip');
++  const localX = new Vector3(1, 0, 0);
++  const localZ = new Vector3(0, 0, 1);
++  const authored = new Quaternion(), flourish = new Quaternion(), turn = new Quaternion();
++  const variants = [
++    { name: SEREPHINA_PHASE_CUES[1], pace: .90, arm: -.16, forearm: .28, head: .10 },
++    { name: SEREPHINA_PHASE_CUES[2], pace: 1.08, arm: .23, forearm: -.31, head: -.13 },
++  ];
++  const extra = variants.map(({ name, pace, arm, forearm, head }) => {
++    const clip = resonance.clone();
++    clip.name = name;
++    const accents = { 'ArmL.quaternion': arm, 'ForearmL.quaternion': forearm, 'Head.quaternion': head };
++    for (const track of clip.tracks) {
++      const amplitude = accents[track.name];
++      if (amplitude && track.getValueSize() === 4) {
++        for (let frame = 0; frame < track.times.length; frame++) {
++          const phase = track.times[frame] / resonance.duration;
++          const strength = Math.sin(Math.PI * phase) ** 2;
++          const index = frame * 4;
++          authored.fromArray(track.values, index);
++          flourish.setFromAxisAngle(localX, amplitude * strength);
++          turn.setFromAxisAngle(localZ, amplitude * .30 * strength * Math.sin(2 * Math.PI * phase));
++          authored.multiply(flourish).multiply(turn).normalize().toArray(track.values, index);
++        }
++      }
++      track.scale(pace);
++    }
++    clip.duration = resonance.duration * pace;
++    return clip;
++  });
++  // Preserve the staff-hand and lower-body keys across all three cast phrases.
++  return [...clips, ...extra];
++}
+diff --git a/src/game/encounters/ForestChoirView.js b/src/game/encounters/ForestChoirView.js
+--- a/src/game/encounters/ForestChoirView.js
++++ b/src/game/encounters/ForestChoirView.js
+@@ -4,6 +4,7 @@
+ import {readPreference} from '../MusicDirector.js';
+ import {shoulderMovement} from '../ShoulderMovement.js';
+ import {createCharacterMotion} from '../animation/CharacterMotion.js';
++import {serephinaClips,SEREPHINA_PHASE_CUES} from '../animation/SerephinaClips.js';
+ import {visitNotes} from './ForestPattern.js';
+ 
+ const KIT='assets/models/environment/zek-world/';
+@@ -39,7 +40,7 @@
+       if(boss.status==='rejected')throw boss.reason;if(kit.status==='rejected')throw kit.reason;
+       if(score.status==='rejected')throw score.reason;
+       this.score=score.value;this.boss=clone(boss.value.scene);this.boss.scale.setScalar(2.0);this.root.add(this.boss);
+-      this.motion=createCharacterMotion(this.boss,boss.value.animations,{fadeSeconds:.16});
++      this.motion=createCharacterMotion(this.boss,serephinaClips(boss.value.animations),{fadeSeconds:.16});
+       this.motion.setBase('Reverie');this.motion.update(0);
+       this.environment(kit.value.scene);this.effects();this.interface();
+       this.sync();return this;
+@@ -176,7 +177,7 @@
+     if(key!==this.key){
+       const call=sections[o.stage]??[this.score.patterns[o.pattern].label,this.score.patterns[o.pattern].hint];
+       this.fields.call.textContent=call[0];this.fields.hint.textContent=call[1];this.key=key;
+-      if(o.stage==='warning'){this.motion.playCue('Resonance');this.tone(this.score.pitches[o.phase-1]);}
++      if(o.stage==='warning'){this.motion.playCue(SEREPHINA_PHASE_CUES[o.phase-1],{restart:false});this.tone(this.score.pitches[o.phase-1]);}
+       if(o.stage==='flight')this.tone(this.score.pitches[o.phase-1]*1.5);
+       if(o.stage==='rest')this.tone(this.score.pitches[0]*2);
+     }

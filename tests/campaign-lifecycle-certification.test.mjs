@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import {
+  bossReadiness,
   createCampaignTiers,
   missionReadyForBoss,
   objectiveComplete,
@@ -262,6 +263,40 @@ satisfyPrerequisites(MISSIONS[1], stale);
 stale.activeBoss = { status: "active", missionId: MISSIONS[0].id, bossId: missionBossConfig(MISSIONS[0].id).id };
 check(activeCampaignMission(stale).id, MISSIONS[1].id, "stale prior boss cannot preempt the current campaign mission");
 check(bossEncounterDecision(stale).mission.id, MISSIONS[1].id, "campaign decision ignores stale replay/run-order state");
+
+// ZGE-32: a destroyed building must not un-finish a mission or strand the
+// campaign. Found by the end-to-end playthrough: one Quantum Communications Hub
+// lost in the Forest AO sent the cursor back to tower-one, whose Guardian was
+// already dead, and the director then started no further encounter at all.
+const regressed = blankContext();
+for (const objective of MISSIONS[0].subObjectives) satisfy(objective, regressed);
+for (const objective of MISSIONS[1].subObjectives) satisfy(objective, regressed);
+for (const objective of MISSIONS[2].subObjectives) satisfy(objective, regressed);
+satisfyPrerequisites(MISSIONS[3], regressed);
+const lost = MISSIONS[2].subObjectives.find((objective) => objective.kind === "biomeBuilding");
+regressed.biomes[lost.biome].buildings[lost.key] = 0;
+check(activeCampaignMission(regressed).id, MISSIONS[3].id, "a building lost after the Guardian fell cannot re-open a finished mission");
+check(bossEncounterDecision(regressed).mission.id, MISSIONS[3].id, "the decision moves on rather than reporting a defeated Guardian");
+check(bossEncounterDecision(regressed).state, "PREREQUISITES_COMPLETE", "the next Guardian is still reachable after a building is destroyed");
+
+const eightRemaining = blankContext();
+for (const mission of MISSIONS.slice(0, 4)) for (const objective of mission.subObjectives) satisfy(objective, eightRemaining);
+satisfyPrerequisites(MISSIONS[4], eightRemaining);
+// A lost Communications Hub removes the installation objective but preserves its Guardian defeat.
+const forestHub = MISSIONS[2].subObjectives.find(({ kind, key, biome }) => kind === "biomeBuilding" && key === "communications" && biome === "forest");
+eightRemaining.biomes[forestHub.biome].buildings[forestHub.key] = 0;
+const historicalCursor = MISSIONS.find((mission) => !mission.subObjectives.every((objective) => objectiveComplete(objective, eightRemaining)));
+check(historicalCursor.id, "tower-one", "the historical cursor would return to the settled Tower One encounter");
+check(bossReadiness(historicalCursor.id, eightRemaining).defeated, true, "the old cursor would stop on an already defeated Guardian");
+check(MISSIONS.filter((mission) => !bossReadiness(mission.id, eightRemaining).defeated).length, 8, "eight encounters remain when the historical cursor stalls");
+check(bossEncounterDecision(eightRemaining).mission.id, MISSIONS[4].id, "the current cursor advances to the first of the eight remaining encounters");
+check(bossEncounterDecision(eightRemaining).state, "PREREQUISITES_COMPLETE", "the next encounter remains eligible while the hub is offline");
+
+const everyGuardianDown = blankContext();
+for (const mission of MISSIONS) for (const objective of mission.subObjectives) satisfy(objective, everyGuardianDown);
+const lastLost = MISSIONS[11].subObjectives.find((objective) => objective.kind === "biomeBuilding");
+everyGuardianDown.biomes[lastLost.biome].buildings[lastLost.key] = 0;
+check(activeCampaignMission(everyGuardianDown), null, "a finished campaign stays finished when a structure is lost");
 
 const resetCases = [
   ["partial", (() => { const c = blankContext(); satisfy(MISSIONS[0].subObjectives[0], c); return c; })()],

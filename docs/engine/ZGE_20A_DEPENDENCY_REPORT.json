@@ -1,0 +1,148 @@
+{
+  "schema": "zge.dependency-report.v1",
+  "generatedAt": "2026-11-04T08:00:21.453Z",
+  "enginePackages": [
+    {
+      "package": "@zge/assets",
+      "gameViolations": [],
+      "externalImports": []
+    },
+    {
+      "package": "@zge/core",
+      "gameViolations": [],
+      "externalImports": []
+    },
+    {
+      "package": "@zge/devtools",
+      "gameViolations": [],
+      "externalImports": []
+    },
+    {
+      "package": "@zge/gameplay-combat",
+      "gameViolations": [],
+      "externalImports": []
+    },
+    {
+      "package": "@zge/gameplay-construction",
+      "gameViolations": [],
+      "externalImports": []
+    },
+    {
+      "package": "@zge/gameplay-missions",
+      "gameViolations": [],
+      "externalImports": []
+    },
+    {
+      "package": "@zge/neural-bridge",
+      "gameViolations": [],
+      "externalImports": []
+    },
+    {
+      "package": "@zge/neural-rendering",
+      "gameViolations": [],
+      "externalImports": []
+    },
+    {
+      "package": "@zge/persistence",
+      "gameViolations": [],
+      "externalImports": []
+    },
+    {
+      "package": "@zge/rendering",
+      "gameViolations": [],
+      "externalImports": []
+    },
+    {
+      "package": "@zge/sdk",
+      "gameViolations": [],
+      "externalImports": []
+    },
+    {
+      "package": "@zge/server-php",
+      "gameViolations": [],
+      "externalImports": []
+    },
+    {
+      "package": "@zge/tooling",
+      "gameViolations": [],
+      "externalImports": []
+    },
+    {
+      "package": "@zge/zeknova-compat",
+      "gameViolations": [
+        {
+          "file": "packages/zeknova-compat/src/constructionShadow.js",
+          "spec": "../../../src/game/construction/policy.js",
+          "resolved": "src/game/construction/policy.js"
+        },
+        {
+          "file": "packages/zeknova-compat/src/constructionShadow.js",
+          "spec": "../../../src/world/Collision.js",
+          "resolved": "src/world/Collision.js"
+        }
+      ],
+      "externalImports": []
+    }
+  ],
+  "forbiddenGameImportFindings": [
+    {
+      "file": "packages/zeknova-compat/src/constructionShadow.js",
+      "spec": "../../../src/game/construction/policy.js",
+      "resolved": "src/game/construction/policy.js",
+      "package": "@zge/zeknova-compat"
+    },
+    {
+      "file": "packages/zeknova-compat/src/constructionShadow.js",
+      "spec": "../../../src/world/Collision.js",
+      "resolved": "src/world/Collision.js",
+      "package": "@zge/zeknova-compat"
+    }
+  ],
+  "rankPolicyLocation": {
+    "enginePackages": false,
+    "injectedAt": "examples/construction-world/world.js (content layer)",
+    "resolver": "resolveRank(buildings) -> { rank }"
+  },
+  "compatAdapter": {
+    "package": "@zge/zeknova-compat",
+    "allowedGameImports": [
+      "src/game/construction/policy.js",
+      "src/world/Collision.js"
+    ],
+    "note": "zeknova-compat is the explicit compatibility boundary; its game imports are expected and documented."
+  },
+  "sampleGames": [
+    {
+      "game": "examples/beacon-haven",
+      "imports": [
+        "@zge/sdk",
+        "@zge/sdk/three",
+        "three/webgpu"
+      ],
+      "usesPublicSdk": true,
+      "hasFlagshipOnlyImport": false
+    },
+    {
+      "game": "examples/orbital-outpost",
+      "imports": [
+        "three/addons/controls/OrbitControls.js",
+        "three/addons/controls/TransformControls.js",
+        "three/webgpu",
+        "@zge/sdk",
+        "@zge/sdk/three",
+        "./project.js",
+        "./game.js"
+      ],
+      "usesPublicSdk": true,
+      "hasFlagshipOnlyImport": false
+    }
+  ],
+  "portalRegistry": {
+    "schema": "zge.game-registry.v1",
+    "valid": true,
+    "error": null,
+    "invalidEntriesRejected": true,
+    "invalidRejection": "invalid game id: ZekNova",
+    "gameCount": 3
+  }
+}

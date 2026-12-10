@@ -15,6 +15,25 @@ r=run(2);test('recon completes',()=>assert.equal(r.done.completionSignal,'forest
 r=run(4);test('screen completes',()=>assert.equal(r.done.completionSignal,'combat_alert_screened'));test('screen patrol reaches alert',()=>assert.deepEqual({x:r.e.patrolObject.position.x,z:r.e.patrolObject.position.z},{x:8,z:2}));r.e.dispose();
 r=run(5);test('reinforce completes',()=>assert.equal(r.done.completionSignal,'structure_reinforcement_completed'));test('reinforcement live flag set',()=>assert.equal(r.e.game.structure.userData.reinforcementActive,true));r.e.dispose();
 r=run(6);test('repair completes',()=>assert.equal(r.done.completionSignal,'structure_repair_completed'));test('repair status operational',()=>assert.equal(r.e.game.structure.statusBand,'operational'));test('repair health restored',()=>assert.equal(r.e.game.structure.health,100));test('repair materials deducted once',()=>assert.equal(r.e.game.simulation.resources.minerals,88));r.e.dispose();
+const {forestStructureHealthAfterRepair}=await imp('src/world/ForestStructureRepair.js');
+for (const [before, maximum] of [[25, 1000], [900, 1000], [25, 80]]) {
+  const fixture = setup();
+  fixture.game.structure.health = before;
+  fixture.game.structure.maxHealth = maximum;
+  fixture.game.structure.integrity = 100 * before / maximum;
+  const { command } = issue(fixture, 6);
+  fixture.commands.advanceToQuantum(23);
+  test(`detached repair matches projection for ${before}/${maximum} health`, () => {
+    assert.equal(fixture.commands.getCommand(command.commandId).status, 'completed');
+    assert.equal(fixture.game.structure.health, maximum);
+    assert.equal(fixture.game.structure.userData.health, maximum);
+    assert.equal(fixture.game.structure.maxHealth, maximum);
+    assert.equal(fixture.game.structure.integrity, 100);
+    assert.equal(fixture.game.structure.health, forestStructureHealthAfterRepair(before, maximum));
+    assert.equal(fixture.game.simulation.resources.minerals, 88);
+  });
+  fixture.dispose();
+}
 r=run(7);test('fortify completes',()=>assert.equal(r.done.completionSignal,'route_fortification_completed'));test('route fortified live flag',()=>assert.equal(r.e.commands.routes.get(r.e.routeId).object.userData.fortified,true));test('fortify uses both assignments',()=>assert.equal(r.done.patrolId!==null&&r.done.repairCrewId!==null,true));r.e.dispose();
 r=run(8);test('secure resource completes',()=>assert.equal(r.done.completionSignal,'resource_security_established'));test('resource secured by faction',()=>assert.equal(r.e.game.resource.userData.securedByFactionId,r.e.identity.humanFactionId));r.e.dispose();
 r=run(9);test('infrastructure completes',()=>assert.equal(r.done.completionSignal,'infrastructure_stabilized'));test('infrastructure status operational',()=>assert.equal(r.e.game.infra.status,'operational'));r.e.dispose();
@@ -25,5 +44,217 @@ r=run(1);test('patrol v2 parity completion',()=>assert.equal(r.done.completionSi
 // Withdrawal interrupts a new W0-P.2 patrol commitment.
 const w=setup();const recon=issue(w,2);w.commands.advanceToQuantum(21);w.game.perceptionQuantum=21;w.context=w.commands.captureCommandContext(w.identity.humanFactionId,{quantum:21});const withdrawTarget=w.context.candidateSet.entries[12].targets[0].targetId;const withdrawal=globalThis.ZekNovaIncumbentForestCommandController.issue({actionIndex:12,targetId:withdrawTarget,patrolId:w.patrol.patrolId,quantum:21});test('withdraw interrupts recon',()=>assert.equal(w.commands.getCommand(recon.command.commandId).status,'interrupted'));w.commands.advanceToQuantum(22);test('withdraw completes from v2 commitment',()=>assert.equal(w.commands.getCommand(withdrawal.command.commandId).completionSignal,'patrol_entered_defensive_return_zone'));test('withdraw releases patrol',()=>assert.equal(w.commands.captureRuntimeSnapshot().runtimeCapacities[0].availablePatrolSlots,1));w.dispose();
 const d=setup(),snap1=d.commands.captureRuntimeSnapshot(),snap2=d.commands.captureRuntimeSnapshot();test('runtime snapshot deterministic',()=>assert.deepEqual(snap1,snap2));test('adapter snapshot equals runtime',()=>assert.deepEqual(globalThis.ZEK_FOREST_DEFENSIVE_COMMAND_ADAPTER_V2.captureRuntimeSnapshot(),snap1));const prior=structuredClone(snap1);d.dispose();test('dispose clears v2 global',()=>assert.equal(globalThis.ZekNovaForestDefensiveCommandIntegrationV2,null));test('prior snapshot detached',()=>assert.deepEqual(prior,snap1));
+
+const {createForestIncumbentRecorder}=await imp('src/game/ForestIncumbentRecorder.js');
+const {captureForestDecisionMenu}=await imp('src/game/ForestDecisionMenu.js');
+const {decideForestDefensiveBaseline}=await imp('src/game/ForestDefensiveBaseline.js');
+const {compareForestWithPrime}=await imp('scripts/forest-prime-comparison.mjs');
+const instrumented = setup();
+instrumented.game.enemyProjectiles = [];
+const nativeFire = instrumented.game.fireEnemyProjectile = function (actor) {
+  if (actor.enabled) this.enemyProjectiles.push({ actor });
+  return actor.enabled;
+};
+const recorder = createForestIncumbentRecorder(instrumented.commands, instrumented.game);
+test('the recorder has only a read surface', () => {
+  assert.deepEqual(Object.keys(recorder.view), ['snapshot']);
+  assert.equal(recorder.view.snapshot().provenance, 'INCUMBENT_ACTION_UNAVAILABLE');
+  assert.deepEqual(recorder.view.snapshot().authority, { tier: 'R0', canDispatch: false, canMutateLiveWorld: false });
+});
+test('direct native action evidence requires a projectile and stays outside the command ledger', () => {
+  const enemy = instrumented.enemy;
+  enemy.enabled = false;
+  assert.equal(instrumented.game.fireEnemyProjectile(enemy), false);
+  assert.deepEqual(recorder.view.snapshot().scriptedActions, []);
+  enemy.enabled = true;
+  assert.equal(instrumented.game.fireEnemyProjectile(enemy), true);
+  assert.deepEqual(recorder.view.snapshot().scriptedActions, [{
+    eventSequence: 1, actorId: enemy.userData.entityId, targetId: instrumented.game.player.group.userData.entityId,
+    action: 'fireEnemyProjectile', status: 'projectile-created',
+  }]);
+  assert.equal(recorder.view.snapshot().provenance, 'INCUMBENT_ACTION_UNAVAILABLE');
+});
+const preview = captureForestDecisionMenu(instrumented.commands);
+test('the V2 menu is deterministic and adds no commands', () => {
+  assert.equal(preview.menu.observationId, preview.observation.observationId);
+  assert.equal(new Set(preview.menu.actions.map(({ actionType }) => actionType)).size, 13);
+  assert.ok(preview.menu.actions.some(({ actionType, legal }) => actionType === 'hold_settlement_perimeter' && legal));
+  assert.ok(preview.menu.actions.some(({ actionType, legal }) => actionType === 'repair_known_structure' && legal));
+  assert.ok(preview.menu.actions.some(({ actionType, legal }) => actionType === 'withdraw_exposed_patrol' && !legal));
+  assert.ok(preview.menu.actions.some(({ actionType, parameters, legal }) =>
+    actionType === 'share_direct_intelligence' && legal && parameters.recipientFactionId === instrumented.recipient));
+  assert.deepEqual(captureForestDecisionMenu(instrumented.commands), preview);
+  assert.deepEqual(recorder.view.snapshot().records, []);
+});
+test('the baseline holds when other structures need repair', () => {
+  const result = decideForestDefensiveBaseline(preview);
+  assert.equal(result.actionType, 'hold_settlement_perimeter');
+  assert.equal(result.targetId, null);
+});
+const stocked = setup();
+test('planning works above 100 minerals and command costs use the full inventory', () => {
+  const faction = stocked.identity.humanFactionId;
+  stocked.commands.setMaterials(faction, 145);
+  const preview = captureForestDecisionMenu(stocked.commands);
+  assert.ok(preview.menu.actions.some(({ actionType, legal }) => actionType === 'repair_known_structure' && legal));
+  assert.equal(stocked.game.simulation.resources.minerals, 145);
+  stocked.context = stocked.commands.captureCommandContext(faction, { quantum: 20 });
+  const { command } = issue(stocked, 6);
+  assert.equal(command.beforeCapacities.materials, 145);
+  assert.equal(stocked.game.simulation.resources.minerals, 133);
+});
+stocked.dispose();
+
+const baseline = setup();
+function observeHub(recordId, statusBand, quantum) {
+  const hub = { id: recordId, type: 'communications', x: 3, y: 0, z: 3 };
+  const { entityId } = baseline.identity.registerStructure(hub);
+  baseline.game.perceptionQuantum = quantum;
+  baseline.perception.reportStructureObserved({
+    observer: baseline.game.player.group, structureEntityId: entityId, position: hub,
+    observedOwnerFactionId: baseline.identity.humanFactionId,
+    structureKind: hub.type, statusBand, observedAtQuantum: quantum,
+  });
+  return entityId;
+}
+observeHub('wreck', 'destroyed', 20);
+observeHub('older-hub', 'damaged', 20);
+const newerHub = observeHub('newer-hub', 'disabled', 21);
+const baselinePreview = captureForestDecisionMenu(baseline.commands, { quantum: 21 });
+test('the baseline recommends the first legal hub repair in native target order', () => {
+  const before = baseline.commands.captureRuntimeSnapshot();
+  const choice = decideForestDefensiveBaseline(baselinePreview);
+  assert.equal(choice.actionType, 'repair_known_structure');
+  assert.equal(choice.subjectId, newerHub);
+  assert.ok(baselinePreview.menu.actions.some((action) => action.legal && action.actionKey === choice.selectedActionKey));
+  assert.deepEqual(decideForestDefensiveBaseline(JSON.parse(JSON.stringify(baselinePreview))), choice);
+  assert.deepEqual(baseline.commands.captureRuntimeSnapshot(), before);
+});
+test('Prime fixture weighs utility-backed hull against native command costs and preserves the full legal menu', () => {
+  const { candidateSet, observation, menu } = baselinePreview;
+  const structureIds = candidateSet.entries.find(({ actionKey }) => actionKey === 'repair_known_structure')
+    .targets.map(({ subjectId }) => subjectId);
+  const repairFixture = {
+    observationId: observation.observationId, legalityId: menu.legalityId,
+    structures: structureIds.map((subjectId) => subjectId === newerHub
+      ? { subjectId, health: 25, maxHealth: 1000, utilitiesOnline: true }
+      : { subjectId, health: 72, maxHealth: 80, utilitiesOnline: true }),
+  };
+  const effects = new Map();
+  const recommendFor = (expectedMenu) => ({ adapter, state }) => {
+    const actions = adapter.legalActions(state);
+    assert.deepEqual(actions.map(({ actionId }) => actionId), expectedMenu.actions.filter(({ legal }) => legal).map(({ actionKey }) => actionKey));
+    const ranking = actions.map((action) => {
+      const { reward, state: next } = adapter.step(adapter.cloneState(state), action);
+      effects.set(action.actionId, adapter.outcome(next).vector);
+      return { action, visits: 1, meanValue: reward };
+    }).sort((a, b) => b.meanValue - a.meanValue);
+    return { recommendationHash: 'test', engineId: 'test', selected: { action: ranking[0].action }, ranking, search: { simulations: actions.length } };
+  };
+  const recommend = recommendFor(menu);
+  const result = compareForestWithPrime(baselinePreview, recommend, { repairFixture });
+  const holdEffects = effects.get('hold_settlement_perimeter');
+  assert.equal(holdEffects.readinessDelta, 0, 'hold is capped at the fixture’s starting readiness of 100');
+  assert.equal(holdEffects.materialsSpent, 0);
+  assert.equal(holdEffects.mineralCostPoints, 0);
+  assert.equal(holdEffects.executionQuanta, 1);
+  for (const repair of result.repairOutcomes) {
+    const score = result.prime.ranking.find(({ actionKey }) => actionKey === repair.actionKey).meanValue;
+    assert.equal(repair.after, repair.maxHealth);
+    const hullGain = repair.subjectId === newerHub ? 97.5 : 10;
+    assert.deepEqual(effects.get(repair.actionKey), {
+      structureSupport: hullGain, settlementSecurity: 0, readinessDelta: -3, materialsSpent: 12, mineralCostPoints: 3, executionQuanta: 3,
+    });
+    assert.equal(score, (hullGain - 9) / 200);
+  }
+  for (const utilitiesOnline of [false, undefined]) {
+    const disconnected = { ...repairFixture, structures: repairFixture.structures.map((record) =>
+      record.subjectId === newerHub ? { ...record, utilitiesOnline } : record) };
+    const comparison = compareForestWithPrime(baselinePreview, recommend, { repairFixture: disconnected });
+    const hold = comparison.prime.ranking.find(({ actionKey }) => actionKey === 'hold_settlement_perimeter');
+    const repair = comparison.repairOutcomes.find(({ subjectId }) => subjectId === newerHub);
+    const connected = comparison.repairOutcomes.find(({ subjectId }) => subjectId !== newerHub);
+    const score = (key) => comparison.prime.ranking.find(({ actionKey }) => actionKey === key).meanValue;
+    assert.equal(repair.utilitiesOnline, utilitiesOnline ?? null);
+    assert.equal(repair.after, repair.maxHealth);
+    assert.equal(repair.healthGainPercent, 97.5);
+    assert.equal(effects.get(repair.actionKey).structureSupport, 0);
+    assert.equal(score(repair.actionKey), -9 / 200);
+    assert.ok(hold.meanValue > score(repair.actionKey));
+    assert.equal(score(connected.actionKey), (10 - 9) / 200);
+  }
+  const { factionId } = observation;
+  try {
+    for (const [minerals, penalty] of [[12, 9], [24, 7], [36, 5], [47, 3 + 1 / 6], [48, 3], [145, 3]]) {
+      baseline.commands.setMaterials(factionId, minerals);
+      const scarce = captureForestDecisionMenu(baseline.commands, { quantum: 21 });
+      const comparison = compareForestWithPrime(scarce, recommendFor(scarce.menu), {
+        repairFixture: { ...repairFixture, legalityId: scarce.menu.legalityId },
+      });
+      const repair = comparison.repairOutcomes.find(({ subjectId }) => subjectId === newerHub);
+      const score = comparison.prime.ranking.find(({ actionKey }) => actionKey === repair.actionKey).meanValue;
+      assert.equal(effects.get(repair.actionKey).mineralCostPoints, penalty);
+      assert.equal(effects.get('hold_settlement_perimeter').mineralCostPoints, 0);
+      assert.equal(score, (97.5 - 3 - penalty - 3) / 200);
+    }
+  } finally {
+    baseline.commands.setMaterials(factionId, 100);
+  }
+  assert.throws(() => compareForestWithPrime(baselinePreview, assert.fail, { repairFixture: { ...repairFixture, structures: [] } }),
+    /one health record per legal repair target/);
+});
+test('the baseline refuses a menu that has been altered after binding', () => {
+  const tampered = structuredClone(baselinePreview);
+  tampered.menu.actions[0].legal = false;
+  assert.throws(() => decideForestDefensiveBaseline(tampered), /bound native decision menu/);
+});
+test('the baseline holds when a known damaged hub has no available repair crew', () => {
+  const crew = baseline.commands.repairCrews.get(baseline.crew.repairCrewId);
+  crew.reservedByCommandId = 'fixture-reservation';
+  try {
+    const evidence = captureForestDecisionMenu(baseline.commands, { quantum: 21 });
+    assert.equal(evidence.menu.actions.some(({ actionType, legal }) => actionType === 'repair_known_structure' && legal), false);
+    assert.equal(decideForestDefensiveBaseline(evidence).actionType, 'hold_settlement_perimeter');
+  } finally {
+    crew.reservedByCommandId = null;
+  }
+});
+observeHub('newer-hub', 'destroyed', 22);
+observeHub('older-hub', 'destroyed', 22);
+test('destroyed hubs fall back to hold with a repair crew available', () => {
+  const evidence = captureForestDecisionMenu(baseline.commands, { quantum: 22 });
+  assert.equal(decideForestDefensiveBaseline(evidence).actionType, 'hold_settlement_perimeter');
+  assert.ok(baseline.commands.availableCrewsFor(baseline.identity.humanFactionId).length);
+});
+test('the baseline abstains when the native menu has neither baseline action', () => {
+  const capture = baseline.commands.captureCommandContext.bind(baseline.commands);
+  baseline.commands.captureCommandContext = (factionId, options) => capture(factionId, { ...options, terminal: true });
+  const result = decideForestDefensiveBaseline(captureForestDecisionMenu(baseline.commands, { quantum: 22 }));
+  assert.equal(result.disposition, 'abstain');
+  assert.equal(result.selectedActionKey, null);
+});
+baseline.dispose();
+const issued = issue(instrumented, 0);
+instrumented.commands.advanceToQuantum(21);
+const after = instrumented.commands.captureRuntimeSnapshot();
+test('the recorder preserves actual command lifecycle identity without attributing the caller', () => {
+  const snapshot = recorder.view.snapshot();
+  assert.equal(snapshot.provenance, 'NATIVE_LEDGER_CALLER_UNVERIFIED');
+  assert.deepEqual(snapshot.records.map((entry) => entry.status), ['active', 'completed']);
+  assert.ok(snapshot.records.every((entry) => entry.observationId === issued.command.observationId));
+  assert.equal(issued.command.observationId, preview.menu.observationId);
+  assert.ok(preview.menu.actions.some(({ actionKey, targetId, legal }) =>
+    actionKey === issued.command.actionKey && targetId === issued.command.targetId && legal));
+  assert.deepEqual(snapshot.records.map((entry) => entry.ledger.snapshotHash), after.ledger.entries.map((entry) => entry.snapshotHash));
+  snapshot.records[0].status = 'changed';
+  assert.equal(recorder.view.snapshot().records[0].status, 'active');
+  assert.deepEqual(instrumented.commands.captureRuntimeSnapshot(), after);
+  const control = run(0);
+  assert.deepEqual(after, control.e.commands.captureRuntimeSnapshot());
+  control.e.dispose();
+});
+recorder.dispose();
+test('recorder disposal restores the previous fire method', () => assert.equal(instrumented.game.fireEnemyProjectile, nativeFire));
+instrumented.dispose();
 console.log(`W0-P.2 FOREST DEFENSIVE COMMAND INTEGRATION TESTS PASS (${checks}/${checks})`);
 })().catch(e=>{console.error(e.stack||e);process.exit(1)});

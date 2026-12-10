@@ -4,7 +4,7 @@ import { CombatFeedbackDirector } from "../src/game/CombatFeedbackDirector.js";
 import { ZEK21_LIVE_COMBAT_FIXTURES, fixtureById } from "../src/game/PerformanceFixtures.js";
 import { certifyLiveCombat } from "../src/game/CombatLiveCertification.js";
 
-assert.deepEqual(ZEK21_LIVE_COMBAT_FIXTURES.map((fixture) => [fixture.missionId, fixture.boss.id]), [["habitat", "forest_ancient_thornwarden"], ["culture", "forest_spore_cantor"]]);
+assert.deepEqual(ZEK21_LIVE_COMBAT_FIXTURES.map((fixture) => [fixture.missionId, fixture.boss.id]), [["habitat", "forest_ancient_thornwarden"], ["culture", "forest_serephina"]]);
 assert.equal(fixtureById("zek21-mission-4-boss").boss.phase, 2);
 assert.equal(certifyLiveCombat({}), null, "live probe is unavailable outside localhost fixture authority");
 

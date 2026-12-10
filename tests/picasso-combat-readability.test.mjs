@@ -71,7 +71,7 @@ const gameplaySnapshots = [];
 const visualVariants = new Set();
 for (const theme of PICASSO_THEMES) {
   const before = structuredClone(canonical);
-  const profile = Picasso.generateCombatReadabilityProfile(theme, { biome: "highlands", bossId: "highlands_arc_gunner" });
+  const profile = Picasso.generateCombatReadabilityProfile(theme, { biome: "highlands", bossId: "highlands_sentinel_prime" });
   gameplaySnapshots.push(JSON.stringify(before));
   visualVariants.add(JSON.stringify(profile.variant));
   assert.deepEqual(before, canonical, `${theme} cannot mutate canonical combat state`);

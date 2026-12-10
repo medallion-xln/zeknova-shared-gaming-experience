@@ -1,0 +1,220 @@
+
+> zeknova-shared-gaming-experience@0.1.0 test:prime-authority
+> node tests/sentinel-prime-r1-authority.test.mjs && node tests/sentinel-prime-r1-readiness.test.mjs && node tests/sentinel-prime-r1-canary.test.mjs
+
+Sentinel Prime R1 authority tests passed.
+Sentinel Prime R1 readiness package checks passed.
+Sentinel Prime one-session canary gate tests passed.
+TAP version 13
+#   PASS integration installed globally
+#   PASS stream starts empty
+#   PASS adapter installed
+#   PASS enemy has identity before perception
+#   PASS out-of-range enemy produces no event
+#   PASS out-of-range check does not enumerate hidden enemy into stream
+#   PASS in-range enemy produces grounded sighting
+#   PASS position is quantized to integer cells
+#   PASS observer is local human faction
+#   PASS source is local player entity
+#   PASS enemy lost event appended
+#   PASS resource discovery uses registered resource identity
+#   PASS explicit intelligence sharing creates recipient event
+#   PASS shared event preserves original sighting
+#   PASS adapter snapshot equals integration snapshot
+#   PASS adapter hash equals stream hash
+#   PASS repeated capture is deterministic
+#   PASS faction query contains only addressed events
+#   PASS event stream survives restore
+#   PASS next event sequence survives restore
+#   PASS restored hash is byte-identical
+#   PASS new identity can be observed after integration refresh
+#   PASS new event ID is not reused
+#   PASS dispose clears global integration
+#   PASS native interaction adds proximity knowledge only for entities in range
+#   PASS only confirmed combat against an identified unit creates an alert
+# W0-O.1 PERCEPTION EVENT INTEGRATION TESTS PASS (26/26)
+# Subtest: tests/w0o1-perception-event-integration.test.cjs
+ok 1 - tests/w0o1-perception-event-integration.test.cjs
+  ---
+  duration_ms: 597.269667
+  type: 'test'
+  ...
+#   PASS contract identity
+#   PASS registry identity
+#   PASS command space identity
+#   PASS mode live incumbent
+#   PASS authority incumbent exact
+#   PASS all thirteen actions supported
+#   PASS thirteen definitions
+#   PASS definition keys match W0-AF
+#   PASS hold assignment none
+#   PASS fortify uses patrol and repair
+#   PASS withdraw reuses patrol
+#   PASS prohibited authorities exact
+#   PASS every request canonical
+#   PASS every request validates
+#   PASS request identities unique
+#   PASS targetless requests keep null target
+#   PASS share requires recipient
+#   PASS non-share recipient null
+#   PASS sentinel-prime rejected
+#   PASS targeted action rejects null target
+#   PASS targetless action rejects target
+#   PASS share without recipient rejected
+#   PASS non-share recipient rejected
+#   PASS repair without crew rejected
+#   PASS patrol without patrol rejected
+#   PASS every accepted record validates
+#   PASS costs applied at acceptance
+#   PASS readiness exact for repair
+#   PASS materials exact for fortify
+#   PASS patrol slot exact for recon
+#   PASS repair slot exact for stabilize
+#   PASS withdraw does not deduct patrol slot
+#   PASS all commands complete canonically
+#   PASS cooldowns exact
+#   PASS completion signals action-bound
+#   PASS interrupt status canonical
+#   PASS interrupt binds new command
+#   PASS interrupt reason exact
+#   PASS insufficient materials rejected
+#   PASS insufficient readiness rejected
+#   PASS no repair crew rejected
+#   PASS wrong target rejected
+#   PASS ledger sequence monotonic
+#   PASS ledger snapshot roundtrip
+#   PASS ledger snapshot detached
+#   PASS cost tamper rejected
+#   PASS contract has no execute method
+#   PASS contract has no dispatch method
+#   PASS contract has no Prime executor
+#   PASS records contain no wall clock
+# W0-P.2 FOREST DEFENSIVE COMMAND CONTRACT TESTS PASS (50/50)
+# Subtest: tests/w0p2-forest-defensive-command-contract.test.cjs
+ok 2 - tests/w0p2-forest-defensive-command-contract.test.cjs
+  ---
+  duration_ms: 803.646875
+  type: 'test'
+  ...
+#   PASS v2 integration global
+#   PASS unified incumbent controller v2
+#   PASS all thirteen actions exposed
+#   PASS public adapter v2 read only
+#   PASS adapter exposes no execute
+#   PASS runtime rejects sentinel-prime
+#   PASS runtime rejects sentinel-router
+#   PASS runtime rejects shadow-replay
+#   PASS runtime rejects test-projection
+#   PASS spoofed incumbent string rejected
+#   PASS hold completes
+#   PASS hold recovers readiness
+#   PASS recon completes
+#   PASS recon moves patrol home
+#   PASS recon records route quantum
+#   PASS screen completes
+#   PASS screen patrol reaches alert
+#   PASS reinforce completes
+#   PASS reinforcement live flag set
+#   PASS repair completes
+#   PASS repair status operational
+#   PASS repair health restored
+#   PASS repair materials deducted once
+#   PASS detached repair matches projection for 25/1000 health
+#   PASS detached repair matches projection for 900/1000 health
+#   PASS detached repair matches projection for 25/80 health
+#   PASS fortify completes
+#   PASS route fortified live flag
+#   PASS fortify uses both assignments
+#   PASS secure resource completes
+#   PASS resource secured by faction
+#   PASS infrastructure completes
+#   PASS infrastructure status operational
+#   PASS intelligence share completes
+#   PASS recipient receives shared event
+#   PASS defensive channel completes
+#   PASS defensive channel lowers tension
+#   PASS defensive channel raises trust
+#   PASS relations runtime called once
+#   PASS patrol v2 parity completion
+#   PASS intercept v2 parity completion
+#   PASS intercept remains non-damaging
+#   PASS withdraw interrupts recon
+#   PASS withdraw completes from v2 commitment
+#   PASS withdraw releases patrol
+#   PASS runtime snapshot deterministic
+#   PASS adapter snapshot equals runtime
+#   PASS dispose clears v2 global
+#   PASS prior snapshot detached
+#   PASS the recorder has only a read surface
+#   PASS direct native action evidence requires a projectile and stays outside the command ledger
+#   PASS the V2 menu is deterministic and adds no commands
+#   PASS the baseline holds when other structures need repair
+#   PASS planning works above 100 minerals and command costs use the full inventory
+#   PASS the baseline recommends the first legal hub repair in native target order
+#   PASS Prime fixture weighs utility-backed hull against native command costs and preserves the full legal menu
+#   PASS the baseline refuses a menu that has been altered after binding
+#   PASS the baseline holds when a known damaged hub has no available repair crew
+#   PASS destroyed hubs fall back to hold with a repair crew available
+#   PASS the baseline abstains when the native menu has neither baseline action
+#   PASS the recorder preserves actual command lifecycle identity without attributing the caller
+#   PASS recorder disposal restores the previous fire method
+# W0-P.2 FOREST DEFENSIVE COMMAND INTEGRATION TESTS PASS (62/62)
+# Subtest: tests/w0p2-forest-defensive-command-integration.test.cjs
+ok 3 - tests/w0p2-forest-defensive-command-integration.test.cjs
+  ---
+  duration_ms: 5683.034291
+  type: 'test'
+  ...
+#   PASS closure integration global
+#   PASS closure adapter installed
+#   PASS closure adapter read only
+#   PASS adapter exposes no execute
+#   PASS adapter exposes no dispatch
+#   PASS adapter exposes no apply
+#   PASS command contract observed
+#   PASS command integration observed
+#   PASS forest action integration observed
+#   PASS incumbent controller observed
+#   PASS public adapter observed
+#   PASS registry binding count thirteen
+#   PASS supported action count thirteen
+#   PASS capture returns closure report
+#   PASS closure exact count thirteen
+#   PASS closure missing count zero
+#   PASS command parity complete
+#   PASS production ready false
+#   PASS Sentinel authority false
+#   PASS strategic competence false
+#   PASS capture does not mutate command runtime
+#   PASS capture issues no command
+#   PASS capture appends no ledger event
+#   PASS all entries exact observed
+#   PASS report binds local faction
+#   PASS report binds observation
+#   PASS report binds planning state
+#   PASS report binds candidate set
+#   PASS adapter equals integration
+#   PASS repeated report deterministic
+#   PASS hidden enemy leaves observation unchanged
+#   PASS hidden enemy leaves closure report unchanged
+#   PASS missing adapter closes parity
+#   PASS missing adapter exact count zero
+#   PASS missing adapter missing count thirteen
+#   PASS dispose clears closure global
+#   PASS prior bundle remains detached
+# W0-P.3 LIVE PARITY CLOSURE INTEGRATION TESTS PASS (37/37)
+# Subtest: tests/w0p3-live-parity-closure-integration.test.cjs
+ok 4 - tests/w0p3-live-parity-closure-integration.test.cjs
+  ---
+  duration_ms: 874.823667
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5699.446

@@ -1,0 +1,895 @@
+{
+  "schema": "zge27.building-manifest.v1",
+  "generatedAt": "2026-11-22T08:46:12.720Z",
+  "discovered": 26,
+  "roster": {
+    "colony": 17,
+    "zeknovan": 9
+  },
+  "notes": [
+    "Building records (type, position, rotation, level, health) are unchanged; saved worlds keep loading and upgrade to the new models on load.",
+    "The native circular collision footprint (src/world/Collision.js) remains the gameplay authority; wall collider boxes add officer/camera collision where walls extend beyond it.",
+    "No building upgrade gameplay exists in the runtime (records are always level 1). The habitat ships a level-2 module that is shown only if a record reports level >= 2.",
+    "Construction is instant in the runtime; no in-progress state is rendered, to avoid misrepresenting progress.",
+    "ZGE-27.1: re-exported with kit zge27-3 (deterministic bevel order, no tool metadata in scene extras); geometry identical to zge27-2. Regenerate with assets/source-art/buildings/export_all.py."
+  ],
+  "buildings": [
+    {
+      "id": "power",
+      "label": "Solar Grid",
+      "audience": "colony",
+      "purpose": "Planetary energy generation and distribution.",
+      "rankRequired": "ensign",
+      "cost": {
+        "minerals": 24,
+        "iron": 8,
+        "biomass": 8,
+        "credits": 12
+      },
+      "utilitiesRequired": [],
+      "placement": "buildable ground; utility connection rules",
+      "footprintRadiusM": 2.907,
+      "heightM": 3.91,
+      "nativeCollisionRadiusM": 1.55,
+      "wallColliderBoxes": 2,
+      "lod0Triangles": 3084,
+      "lod1Triangles": 1180,
+      "upgradeModule": false,
+      "model": "assets/models/buildings/power.glb",
+      "modelBytes": 211904,
+      "kit": "zge27-3",
+      "previousVisual": "procedural primitives (bespoke)",
+      "worldCompatibility": "all five land biome bands + settlement; biome weathering tint",
+      "interactions": "utility network node; damage, repair at half cost",
+      "certifiedInBrowserBy": [
+        "ensign-lazy",
+        "captain-final",
+        "captain-targeted",
+        "captain-exchange"
+      ]
+    },
+    {
+      "id": "water",
+      "label": "Water Works",
+      "audience": "colony",
+      "purpose": "Purifies and distributes water through the planetary utility network.",
+      "rankRequired": "ensign",
+      "cost": {
+        "minerals": 20,
+        "iron": 6,
+        "biomass": 12,
+        "credits": 10
+      },
+      "utilitiesRequired": [
+        "power"
+      ],
+      "placement": "buildable ground within 50 m of the river",
+      "footprintRadiusM": 2.907,
+      "heightM": 4.715,
+      "nativeCollisionRadiusM": 1.45,
+      "wallColliderBoxes": 3,
+      "lod0Triangles": 5212,
+      "lod1Triangles": 1974,
+      "upgradeModule": false,
+      "model": "assets/models/buildings/water.glb",
+      "modelBytes": 271376,
+      "kit": "zge27-3",
+      "previousVisual": "procedural primitives (bespoke)",
+      "worldCompatibility": "all five land biome bands + settlement; biome weathering tint",
+      "interactions": "utility network node; damage, repair at half cost",
+      "certifiedInBrowserBy": [
+        "ensign-lazy",
+        "captain-final",
+        "captain-targeted",
+        "captain-exchange"
+      ]
+    },
+    {
+      "id": "communications",
+      "label": "Quantum Communications Hub",
+      "audience": "colony",
+      "purpose": "Provides the planet-wide data and civilian Wi-Fi backbone.",
+      "rankRequired": "ensign",
+      "cost": {
+        "minerals": 28,
+        "iron": 10,
+        "energy": 8,
+        "credits": 18
+      },
+      "utilitiesRequired": [
+        "power"
+      ],
+      "placement": "buildable ground; utility connection rules",
+      "footprintRadiusM": 2.711,
+      "heightM": 8.82,
+      "nativeCollisionRadiusM": 1.7,
+      "wallColliderBoxes": 2,
+      "lod0Triangles": 4840,
+      "lod1Triangles": 1494,
+      "upgradeModule": false,
+      "model": "assets/models/buildings/communications.glb",
+      "modelBytes": 332916,
+      "kit": "zge27-3",
+      "previousVisual": "procedural generic tower (shared fallback branch)",
+      "worldCompatibility": "all five land biome bands + settlement; biome weathering tint",
+      "interactions": "utility network node; damage, repair at half cost",
+      "certifiedInBrowserBy": [
+        "ensign-lazy",
+        "captain-final",
+        "captain-targeted",
+        "captain-exchange"
+      ]
+    },
+    {
+      "id": "habitat",
+      "label": "Habitat",
+      "audience": "colony",
+      "purpose": "Permanent housing connected to light, water, and communications.",
+      "rankRequired": "ensign",
+      "cost": {
+        "minerals": 28,
+        "iron": 10,
+        "biomass": 18,
+        "credits": 18
+      },
+      "utilitiesRequired": [
+        "power",
+        "water",
+        "data"
+      ],
+      "placement": "habitat site + utility connections",
+      "footprintRadiusM": 2.907,
+      "heightM": 3.905,
+      "nativeCollisionRadiusM": 1.9,
+      "wallColliderBoxes": 2,
+      "lod0Triangles": 2108,
+      "lod1Triangles": 440,
+      "upgradeModule": true,
+      "model": "assets/models/buildings/habitat.glb",
+      "modelBytes": 188016,
+      "kit": "zge27-3",
+      "previousVisual": "procedural primitives (bespoke)",
+      "worldCompatibility": "all five land biome bands + settlement; biome weathering tint",
+      "interactions": "utility network node; damage, repair at half cost",
+      "certifiedInBrowserBy": [
+        "ensign-lazy",
+        "captain-final"
+      ]
+    },
+    {
+      "id": "defense",
+      "label": "Defense Tower",
+      "audience": "colony",
+      "purpose": "Protects settlements and relays early-warning coverage.",
+      "rankRequired": "ensign",
+      "cost": {
+        "minerals": 34,
+        "iron": 14,
+        "energy": 10,
+        "credits": 20
+      },
+      "utilitiesRequired": [
+        "power",
+        "data"
+      ],
+      "placement": "buildable ground; utility connection rules",
+      "footprintRadiusM": 2.711,
+      "heightM": 7.4,
+      "nativeCollisionRadiusM": 1.35,
+      "wallColliderBoxes": 3,
+      "lod0Triangles": 1576,
+      "lod1Triangles": 556,
+      "upgradeModule": false,
+      "model": "assets/models/buildings/defense.glb",
+      "modelBytes": 131640,
+      "kit": "zge27-3",
+      "previousVisual": "procedural primitives (bespoke)",
+      "worldCompatibility": "all five land biome bands + settlement; biome weathering tint",
+      "interactions": "utility network node; damage, repair at half cost",
+      "certifiedInBrowserBy": [
+        "ensign-lazy",
+        "captain-final"
+      ]
+    },
+    {
+      "id": "bridge",
+      "label": "Canopy Bridge",
+      "audience": "colony",
+      "purpose": "Creates a permanent surface crossing.",
+      "rankRequired": "ensign",
+      "cost": {
+        "minerals": 20,
+        "iron": 8,
+        "credits": 5
+      },
+      "utilitiesRequired": [],
+      "placement": "river channel / shoreline (water infrastructure site)",
+      "footprintRadiusM": 7.272,
+      "heightM": 3.17,
+      "nativeCollisionRadiusM": null,
+      "wallColliderBoxes": 0,
+      "lod0Triangles": 6636,
+      "lod1Triangles": 2772,
+      "upgradeModule": false,
+      "model": "assets/models/buildings/bridge.glb",
+      "modelBytes": 457404,
+      "kit": "zge27-3",
+      "previousVisual": "procedural primitives (bespoke)",
+      "worldCompatibility": "all biomes with river water",
+      "interactions": "walkable deck / water traversal",
+      "certifiedInBrowserBy": [
+        "captain-final"
+      ]
+    },
+    {
+      "id": "boat",
+      "label": "Survey Skiff",
+      "audience": "colony",
+      "purpose": "Provides waterborne transport and survey access.",
+      "rankRequired": "ensign",
+      "cost": {
+        "minerals": 30,
+        "iron": 12,
+        "credits": 8
+      },
+      "utilitiesRequired": [
+        "power"
+      ],
+      "placement": "river channel / shoreline (water infrastructure site)",
+      "footprintRadiusM": 3.409,
+      "heightM": 3.256,
+      "nativeCollisionRadiusM": null,
+      "wallColliderBoxes": 2,
+      "lod0Triangles": 1124,
+      "lod1Triangles": 440,
+      "upgradeModule": false,
+      "model": "assets/models/buildings/boat.glb",
+      "modelBytes": 97756,
+      "kit": "zge27-3",
+      "previousVisual": "procedural primitives (bespoke)",
+      "worldCompatibility": "all biomes with river water",
+      "interactions": "enables waterborne traversal",
+      "certifiedInBrowserBy": [
+        "ensign-lazy",
+        "captain-final"
+      ]
+    },
+    {
+      "id": "capitol",
+      "label": "Regional Capitol",
+      "audience": "colony",
+      "purpose": "Administers a regional population center.",
+      "rankRequired": "lieutenant",
+      "cost": {
+        "minerals": 44,
+        "iron": 16,
+        "data": 12,
+        "credits": 34
+      },
+      "utilitiesRequired": [
+        "power",
+        "water",
+        "data"
+      ],
+      "placement": "buildable ground; utility connection rules",
+      "footprintRadiusM": 3.579,
+      "heightM": 6.92,
+      "nativeCollisionRadiusM": 2.2,
+      "wallColliderBoxes": 3,
+      "lod0Triangles": 3924,
+      "lod1Triangles": 1226,
+      "upgradeModule": false,
+      "model": "assets/models/buildings/capitol.glb",
+      "modelBytes": 270540,
+      "kit": "zge27-3",
+      "previousVisual": "procedural generic tower (shared fallback branch)",
+      "worldCompatibility": "all five land biome bands + settlement; biome weathering tint",
+      "interactions": "utility network node; damage, repair at half cost",
+      "certifiedInBrowserBy": [
+        "captain-final"
+      ]
+    },
+    {
+      "id": "hospital",
+      "label": "Planetary Hospital",
+      "audience": "colony",
+      "purpose": "Provides trauma care, public health, and emergency response.",
+      "rankRequired": "lieutenant",
+      "cost": {
+        "minerals": 40,
+        "iron": 14,
+        "biomass": 16,
+        "data": 8,
+        "credits": 30
+      },
+      "utilitiesRequired": [
+        "power",
+        "water",
+        "data"
+      ],
+      "placement": "buildable ground; utility connection rules",
+      "footprintRadiusM": 3.494,
+      "heightM": 4.22,
+      "nativeCollisionRadiusM": 2.05,
+      "wallColliderBoxes": 2,
+      "lod0Triangles": 2900,
+      "lod1Triangles": 776,
+      "upgradeModule": false,
+      "model": "assets/models/buildings/hospital.glb",
+      "modelBytes": 213032,
+      "kit": "zge27-3",
+      "previousVisual": "procedural generic tower (shared fallback branch)",
+      "worldCompatibility": "all five land biome bands + settlement; biome weathering tint",
+      "interactions": "utility network node; damage, repair at half cost",
+      "certifiedInBrowserBy": [
+        "captain-final"
+      ]
+    },
+    {
+      "id": "university",
+      "label": "University Campus",
+      "audience": "colony",
+      "purpose": "Educates specialists and expands research capacity.",
+      "rankRequired": "lieutenant",
+      "cost": {
+        "minerals": 42,
+        "iron": 12,
+        "energy": 10,
+        "data": 10,
+        "credits": 32
+      },
+      "utilitiesRequired": [
+        "power",
+        "water",
+        "data"
+      ],
+      "placement": "buildable ground; utility connection rules",
+      "footprintRadiusM": 3.494,
+      "heightM": 5.325,
+      "nativeCollisionRadiusM": 2.2,
+      "wallColliderBoxes": 4,
+      "lod0Triangles": 2728,
+      "lod1Triangles": 902,
+      "upgradeModule": false,
+      "model": "assets/models/buildings/university.glb",
+      "modelBytes": 198324,
+      "kit": "zge27-3",
+      "previousVisual": "procedural generic tower (shared fallback branch)",
+      "worldCompatibility": "all five land biome bands + settlement; biome weathering tint",
+      "interactions": "utility network node; damage, repair at half cost",
+      "certifiedInBrowserBy": [
+        "captain-final"
+      ]
+    },
+    {
+      "id": "transit",
+      "label": "Planetary Transit Hub",
+      "audience": "colony",
+      "purpose": "Moves residents and cargo between regional capitals.",
+      "rankRequired": "lieutenant",
+      "cost": {
+        "minerals": 46,
+        "iron": 18,
+        "energy": 12,
+        "credits": 32
+      },
+      "utilitiesRequired": [
+        "power",
+        "data"
+      ],
+      "placement": "buildable ground; utility connection rules",
+      "footprintRadiusM": 3.494,
+      "heightM": 3.28,
+      "nativeCollisionRadiusM": 2.1,
+      "wallColliderBoxes": 3,
+      "lod0Triangles": 3500,
+      "lod1Triangles": 1208,
+      "upgradeModule": false,
+      "model": "assets/models/buildings/transit.glb",
+      "modelBytes": 208704,
+      "kit": "zge27-3",
+      "previousVisual": "procedural generic tower (shared fallback branch)",
+      "worldCompatibility": "all five land biome bands + settlement; biome weathering tint",
+      "interactions": "utility network node; damage, repair at half cost",
+      "certifiedInBrowserBy": [
+        "captain-targeted"
+      ]
+    },
+    {
+      "id": "commerce",
+      "label": "Trade and Civic Center",
+      "audience": "colony",
+      "purpose": "Supports markets, culture, diplomacy, and civilian commerce.",
+      "rankRequired": "lieutenant",
+      "cost": {
+        "minerals": 38,
+        "iron": 10,
+        "biomass": 10,
+        "data": 8,
+        "credits": 30
+      },
+      "utilitiesRequired": [
+        "power",
+        "water",
+        "data"
+      ],
+      "placement": "buildable ground; utility connection rules",
+      "footprintRadiusM": 3.396,
+      "heightM": 5.62,
+      "nativeCollisionRadiusM": 2,
+      "wallColliderBoxes": 3,
+      "lod0Triangles": 2108,
+      "lod1Triangles": 508,
+      "upgradeModule": false,
+      "model": "assets/models/buildings/commerce.glb",
+      "modelBytes": 170352,
+      "kit": "zge27-3",
+      "previousVisual": "procedural generic tower (shared fallback branch)",
+      "worldCompatibility": "all five land biome bands + settlement; biome weathering tint",
+      "interactions": "utility network node; damage, repair at half cost",
+      "certifiedInBrowserBy": [
+        "captain-targeted"
+      ]
+    },
+    {
+      "id": "planetary_capitol",
+      "label": "Planetary Capitol",
+      "audience": "colony",
+      "purpose": "Coordinates the united government of ZekNova.",
+      "rankRequired": "lieutenant",
+      "cost": {
+        "minerals": 60,
+        "iron": 22,
+        "data": 22,
+        "credits": 50
+      },
+      "utilitiesRequired": [
+        "power",
+        "water",
+        "data"
+      ],
+      "placement": "buildable ground; utility connection rules",
+      "footprintRadiusM": 3.835,
+      "heightM": 8.74,
+      "nativeCollisionRadiusM": 2.5,
+      "wallColliderBoxes": 7,
+      "lod0Triangles": 3964,
+      "lod1Triangles": 1392,
+      "upgradeModule": false,
+      "model": "assets/models/buildings/planetary_capitol.glb",
+      "modelBytes": 261012,
+      "kit": "zge27-3",
+      "previousVisual": "procedural generic tower (shared fallback branch)",
+      "worldCompatibility": "all five land biome bands + settlement; biome weathering tint",
+      "interactions": "utility network node; damage, repair at half cost",
+      "certifiedInBrowserBy": [
+        "captain-targeted"
+      ]
+    },
+    {
+      "id": "war_economy",
+      "label": "War Economy Complex",
+      "audience": "colony",
+      "purpose": "Produces strategic materiel at significant social and diplomatic cost.",
+      "rankRequired": "captain",
+      "cost": {
+        "minerals": 70,
+        "iron": 30,
+        "energy": 20,
+        "data": 16,
+        "credits": 60
+      },
+      "utilitiesRequired": [
+        "power",
+        "water",
+        "data"
+      ],
+      "placement": "buildable ground; utility connection rules",
+      "footprintRadiusM": 3.69,
+      "heightM": 5.305,
+      "nativeCollisionRadiusM": 2.45,
+      "wallColliderBoxes": 5,
+      "lod0Triangles": 2324,
+      "lod1Triangles": 872,
+      "upgradeModule": false,
+      "model": "assets/models/buildings/war_economy.glb",
+      "modelBytes": 168960,
+      "kit": "zge27-3",
+      "previousVisual": "procedural generic tower (shared fallback branch)",
+      "worldCompatibility": "all five land biome bands + settlement; biome weathering tint",
+      "interactions": "utility network node; damage, repair at half cost",
+      "certifiedInBrowserBy": [
+        "captain-targeted"
+      ]
+    },
+    {
+      "id": "defense_contractor",
+      "label": "Defense Contractor Campus",
+      "audience": "colony",
+      "purpose": "Develops weapons, logistics, and planetary defense systems.",
+      "rankRequired": "captain",
+      "cost": {
+        "minerals": 64,
+        "iron": 26,
+        "energy": 18,
+        "data": 20,
+        "credits": 70
+      },
+      "utilitiesRequired": [
+        "power",
+        "water",
+        "data"
+      ],
+      "placement": "buildable ground; utility connection rules",
+      "footprintRadiusM": 3.69,
+      "heightM": 5.51,
+      "nativeCollisionRadiusM": 2.35,
+      "wallColliderBoxes": 2,
+      "lod0Triangles": 3170,
+      "lod1Triangles": 1242,
+      "upgradeModule": false,
+      "model": "assets/models/buildings/defense_contractor.glb",
+      "modelBytes": 204316,
+      "kit": "zge27-3",
+      "previousVisual": "procedural generic tower (shared fallback branch)",
+      "worldCompatibility": "all five land biome bands + settlement; biome weathering tint",
+      "interactions": "utility network node; damage, repair at half cost",
+      "certifiedInBrowserBy": [
+        "captain-targeted"
+      ]
+    },
+    {
+      "id": "corporate_hq",
+      "label": "Fortune 500 Headquarters",
+      "audience": "colony",
+      "purpose": "Coordinates a planet-scale industrial corporation.",
+      "rankRequired": "captain",
+      "cost": {
+        "minerals": 62,
+        "iron": 18,
+        "data": 24,
+        "credits": 80
+      },
+      "utilitiesRequired": [
+        "power",
+        "water",
+        "data"
+      ],
+      "placement": "buildable ground; utility connection rules",
+      "footprintRadiusM": 3.494,
+      "heightM": 12.72,
+      "nativeCollisionRadiusM": 2.3,
+      "wallColliderBoxes": 5,
+      "lod0Triangles": 2644,
+      "lod1Triangles": 740,
+      "upgradeModule": false,
+      "model": "assets/models/buildings/corporate_hq.glb",
+      "modelBytes": 187036,
+      "kit": "zge27-3",
+      "previousVisual": "procedural generic tower (shared fallback branch)",
+      "worldCompatibility": "all five land biome bands + settlement; biome weathering tint",
+      "interactions": "utility network node; damage, repair at half cost",
+      "certifiedInBrowserBy": [
+        "captain-targeted"
+      ]
+    },
+    {
+      "id": "stock_exchange",
+      "label": "ZekNova Stock Exchange",
+      "audience": "colony",
+      "purpose": "Links planetary capital, investment, and corporate governance.",
+      "rankRequired": "captain",
+      "cost": {
+        "minerals": 68,
+        "iron": 20,
+        "data": 30,
+        "credits": 90
+      },
+      "utilitiesRequired": [
+        "power",
+        "water",
+        "data"
+      ],
+      "placement": "buildable ground; utility connection rules",
+      "footprintRadiusM": 3.69,
+      "heightM": 6.67,
+      "nativeCollisionRadiusM": 2.4,
+      "wallColliderBoxes": 2,
+      "lod0Triangles": 3942,
+      "lod1Triangles": 1414,
+      "upgradeModule": false,
+      "model": "assets/models/buildings/stock_exchange.glb",
+      "modelBytes": 266184,
+      "kit": "zge27-3",
+      "previousVisual": "procedural generic tower (shared fallback branch)",
+      "worldCompatibility": "all five land biome bands + settlement; biome weathering tint",
+      "interactions": "utility network node; damage, repair at half cost",
+      "certifiedInBrowserBy": [
+        "captain-exchange"
+      ]
+    },
+    {
+      "id": "zek_clinic",
+      "label": "Field Clinic",
+      "audience": "zeknovan",
+      "purpose": "Build a ZekNovan field clinic. Costs 28 minerals and 8 Colony Credits; reduces tension by 12 and adds 8 trust.",
+      "rankRequired": "any",
+      "cost": {
+        "minerals": 28,
+        "credits": 8
+      },
+      "tensionDelta": -12,
+      "trustDelta": 8,
+      "utilitiesRequired": [],
+      "placement": "buildable ground; utility connection rules",
+      "footprintRadiusM": 2.845,
+      "heightM": 2.46,
+      "nativeCollisionRadiusM": 1.85,
+      "wallColliderBoxes": 1,
+      "lod0Triangles": 4206,
+      "lod1Triangles": 882,
+      "upgradeModule": false,
+      "model": "assets/models/buildings/zek_clinic.glb",
+      "modelBytes": 169416,
+      "kit": "zge27-3",
+      "previousVisual": "procedural primitives (bespoke aid shape)",
+      "worldCompatibility": "all five land biome bands + settlement; biome weathering tint",
+      "interactions": "diplomatic aid: tension/trust effect, cooldown",
+      "certifiedInBrowserBy": [
+        "ensign-lazy",
+        "captain-final"
+      ]
+    },
+    {
+      "id": "zek_watershed",
+      "label": "Watershed Renewal",
+      "audience": "zeknovan",
+      "purpose": "Restore a community watershed. Costs 34 minerals and 10 Colony Credits; reduces tension by 16 and adds 10 trust.",
+      "rankRequired": "any",
+      "cost": {
+        "minerals": 34,
+        "credits": 10
+      },
+      "tensionDelta": -16,
+      "trustDelta": 10,
+      "utilitiesRequired": [],
+      "placement": "buildable ground; utility connection rules",
+      "footprintRadiusM": 2.729,
+      "heightM": 5.35,
+      "nativeCollisionRadiusM": 1.75,
+      "wallColliderBoxes": 1,
+      "lod0Triangles": 2102,
+      "lod1Triangles": 860,
+      "upgradeModule": false,
+      "model": "assets/models/buildings/zek_watershed.glb",
+      "modelBytes": 115812,
+      "kit": "zge27-3",
+      "previousVisual": "procedural primitives (bespoke aid shape)",
+      "worldCompatibility": "all five land biome bands + settlement; biome weathering tint",
+      "interactions": "diplomatic aid: tension/trust effect, cooldown",
+      "certifiedInBrowserBy": [
+        "ensign-lazy",
+        "captain-final"
+      ]
+    },
+    {
+      "id": "zek_beacon",
+      "label": "Peace Beacon",
+      "audience": "zeknovan",
+      "purpose": "Install a ZekNovan peace beacon. Costs 40 minerals and 12 Colony Credits; reduces tension by 20 and adds 12 trust.",
+      "rankRequired": "any",
+      "cost": {
+        "minerals": 40,
+        "credits": 12
+      },
+      "tensionDelta": -20,
+      "trustDelta": 12,
+      "utilitiesRequired": [],
+      "placement": "buildable ground; utility connection rules",
+      "footprintRadiusM": 2.729,
+      "heightM": 6.47,
+      "nativeCollisionRadiusM": 1.45,
+      "wallColliderBoxes": 1,
+      "lod0Triangles": 2536,
+      "lod1Triangles": 1132,
+      "upgradeModule": false,
+      "model": "assets/models/buildings/zek_beacon.glb",
+      "modelBytes": 121668,
+      "kit": "zge27-3",
+      "previousVisual": "procedural primitives (bespoke aid shape)",
+      "worldCompatibility": "all five land biome bands + settlement; biome weathering tint",
+      "interactions": "diplomatic aid: tension/trust effect, cooldown",
+      "certifiedInBrowserBy": [
+        "ensign-lazy",
+        "captain-final"
+      ]
+    },
+    {
+      "id": "zek_grove",
+      "label": "Sacred Grove Nursery",
+      "audience": "zeknovan",
+      "purpose": "Cultivate replacement sacred trees. Costs 24 minerals and 7 Colony Credits; reduces tension by 10 and adds 7 trust.",
+      "rankRequired": "any",
+      "cost": {
+        "minerals": 24,
+        "credits": 7
+      },
+      "tensionDelta": -10,
+      "trustDelta": 7,
+      "utilitiesRequired": [],
+      "placement": "buildable ground; utility connection rules",
+      "footprintRadiusM": 2.729,
+      "heightM": 6.35,
+      "nativeCollisionRadiusM": 1.65,
+      "wallColliderBoxes": 1,
+      "lod0Triangles": 1290,
+      "lod1Triangles": 612,
+      "upgradeModule": false,
+      "model": "assets/models/buildings/zek_grove.glb",
+      "modelBytes": 97608,
+      "kit": "zge27-3",
+      "previousVisual": "procedural primitives (bespoke aid shape)",
+      "worldCompatibility": "all five land biome bands + settlement; biome weathering tint",
+      "interactions": "diplomatic aid: tension/trust effect, cooldown",
+      "certifiedInBrowserBy": [
+        "ensign-lazy",
+        "captain-final"
+      ]
+    },
+    {
+      "id": "zek_habitat",
+      "label": "Village Habitat",
+      "audience": "zeknovan",
+      "purpose": "Construct communal ZekNovan housing. Costs 36 minerals and 11 Colony Credits; reduces tension by 14 and adds 9 trust.",
+      "rankRequired": "any",
+      "cost": {
+        "minerals": 36,
+        "credits": 11
+      },
+      "tensionDelta": -14,
+      "trustDelta": 9,
+      "utilitiesRequired": [],
+      "placement": "buildable ground; utility connection rules",
+      "footprintRadiusM": 3.475,
+      "heightM": 2.779,
+      "nativeCollisionRadiusM": 2.05,
+      "wallColliderBoxes": 3,
+      "lod0Triangles": 3418,
+      "lod1Triangles": 1280,
+      "upgradeModule": false,
+      "model": "assets/models/buildings/zek_habitat.glb",
+      "modelBytes": 182772,
+      "kit": "zge27-3",
+      "previousVisual": "procedural primitives (bespoke aid shape)",
+      "worldCompatibility": "all five land biome bands + settlement; biome weathering tint",
+      "interactions": "diplomatic aid: tension/trust effect, cooldown",
+      "certifiedInBrowserBy": [
+        "captain-targeted"
+      ]
+    },
+    {
+      "id": "zek_archive",
+      "label": "Cultural Archive",
+      "audience": "zeknovan",
+      "purpose": "Preserve ZekNovan history and language. Costs 30 minerals and 9 Colony Credits; reduces tension by 12 and adds 10 trust.",
+      "rankRequired": "any",
+      "cost": {
+        "minerals": 30,
+        "credits": 9
+      },
+      "tensionDelta": -12,
+      "trustDelta": 10,
+      "utilitiesRequired": [],
+      "placement": "buildable ground; utility connection rules",
+      "footprintRadiusM": 2.729,
+      "heightM": 4.565,
+      "nativeCollisionRadiusM": 1.55,
+      "wallColliderBoxes": 5,
+      "lod0Triangles": 1380,
+      "lod1Triangles": 618,
+      "upgradeModule": false,
+      "model": "assets/models/buildings/zek_archive.glb",
+      "modelBytes": 85736,
+      "kit": "zge27-3",
+      "previousVisual": "procedural primitives (bespoke aid shape)",
+      "worldCompatibility": "all five land biome bands + settlement; biome weathering tint",
+      "interactions": "diplomatic aid: tension/trust effect, cooldown",
+      "certifiedInBrowserBy": [
+        "ensign-lazy"
+      ]
+    },
+    {
+      "id": "zek_market",
+      "label": "Trade Pavilion",
+      "audience": "zeknovan",
+      "purpose": "Open a neutral exchange pavilion. Costs 32 minerals and 10 Colony Credits; reduces tension by 11 and adds 8 trust.",
+      "rankRequired": "any",
+      "cost": {
+        "minerals": 32,
+        "credits": 10
+      },
+      "tensionDelta": -11,
+      "trustDelta": 8,
+      "utilitiesRequired": [],
+      "placement": "buildable ground; utility connection rules",
+      "footprintRadiusM": 2.729,
+      "heightM": 4.9,
+      "nativeCollisionRadiusM": 2,
+      "wallColliderBoxes": 4,
+      "lod0Triangles": 1914,
+      "lod1Triangles": 864,
+      "upgradeModule": false,
+      "model": "assets/models/buildings/zek_market.glb",
+      "modelBytes": 119268,
+      "kit": "zge27-3",
+      "previousVisual": "procedural primitives (bespoke aid shape)",
+      "worldCompatibility": "all five land biome bands + settlement; biome weathering tint",
+      "interactions": "diplomatic aid: tension/trust effect, cooldown",
+      "certifiedInBrowserBy": [
+        "ensign-lazy"
+      ]
+    },
+    {
+      "id": "zek_watch",
+      "label": "Guardian Watch",
+      "audience": "zeknovan",
+      "purpose": "Equip a joint settlement watchpost. Costs 38 minerals and 12 Colony Credits; reduces tension by 15 and adds 8 trust.",
+      "rankRequired": "any",
+      "cost": {
+        "minerals": 38,
+        "credits": 12
+      },
+      "tensionDelta": -15,
+      "trustDelta": 8,
+      "utilitiesRequired": [],
+      "placement": "buildable ground; utility connection rules",
+      "footprintRadiusM": 2.729,
+      "heightM": 6.37,
+      "nativeCollisionRadiusM": 1.65,
+      "wallColliderBoxes": 2,
+      "lod0Triangles": 1522,
+      "lod1Triangles": 632,
+      "upgradeModule": false,
+      "model": "assets/models/buildings/zek_watch.glb",
+      "modelBytes": 86184,
+      "kit": "zge27-3",
+      "previousVisual": "procedural primitives (bespoke aid shape)",
+      "worldCompatibility": "all five land biome bands + settlement; biome weathering tint",
+      "interactions": "diplomatic aid: tension/trust effect, cooldown",
+      "certifiedInBrowserBy": [
+        "ensign-lazy"
+      ]
+    },
+    {
+      "id": "zek_transit",
+      "label": "Transit Gate",
+      "audience": "zeknovan",
+      "purpose": "Connect settlements with a safe transit gate. Costs 35 minerals and 11 Colony Credits; reduces tension by 13 and adds 9 trust.",
+      "rankRequired": "any",
+      "cost": {
+        "minerals": 35,
+        "credits": 11
+      },
+      "tensionDelta": -13,
+      "trustDelta": 9,
+      "utilitiesRequired": [],
+      "placement": "buildable ground; utility connection rules",
+      "footprintRadiusM": 2.925,
+      "heightM": 5.35,
+      "nativeCollisionRadiusM": 2.15,
+      "wallColliderBoxes": 2,
+      "lod0Triangles": 1934,
+      "lod1Triangles": 816,
+      "upgradeModule": false,
+      "model": "assets/models/buildings/zek_transit.glb",
+      "modelBytes": 103048,
+      "kit": "zge27-3",
+      "previousVisual": "procedural primitives (bespoke aid shape)",
+      "worldCompatibility": "all five land biome bands + settlement; biome weathering tint",
+      "interactions": "diplomatic aid: tension/trust effect, cooldown",
+      "certifiedInBrowserBy": [
+        "ensign-lazy"
+      ]
+    }
+  ]
+}

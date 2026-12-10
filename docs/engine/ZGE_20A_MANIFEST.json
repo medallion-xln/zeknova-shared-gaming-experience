@@ -1,0 +1,115 @@
+{
+  "schema": "zge.candidate-manifest.v1",
+  "candidateId": "zge-20a-rc-01c1bf3+zge19-working-tree",
+  "baseCommit": "01c1bf3edcadcec82c9cf283362ca3172f69eacd",
+  "baseCommitShort": "01c1bf3",
+  "provenanceBaselineCommit": "f91da08de12474990e4379b4b6ed906acb8a836b",
+  "generatedAt": "2026-11-04T07:58:05.212Z",
+  "note": "ZGE-19 changes remain UNCOMMITTED in the working tree (no merge authorized). This manifest identifies the exact candidate content by SHA-256. Deployment is not authorized.",
+  "authoritativeRuntime": {
+    "assets/index-02987539.js": "25665bd856768b89f2283f6e44a8f93efafe074f9d0fcace5efd8296c991d115",
+    "assets/model-runtime-c96327ba.js": "078bd4e54aa7d7de6890779b1c9c7e945ab069c37f84dfd236643f3eb6a43f8e"
+  },
+  "protectedManifestsUnchanged": {
+    "src/runtime-reconstructed/provenance.json": "0cb423d2e87252028427dc07b9ee65674881cdda8e479e71f3ca961e96fbdcb8",
+    "src/runtime-reconstructed/runtime-build.json": "cc3a8073985fce0b63c292a0a627c8ff220a8fb9100613088dcc4cfd067adb9d"
+  },
+  "candidateFiles": [
+    {
+      "path": "index.php",
+      "status": "M",
+      "sha256": "fa8fb6dcad589c66d9ca3490ca68e5b0ed2b07adaec3449ad61bcdda7fbfb122",
+      "bytes": 903
+    },
+    {
+      "path": "examples/construction-world/world.js",
+      "status": "M",
+      "sha256": "bd3a3c32be7da6d6bf9d4d2fff84f6241319fb21d08d3e676c32dc4e1643f63a",
+      "bytes": 1190
+    },
+    {
+      "path": "packages/gameplay-construction/src/MultiplayerConstructionRuntime.js",
+      "status": "M",
+      "sha256": "4abfd5a978f5942c0f924d2c846eb2af12bf05b5d7a8eb3af097cd8f2fe3e572",
+      "bytes": 23558
+    },
+    {
+      "path": "platform/index.html",
+      "status": "A",
+      "sha256": "30d2880bfbe58fe3f533c821abf26eb4d9de7e636641a35259c40a119c72b411",
+      "bytes": 615
+    },
+    {
+      "path": "platform/app.js",
+      "status": "A",
+      "sha256": "5b0455198458ee3252303c8c1df9c7892000037c5106e8a9120a104e64b0a663",
+      "bytes": 14284
+    },
+    {
+      "path": "platform/games.js",
+      "status": "A",
+      "sha256": "2ed300297d887e87a484134b5af4c9969c14469aeec2428329de31e3d6dc57ee",
+      "bytes": 5331
+    },
+    {
+      "path": "platform/styles.css",
+      "status": "A",
+      "sha256": "42c5bc1497334ce283a69803ed1aee9d61ba647afe6ec5ac0e458e04d3b987ac",
+      "bytes": 6354
+    },
+    {
+      "path": "docs/engine/ZGE_19_ARCHITECTURE.md",
+      "status": "A",
+      "sha256": "d727e16fb9143059d791fab02a62dc0e47f4ec24f8f4a4b4d4452f175019b575",
+      "bytes": 16413
+    },
+    {
+      "path": "docs/engine/ZGE_19_DEVELOPER_WORKFLOW.md",
+      "status": "A",
+      "sha256": "8f0a7ed4cee462458138046f8fc019223da8bc3eba8d4fa7643b2b710ede8a66",
+      "bytes": 3196
+    },
+    {
+      "path": "docs/engine/ZGE_19_IMPLEMENTATION_REPORT.md",
+      "status": "A",
+      "sha256": "e8212138a45441521cf3aeddc64e10d06fe28587d3e0ff9647109b629546bcf6",
+      "bytes": 6151
+    },
+    {
+      "path": "docs/engine/ZGE_19_PLATFORM_ROUTES.md",
+      "status": "A",
+      "sha256": "2dfaa21262917a5980a4d16ea86073e8280baa32ff2e8f1fcbe25d241fe681d4",
+      "bytes": 4169
+    },
+    {
+      "path": "docs/engine/ZGE_19_RISK_REGISTER.md",
+      "status": "A",
+      "sha256": "e7cbfad7439803efa1f8bf1ca6206789ff3092653d9d5a287bd697332bba2675",
+      "bytes": 2787
+    },
+    {
+      "path": "docs/engine/ZGE_19_VERIFICATION.md",
+      "status": "A",
+      "sha256": "3e552480ffa6c60818fb1196d4df92ac25903dcb05440880965d47c4ca3a4d9a",
+      "bytes": 5238
+    }
+  ],
+  "excludedFromCandidate": [
+    {
+      "path": "stable-fast-3d",
+      "reason": "pre-existing git submodule with modified/untracked content; unrelated to ZGE-19"
+    },
+    {
+      "path": "sentinel-grid/.cursor/",
+      "reason": "pre-existing tooling/MCP artifact, unrelated to ZGE-19"
+    },
+    {
+      "path": "sentinel-grid/.lingcode/",
+      "reason": "pre-existing tooling artifact, unrelated to ZGE-19"
+    },
+    {
+      "path": "sentinel-grid/.playwright-mcp/",
+      "reason": "pre-existing Playwright MCP evidence, unrelated to ZGE-19"
+    }
+  ]
+}

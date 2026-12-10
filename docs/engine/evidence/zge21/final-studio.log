@@ -1,0 +1,110 @@
+
+> zeknova-shared-gaming-experience@0.1.0 test:studio:game
+> node --test tests/studio-game-connection.test.mjs tests/studio-missions.test.mjs
+
+TAP version 13
+# Subtest: the flagship project is an editable public SDK project with reflected game settings
+ok 1 - the flagship project is an editable public SDK project with reflected game settings
+  ---
+  duration_ms: 59.166583
+  type: 'test'
+  ...
+# Subtest: compiling changes preserves procedural seed content and emits deletion overrides
+ok 2 - compiling changes preserves procedural seed content and emits deletion overrides
+  ---
+  duration_ms: 6.973167
+  type: 'test'
+  ...
+# Subtest: the real-game adapter applies spawn, structures, collectable resources, settings and reversible generated-object edits
+ok 3 - the real-game adapter applies spawn, structures, collectable resources, settings and reversible generated-object edits
+  ---
+  duration_ms: 24.364584
+  type: 'test'
+  ...
+# Subtest: building type edits recreate the native model, preserve its identity and undo correctly
+ok 4 - building type edits recreate the native model, preserve its identity and undo correctly
+  ---
+  duration_ms: 4.492333
+  type: 'test'
+  ...
+# Subtest: editing one resource color does not recolor deposits sharing its game material
+ok 5 - editing one resource color does not recolor deposits sharing its game material
+  ---
+  duration_ms: 4.48775
+  type: 'test'
+  ...
+# Subtest: existing campaign position and supplies survive source-project application
+ok 6 - existing campaign position and supplies survive source-project application
+  ---
+  duration_ms: 1.875375
+  type: 'test'
+  ...
+# Subtest: local Studio saves a revisioned source project that new game launches can read
+ok 7 - local Studio saves a revisioned source project that new game launches can read
+  ---
+  duration_ms: 281.078542
+  type: 'test'
+  ...
+# Subtest: production cannot write the repository game project
+ok 8 - production cannot write the repository game project
+  ---
+  duration_ms: 152.346416
+  type: 'test'
+  ...
+# Subtest: Studio playtests isolate server writes and browser fallback saves
+ok 9 - Studio playtests isolate server writes and browser fallback saves
+  ---
+  duration_ms: 2.651209
+  type: 'test'
+  ...
+# Subtest: mission editing, atomic sequencing and cascading deletion round-trip through SDK undo, export and source compilation
+ok 10 - mission editing, atomic sequencing and cascading deletion round-trip through SDK undo, export and source compilation
+  ---
+  duration_ms: 98.117
+  type: 'test'
+  ...
+# Subtest: objectives enforce active-step collection, real construction, marker area and one-time rewards
+ok 11 - objectives enforce active-step collection, real construction, marker area and one-time rewards
+  ---
+  duration_ms: 1.736667
+  type: 'test'
+  ...
+# Subtest: mission sequence follows explicit orders, skips disabled content and resets collection/build baselines between steps
+ok 12 - mission sequence follows explicit orders, skips disabled content and resets collection/build baselines between steps
+  ---
+  duration_ms: 1.463208
+  type: 'test'
+  ...
+# Subtest: mission schema rejects dangling references, duplicate sequence slots, invalid rewards and unplayable empty enabled missions
+ok 13 - mission schema rejects dangling references, duplicate sequence slots, invalid rewards and unplayable empty enabled missions
+  ---
+  duration_ms: 2.665833
+  type: 'test'
+  ...
+# Subtest: objective markers edit and capture the real world; authored missions do not replace or mutate a normal campaign
+ok 14 - objective markers edit and capture the real world; authored missions do not replace or mutate a normal campaign
+  ---
+  duration_ms: 8.722333
+  type: 'test'
+  ...
+# Subtest: real PHP saves/reloads mission content and rejects corrupt mission graphs without changing the source revision
+ok 15 - real PHP saves/reloads mission content and rejects corrupt mission graphs without changing the source revision
+  ---
+  duration_ms: 272.514625
+  type: 'test'
+  ...
+# Subtest: native collection yields drive playtest missions, rewards do not count as collection, and hooks restore on disposal
+ok 16 - native collection yields drive playtest missions, rewards do not count as collection, and hooks restore on disposal
+  ---
+  duration_ms: 3.408875
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 783.873916

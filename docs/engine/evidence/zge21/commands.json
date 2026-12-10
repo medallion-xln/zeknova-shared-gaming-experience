@@ -1,0 +1,117 @@
+{
+  "schema": "zge21.command-evidence.v1",
+  "repository": "/Users/dwaynecampbell/Desktop/zeknova-shared-gaming-experience",
+  "head": "01c1bf3edcadcec82c9cf283362ca3172f69eacd",
+  "clientDate": "2026-11-18",
+  "node": "v22.22.2",
+  "php": "PHP 8.5.9 (cli) (built: Jul 28 2026 13:06:52) (NTS)",
+  "os": "macOS-26.5.2-arm64-arm-64bit-Mach-O",
+  "runs": [
+    {
+      "command": "npm test",
+      "exitCode": 0,
+      "output": "baseline-game.log"
+    },
+    {
+      "command": "npm run test:engine",
+      "exitCode": 0,
+      "output": "baseline-engine.log"
+    },
+    {
+      "command": "npm run test:sdk",
+      "exitCode": 0,
+      "output": "baseline-sdk.log"
+    },
+    {
+      "command": "npm run test:improvements",
+      "exitCode": 0,
+      "output": "baseline-improvements.log"
+    },
+    {
+      "command": "npm run test:runtime:behaviours",
+      "exitCode": 0,
+      "output": "baseline-runtime.log"
+    },
+    {
+      "command": "npm test",
+      "exitCode": 0,
+      "output": "final-game.log"
+    },
+    {
+      "command": "npm run test:engine",
+      "exitCode": 0,
+      "output": "final-engine.log"
+    },
+    {
+      "command": "npm run test:sdk",
+      "exitCode": 0,
+      "output": "final-sdk.log"
+    },
+    {
+      "command": "npm run test:improvements",
+      "exitCode": 0,
+      "output": "final-improvements.log"
+    },
+    {
+      "command": "npm run test:runtime:behaviours",
+      "exitCode": 0,
+      "output": "final-runtime.log"
+    },
+    {
+      "command": "npm run test:studio:game",
+      "exitCode": 0,
+      "output": "final-studio.log"
+    },
+    {
+      "command": "npm run runtime:reconstruct:test",
+      "exitCode": 0,
+      "output": "final-reconstruction.log"
+    },
+    {
+      "command": "npm run test:authority",
+      "exitCode": 0,
+      "output": "authority-tests.log"
+    },
+    {
+      "command": "node scripts/zge21-boundaries.mjs",
+      "exitCode": 0,
+      "output": "boundaries.log"
+    },
+    {
+      "command": "node scripts/zge21-browser.mjs",
+      "exitCode": 0,
+      "output": "browser/report.json"
+    },
+    {
+      "command": "TMPDIR=<repo>/.local/zge21/browser-regression ZGE_EVIDENCE_DIR=docs/engine/evidence/zge21/legacy-browser node scripts/project-browser-smoke.mjs",
+      "exitCode": 1,
+      "output": "legacy-browser/report.json"
+    },
+    {
+      "command": "node scripts/zge21-legacy-browser.mjs",
+      "exitCode": 0,
+      "output": "legacy-game/report.json"
+    },
+    {
+      "command": "closed-browser and idempotent fixture teardown probe (inline Node)",
+      "exitCode": 0,
+      "output": "teardown-check.log"
+    },
+    {
+      "command": "npm run test:authority (after teardown hardening)",
+      "exitCode": 0,
+      "output": "authority-tests.log"
+    },
+    {
+      "command": "PHP lint, JS syntax, import boundaries, git diff --check",
+      "exitCode": 0,
+      "output": "validated locally; boundary output in boundaries.json"
+    }
+  ],
+  "browserPreflight": {
+    "command": "node scripts/zge21-browser.mjs",
+    "exitCode": 0,
+    "output": "browser-preflight-pass.json"
+  },
+  "hostedCI": "not executed"
+}

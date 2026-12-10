@@ -8,15 +8,18 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const first = 'if(this.disposed)return;await zkAssetPause(5500);if(this.disposed)return;console.info';
-const second = 'await zkAssetPause(5500);if(this.disposed)return;console.info';
+// ZGE-29 D003: the staged loader now also returns for authored environments after the pause; that guard
+// re-checks disposal, so each mutant removes every disposal check at its point, not just the first.
+const tail = 'if(this.usesAuthoredEnvironment||this.disposed)return;console.info';
+const first = 'if(this.disposed)return;await zkAssetPause(5500);if(this.disposed)return;' + tail;
+const second = 'await zkAssetPause(5500);if(this.disposed)return;' + tail;
 const inner = 'setTimeout(r,3000))]);if(this.disposed||e!==this.aoEnvironmentLoadToken)return;const t=await import';
 const cases = [
-  ['M3', first, 'await zkAssetPause(5500);if(this.disposed)return;console.info',
+  ['M3', first, 'await zkAssetPause(5500);if(this.disposed)return;' + tail,
     'RB-1 disposal before or during the HQ wait schedules no staging pause and runs no inner loader', /5500/],
-  ['M4', second, 'await zkAssetPause(5500);console.info',
+  ['M4', second, 'await zkAssetPause(5500);if(this.usesAuthoredEnvironment)return;console.info',
     'RB-1 disposal during the 5500ms staging pause stops before the inner loader touches anything', /2 !== 1/],
-  ['M5', first, 'await zkAssetPause(5500);console.info',
+  ['M5', first, 'await zkAssetPause(5500);if(this.usesAuthoredEnvironment)return;console.info',
     'RB-1 disposal before or during the HQ wait schedules no staging pause and runs no inner loader', /5500/],
   ['M10', inner, 'setTimeout(r,3000))]);const t=await import',
     'RB-1 inner loader contract: disposal or supersession during its own HQ wait stops before module import', /1 !== 0/],
