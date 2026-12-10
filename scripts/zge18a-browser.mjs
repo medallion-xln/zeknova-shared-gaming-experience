@@ -37,10 +37,10 @@ try {
     await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(data)});return;
    }
    if(candidate&&url.pathname==='/assets/index-02987539.js') {
-    await route.fulfill({contentType:'text/javascript',body:await readFile('artifacts/runtime-reconstruction/index-reconstructed.js')});return;
+    await route.fulfill({contentType:'text/javascript',body:await readFile('assets/index-02987539.js')});return;
    }
    if(candidate&&url.pathname==='/assets/model-runtime-c96327ba.js') {
-    await route.fulfill({contentType:'text/javascript',body:await readFile('artifacts/runtime-reconstruction/model-runtime-reconstructed.js')});return;
+    await route.fulfill({contentType:'text/javascript',body:await readFile('assets/model-runtime-c96327ba.js')});return;
    }
    await route.continue();
   });

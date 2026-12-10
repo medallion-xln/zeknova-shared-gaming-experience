@@ -4,8 +4,11 @@
 
 1. Fork the repository and create a focused feature branch.
 2. Put new gameplay code in `src/`; do not add new systems to the generated compatibility bundle in `assets/index-02987539.js`.
+   That bundle and `assets/model-runtime-c96327ba.js` are generated from `src/runtime-reconstructed/`.
+   To fix the legacy runtime, **edit the segments (or `model/model-runtime.js`), then run `npm run runtime:build`**
+   and commit both. `npm run check` fails if a bundle was edited by hand.
 3. Keep models browser-sized and place them under `assets/models/`.
-4. Run `node scripts/check-source.mjs` and the PHP syntax checks before opening a pull request.
+4. Run `npm run check` and the PHP syntax checks before opening a pull request.
 5. Describe the gameplay change, testing performed, and any new assets in the pull request.
 
 ## Source ownership

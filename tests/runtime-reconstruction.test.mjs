@@ -10,12 +10,12 @@ const read = (relative) => readFile(new URL(relative, root));
 const hash = (value) => createHash("sha256").update(value).digest("hex");
 const compatGolden = await read("assets/index-02987539.js");
 const modelGolden = await read("assets/model-runtime-c96327ba.js");
-const compatCandidate = await read("artifacts/runtime-reconstruction/index-reconstructed.js");
-const modelCandidate = await read("artifacts/runtime-reconstruction/model-runtime-reconstructed.js");
+const compatCandidate = await read("assets/index-02987539.js");
+const modelCandidate = await read("assets/model-runtime-c96327ba.js");
 
 await verifyRuntimeLineage();
-// Compatibility has an explicitly recorded candidate-only RB-1 wrapper correction.
-// verifyRuntimeLineage pins BOTH the untouched shipping reference and reviewed candidate.
+// The shipped bundles are generated from src/runtime-reconstructed/ (npm run runtime:build);
+// verifyRuntimeLineage pins the source digest and fails if a bundle drifts from its source.
 assert.deepEqual(modelCandidate, modelGolden, "reconstructed model bytes must equal the golden oracle");
 
 const compatText = compatCandidate.toString("utf8");
@@ -44,5 +44,28 @@ try {
   await rm(temporary, { recursive: true, force: true });
 }
 
-console.log(JSON.stringify({ compatibilityHash: hash(compatCandidate), shippingCompatibilityHash: hash(compatGolden), modelHash: hash(modelCandidate), modelExports: exports, parity: "reviewed-source-lineage; model exact shipping bytes; compatibility RB-1 candidate correction", authority: "R0", tamperDetection: true }, null, 2));
+// A hand edit to a generated bundle is reported as drift; regenerating clears it.
+{
+  const { spawnSync } = await import("node:child_process");
+  const { cp, mkdir } = await import("node:fs/promises");
+  const dir = await mkdtemp(path.join(os.tmpdir(), "zeknova-runtime-drift-"));
+  try {
+    for (const rel of ["scripts/build-reconstructed-runtime.mjs", "src/runtime-reconstructed", "assets/index-02987539.js", "assets/model-runtime-c96327ba.js"]) {
+      await mkdir(path.dirname(path.join(dir, rel)), { recursive: true });
+      await cp(new URL(rel, root), path.join(dir, rel), { recursive: true });
+    }
+    const check = () => spawnSync(process.execPath, [path.join(dir, "scripts/build-reconstructed-runtime.mjs"), "--check"], { encoding: "utf8" });
+    assert.equal(check().status, 0, "committed bundles match their source");
+    await writeFile(path.join(dir, "assets/index-02987539.js"), Buffer.concat([compatCandidate, Buffer.from("\n// hand edit\n")]));
+    const drifted = check();
+    assert.equal(drifted.status, 1, "a hand-edited bundle is drift");
+    assert.match(drifted.stderr, /assets\/index-02987539\.js differs from src\/runtime-reconstructed\/compat\/segments/);
+    assert.equal(spawnSync(process.execPath, [path.join(dir, "scripts/build-reconstructed-runtime.mjs")]).status, 0);
+    assert.equal(check().status, 0, "runtime:build regenerates the bundle");
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}
+
+console.log(JSON.stringify({ compatibilityHash: hash(compatCandidate), shippingCompatibilityHash: hash(compatGolden), modelHash: hash(modelCandidate), modelExports: exports, parity: "generated from src/runtime-reconstructed; shipping equals source (RB-1 correction ships)", authority: "R0", tamperDetection: true }, null, 2));
 

@@ -20,7 +20,7 @@ export function slice(source, start, end) {
   return source.slice(at, stop);
 }
 export async function runtimeText() {
-  return readFile(new URL('../../artifacts/runtime-reconstruction/index-reconstructed.js', import.meta.url), 'utf8');
+  return readFile(new URL('../../assets/index-02987539.js', import.meta.url), 'utf8');
 }
 
 // `realClass` replaces the zkAODispose fixture with the verbatim class `dispose()` method and the

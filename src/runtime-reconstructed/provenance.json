@@ -1,15 +1,14 @@
 {
   "schema": "zge.runtime-lineage.v1",
   "baselineCommit": "f91da08de12474990e4379b4b6ed906acb8a836b",
-  "policy": "ZGE-25 updates the live and reconstructed action and weapon rig modules. The compatibility candidate retains the RB-1 correction. ZGE-27 replaces the inline officer weapon ranges with an import of src/game/WeaponProfiles.js (values unchanged: 38/42/44 m).",
+  "policy": "ZGE-25 updates the live and reconstructed action and weapon rig modules. The compatibility candidate retains the RB-1 correction. ZGE-27 replaces the inline officer weapon ranges with an import of src/game/WeaponProfiles.js (values unchanged: 38/42/44 m). Item 2 (perf/2-single-runtime-source): src/runtime-reconstructed/ is the single source. scripts/build-reconstructed-runtime.mjs generates assets/index-02987539.js and assets/model-runtime-c96327ba.js from it (npm run runtime:build) and npm run runtime:check fails on drift. The artifacts/runtime-reconstruction candidates are gone: candidate, shipping and deployment path are the same generated file. The compatibility bundle now ships the RB-1 correction.",
   "compatibility": {
     "shipping": "assets/index-02987539.js",
     "sha256": "576cfb0a6791cad73fdf7a8c9c3f75ce67cece326b71fa1d60dbbddc29ba5c70",
-    "candidate": "artifacts/runtime-reconstruction/index-reconstructed.js",
+    "candidate": "assets/index-02987539.js",
     "deploymentPath": "assets/index-02987539.js",
     "historicalSha256": "7a9cdfeec0c7b2ffe6e3f0f250fafb0e0d41ef0bd66d823240086985f36f5dab",
     "disposition": "Reconcile only shipping lines 1122 (RB-1), 1144 (RB-2), 1168 (RB-3) into segment 04. Protect actual functions with runtime-required-behaviours tests. Candidate-only RB-1 correction: final staged wrapper had another unbounded HQ await. Bound it to 3000ms, skip a duplicate HQ wait in the inner implementation, and fence disposal around the unchanged 5500ms staging pause. Shipping reference is preserved, not deployed. HQ rejection in the staged wrapper retains procedural fallback rather than leaking a rejected detached promise. ZGE-24 applies the officer dimensions, weapon origin, and asset retry changes to the live local modules and source segments.",
-    "shippingSha256": "afa7817b3980afe6dc2c8c302cac6b8e14bfb79aaa832b0703db5da17de05e5b",
     "beforeZge24": {
       "source": "891b673401bf3e823ebb46e63822671112286de0ebc4107af74e3869c28ca791",
       "shipping": "25665bd856768b89f2283f6e44a8f93efafe074f9d0fcace5efd8296c991d115"
@@ -40,12 +39,17 @@
     "beforeSunscarArrowFix": {
       "source": "a9cc37452d731a936a38291d0b880fe409dd1a595d4953f32ccebe622ba7b01d",
       "shipping": "b48ddce36752fd548b4792e4c65aee69479f9225ac076429fcc3a7ad9b2b41c5"
-    }
+    },
+    "beforePerf2": {
+      "source": "576cfb0a6791cad73fdf7a8c9c3f75ce67cece326b71fa1d60dbbddc29ba5c70",
+      "shipping": "afa7817b3980afe6dc2c8c302cac6b8e14bfb79aaa832b0703db5da17de05e5b"
+    },
+    "perf2": "Shipping is generated from the segments. Byte differences from the previous hand-maintained shipping file: (1) RB-1 correction now ships: loadAOEnvironment bounds its HQ wait to 3000 ms and the staged wrapper skips the duplicate wait and fences disposal around the 5500 ms pause (segment 04 lines 1168 and 1189); (2) four static imports (WeaponProfiles, OfficerTerrainMovement, OfficerMovementInput, OfficerScale) sit where their segments declare them instead of at the top of the file; ES modules hoist imports, so evaluation order is unchanged."
   },
   "model": {
     "shipping": "assets/model-runtime-c96327ba.js",
     "sha256": "d6b83dbaa994bbc36491667960f0f9626c769c390e359292233eee073266226e",
-    "candidate": "artifacts/runtime-reconstruction/model-runtime-reconstructed.js",
+    "candidate": "assets/model-runtime-c96327ba.js",
     "deploymentPath": "assets/model-runtime-c96327ba.js",
     "historicalSha256": "e6af33cdf1f56c098d16156ce34ff435c7fa7a5490ed640a63c6e5e43ca726d0",
     "disposition": "Reconcile shared getThreeAssetService loader ownership and remove historical independent GLTF/KTX2 construction. Preserve all other shipping model bytes. ZGE-24 applies the officer dimensions, weapon origin, and asset retry changes to the live local modules and source segments.",
@@ -61,8 +65,7 @@
       "source": "67f772f5f6aac7d128dc3a39804f9cb3c27b46775681c5f4eba0986ed3a895e6",
       "shipping": "67f772f5f6aac7d128dc3a39804f9cb3c27b46775681c5f4eba0986ed3a895e6"
     },
-    "perf4": "refreshSkinnedBounds derives the bounding sphere from the freshly computed box instead of a second per-vertex bone-transform pass (frame-spike fix; source, candidate and shipping identical).",
-    "shippingSha256": "d6b83dbaa994bbc36491667960f0f9626c769c390e359292233eee073266226e"
+    "perf4": "refreshSkinnedBounds derives the bounding sphere from the freshly computed box instead of a second per-vertex bone-transform pass (frame-spike fix; source, candidate and shipping identical)."
   },
   "optionalDeploymentImports": {
     "assets/wasm/zeknova_core.js": "Generated optional WASM module, disabled unless wasm query flag is explicitly enabled. Ignored locally; not required by default launch or this milestone. WASM-on certification is excluded."

@@ -1,8 +1,24 @@
 # Reconstructed ZekNova runtime source
 
+> **This directory is the only source of the legacy runtime bundles.**
+> `assets/index-02987539.js` and `assets/model-runtime-c96327ba.js` are generated from it.
+> To change the runtime: **edit the segments, run `npm run runtime:build`**, and commit the
+> source and the regenerated bundles together. Never edit the bundles by hand; `npm run check`
+> (the first step of `npm test`) runs `npm run runtime:check`, which fails when a bundle
+> differs from its source.
+>
+> | Source | Generated |
+> |---|---|
+> | `compat/segments/01-…08-*.js`, concatenated in `runtime-build.json` order | `assets/index-02987539.js` |
+> | `model/model-runtime.js`, verbatim | `assets/model-runtime-c96327ba.js` |
+>
+> Before item 2 (perf/2-single-runtime-source), every runtime fix was written three times: in
+> the shipping bundle, in the segments, and in a reviewed candidate under
+> `artifacts/runtime-reconstruction/`. That candidate copy is gone, and the shipping bundles are
+> now build output. `provenance.json` keeps the earlier hashes (`beforePerf2`).
+
 This directory is the maintainable, repository-owned source lineage recovered
-from the frozen compatibility runtime. The production files in `assets/` remain
-golden references and are not build inputs.
+from the frozen compatibility runtime.
 
 The compatibility source is split at stable capability boundaries. Individual
 segments intentionally preserve lexical scope across boundaries; their ordered
@@ -11,14 +27,16 @@ while allowing later, separately certified refactors into standalone modules.
 
 `model/model-runtime.js` is the complete readable model subsystem with all 20
 public exports. It supersedes the legacy partial `assets/model-runtime.js` as a
-source owner, but does not replace either live asset during this stage.
+source owner.
 
-Run `npm run runtime:reconstruct:verify` to build both candidates and verify
+Run `npm run runtime:reconstruct:verify` to regenerate both bundles and verify
 reviewed lineage, public contracts, authority constraints, tamper detection and
 unchanged live bindings. Use `npm run verify:reproducible` for independent builds.
 
 
-## ZGE-18A provenance and candidate policy
+## ZGE-18A provenance and candidate policy (historical)
+
+This section describes the policy before item 2, when the candidates were separate files.
 
 `provenance.json` identifies A: untouched shipping references selected by `Game.js`, B: ordered
 reconstructed sources, C: historical committed artifact digests at f91da08, and D: generated

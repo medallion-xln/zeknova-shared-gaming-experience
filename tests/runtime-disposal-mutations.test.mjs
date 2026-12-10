@@ -35,7 +35,7 @@ for (const [id, before, after, name, failure] of cases) {
       }
       await symlink(path.join(root, 'node_modules'), path.join(dir, 'node_modules'), 'dir');
       await writeFile(path.join(dir, 'package.json'), '{"type":"module"}\n');
-      const artifact = 'artifacts/runtime-reconstruction/index-reconstructed.js';
+      const artifact = 'assets/index-02987539.js';
       await mkdir(path.dirname(path.join(dir, artifact)), {recursive: true});
       const source = await readFile(path.join(root, artifact), 'utf8');
       assert.equal(source.split(before).length, 2, `${id}: mutation must apply exactly once`);

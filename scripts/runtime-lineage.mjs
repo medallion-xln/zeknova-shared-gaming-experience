@@ -24,6 +24,7 @@ export async function verifyRuntimeLineage(root = fileURLToPath(new URL('../', i
     assert.equal(sha256(shipping), entry.shippingSha256 ?? entry.sha256, `${key} shipping reference drift`);
     assert.equal(sha256(derived[key]), entry.sha256, `${key} source lineage drift`);
     assert.deepEqual(candidate, derived[key], `${key} candidate is not source-derived`);
+    assert.deepEqual(shipping, derived[key], `${key} generated bundle drift: edit src/runtime-reconstructed/ and run npm run runtime:build`);
     if (!entry.shippingSha256) assert.deepEqual(candidate, shipping, `${key} candidate differs from shipping baseline`);
     assert.notEqual(entry.historicalSha256, entry.sha256, `${key} history must remain explicit`);
     result[key] = {sha256: entry.sha256, bytes: candidate.length};

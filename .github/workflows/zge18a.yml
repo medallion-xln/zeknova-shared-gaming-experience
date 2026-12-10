@@ -47,7 +47,7 @@ jobs:
       - name: Independent builds and committed output consistency
         run: |
           npm run verify:reproducible
-          git diff --exit-code -- artifacts/runtime-reconstruction packages/sdk/dist
+          git diff --exit-code -- assets/index-02987539.js assets/model-runtime-c96327ba.js packages/sdk/dist
   # Default test gate (scripts/run-tests.mjs runs every suite and summarises) plus
   # the production build booted in headless Chromium. npm's download cache and the
   # Playwright browsers are cached, so Chromium is only downloaded when the pinned
