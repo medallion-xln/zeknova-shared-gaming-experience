@@ -139,6 +139,22 @@ npm run dev:production
 Production remains the default whenever `ZEKNOVA_ENV=local` is absent. The old
 `?demo=1` browser-only mode remains available as an offline fallback.
 
+## Production build
+
+```bash
+npm run build          # → dist/, deployable as-is to medallionxln.com/zeknova/
+npm run verify:build   # build, then boot dist/ in headless Chromium and report requests/bytes
+```
+
+`scripts/build.mjs` bundles `src/main.js` with esbuild (minified, code-split,
+content-hashed into `dist/build/`) and rewrites `dist/index.html` to load it.
+The legacy runtime (`assets/index-02987539.js`), everything under `assets/`,
+the `three` import map and the source modules the legacy runtime imports by URL
+stay at their original URLs, so each module still has exactly one instance.
+`dist/build/.htaccess` serves precompressed `.br`/`.gz` files with one-year
+immutable caching; `index.html` and PHP stay `no-cache`. `npm run dev` is unchanged
+and still serves the unbundled source.
+
 For end-to-end multiplayer testing, use two authenticated Medallion accounts on a staging or production server. Create a team with the first account and join it from the second. Local `?demo=1` mode remains intended for single-browser gameplay testing.
 
 ## Multiplayer architecture

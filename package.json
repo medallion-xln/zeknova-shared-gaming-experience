@@ -7,6 +7,9 @@
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "dev:production": "node scripts/dev.mjs --production",
+    "build": "node scripts/build.mjs",
+    "test:build": "node --test tests/production-build.test.mjs",
+    "verify:build": "node scripts/build.mjs && node scripts/measure-load.mjs --dist",
     "assets:ktx2-loader": "node scripts/build-ktx2-loader.mjs",
     "assets:lod": "npm run assets:ktx2-loader && node scripts/build-model-lods.mjs",
     "check": "node scripts/check-source.mjs",
@@ -50,7 +53,7 @@
     "test:audio": "node tests/audio-mix.test.mjs && node tests/music-director.test.mjs && node tests/combat-choreography.test.mjs",
     "test:audio:browser": "node scripts/audio/zge31-mix.mjs",
     "test:gameplay-release": "npm run test:campaign-feasibility && npm run test:game-modes && npm run test:boss-physics && node tests/game-reset.test.mjs && npm run runtime:reconstruct:test && npm run test:campaign-certification && npm run test:officer-rank && npm run test:music && npm run test:finale",
-    "test": "npm run check && npm run test:navigation && npm run audit:animations && npm run test:adaptive && npm run test:picasso && npm run test:gameplay-release && npm run test:persistence-certification && npm run test:network-recovery-certification && npm run test:render-performance-certification && npm run test:renderer-ownership-certification && npm run test:zek18 && npm run test:zek18b && npm run test:zek18c && npm run test:zek18d && npm run test:zek19 && npm run test:zek20 && npm run test:zek21 && npm run test:zek22 && node tests/audio-mix.test.mjs && npm run test:worldclaw && node tests/azl-zeknova-adapter.test.cjs && node tests/azl-engine.test.cjs && node tests/w0o-identity-contract.test.cjs && node tests/w0o-identity-integration.test.cjs && node tests/w0o1-perception-event-contract.test.cjs && node tests/w0o1-perception-event-integration.test.cjs && node tests/stage1az2-prime-search-observability-contract.test.cjs",
+    "test": "npm run check && npm run test:navigation && npm run audit:animations && npm run test:adaptive && npm run test:picasso && npm run test:gameplay-release && npm run test:persistence-certification && npm run test:network-recovery-certification && npm run test:render-performance-certification && npm run test:renderer-ownership-certification && npm run test:zek18 && npm run test:zek18b && npm run test:zek18c && npm run test:zek18d && npm run test:zek19 && npm run test:zek20 && npm run test:zek21 && npm run test:zek22 && node tests/audio-mix.test.mjs && npm run test:worldclaw && node tests/azl-zeknova-adapter.test.cjs && node tests/azl-engine.test.cjs && node tests/w0o-identity-contract.test.cjs && node tests/w0o-identity-integration.test.cjs && node tests/w0o1-perception-event-contract.test.cjs && node tests/w0o1-perception-event-integration.test.cjs && node tests/stage1az2-prime-search-observability-contract.test.cjs && npm run test:build",
     "test:engine": "node --test --test-concurrency=1 packages/*/test/*.test.mjs",
     "demo:engine": "node examples/construction-world/main.mjs",
     "test:engine:browser": "node scripts/zge03-browser-certification.mjs",
