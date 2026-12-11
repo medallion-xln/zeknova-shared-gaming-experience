@@ -14,8 +14,9 @@ const STEPS = Number(process.argv[2]) || 240;
 const metal = process.env.ZGE_BROWSER_BACKEND === "metal" && process.platform === "darwin";
 const sha256 = (text) => createHash("sha256").update(text).digest("hex");
 
-async function run(browser, server, diagnostics) {
+async function run(browser, server, diagnostics, teamCode) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 860 } });
+  await context.addInitScript(() => { let n = 0; crypto.randomUUID = () => `00000000-0000-4000-8000-${String(++n).padStart(12, "0")}`; });
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
@@ -23,9 +24,15 @@ async function run(browser, server, diagnostics) {
   await page.getByRole("textbox", { name: "Callsign", exact: true }).fill("R0 Noninterference");
   await page.getByRole("textbox", { name: "Email", exact: true }).fill("r0i2@example.invalid");
   await page.getByRole("textbox", { name: "New team name", exact: true }).fill("R0 Noninterference");
+  // Local enlistment accepts a requested team code; pin it (and the client-side
+  // fallback id) so every run gets the same team-derived world seed.
+  await page.evaluate((code) => {
+    const field = document.querySelector('#login-enrollment-form input[name="teamCode"]');
+    if (field) field.value = code;
+  }, teamCode);
   await page.getByRole("button", { name: "COMPLETE ENLISTMENT", exact: true }).click();
   await page.getByRole("button", { name: "LAUNCH ZEKNOVA", exact: true }).click({ timeout: 30000 });
-  await page.waitForFunction(() => globalThis.ZekNovaGame?.planetArt?.ready && !document.querySelector("#zeknova-startup-cover"), null, { timeout: 120000 });
+  await page.waitForFunction(() => globalThis.ZekNovaGame?.planetArt?.ready && !document.querySelector("#zeknova-startup-cover"), null, { timeout: 900000 });
   const training = page.getByRole("complementary", { name: "Field training" });
   if (await training.count()) {
     await training.getByText("Leave training early", { exact: true }).click().catch(() => {});
@@ -45,10 +52,35 @@ async function run(browser, server, diagnostics) {
     game.paused = false;
     game.mode = "explore";
     game.save = () => {};
+    // Reset state that drifted while the game ran on the real clock during load
+    // and the training skip, so every run starts from the same canonical state.
     for (const enemy of [...game.enemies]) { game.scene.remove(enemy); }
     game.enemies.length = 0;
+    for (const projectile of [...(game.enemyProjectiles || [])]) { if (projectile?.mesh) game.scene.remove(projectile.mesh); }
+    if (game.enemyProjectiles) game.enemyProjectiles.length = 0;
     const p = game.player.group.position;
+    p.copy(game.terrain.findSafeSpawn(0, 6));
+    game.player.setMoveTarget?.(null);
+    game.player.clearControls?.();
     game.player.health = 100;
+    game.player.stamina = 100;
+    game.player.xp = 0;
+    for (const key of Object.keys(game.simulation.resources)) game.simulation.resources[key] = 50;
+    const stats = game.missionStats;
+    for (const [key, value] of Object.entries(stats)) { if (typeof value === "number") stats[key] = 0; }
+    for (const key of Object.keys(stats.biomeStats || {})) delete stats.biomeStats[key];
+    for (const key of Object.keys(stats.rockMinedAt || {})) delete stats.rockMinedAt[key];
+    if (Array.isArray(stats.personalObjectiveIds)) stats.personalObjectiveIds.length = 0;
+    delete stats.bossEncounterFlow;
+    game.miningCooldownRemaining = 0;
+    game.lastShotAt = 0;
+    // The shipped runtime batches enemy AI into 1/15 s steps; its accumulator phase was
+    // set on the real clock before the takeover.
+    game.zkEnemyAiAccumulator = 0;
+    // Colony production ticks once per accumulated second, with the same pre-takeover phase.
+    game.simulation.productionAccumulator = 0;
+    game.simulation.elapsed = 0;
+    seed = 0x5eed1234;
     for (const [i, type] of ["sentinel", "brute", "flyer", "ranged"].entries()) {
       const enemy = game.spawnEnemy(true, type);
       if (enemy) { enemy.position.x = p.x + 6 + i * 3; enemy.position.z = p.z + 4; }
@@ -61,6 +93,7 @@ async function run(browser, server, diagnostics) {
       buildings: (game.buildings.records || []).map((r) => [r.id, r.type, round(r.health)]),
       resources: game.simulation.resources, missionStats: game.missionStats,
     });
+    const startState = state();
     const hashes = [], timings = [];
     for (let i = 0; i < steps; i += 1) {
       now += 1000 / 30;
@@ -70,27 +103,35 @@ async function run(browser, server, diagnostics) {
       hashes.push(state());
     }
     return {
-      hashes, timings, enemyCount: game.enemies.length,
+      startState, world: { teamCode: game.user?.teamCode ?? null, biomeSeed: game.biomeSeed ?? null }, hashes, timings, enemyCount: game.enemies.length,
       collectorInstalled: Boolean(globalThis.ZekNovaDecisionWindowExport), perceptionEvents: globalThis.ZekNovaPerceptionEventIntegration?.captureSnapshot().events.length ?? 0,
       scriptedActions: diagnostics ? (globalThis.ZGE?.compat?.engine?.world?.getResource?.("legacy.incumbentRecorder")?.snapshot().scriptedActions.length ?? null) : null,
     };
   }, { steps: STEPS, diagnostics });
   await context.close();
-  return { ...result, hashes: result.hashes.map(sha256), errors };
+  return { ...result, startStateHash: sha256(result.startState), hashes: result.hashes.map(sha256), errors };
 }
 
 const browser = await chromium.launch({ args: metal ? ["--use-angle=metal"] : ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
-const server = await localProjectServer();
+// Each run gets its own fresh loopback server and data directory and enlists with the
+// same fixed team code: the world seed is derived from the team, so the terrain matches.
+const TEST_TEAM_KEY = "R0NI-5EED";
+const isolatedRun = async (diagnostics) => {
+  const server = await localProjectServer();
+  try { return await run(browser, server, diagnostics, TEST_TEAM_KEY); } finally { await server.close?.(); }
+};
 try {
-  const off = await run(browser, server, false);
-  const off2 = await run(browser, server, false);
-  const on = await run(browser, server, true);
+  const off = await isolatedRun(false);
+  const off2 = await isolatedRun(false);
+  const on = await isolatedRun(true);
   const firstDiff = (a, b) => a.findIndex((h, i) => h !== b[i]);
   const baselineRepeatable = firstDiff(off.hashes, off2.hashes) === -1;
   const divergence = firstDiff(off.hashes, on.hashes);
   const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
   const report = {
     contract: "ZEKNOVA_R0I2_NONINTERFERENCE_V1", steps: STEPS, authority: { tier: "R0", canDispatch: false, canMutateLiveWorld: false },
+    world: { off: off.world, off2: off2.world, on: on.world },
+    startStateHash: { off: off.startStateHash, off2: off2.startStateHash, on: on.startStateHash },
     baselineRepeatable, firstBaselineDivergence: firstDiff(off.hashes, off2.hashes),
     noninterference: baselineRepeatable && divergence === -1, firstDivergenceStep: divergence,
     finalStateHash: { off: off.hashes.at(-1), on: on.hashes.at(-1) },
@@ -102,11 +143,11 @@ try {
   await mkdir("artifacts/r0i2", { recursive: true });
   await writeFile("artifacts/r0i2/noninterference.json", JSON.stringify(report, null, 2) + "\n");
   console.log(JSON.stringify(report, null, 2));
+  assert.equal(off.startStateHash, off2.startStateHash, "the two control runs start from the same state");
   assert.ok(baselineRepeatable, `baseline is not repeatable (first divergence at step ${report.firstBaselineDivergence})`);
   assert.equal(on.collectorInstalled, true, "diagnostics run installed the R0 export");
   assert.equal(off.collectorInstalled, false, "control run has no R0 export");
   assert.equal(divergence, -1, `collection changed authoritative state at step ${divergence}`);
 } finally {
-  await server.close?.();
   await browser.close();
 }
