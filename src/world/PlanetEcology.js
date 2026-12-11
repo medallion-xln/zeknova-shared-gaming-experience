@@ -228,6 +228,23 @@ export class PlanetEcology{
     });
     batch={parts,meshes,count:0};this.batches.set(key,batch);return batch;
   }
+  /**
+   * Create the instance batches (type x LOD) that the current records can use but no camera
+   * has asked for yet. Batches are otherwise made on first use, and the command camera's
+   * height selects LOD levels the field camera never does, so their programs would compile
+   * on the first command-mode frame. Empty batches stay hidden (count 0) and are tagged for
+   * CommandViewWarmup. Returns how many were created.
+   */
+  prepareBatches(){
+    const populations=new Map();for(const p of this.records)populations.set(p.type,(populations.get(p.type)??0)+1);
+    let created=0;
+    for(const [type,count] of populations)for(let lod=0;lod<4;lod++){
+      if(this.batches.has(type+'_L'+lod))continue;
+      const b=this.bucket(type,lod,count+32);if(!b)continue;created++;
+      for(const mesh of b.meshes){mesh.visible=false;mesh.userData.warmWhenHidden=true;}
+    }
+    return created;
+  }
   updateLods(camera){
     const player=this.game.player.group.position,dx=player.x-camera.x,dz=player.z-camera.z,segment=dx*dx+dz*dz;
     const populations=new Map();for(const p of this.records)populations.set(p.type,(populations.get(p.type)??0)+1);

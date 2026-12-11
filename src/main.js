@@ -115,6 +115,12 @@ async function launch() {
     // ZGE-29 D005: link new WebGL2 programs off the frame (no-op on WebGPU; ?shaderCompile=sync disables).
     { const { installWebGLParallelCompile } = await import('./game/WebGLParallelCompile.js');
       globalThis.ZekNovaShaderCompile = installWebGLParallelCompile(globalThis.ZekNovaGame?.renderer); }
+    // Item 4: generate new node-material shaders off the frame (?nodeBuild=sync disables).
+    { const { installDeferredNodeBuild } = await import('./game/DeferredNodeBuild.js');
+      globalThis.ZekNovaNodeBuild = installDeferredNodeBuild(globalThis.ZekNovaGame?.renderer); }
+    // Item 4: delete WebGL VAOs with their geometry (three.js never pruned backend.vaoCache; ?vaoCache=keep disables).
+    { const { installWebGLVaoCacheRelease } = await import('./game/WebGLVaoCache.js');
+      globalThis.ZekNovaVaoCache = installWebGLVaoCacheRelease(globalThis.ZekNovaGame?.renderer); }
     // ZGE-29 D006: drop destroyed bind groups from shared textures (three.js Bindings never removed them).
     { const { installBindGroupRelease } = await import('./game/RendererBindGroupRelease.js');
       globalThis.ZekNovaBindGroupRelease = installBindGroupRelease(globalThis.ZekNovaGame?.renderer); }

@@ -130,20 +130,26 @@ export class GameAudioEngine {
   }
 
   /**
-   * Two convolvers so a space can change without a click: the incoming room
-   * fades up while the outgoing one fades down, and the idle one is the only
-   * one whose buffer is ever replaced.
+   * Two slots so a space can change without a click: the incoming room fades
+   * up while the outgoing one fades down. Each slot is fed by a send gain, and
+   * a room is a ConvolverNode of its own, kept in `rooms` once built: assigning
+   * a ConvolverNode's buffer prepares its kernels on the main thread (13–37 ms
+   * measured on world visits), so that is done once per room while the game is
+   * idle and a space change only re-patches the idle slot.
    */
   buildRoom() {
     const c = this.context;
     this.roomIn = c.createGain();
     this.roomOut = c.createGain();
+    this.rooms = new Map();
+    this.sends = [c.createGain(), c.createGain()];
     this.convolvers = [c.createConvolver(), c.createConvolver()];
     this.wet = [c.createGain(), c.createGain()];
     for (let i = 0; i < 2; i += 1) {
       this.convolvers[i].normalize = false;
       this.wet[i].gain.value = 0;
-      this.roomIn.connect(this.convolvers[i]).connect(this.wet[i]).connect(this.roomOut);
+      this.roomIn.connect(this.sends[i]);
+      this.sends[i].connect(this.convolvers[i]).connect(this.wet[i]).connect(this.roomOut);
     }
     this.roomOut.gain.value = this.mix.space;
     // The room returns through the effects fader: effects is where almost all
@@ -151,6 +157,27 @@ export class GameAudioEngine {
     // its reflections to come down with it.
     this.roomOut.connect(this.bus.effects);
     this.active = 0;
+  }
+
+  /** The prepared convolver for a room, built (and cached) on first use. */
+  room(id) {
+    const hit = this.rooms.get(id);
+    if (hit) return hit;
+    const node = this.context.createConvolver();
+    node.normalize = false;
+    node.buffer = this.impulse(id);
+    this.rooms.set(id, node);
+    return node;
+  }
+
+  /** Puts a prepared room into a slot, unpatching whatever room was there. */
+  seat(slot, node) {
+    const old = this.convolvers[slot];
+    if (old === node) return;
+    this.sends[slot].disconnect();
+    old.disconnect();
+    this.sends[slot].connect(node).connect(this.wet[slot]);
+    this.convolvers[slot] = node;
   }
 
   /**
@@ -170,7 +197,7 @@ export class GameAudioEngine {
       if (this.controller.signal.aborted || !this.context) return;
       const id = queue.shift();
       if (!id) return;
-      try { this.impulse(id); } catch { /* A room that will not build is simply built on entry. */ }
+      try { this.room(id); } catch { /* A room that will not build is simply built on entry. */ }
       idle(next);
     };
     idle(next);
@@ -191,8 +218,18 @@ export class GameAudioEngine {
     const next = Object.hasOwn(SPACE_PROFILES, id) ? id : DEFAULT_SPACE;
     if (!this.context || !this.convolvers) { this.space = next; return next; }
     if (this.space === next && this.wet[this.active].gain.value > 0) return next;
-    const idle = 1 - this.active, now = this.context.currentTime;
-    try { this.convolvers[idle].buffer = this.impulse(next); } catch { return this.space; }
+    const now = this.context.currentTime;
+    let node;
+    try { node = this.room(next); } catch { return this.space; }
+    // A room already live in the active slot (the first call, before its wet
+    // has risen) only needs its wet brought up.
+    const idle = node === this.convolvers[this.active] ? this.active : 1 - this.active;
+    if (idle === this.active) {
+      this.wet[idle].gain.setValueAtTime(1, now);
+      this.space = next;
+      return next;
+    }
+    this.seat(idle, node);
     if (fade > 0) {
       this.wet[idle].gain.setTargetAtTime(1, now, fade / 3);
       this.wet[this.active].gain.setTargetAtTime(0, now, fade / 3);
@@ -499,8 +536,10 @@ export class GameAudioEngine {
   dispose() {
     this.controller.abort(); this.silence();
     for (const node of [...Object.values(this.bus),...Object.values(this.trim),...Object.values(this.duck)]) node.disconnect();
-    for (const node of [this.roomIn,this.roomOut,...(this.convolvers??[]),...(this.wet??[])]) node?.disconnect();
-    for (const convolver of this.convolvers??[]) convolver.buffer=null;
+    const convolvers=new Set([...(this.convolvers??[]),...(this.rooms?.values()??[])]);
+    for (const node of [this.roomIn,this.roomOut,...(this.sends??[]),...convolvers,...(this.wet??[])]) node?.disconnect();
+    for (const convolver of convolvers) convolver.buffer=null;
+    this.rooms?.clear(); this.rooms=null; this.sends=null;
     this.convolvers=null; this.wet=null; this.roomIn=null; this.roomOut=null;
     this.masterTone?.disconnect(); this.masterTone=null;
     this.limiter?.disconnect(); this.limiter=null;

@@ -32,10 +32,8 @@ try {
       report.errors.push('Collector request blocked in the browser audit');
       return route.abort();
     }
-    if (reconstructed && url.pathname === '/assets/index-02987539.js') {
-      const candidate = await route.fetch({ url: server.base + 'artifacts/runtime-reconstruction/index-reconstructed.js' });
-      return route.fulfill({ response: candidate });
-    }
+    // The shipped bundle is now generated from src/runtime-reconstructed/, so the
+    // 'chromium-reconstructed' mode loads it unchanged.
     return route.continue();
   });
   const page = await context.newPage();
@@ -56,7 +54,7 @@ try {
     if (response.status() !== 200 || requestedAssets.has(name)) return;
     requestedAssets.add(name);
     transfers.push((async () => {
-      const file = reconstructed && name === 'assets/index-02987539.js' ? 'artifacts/runtime-reconstruction/index-reconstructed.js' : name;
+      const file = name;
       let source = 'browser-response';
       let timer;
       const timeout = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('Browser response body deadline')), 3500); });

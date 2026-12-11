@@ -260,6 +260,38 @@ npm run dev:production
 Production remains the default whenever `ZEKNOVA_ENV=local` is absent. The old
 `?demo=1` browser-only mode remains available as an offline fallback.
 
+## Dependencies are not committed
+
+`node_modules/` is no longer tracked (it is in `.gitignore`). After cloning, or after switching from a
+branch that still tracked it, run:
+
+```bash
+npm ci
+```
+
+The page imports three.js from `node_modules/three` (see the import map in `index.html`), so a server
+that deploys straight from a git checkout must run `npm ci` too. Alternatively, deploy `dist/` from
+`npm run build`, which copies the three.js files it needs.
+
+Switching an existing checkout from a branch that tracked `node_modules/` to one that does not makes git
+delete those files from the working tree; `npm ci` puts them back.
+
+## Production build
+
+```bash
+npm run build          # → dist/, deployable as-is to medallionxln.com/zeknova/
+npm run verify:build   # build, then boot dist/ in headless Chromium and report requests/bytes
+```
+
+`scripts/build.mjs` bundles `src/main.js` with esbuild (minified, code-split,
+content-hashed into `dist/build/`) and rewrites `dist/index.html` to load it.
+The legacy runtime (`assets/index-02987539.js`), everything under `assets/`,
+the `three` import map and the source modules the legacy runtime imports by URL
+stay at their original URLs, so each module still has exactly one instance.
+`dist/build/.htaccess` serves precompressed `.br`/`.gz` files with one-year
+immutable caching; `index.html` and PHP stay `no-cache`. `npm run dev` is unchanged
+and still serves the unbundled source.
+
 For end-to-end multiplayer testing, use two authenticated Medallion accounts on a staging or production server. Create a team with the first account and join it from the second. Local `?demo=1` mode remains intended for single-browser gameplay testing.
 
 ## Multiplayer architecture
