@@ -1,0 +1,5968 @@
+{
+  "schema": "zge21.browser.v1",
+  "renderer": "existing-game-software-webgl",
+  "checks": [
+    "two independent browser sessions join the same canonical world",
+    "keyboard movement, shared relay completion and canonical rewards agree",
+    "forged browser teleport is rejected without changing canonical state",
+    "browser reload resumes the same principal without duplicate rewards",
+    "lost acknowledgment and 40–250 ms jitter recover with bounded input queues",
+    "offline client freezes and converges on reconnect without extra rewards",
+    "slice sends no legacy team-save or room writes",
+    "no page exceptions",
+    "adapter disposal stops requests and removes owned UI"
+  ],
+  "errors": [],
+  "normalClients": [
+    {
+      "metrics": {
+        "startedAt": 180,
+        "requests": 811,
+        "bytesSent": 191717,
+        "bytesReceived": 316659,
+        "latencyMs": [
+          2.800000011920929,
+          2.199999988079071,
+          2.5999999940395355,
+          2.300000011920929,
+          2.5999999940395355,
+          2.2999999821186066,
+          2.0999999940395355,
+          2.100000023841858,
+          2.100000023841858,
+          2.699999988079071,
+          2.199999988079071,
+          2.2999999821186066,
+          2.5999999940395355,
+          3.5999999940395355,
+          2.300000011920929,
+          2.2000000178813934,
+          2.4000000059604645,
+          2.199999988079071,
+          9,
+          4.199999988079071,
+          2.600000023841858,
+          2.2999999821186066,
+          4.0999999940395355,
+          12.199999988079071,
+          3.5,
+          2.5,
+          2.5,
+          2.5,
+          7.5,
+          2.0999999940395355,
+          5.9000000059604645,
+          2.5999999940395355,
+          2.2000000178813934,
+          2.199999988079071,
+          2.300000011920929,
+          4.299999982118607,
+          2.2000000178813934,
+          2.2000000178813934,
+          5.699999988079071,
+          2.4000000059604645,
+          2.5,
+          3.9000000059604645,
+          3,
+          2.4000000059604645,
+          2.300000011920929,
+          2.5,
+          3.7999999821186066,
+          2.4000000059604645,
+          2.5999999940395355,
+          2.5999999940395355,
+          56.900000005960464,
+          2.699999988079071,
+          5.199999988079071,
+          2.5,
+          3,
+          2.800000011920929,
+          2.2000000178813934,
+          2.2000000178813934,
+          2.199999988079071,
+          2.7000000178813934,
+          4.199999988079071,
+          4.4000000059604645,
+          3.199999988079071,
+          2.9000000059604645,
+          3.4000000059604645,
+          2.7000000178813934,
+          3.4000000059604645,
+          3.2999999821186066,
+          4.0999999940395355,
+          6.700000017881393,
+          1.9000000059604645,
+          3.899999976158142,
+          6.0999999940395355,
+          3.0999999940395355,
+          7.600000023841858,
+          3.199999988079071,
+          3.300000011920929,
+          2.7000000178813934,
+          6.799999982118607,
+          4,
+          33.400000005960464,
+          5.5,
+          3.7000000178813934,
+          3.9000000059604645,
+          8,
+          3.7000000178813934,
+          5.5999999940395355,
+          4.199999988079071,
+          5.299999982118607,
+          2.600000023841858,
+          39.5,
+          2.9000000059604645,
+          2.300000011920929,
+          4.299999982118607,
+          3.4000000059604645,
+          2.7999999821186066,
+          4.9000000059604645,
+          4.299999982118607,
+          2.4000000059604645,
+          11.100000023841858,
+          2.2000000178813934,
+          3,
+          2.7999999821186066,
+          2.5,
+          3.2000000178813934,
+          2.2999999821186066,
+          2.5,
+          2.5,
+          2.300000011920929,
+          4,
+          2.5999999940395355,
+          5.299999982118607,
+          2.699999988079071,
+          5.0999999940395355,
+          2.4000000059604645,
+          39.400000005960464,
+          3,
+          8.5,
+          3,
+          2.4000000059604645,
+          3.5,
+          3.4000000059604645,
+          2.5,
+          22.099999994039536,
+          10.300000011920929,
+          3.0999999940395355,
+          5.0999999940395355,
+          3.100000023841858,
+          2.7000000178813934,
+          4.199999988079071,
+          2.4000000059604645,
+          3.5,
+          2.5999999940395355,
+          3.4000000059604645,
+          3.0999999940395355,
+          3.0999999940395355,
+          2.199999988079071,
+          2.5999999940395355,
+          3,
+          6.5999999940395355,
+          2.800000011920929,
+          9.300000011920929,
+          52.80000001192093,
+          2.2000000178813934,
+          3,
+          2.2999999821186066,
+          2.5,
+          10.099999994039536,
+          6.4000000059604645,
+          3.4000000059604645,
+          2.7999999821186066,
+          3.399999976158142,
+          3.5999999940395355,
+          2.800000011920929,
+          3.699999988079071,
+          2.300000011920929,
+          2.9000000059604645,
+          2.4000000059604645,
+          10.400000005960464,
+          2.2999999821186066,
+          2.5,
+          2.5,
+          2.4000000059604645,
+          4.800000011920929,
+          2.100000023841858,
+          3.699999988079071,
+          2.4000000059604645,
+          5.5999999940395355,
+          3.5999999940395355,
+          2.2999999821186066,
+          2.7999999821186066,
+          6,
+          3.0999999940395355,
+          12.200000017881393,
+          3.2000000178813934,
+          3.899999976158142,
+          2.399999976158142,
+          2.199999988079071,
+          9.799999982118607,
+          2.300000011920929,
+          5.100000023841858,
+          2.5999999940395355,
+          4.4000000059604645,
+          5.800000011920929,
+          215.59999999403954,
+          2.699999988079071,
+          3.0999999940395355,
+          2.4000000059604645,
+          2.300000011920929,
+          4.0999999940395355,
+          4.0999999940395355,
+          2.5,
+          2.899999976158142,
+          3.5999999940395355,
+          2,
+          2.800000011920929,
+          8.400000005960464,
+          2.9000000059604645,
+          4.199999988079071,
+          6.899999976158142,
+          2.2999999821186066,
+          45.5,
+          65.30000001192093,
+          21.700000017881393,
+          19.80000001192093,
+          25.5,
+          9.699999988079071,
+          4.0999999940395355,
+          5,
+          4.700000017881393,
+          3.9000000059604645,
+          3.699999988079071,
+          2.300000011920929,
+          2.5999999940395355,
+          2.5,
+          2.9000000059604645,
+          2.2999999821186066,
+          2.9000000059604645,
+          6.0999999940395355,
+          7.800000011920929,
+          2.5,
+          3.7000000178813934,
+          13.400000005960464,
+          2.399999976158142,
+          4,
+          2.4000000059604645,
+          20.19999998807907,
+          4.0999999940395355,
+          8.700000017881393,
+          3.0999999940395355,
+          2.5999999940395355,
+          10.699999988079071,
+          9.299999982118607,
+          2.699999988079071,
+          3.100000023841858,
+          2.4000000059604645,
+          2.800000011920929,
+          6.5,
+          41.19999998807907,
+          2.800000011920929,
+          2.5,
+          2.5,
+          3.0999999940395355,
+          4.100000023841858,
+          2.4000000059604645,
+          9.099999994039536,
+          7.0999999940395355,
+          3.5,
+          3.4000000059604645,
+          2.5,
+          2.4000000059604645,
+          5.300000011920929,
+          3.5,
+          2.4000000059604645,
+          2.5,
+          11.199999988079071
+        ],
+        "inputLatencyMs": [
+          1208.4000000059605,
+          15.399999976158142,
+          88.60000002384186,
+          25.5,
+          91.09999999403954,
+          49.099999994039536,
+          56.29999998211861,
+          74.2999999821186,
+          29.700000017881393,
+          54.69999998807907,
+          106.7000000178814,
+          27.099999994039536,
+          78.5,
+          102.7999999821186,
+          42.89999997615814,
+          41.69999998807907,
+          23.200000017881393,
+          32.099999994039536,
+          70.80000001192093,
+          8.199999988079071,
+          57.69999998807907,
+          81
+        ],
+        "correctionM": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "server": [
+          {
+            "processingMs": 0.187625,
+            "lockWaitMs": 0.004084,
+            "updateMs": 0.013083,
+            "checkpointMs": 0.011,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.151625,
+            "lockWaitMs": 0.001917,
+            "updateMs": 0.011083,
+            "checkpointMs": 0.009541,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.215625,
+            "lockWaitMs": 0.003542,
+            "updateMs": 0.014,
+            "checkpointMs": 0.023084,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.15325,
+            "lockWaitMs": 0.002042,
+            "updateMs": 0.01125,
+            "checkpointMs": 0.0095,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.247667,
+            "lockWaitMs": 0.003083,
+            "updateMs": 0.015667,
+            "checkpointMs": 0.009625,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.200125,
+            "lockWaitMs": 0.00375,
+            "updateMs": 0.01275,
+            "checkpointMs": 0.015458,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.153208,
+            "lockWaitMs": 0.002166,
+            "updateMs": 0.011708,
+            "checkpointMs": 0.009667,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.156333,
+            "lockWaitMs": 0.002333,
+            "updateMs": 0.012,
+            "checkpointMs": 0.009583,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.146625,
+            "lockWaitMs": 0.002416,
+            "updateMs": 0.0105,
+            "checkpointMs": 0.009708,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.199042,
+            "lockWaitMs": 0.003625,
+            "updateMs": 0.012875,
+            "checkpointMs": 0.01,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.153125,
+            "lockWaitMs": 0.002292,
+            "updateMs": 0.011583,
+            "checkpointMs": 0.009208,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.154792,
+            "lockWaitMs": 0.002167,
+            "updateMs": 0.012584,
+            "checkpointMs": 0.009708,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.155083,
+            "lockWaitMs": 0.002167,
+            "updateMs": 0.011167,
+            "checkpointMs": 0.009625,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.156209,
+            "lockWaitMs": 0.00225,
+            "updateMs": 0.011917,
+            "checkpointMs": 0.010083,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.157083,
+            "lockWaitMs": 0.002083,
+            "updateMs": 0.011584,
+            "checkpointMs": 0.009959,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.1525,
+            "lockWaitMs": 0.002125,
+            "updateMs": 0.011708,
+            "checkpointMs": 0.009334,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.167875,
+            "lockWaitMs": 0.002166,
+            "updateMs": 0.011625,
+            "checkpointMs": 0.009375,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.149875,
+            "lockWaitMs": 0.002333,
+            "updateMs": 0.011166,
+            "checkpointMs": 0.009583,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 1.836583,
+            "lockWaitMs": 0.003208,
+            "updateMs": 0.015417,
+            "checkpointMs": 0.009416,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.298917,
+            "lockWaitMs": 0.002584,
+            "updateMs": 0.017292,
+            "checkpointMs": 0.00975,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.147333,
+            "lockWaitMs": 0.001917,
+            "updateMs": 0.011083,
+            "checkpointMs": 0.009625,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.149167,
+            "lockWaitMs": 0.002459,
+            "updateMs": 0.010959,
+            "checkpointMs": 0.009625,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.410792,
+            "lockWaitMs": 0.002417,
+            "updateMs": 0.017959,
+            "checkpointMs": 0.010458,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.227417,
+            "lockWaitMs": 0.003541,
+            "updateMs": 0.014209,
+            "checkpointMs": 0.012125,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.154875,
+            "lockWaitMs": 0.002292,
+            "updateMs": 0.011625,
+            "checkpointMs": 0.009541,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.15625,
+            "lockWaitMs": 0.002042,
+            "updateMs": 0.011958,
+            "checkpointMs": 0.010083,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.178959,
+            "lockWaitMs": 0.002292,
+            "updateMs": 0.017625,
+            "checkpointMs": 0.010459,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.258792,
+            "lockWaitMs": 0.055667,
+            "updateMs": 0.017166,
+            "checkpointMs": 0.009875,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 4.556625,
+            "lockWaitMs": 0.003333,
+            "updateMs": 0.018917,
+            "checkpointMs": 0.01,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.149708,
+            "lockWaitMs": 0.001709,
+            "updateMs": 0.011167,
+            "checkpointMs": 0.009584,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.197166,
+            "lockWaitMs": 0.004791,
+            "updateMs": 0.015834,
+            "checkpointMs": 0.009583,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.199416,
+            "lockWaitMs": 0.001708,
+            "updateMs": 0.017708,
+            "checkpointMs": 0.009875,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.151667,
+            "lockWaitMs": 0.002167,
+            "updateMs": 0.011583,
+            "checkpointMs": 0.009666,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.155625,
+            "lockWaitMs": 0.002541,
+            "updateMs": 0.012084,
+            "checkpointMs": 0.009375,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.164333,
+            "lockWaitMs": 0.002583,
+            "updateMs": 0.011583,
+            "checkpointMs": 0.0105,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.763334,
+            "lockWaitMs": 0.002375,
+            "updateMs": 0.014458,
+            "checkpointMs": 0.010334,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.155291,
+            "lockWaitMs": 0.002625,
+            "updateMs": 0.011583,
+            "checkpointMs": 0.009333,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.156458,
+            "lockWaitMs": 0.002375,
+            "updateMs": 0.010792,
+            "checkpointMs": 0.009625,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.191042,
+            "lockWaitMs": 0.002041,
+            "updateMs": 0.012416,
+            "checkpointMs": 0.01025,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.153792,
+            "lockWaitMs": 0.00175,
+            "updateMs": 0.012208,
+            "checkpointMs": 0.009875,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.155084,
+            "lockWaitMs": 0.001917,
+            "updateMs": 0.010584,
+            "checkpointMs": 0.009666,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.163292,
+            "lockWaitMs": 0.002416,
+            "updateMs": 0.012167,
+            "checkpointMs": 0.009834,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.159417,
+            "lockWaitMs": 0.002125,
+            "updateMs": 0.012625,
+            "checkpointMs": 0.009792,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.157916,
+            "lockWaitMs": 0.002291,
+            "updateMs": 0.012667,
+            "checkpointMs": 0.00975,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.153792,
+            "lockWaitMs": 0.002042,
+            "updateMs": 0.012291,
+            "checkpointMs": 0.010042,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.163667,
+            "lockWaitMs": 0.002208,
+            "updateMs": 0.012667,
+            "checkpointMs": 0.009792,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.149209,
+            "lockWaitMs": 0.001875,
+            "updateMs": 0.011167,
+            "checkpointMs": 0.009542,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.154208,
+            "lockWaitMs": 0.002667,
+            "updateMs": 0.011333,
+            "checkpointMs": 0.009417,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.17525,
+            "lockWaitMs": 0.00225,
+            "updateMs": 0.01625,
+            "checkpointMs": 0.010542,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.155625,
+            "lockWaitMs": 0.002209,
+            "updateMs": 0.012042,
+            "checkpointMs": 0.009875,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.351125,
+            "lockWaitMs": 0.002333,
+            "updateMs": 0.012833,
+            "checkpointMs": 0.010042,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.153625,
+            "lockWaitMs": 0.002,
+            "updateMs": 0.011125,
+            "checkpointMs": 0.009417,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.147041,
+            "lockWaitMs": 0.001792,
+            "updateMs": 0.010875,
+            "checkpointMs": 0.009542,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.156542,
+            "lockWaitMs": 0.002083,
+            "updateMs": 0.011791,
+            "checkpointMs": 0.009958,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.163167,
+            "lockWaitMs": 0.00275,
+            "updateMs": 0.01125,
+            "checkpointMs": 0.0095,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.171167,
+            "lockWaitMs": 0.002375,
+            "updateMs": 0.011666,
+            "checkpointMs": 0.010958,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.166458,
+            "lockWaitMs": 0.002,
+            "updateMs": 0.012042,
+            "checkpointMs": 0.009542,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.186292,
+            "lockWaitMs": 0.002292,
+            "updateMs": 0.011041,
+            "checkpointMs": 0.013,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.152917,
+            "lockWaitMs": 0.002041,
+            "updateMs": 0.01125,
+            "checkpointMs": 0.010042,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.158667,
+            "lockWaitMs": 0.002209,
+            "updateMs": 0.012208,
+            "checkpointMs": 0.01025,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.157459,
+            "lockWaitMs": 0.002167,
+            "updateMs": 0.012042,
+            "checkpointMs": 0.009833,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.208917,
+            "lockWaitMs": 0.004375,
+            "updateMs": 0.018875,
+            "checkpointMs": 0.012125,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.184042,
+            "lockWaitMs": 0.002083,
+            "updateMs": 0.011792,
+            "checkpointMs": 0.01375,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.156625,
+            "lockWaitMs": 0.001875,
+            "updateMs": 0.01175,
+            "checkpointMs": 0.009459,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.211667,
+            "lockWaitMs": 0.002584,
+            "updateMs": 0.059458,
+            "checkpointMs": 0.009875,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.160083,
+            "lockWaitMs": 0.002541,
+            "updateMs": 0.012375,
+            "checkpointMs": 0.01075,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 1.204208,
+            "lockWaitMs": 0.003625,
+            "updateMs": 0.013042,
+            "checkpointMs": 0.0115,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.8325,
+            "lockWaitMs": 0.002625,
+            "updateMs": 0.049959,
+            "checkpointMs": 0.539084,
+            "checkpointBytes": 2716
+          },
+          {
+            "processingMs": 0.163375,
+            "lockWaitMs": 0.001875,
+            "updateMs": 0.011334,
+            "checkpointMs": 0.012209,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.586875,
+            "lockWaitMs": 0.002,
+            "updateMs": 0.029458,
+            "checkpointMs": 0.423,
+            "checkpointBytes": 3087
+          },
+          {
+            "processingMs": 0.174583,
+            "lockWaitMs": 0.001917,
+            "updateMs": 0.012292,
+            "checkpointMs": 0.013959,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 1.522625,
+            "lockWaitMs": 0.002125,
+            "updateMs": 0.039583,
+            "checkpointMs": 1.313333,
+            "checkpointBytes": 3457
+          },
+          {
+            "processingMs": 0.195416,
+            "lockWaitMs": 0.002459,
+            "updateMs": 0.012666,
+            "checkpointMs": 0.014875,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.794292,
+            "lockWaitMs": 0.0025,
+            "updateMs": 0.040083,
+            "checkpointMs": 0.602458,
+            "checkpointBytes": 3828
+          },
+          {
+            "processingMs": 0.169458,
+            "lockWaitMs": 0.001875,
+            "updateMs": 0.01175,
+            "checkpointMs": 0.016458,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.182375,
+            "lockWaitMs": 0.00275,
+            "updateMs": 0.011875,
+            "checkpointMs": 0.021917,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.256708,
+            "lockWaitMs": 0.0035,
+            "updateMs": 0.013042,
+            "checkpointMs": 0.016167,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.189917,
+            "lockWaitMs": 0.003167,
+            "updateMs": 0.012666,
+            "checkpointMs": 0.01625,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.22625,
+            "lockWaitMs": 0.002625,
+            "updateMs": 0.013042,
+            "checkpointMs": 0.01625,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.476792,
+            "lockWaitMs": 0.003458,
+            "updateMs": 0.014916,
+            "checkpointMs": 0.016292,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.197959,
+            "lockWaitMs": 0.0025,
+            "updateMs": 0.014083,
+            "checkpointMs": 0.016709,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.177667,
+            "lockWaitMs": 0.002583,
+            "updateMs": 0.012417,
+            "checkpointMs": 0.015958,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.176375,
+            "lockWaitMs": 0.002708,
+            "updateMs": 0.012625,
+            "checkpointMs": 0.016084,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.234458,
+            "lockWaitMs": 0.002167,
+            "updateMs": 0.012333,
+            "checkpointMs": 0.018125,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.45225,
+            "lockWaitMs": 0.005541,
+            "updateMs": 0.020333,
+            "checkpointMs": 0.016,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.713417,
+            "lockWaitMs": 0.002292,
+            "updateMs": 0.039333,
+            "checkpointMs": 0.499333,
+            "checkpointBytes": 4199
+          },
+          {
+            "processingMs": 0.29975,
+            "lockWaitMs": 0.003417,
+            "updateMs": 0.014375,
+            "checkpointMs": 0.017833,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.61625,
+            "lockWaitMs": 0.002542,
+            "updateMs": 0.030083,
+            "checkpointMs": 0.44325,
+            "checkpointBytes": 4571
+          },
+          {
+            "processingMs": 0.526667,
+            "lockWaitMs": 0.0045,
+            "updateMs": 0.016833,
+            "checkpointMs": 0.019208,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.177917,
+            "lockWaitMs": 0.002209,
+            "updateMs": 0.011958,
+            "checkpointMs": 0.018625,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.630167,
+            "lockWaitMs": 0.003291,
+            "updateMs": 0.017083,
+            "checkpointMs": 0.018958,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.234458,
+            "lockWaitMs": 0.001792,
+            "updateMs": 0.012875,
+            "checkpointMs": 0.0235,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.28925,
+            "lockWaitMs": 0.003667,
+            "updateMs": 0.016708,
+            "checkpointMs": 0.018875,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.860083,
+            "lockWaitMs": 0.00325,
+            "updateMs": 0.037417,
+            "checkpointMs": 0.570834,
+            "checkpointBytes": 4907
+          },
+          {
+            "processingMs": 1.016375,
+            "lockWaitMs": 0.002417,
+            "updateMs": 0.030334,
+            "checkpointMs": 0.821125,
+            "checkpointBytes": 5234
+          },
+          {
+            "processingMs": 0.239875,
+            "lockWaitMs": 0.0025,
+            "updateMs": 0.014125,
+            "checkpointMs": 0.019,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.197958,
+            "lockWaitMs": 0.002542,
+            "updateMs": 0.012041,
+            "checkpointMs": 0.019083,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 1.077541,
+            "lockWaitMs": 0.001916,
+            "updateMs": 0.032417,
+            "checkpointMs": 0.8965,
+            "checkpointBytes": 5604
+          },
+          {
+            "processingMs": 0.178667,
+            "lockWaitMs": 0.002,
+            "updateMs": 0.010791,
+            "checkpointMs": 0.02025,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 1.005,
+            "lockWaitMs": 0.002208,
+            "updateMs": 0.03325,
+            "checkpointMs": 0.781792,
+            "checkpointBytes": 5960
+          },
+          {
+            "processingMs": 0.206959,
+            "lockWaitMs": 0.0025,
+            "updateMs": 0.013583,
+            "checkpointMs": 0.021291,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.25175,
+            "lockWaitMs": 0.002083,
+            "updateMs": 0.0185,
+            "checkpointMs": 0.021375,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.737833,
+            "lockWaitMs": 0.00225,
+            "updateMs": 0.030875,
+            "checkpointMs": 0.54825,
+            "checkpointBytes": 6316
+          },
+          {
+            "processingMs": 0.230292,
+            "lockWaitMs": 0.002458,
+            "updateMs": 0.012792,
+            "checkpointMs": 0.022,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.716292,
+            "lockWaitMs": 0.00225,
+            "updateMs": 0.032625,
+            "checkpointMs": 0.499459,
+            "checkpointBytes": 6672
+          },
+          {
+            "processingMs": 0.204792,
+            "lockWaitMs": 0.002333,
+            "updateMs": 0.012375,
+            "checkpointMs": 0.02225,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.228292,
+            "lockWaitMs": 0.002083,
+            "updateMs": 0.012625,
+            "checkpointMs": 0.021792,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.204416,
+            "lockWaitMs": 0.0025,
+            "updateMs": 0.011958,
+            "checkpointMs": 0.023041,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.194625,
+            "lockWaitMs": 0.002292,
+            "updateMs": 0.01275,
+            "checkpointMs": 0.022125,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.205041,
+            "lockWaitMs": 0.002167,
+            "updateMs": 0.0125,
+            "checkpointMs": 0.022792,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.293625,
+            "lockWaitMs": 0.003125,
+            "updateMs": 0.014625,
+            "checkpointMs": 0.02375,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.627625,
+            "lockWaitMs": 0.002417,
+            "updateMs": 0.103,
+            "checkpointMs": 0.038792,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.202459,
+            "lockWaitMs": 0.002416,
+            "updateMs": 0.01325,
+            "checkpointMs": 0.022459,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.640667,
+            "lockWaitMs": 0.005042,
+            "updateMs": 0.022458,
+            "checkpointMs": 0.024583,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.208334,
+            "lockWaitMs": 0.002041,
+            "updateMs": 0.012958,
+            "checkpointMs": 0.02225,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.214416,
+            "lockWaitMs": 0.0025,
+            "updateMs": 0.012833,
+            "checkpointMs": 0.023125,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.283334,
+            "lockWaitMs": 0.002458,
+            "updateMs": 0.020542,
+            "checkpointMs": 0.023583,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.707084,
+            "lockWaitMs": 0.002333,
+            "updateMs": 0.029584,
+            "checkpointMs": 0.489917,
+            "checkpointBytes": 7029
+          },
+          {
+            "processingMs": 0.759667,
+            "lockWaitMs": 0.002291,
+            "updateMs": 0.032458,
+            "checkpointMs": 0.562833,
+            "checkpointBytes": 7383
+          },
+          {
+            "processingMs": 0.199625,
+            "lockWaitMs": 0.002542,
+            "updateMs": 0.012791,
+            "checkpointMs": 0.023667,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.242292,
+            "lockWaitMs": 0.002042,
+            "updateMs": 0.0135,
+            "checkpointMs": 0.024959,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.227917,
+            "lockWaitMs": 0.002875,
+            "updateMs": 0.013208,
+            "checkpointMs": 0.023583,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.217625,
+            "lockWaitMs": 0.0025,
+            "updateMs": 0.012792,
+            "checkpointMs": 0.025125,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 7.704666,
+            "lockWaitMs": 0.003833,
+            "updateMs": 0.02,
+            "checkpointMs": 0.02525,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.23225,
+            "lockWaitMs": 0.002833,
+            "updateMs": 0.016584,
+            "checkpointMs": 0.025042,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.763208,
+            "lockWaitMs": 0.001875,
+            "updateMs": 0.0295,
+            "checkpointMs": 0.543542,
+            "checkpointBytes": 7737
+          },
+          {
+            "processingMs": 0.2,
+            "lockWaitMs": 0.002292,
+            "updateMs": 0.012,
+            "checkpointMs": 0.024875,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.97375,
+            "lockWaitMs": 0.001833,
+            "updateMs": 0.029625,
+            "checkpointMs": 0.779625,
+            "checkpointBytes": 8095
+          },
+          {
+            "processingMs": 0.228459,
+            "lockWaitMs": 0.002125,
+            "updateMs": 0.012458,
+            "checkpointMs": 0.025083,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.226166,
+            "lockWaitMs": 0.00275,
+            "updateMs": 0.013667,
+            "checkpointMs": 0.025417,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.223042,
+            "lockWaitMs": 0.002125,
+            "updateMs": 0.013333,
+            "checkpointMs": 0.026209,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.612458,
+            "lockWaitMs": 0.005625,
+            "updateMs": 0.030083,
+            "checkpointMs": 0.063792,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.223625,
+            "lockWaitMs": 0.002292,
+            "updateMs": 0.014583,
+            "checkpointMs": 0.026541,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 1.158458,
+            "lockWaitMs": 0.002375,
+            "updateMs": 0.035833,
+            "checkpointMs": 0.904417,
+            "checkpointBytes": 8450
+          },
+          {
+            "processingMs": 0.2165,
+            "lockWaitMs": 0.002416,
+            "updateMs": 0.012958,
+            "checkpointMs": 0.025458,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.780083,
+            "lockWaitMs": 0.002334,
+            "updateMs": 0.031167,
+            "checkpointMs": 0.55475,
+            "checkpointBytes": 8806
+          },
+          {
+            "processingMs": 0.209333,
+            "lockWaitMs": 0.002166,
+            "updateMs": 0.013208,
+            "checkpointMs": 0.026583,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.298541,
+            "lockWaitMs": 0.002959,
+            "updateMs": 0.0155,
+            "checkpointMs": 0.027041,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.225792,
+            "lockWaitMs": 0.002417,
+            "updateMs": 0.01225,
+            "checkpointMs": 0.027125,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.318458,
+            "lockWaitMs": 0.003666,
+            "updateMs": 0.019417,
+            "checkpointMs": 0.0275,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.705875,
+            "lockWaitMs": 0.002083,
+            "updateMs": 0.031625,
+            "checkpointMs": 0.508792,
+            "checkpointBytes": 9163
+          },
+          {
+            "processingMs": 0.247458,
+            "lockWaitMs": 0.002417,
+            "updateMs": 0.01575,
+            "checkpointMs": 0.029834,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.748208,
+            "lockWaitMs": 0.002167,
+            "updateMs": 0.0315,
+            "checkpointMs": 0.541291,
+            "checkpointBytes": 9516
+          },
+          {
+            "processingMs": 0.257,
+            "lockWaitMs": 0.001917,
+            "updateMs": 0.013458,
+            "checkpointMs": 0.028375,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.229209,
+            "lockWaitMs": 0.002666,
+            "updateMs": 0.014625,
+            "checkpointMs": 0.030042,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.225042,
+            "lockWaitMs": 0.001917,
+            "updateMs": 0.01275,
+            "checkpointMs": 0.028083,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.234666,
+            "lockWaitMs": 0.002917,
+            "updateMs": 0.012917,
+            "checkpointMs": 0.028166,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.639583,
+            "lockWaitMs": 0.0055,
+            "updateMs": 0.026208,
+            "checkpointMs": 0.072917,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.290542,
+            "lockWaitMs": 0.002375,
+            "updateMs": 0.014959,
+            "checkpointMs": 0.051375,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.210458,
+            "lockWaitMs": 0.00225,
+            "updateMs": 0.012833,
+            "checkpointMs": 0.027666,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.702792,
+            "lockWaitMs": 0.002542,
+            "updateMs": 0.033292,
+            "checkpointMs": 0.499208,
+            "checkpointBytes": 9953
+          },
+          {
+            "processingMs": 0.2265,
+            "lockWaitMs": 0.001542,
+            "updateMs": 0.012375,
+            "checkpointMs": 0.02875,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.235542,
+            "lockWaitMs": 0.002708,
+            "updateMs": 0.013042,
+            "checkpointMs": 0.0295,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.219333,
+            "lockWaitMs": 0.001833,
+            "updateMs": 0.013334,
+            "checkpointMs": 0.02875,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.229125,
+            "lockWaitMs": 0.002458,
+            "updateMs": 0.014084,
+            "checkpointMs": 0.029292,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.338041,
+            "lockWaitMs": 0.002625,
+            "updateMs": 0.013667,
+            "checkpointMs": 0.028958,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.237875,
+            "lockWaitMs": 0.00225,
+            "updateMs": 0.013375,
+            "checkpointMs": 0.028667,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.2175,
+            "lockWaitMs": 0.001958,
+            "updateMs": 0.0125,
+            "checkpointMs": 0.02875,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.283708,
+            "lockWaitMs": 0.00275,
+            "updateMs": 0.039,
+            "checkpointMs": 0.0335,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.247875,
+            "lockWaitMs": 0.001959,
+            "updateMs": 0.013042,
+            "checkpointMs": 0.032084,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.229334,
+            "lockWaitMs": 0.002208,
+            "updateMs": 0.014417,
+            "checkpointMs": 0.031792,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.233084,
+            "lockWaitMs": 0.002583,
+            "updateMs": 0.01375,
+            "checkpointMs": 0.033791,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.22125,
+            "lockWaitMs": 0.002,
+            "updateMs": 0.011583,
+            "checkpointMs": 0.031541,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.262917,
+            "lockWaitMs": 0.0025,
+            "updateMs": 0.013583,
+            "checkpointMs": 0.049083,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.229833,
+            "lockWaitMs": 0.00225,
+            "updateMs": 0.02225,
+            "checkpointMs": 0.031666,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.644708,
+            "lockWaitMs": 0.003208,
+            "updateMs": 0.018417,
+            "checkpointMs": 0.03325,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.235333,
+            "lockWaitMs": 0.002542,
+            "updateMs": 0.013041,
+            "checkpointMs": 0.034708,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.256209,
+            "lockWaitMs": 0.001916,
+            "updateMs": 0.037458,
+            "checkpointMs": 0.036667,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.261292,
+            "lockWaitMs": 0.002166,
+            "updateMs": 0.012959,
+            "checkpointMs": 0.034542,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.2535,
+            "lockWaitMs": 0.002,
+            "updateMs": 0.013041,
+            "checkpointMs": 0.045542,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.242583,
+            "lockWaitMs": 0.001959,
+            "updateMs": 0.013042,
+            "checkpointMs": 0.033375,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.4065,
+            "lockWaitMs": 0.002625,
+            "updateMs": 0.015167,
+            "checkpointMs": 0.11825,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.276416,
+            "lockWaitMs": 0.002959,
+            "updateMs": 0.013542,
+            "checkpointMs": 0.035375,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.552209,
+            "lockWaitMs": 0.003709,
+            "updateMs": 0.015417,
+            "checkpointMs": 0.036875,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.25775,
+            "lockWaitMs": 0.00225,
+            "updateMs": 0.014959,
+            "checkpointMs": 0.034333,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.660334,
+            "lockWaitMs": 0.004167,
+            "updateMs": 0.020375,
+            "checkpointMs": 0.198625,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.232709,
+            "lockWaitMs": 0.002625,
+            "updateMs": 0.012042,
+            "checkpointMs": 0.035583,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.247417,
+            "lockWaitMs": 0.002083,
+            "updateMs": 0.012875,
+            "checkpointMs": 0.038208,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.271625,
+            "lockWaitMs": 0.00175,
+            "updateMs": 0.013125,
+            "checkpointMs": 0.040291,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.234875,
+            "lockWaitMs": 0.002375,
+            "updateMs": 0.013083,
+            "checkpointMs": 0.036125,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.259834,
+            "lockWaitMs": 0.002333,
+            "updateMs": 0.014083,
+            "checkpointMs": 0.036667,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.259625,
+            "lockWaitMs": 0.002417,
+            "updateMs": 0.014875,
+            "checkpointMs": 0.038,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.308417,
+            "lockWaitMs": 0.002292,
+            "updateMs": 0.014958,
+            "checkpointMs": 0.038833,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.27875,
+            "lockWaitMs": 0.002167,
+            "updateMs": 0.013833,
+            "checkpointMs": 0.036791,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 213.286,
+            "lockWaitMs": 8.462458,
+            "updateMs": 0.021708,
+            "checkpointMs": 0.038041,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.248417,
+            "lockWaitMs": 0.002084,
+            "updateMs": 0.011125,
+            "checkpointMs": 0.037209,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.2845,
+            "lockWaitMs": 0.00175,
+            "updateMs": 0.015,
+            "checkpointMs": 0.0385,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.262959,
+            "lockWaitMs": 0.002084,
+            "updateMs": 0.014375,
+            "checkpointMs": 0.03725,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.250667,
+            "lockWaitMs": 0.002291,
+            "updateMs": 0.013792,
+            "checkpointMs": 0.040834,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.3105,
+            "lockWaitMs": 0.002708,
+            "updateMs": 0.013666,
+            "checkpointMs": 0.03775,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.302125,
+            "lockWaitMs": 0.002667,
+            "updateMs": 0.014708,
+            "checkpointMs": 0.043791,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.292,
+            "lockWaitMs": 0.002875,
+            "updateMs": 0.01425,
+            "checkpointMs": 0.040375,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.3485,
+            "lockWaitMs": 0.00375,
+            "updateMs": 0.020708,
+            "checkpointMs": 0.040083,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.272125,
+            "lockWaitMs": 0.002334,
+            "updateMs": 0.014417,
+            "checkpointMs": 0.03975,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.262792,
+            "lockWaitMs": 0.002459,
+            "updateMs": 0.013833,
+            "checkpointMs": 0.039542,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.277709,
+            "lockWaitMs": 0.002,
+            "updateMs": 0.014375,
+            "checkpointMs": 0.043292,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.538792,
+            "lockWaitMs": 0.004375,
+            "updateMs": 0.019667,
+            "checkpointMs": 0.040916,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.265958,
+            "lockWaitMs": 0.001875,
+            "updateMs": 0.015042,
+            "checkpointMs": 0.041625,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.293542,
+            "lockWaitMs": 0.002209,
+            "updateMs": 0.014334,
+            "checkpointMs": 0.054834,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.586167,
+            "lockWaitMs": 0.002042,
+            "updateMs": 0.015292,
+            "checkpointMs": 0.045042,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.26225,
+            "lockWaitMs": 0.002,
+            "updateMs": 0.01425,
+            "checkpointMs": 0.041875,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 4.998209,
+            "lockWaitMs": 2.670458,
+            "updateMs": 0.02375,
+            "checkpointMs": 0.297125,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 4.758416,
+            "lockWaitMs": 0.002375,
+            "updateMs": 0.02375,
+            "checkpointMs": 0.04425,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 8.939916,
+            "lockWaitMs": 0.003041,
+            "updateMs": 0.024708,
+            "checkpointMs": 0.044958,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.880458,
+            "lockWaitMs": 0.005875,
+            "updateMs": 0.020959,
+            "checkpointMs": 0.043125,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 4.081042,
+            "lockWaitMs": 0.003042,
+            "updateMs": 0.028708,
+            "checkpointMs": 0.043167,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.301917,
+            "lockWaitMs": 0.003417,
+            "updateMs": 0.014167,
+            "checkpointMs": 0.042167,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.458791,
+            "lockWaitMs": 0.003292,
+            "updateMs": 0.018542,
+            "checkpointMs": 0.071542,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.306084,
+            "lockWaitMs": 0.002208,
+            "updateMs": 0.015459,
+            "checkpointMs": 0.044042,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.576333,
+            "lockWaitMs": 0.002,
+            "updateMs": 0.0405,
+            "checkpointMs": 0.099458,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.465666,
+            "lockWaitMs": 0.003833,
+            "updateMs": 0.022375,
+            "checkpointMs": 0.060166,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.395833,
+            "lockWaitMs": 0.002541,
+            "updateMs": 0.016584,
+            "checkpointMs": 0.044625,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.28875,
+            "lockWaitMs": 0.002542,
+            "updateMs": 0.014917,
+            "checkpointMs": 0.042833,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.274125,
+            "lockWaitMs": 0.002292,
+            "updateMs": 0.015958,
+            "checkpointMs": 0.042958,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.280625,
+            "lockWaitMs": 0.002083,
+            "updateMs": 0.01425,
+            "checkpointMs": 0.041958,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.261792,
+            "lockWaitMs": 0.002041,
+            "updateMs": 0.013375,
+            "checkpointMs": 0.042375,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.333875,
+            "lockWaitMs": 0.002334,
+            "updateMs": 0.01725,
+            "checkpointMs": 0.042209,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.344292,
+            "lockWaitMs": 0.00275,
+            "updateMs": 0.015458,
+            "checkpointMs": 0.041333,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.646084,
+            "lockWaitMs": 0.007542,
+            "updateMs": 0.027125,
+            "checkpointMs": 0.085291,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.4505,
+            "lockWaitMs": 0.002625,
+            "updateMs": 0.014917,
+            "checkpointMs": 0.1925,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.277416,
+            "lockWaitMs": 0.002375,
+            "updateMs": 0.01575,
+            "checkpointMs": 0.045042,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.297875,
+            "lockWaitMs": 0.002292,
+            "updateMs": 0.015583,
+            "checkpointMs": 0.044125,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.314583,
+            "lockWaitMs": 0.002125,
+            "updateMs": 0.014583,
+            "checkpointMs": 0.043666,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.263667,
+            "lockWaitMs": 0.002708,
+            "updateMs": 0.011125,
+            "checkpointMs": 0.042667,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.305375,
+            "lockWaitMs": 0.002083,
+            "updateMs": 0.015417,
+            "checkpointMs": 0.0455,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.281167,
+            "lockWaitMs": 0.001834,
+            "updateMs": 0.01375,
+            "checkpointMs": 0.044542,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.584917,
+            "lockWaitMs": 0.002,
+            "updateMs": 0.017792,
+            "checkpointMs": 0.045458,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.536333,
+            "lockWaitMs": 0.002333,
+            "updateMs": 0.017375,
+            "checkpointMs": 0.046584,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.267375,
+            "lockWaitMs": 0.001917,
+            "updateMs": 0.014167,
+            "checkpointMs": 0.044625,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.320834,
+            "lockWaitMs": 0.003,
+            "updateMs": 0.015083,
+            "checkpointMs": 0.04475,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.295166,
+            "lockWaitMs": 0.002208,
+            "updateMs": 0.015209,
+            "checkpointMs": 0.046542,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.366875,
+            "lockWaitMs": 0.002375,
+            "updateMs": 0.015667,
+            "checkpointMs": 0.047542,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.361333,
+            "lockWaitMs": 0.0035,
+            "updateMs": 0.017791,
+            "checkpointMs": 0.046791,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.307375,
+            "lockWaitMs": 0.002291,
+            "updateMs": 0.016541,
+            "checkpointMs": 0.050458,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.634708,
+            "lockWaitMs": 0.005,
+            "updateMs": 0.020084,
+            "checkpointMs": 0.04575,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.285667,
+            "lockWaitMs": 0.002417,
+            "updateMs": 0.013959,
+            "checkpointMs": 0.046042,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.332416,
+            "lockWaitMs": 0.002083,
+            "updateMs": 0.014875,
+            "checkpointMs": 0.049833,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.321708,
+            "lockWaitMs": 0.002417,
+            "updateMs": 0.015375,
+            "checkpointMs": 0.047666,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 12.551667,
+            "lockWaitMs": 0.008917,
+            "updateMs": 0.099916,
+            "checkpointMs": 0.123917,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.3405,
+            "lockWaitMs": 0.002125,
+            "updateMs": 0.022125,
+            "checkpointMs": 0.0485,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.27925,
+            "lockWaitMs": 0.0025,
+            "updateMs": 0.015125,
+            "checkpointMs": 0.046875,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.299792,
+            "lockWaitMs": 0.002667,
+            "updateMs": 0.01575,
+            "checkpointMs": 0.048375,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.279,
+            "lockWaitMs": 0.002291,
+            "updateMs": 0.010666,
+            "checkpointMs": 0.0455,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.411667,
+            "lockWaitMs": 0.0055,
+            "updateMs": 0.020291,
+            "checkpointMs": 0.047958,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.276417,
+            "lockWaitMs": 0.002042,
+            "updateMs": 0.014375,
+            "checkpointMs": 0.047125,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.283166,
+            "lockWaitMs": 0.001958,
+            "updateMs": 0.013,
+            "checkpointMs": 0.047833,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.578041,
+            "lockWaitMs": 0.0025,
+            "updateMs": 0.044667,
+            "checkpointMs": 0.048833,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.285333,
+            "lockWaitMs": 0.002042,
+            "updateMs": 0.015166,
+            "checkpointMs": 0.046917,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.310875,
+            "lockWaitMs": 0.002791,
+            "updateMs": 0.014833,
+            "checkpointMs": 0.047166,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.295667,
+            "lockWaitMs": 0.002417,
+            "updateMs": 0.015375,
+            "checkpointMs": 0.048667,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.301584,
+            "lockWaitMs": 0.00225,
+            "updateMs": 0.014541,
+            "checkpointMs": 0.046542,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.338292,
+            "lockWaitMs": 0.002542,
+            "updateMs": 0.014417,
+            "checkpointMs": 0.0555,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.423542,
+            "lockWaitMs": 0.004584,
+            "updateMs": 0.026417,
+            "checkpointMs": 0.048333,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.290208,
+            "lockWaitMs": 0.002209,
+            "updateMs": 0.015458,
+            "checkpointMs": 0.047833,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.302208,
+            "lockWaitMs": 0.00225,
+            "updateMs": 0.015041,
+            "checkpointMs": 0.047875,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 2.587292,
+            "lockWaitMs": 0.006583,
+            "updateMs": 0.020208,
+            "checkpointMs": 0.058375,
+            "checkpointBytes": 0
+          }
+        ]
+      },
+      "elapsedMs": 127533.30000001192
+    },
+    {
+      "metrics": {
+        "startedAt": 953,
+        "requests": 177,
+        "bytesSent": 42702,
+        "bytesReceived": 80508,
+        "latencyMs": [
+          2.9000000059604645,
+          3.5999999940395355,
+          8.599999994039536,
+          26.299999982118607,
+          4.300000011920929,
+          3.9000000059604645,
+          8.900000005960464,
+          10.299999982118607,
+          2.199999988079071,
+          3.199999988079071,
+          3,
+          2.2000000178813934,
+          2.699999988079071,
+          8.899999976158142,
+          2.300000011920929,
+          2.800000011920929,
+          3,
+          2.5999999940395355,
+          4.399999976158142,
+          3.7999999821186066,
+          4,
+          2.4000000059604645,
+          2.5999999940395355,
+          4.0999999940395355,
+          2.100000023841858,
+          3,
+          2.4000000059604645,
+          2.300000011920929,
+          2.699999988079071,
+          2.2999999821186066,
+          3.5999999940395355,
+          5.5,
+          35.599999994039536,
+          4.200000017881393,
+          2.300000011920929,
+          3.199999988079071,
+          2.699999988079071,
+          2.5999999940395355,
+          4.0999999940395355,
+          5.5,
+          2.9000000059604645,
+          3.7999999821186066,
+          2.7000000178813934,
+          2.5,
+          2.5999999940395355,
+          7,
+          9.199999988079071,
+          2.7000000178813934,
+          3.2999999821186066,
+          3.300000011920929,
+          2.7000000178813934,
+          4,
+          2.4000000059604645,
+          2.300000011920929,
+          2.5,
+          3.199999988079071,
+          3.5999999940395355,
+          7.299999982118607,
+          2.699999988079071,
+          2.5,
+          2.5999999940395355,
+          5.300000011920929,
+          2.2000000178813934,
+          11.5,
+          2.300000011920929,
+          2.5,
+          2.2000000178813934,
+          2.699999988079071,
+          6.5999999940395355,
+          3.9000000059604645,
+          5.399999976158142,
+          2.199999988079071,
+          2.300000011920929,
+          2.2000000178813934,
+          3.100000023841858,
+          8.400000005960464,
+          2.5,
+          8.699999988079071,
+          2.9000000059604645,
+          2.9000000059604645,
+          3.399999976158142,
+          2.699999988079071,
+          2.5999999940395355,
+          2.300000011920929,
+          2.399999976158142,
+          3.2999999821186066,
+          3.5,
+          2.7999999821186066,
+          2.699999988079071,
+          10.599999994039536,
+          10.700000017881393,
+          4.899999976158142,
+          2.5999999940395355,
+          3.5999999940395355,
+          3,
+          3,
+          6.5,
+          2.5999999940395355,
+          3,
+          3.5999999940395355,
+          3.300000011920929,
+          3.199999988079071,
+          22.599999994039536,
+          3.4000000059604645,
+          151.2000000178814,
+          3.4000000059604645,
+          3.5999999940395355,
+          3,
+          3.600000023841858,
+          8.900000005960464,
+          3,
+          2.800000011920929,
+          2.5,
+          4.300000011920929,
+          2.9000000059604645,
+          3.199999988079071,
+          3,
+          3.5999999940395355,
+          5.4000000059604645,
+          6.200000017881393,
+          4.5,
+          70.30000001192093,
+          36.900000005960464,
+          50.599999994039536,
+          29.299999982118607,
+          12.5,
+          14.199999988079071,
+          3.4000000059604645,
+          4.9000000059604645,
+          4,
+          14.5,
+          6.300000011920929,
+          4.600000023841858,
+          3.0999999940395355,
+          2.899999976158142,
+          2.5999999940395355,
+          2.5999999940395355,
+          2.600000023841858,
+          6,
+          4.5999999940395355,
+          3.699999988079071,
+          2.7000000178813934,
+          2.600000023841858,
+          2.5999999940395355,
+          4.700000017881393,
+          4.5,
+          2.5,
+          5.5999999940395355,
+          3.699999988079071,
+          4.5,
+          3.7000000178813934,
+          3.800000011920929,
+          7.699999988079071,
+          4.0999999940395355,
+          2.800000011920929,
+          3,
+          3,
+          3.7000000178813934,
+          84.5,
+          2.9000000059604645,
+          2.800000011920929,
+          7.700000017881393,
+          3.2000000178813934,
+          2.9000000059604645,
+          6,
+          2.7000000178813934,
+          21.5,
+          17.30000001192093,
+          3.7999999821186066,
+          2.5,
+          4.0999999940395355,
+          3.600000023841858,
+          2.300000011920929,
+          2.399999976158142,
+          2.7999999821186066,
+          4,
+          2.4000000059604645
+        ],
+        "inputLatencyMs": [
+          6468.899999976158,
+          48.80000001192093,
+          60.099999994039536,
+          65.7999999821186,
+          35.5,
+          90.09999999403954,
+          85.69999998807907,
+          86,
+          244.90000000596046,
+          76.7000000178814,
+          47.60000002384186,
+          25.5,
+          11.199999988079071,
+          42,
+          26,
+          99.7999999821186,
+          17.099999994039536,
+          11.200000017881393,
+          46.70000001788139,
+          75.30000001192093,
+          103.09999999403954,
+          55
+        ],
+        "correctionM": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "server": [
+          {
+            "processingMs": 0.628458,
+            "lockWaitMs": 0.001542,
+            "updateMs": 0.015583,
+            "checkpointMs": 0.444459,
+            "checkpointBytes": 1973
+          },
+          {
+            "processingMs": 0.227209,
+            "lockWaitMs": 0.002625,
+            "updateMs": 0.012375,
+            "checkpointMs": 0.0095,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 1.44725,
+            "lockWaitMs": 0.003542,
+            "updateMs": 0.056042,
+            "checkpointMs": 1.180834,
+            "checkpointBytes": 2307
+          },
+          {
+            "processingMs": 0.353416,
+            "lockWaitMs": 0.004167,
+            "updateMs": 0.022708,
+            "checkpointMs": 0.023833,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.217542,
+            "lockWaitMs": 0.003042,
+            "updateMs": 0.014292,
+            "checkpointMs": 0.01075,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.178709,
+            "lockWaitMs": 0.002583,
+            "updateMs": 0.011458,
+            "checkpointMs": 0.010292,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.596083,
+            "lockWaitMs": 0.004334,
+            "updateMs": 0.219166,
+            "checkpointMs": 0.031292,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.166,
+            "lockWaitMs": 0.002584,
+            "updateMs": 0.0125,
+            "checkpointMs": 0.012625,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.174167,
+            "lockWaitMs": 0.002375,
+            "updateMs": 0.012041,
+            "checkpointMs": 0.014208,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.184375,
+            "lockWaitMs": 0.002167,
+            "updateMs": 0.012,
+            "checkpointMs": 0.013958,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.183833,
+            "lockWaitMs": 0.002417,
+            "updateMs": 0.012417,
+            "checkpointMs": 0.016459,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.176083,
+            "lockWaitMs": 0.002292,
+            "updateMs": 0.011625,
+            "checkpointMs": 0.015458,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.189792,
+            "lockWaitMs": 0.002292,
+            "updateMs": 0.013125,
+            "checkpointMs": 0.016959,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.215584,
+            "lockWaitMs": 0.002167,
+            "updateMs": 0.012667,
+            "checkpointMs": 0.022459,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.19875,
+            "lockWaitMs": 0.002083,
+            "updateMs": 0.0115,
+            "checkpointMs": 0.018,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.19775,
+            "lockWaitMs": 0.002125,
+            "updateMs": 0.011833,
+            "checkpointMs": 0.01875,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.226959,
+            "lockWaitMs": 0.002584,
+            "updateMs": 0.01225,
+            "checkpointMs": 0.021542,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.206791,
+            "lockWaitMs": 0.002041,
+            "updateMs": 0.012,
+            "checkpointMs": 0.021167,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.273,
+            "lockWaitMs": 0.002417,
+            "updateMs": 0.012083,
+            "checkpointMs": 0.020125,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.209041,
+            "lockWaitMs": 0.002125,
+            "updateMs": 0.013583,
+            "checkpointMs": 0.026459,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.206208,
+            "lockWaitMs": 0.002458,
+            "updateMs": 0.013292,
+            "checkpointMs": 0.0215,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.203292,
+            "lockWaitMs": 0.002583,
+            "updateMs": 0.013,
+            "checkpointMs": 0.021042,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.226417,
+            "lockWaitMs": 0.002333,
+            "updateMs": 0.013,
+            "checkpointMs": 0.022958,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.286584,
+            "lockWaitMs": 0.002208,
+            "updateMs": 0.016583,
+            "checkpointMs": 0.021958,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.223292,
+            "lockWaitMs": 0.002625,
+            "updateMs": 0.012875,
+            "checkpointMs": 0.029583,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.254542,
+            "lockWaitMs": 0.002167,
+            "updateMs": 0.0135,
+            "checkpointMs": 0.023041,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.214917,
+            "lockWaitMs": 0.002833,
+            "updateMs": 0.012542,
+            "checkpointMs": 0.023042,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.206333,
+            "lockWaitMs": 0.0025,
+            "updateMs": 0.011959,
+            "checkpointMs": 0.023292,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.231625,
+            "lockWaitMs": 0.002125,
+            "updateMs": 0.012708,
+            "checkpointMs": 0.02525,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.203166,
+            "lockWaitMs": 0.002,
+            "updateMs": 0.011875,
+            "checkpointMs": 0.021708,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.263833,
+            "lockWaitMs": 0.004833,
+            "updateMs": 0.018875,
+            "checkpointMs": 0.022834,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.273709,
+            "lockWaitMs": 0.003542,
+            "updateMs": 0.014708,
+            "checkpointMs": 0.022875,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.211875,
+            "lockWaitMs": 0.002084,
+            "updateMs": 0.012708,
+            "checkpointMs": 0.022417,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.263666,
+            "lockWaitMs": 0.002541,
+            "updateMs": 0.013166,
+            "checkpointMs": 0.022875,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.215833,
+            "lockWaitMs": 0.002667,
+            "updateMs": 0.012334,
+            "checkpointMs": 0.022292,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.272625,
+            "lockWaitMs": 0.003959,
+            "updateMs": 0.014291,
+            "checkpointMs": 0.026375,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.21525,
+            "lockWaitMs": 0.002375,
+            "updateMs": 0.013541,
+            "checkpointMs": 0.022708,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.230708,
+            "lockWaitMs": 0.001833,
+            "updateMs": 0.015792,
+            "checkpointMs": 0.0255,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.233333,
+            "lockWaitMs": 0.00275,
+            "updateMs": 0.012875,
+            "checkpointMs": 0.024541,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 1.009042,
+            "lockWaitMs": 0.002333,
+            "updateMs": 0.015667,
+            "checkpointMs": 0.023875,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.211125,
+            "lockWaitMs": 0.002375,
+            "updateMs": 0.013041,
+            "checkpointMs": 0.024208,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.222375,
+            "lockWaitMs": 0.002458,
+            "updateMs": 0.012083,
+            "checkpointMs": 0.023375,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.232125,
+            "lockWaitMs": 0.002375,
+            "updateMs": 0.013291,
+            "checkpointMs": 0.023917,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.313833,
+            "lockWaitMs": 0.002791,
+            "updateMs": 0.018292,
+            "checkpointMs": 0.024333,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.217,
+            "lockWaitMs": 0.00275,
+            "updateMs": 0.013167,
+            "checkpointMs": 0.023792,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.230667,
+            "lockWaitMs": 0.002,
+            "updateMs": 0.012291,
+            "checkpointMs": 0.025,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.50825,
+            "lockWaitMs": 0.002583,
+            "updateMs": 0.082,
+            "checkpointMs": 0.097458,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.227334,
+            "lockWaitMs": 0.00175,
+            "updateMs": 0.013042,
+            "checkpointMs": 0.026417,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.267708,
+            "lockWaitMs": 0.004292,
+            "updateMs": 0.019042,
+            "checkpointMs": 0.03025,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.309417,
+            "lockWaitMs": 0.001959,
+            "updateMs": 0.03125,
+            "checkpointMs": 0.045083,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.238708,
+            "lockWaitMs": 0.002416,
+            "updateMs": 0.01325,
+            "checkpointMs": 0.025417,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.237542,
+            "lockWaitMs": 0.001667,
+            "updateMs": 0.012041,
+            "checkpointMs": 0.024958,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.235625,
+            "lockWaitMs": 0.002666,
+            "updateMs": 0.013333,
+            "checkpointMs": 0.026375,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.212916,
+            "lockWaitMs": 0.002333,
+            "updateMs": 0.013417,
+            "checkpointMs": 0.026708,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.220375,
+            "lockWaitMs": 0.001875,
+            "updateMs": 0.012584,
+            "checkpointMs": 0.02625,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.294958,
+            "lockWaitMs": 0.0025,
+            "updateMs": 0.022333,
+            "checkpointMs": 0.030916,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.23575,
+            "lockWaitMs": 0.002542,
+            "updateMs": 0.013667,
+            "checkpointMs": 0.026875,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.227792,
+            "lockWaitMs": 0.00225,
+            "updateMs": 0.012375,
+            "checkpointMs": 0.027042,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.277625,
+            "lockWaitMs": 0.002459,
+            "updateMs": 0.0125,
+            "checkpointMs": 0.027,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.219459,
+            "lockWaitMs": 0.002083,
+            "updateMs": 0.012583,
+            "checkpointMs": 0.02675,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.239708,
+            "lockWaitMs": 0.00225,
+            "updateMs": 0.014291,
+            "checkpointMs": 0.028333,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.237125,
+            "lockWaitMs": 0.00275,
+            "updateMs": 0.014667,
+            "checkpointMs": 0.027708,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.22175,
+            "lockWaitMs": 0.002125,
+            "updateMs": 0.013125,
+            "checkpointMs": 0.030042,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 4.059625,
+            "lockWaitMs": 0.005583,
+            "updateMs": 0.021916,
+            "checkpointMs": 0.029625,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.216333,
+            "lockWaitMs": 0.001875,
+            "updateMs": 0.012625,
+            "checkpointMs": 0.028666,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.224833,
+            "lockWaitMs": 0.001916,
+            "updateMs": 0.0125,
+            "checkpointMs": 0.027625,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.23525,
+            "lockWaitMs": 0.00225,
+            "updateMs": 0.013084,
+            "checkpointMs": 0.029375,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.22825,
+            "lockWaitMs": 0.002667,
+            "updateMs": 0.013833,
+            "checkpointMs": 0.027958,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 1.269541,
+            "lockWaitMs": 0.002625,
+            "updateMs": 0.016458,
+            "checkpointMs": 0.030167,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.23175,
+            "lockWaitMs": 0.002416,
+            "updateMs": 0.014291,
+            "checkpointMs": 0.02825,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.394875,
+            "lockWaitMs": 0.002333,
+            "updateMs": 0.015417,
+            "checkpointMs": 0.029792,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.226375,
+            "lockWaitMs": 0.002167,
+            "updateMs": 0.012875,
+            "checkpointMs": 0.040458,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.228125,
+            "lockWaitMs": 0.002375,
+            "updateMs": 0.01275,
+            "checkpointMs": 0.029292,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.227875,
+            "lockWaitMs": 0.00225,
+            "updateMs": 0.013708,
+            "checkpointMs": 0.029083,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.347125,
+            "lockWaitMs": 0.0035,
+            "updateMs": 0.0155,
+            "checkpointMs": 0.03125,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.2835,
+            "lockWaitMs": 0.002917,
+            "updateMs": 0.014375,
+            "checkpointMs": 0.029625,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.236334,
+            "lockWaitMs": 0.002,
+            "updateMs": 0.013125,
+            "checkpointMs": 0.028959,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.247917,
+            "lockWaitMs": 0.002542,
+            "updateMs": 0.012875,
+            "checkpointMs": 0.02875,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.771708,
+            "lockWaitMs": 0.001917,
+            "updateMs": 0.0355,
+            "checkpointMs": 0.547708,
+            "checkpointBytes": 10399
+          },
+          {
+            "processingMs": 0.242333,
+            "lockWaitMs": 0.002333,
+            "updateMs": 0.012916,
+            "checkpointMs": 0.03275,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.9415,
+            "lockWaitMs": 0.004167,
+            "updateMs": 0.046917,
+            "checkpointMs": 0.598041,
+            "checkpointBytes": 10807
+          },
+          {
+            "processingMs": 0.281,
+            "lockWaitMs": 0.002208,
+            "updateMs": 0.031584,
+            "checkpointMs": 0.033,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.246167,
+            "lockWaitMs": 0.002166,
+            "updateMs": 0.013708,
+            "checkpointMs": 0.032833,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.2445,
+            "lockWaitMs": 0.002083,
+            "updateMs": 0.014042,
+            "checkpointMs": 0.032458,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.242542,
+            "lockWaitMs": 0.002667,
+            "updateMs": 0.013792,
+            "checkpointMs": 0.033083,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.850709,
+            "lockWaitMs": 0.002875,
+            "updateMs": 0.034625,
+            "checkpointMs": 0.521333,
+            "checkpointBytes": 11216
+          },
+          {
+            "processingMs": 0.328208,
+            "lockWaitMs": 0.004417,
+            "updateMs": 0.019,
+            "checkpointMs": 0.085791,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.759125,
+            "lockWaitMs": 0.001917,
+            "updateMs": 0.0315,
+            "checkpointMs": 0.53075,
+            "checkpointBytes": 11626
+          },
+          {
+            "processingMs": 0.370667,
+            "lockWaitMs": 0.002958,
+            "updateMs": 0.0145,
+            "checkpointMs": 0.059958,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.217458,
+            "lockWaitMs": 0.001958,
+            "updateMs": 0.009625,
+            "checkpointMs": 0.033,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.260292,
+            "lockWaitMs": 0.002,
+            "updateMs": 0.013625,
+            "checkpointMs": 0.03475,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.250417,
+            "lockWaitMs": 0.002667,
+            "updateMs": 0.014542,
+            "checkpointMs": 0.035167,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.238041,
+            "lockWaitMs": 0.002667,
+            "updateMs": 0.014375,
+            "checkpointMs": 0.034958,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.239416,
+            "lockWaitMs": 0.002583,
+            "updateMs": 0.012458,
+            "checkpointMs": 0.034833,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.809958,
+            "lockWaitMs": 0.002041,
+            "updateMs": 0.033625,
+            "checkpointMs": 0.57575,
+            "checkpointBytes": 12034
+          },
+          {
+            "processingMs": 0.269708,
+            "lockWaitMs": 0.00225,
+            "updateMs": 0.0135,
+            "checkpointMs": 0.036042,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.773875,
+            "lockWaitMs": 0.002167,
+            "updateMs": 0.031292,
+            "checkpointMs": 0.542292,
+            "checkpointBytes": 12441
+          },
+          {
+            "processingMs": 0.249958,
+            "lockWaitMs": 0.002041,
+            "updateMs": 0.014458,
+            "checkpointMs": 0.036584,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.30325,
+            "lockWaitMs": 0.003166,
+            "updateMs": 0.040375,
+            "checkpointMs": 0.040375,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.254959,
+            "lockWaitMs": 0.002375,
+            "updateMs": 0.013334,
+            "checkpointMs": 0.038042,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.245042,
+            "lockWaitMs": 0.001833,
+            "updateMs": 0.013083,
+            "checkpointMs": 0.036875,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.74525,
+            "lockWaitMs": 0.00225,
+            "updateMs": 0.032709,
+            "checkpointMs": 0.525667,
+            "checkpointBytes": 12815
+          },
+          {
+            "processingMs": 0.371417,
+            "lockWaitMs": 0.002584,
+            "updateMs": 0.03175,
+            "checkpointMs": 0.038041,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.284667,
+            "lockWaitMs": 0.00225,
+            "updateMs": 0.014625,
+            "checkpointMs": 0.038916,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 147.026083,
+            "lockWaitMs": 0.003291,
+            "updateMs": 0.045292,
+            "checkpointMs": 10.6665,
+            "checkpointBytes": 13179
+          },
+          {
+            "processingMs": 0.398875,
+            "lockWaitMs": 0.003916,
+            "updateMs": 0.022167,
+            "checkpointMs": 0.039834,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.493667,
+            "lockWaitMs": 0.004125,
+            "updateMs": 0.020333,
+            "checkpointMs": 0.038209,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.262708,
+            "lockWaitMs": 0.002875,
+            "updateMs": 0.014292,
+            "checkpointMs": 0.038584,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.953459,
+            "lockWaitMs": 0.003125,
+            "updateMs": 0.03775,
+            "checkpointMs": 0.513375,
+            "checkpointBytes": 13587
+          },
+          {
+            "processingMs": 1.080583,
+            "lockWaitMs": 0.002584,
+            "updateMs": 0.019042,
+            "checkpointMs": 0.039333,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.852125,
+            "lockWaitMs": 0.001958,
+            "updateMs": 0.032125,
+            "checkpointMs": 0.6125,
+            "checkpointBytes": 13979
+          },
+          {
+            "processingMs": 0.255125,
+            "lockWaitMs": 0.002291,
+            "updateMs": 0.012916,
+            "checkpointMs": 0.039416,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.353042,
+            "lockWaitMs": 0.00325,
+            "updateMs": 0.013459,
+            "checkpointMs": 0.039708,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.346625,
+            "lockWaitMs": 0.005333,
+            "updateMs": 0.018291,
+            "checkpointMs": 0.040291,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.293792,
+            "lockWaitMs": 0.002375,
+            "updateMs": 0.01475,
+            "checkpointMs": 0.038875,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.924333,
+            "lockWaitMs": 0.00225,
+            "updateMs": 0.035209,
+            "checkpointMs": 0.663917,
+            "checkpointBytes": 14372
+          },
+          {
+            "processingMs": 0.299666,
+            "lockWaitMs": 0.002375,
+            "updateMs": 0.015125,
+            "checkpointMs": 0.040792,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 1.096958,
+            "lockWaitMs": 0.002542,
+            "updateMs": 0.034583,
+            "checkpointMs": 0.837417,
+            "checkpointBytes": 14765
+          },
+          {
+            "processingMs": 0.274,
+            "lockWaitMs": 0.002208,
+            "updateMs": 0.013875,
+            "checkpointMs": 0.04125,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.315708,
+            "lockWaitMs": 0.002333,
+            "updateMs": 0.015958,
+            "checkpointMs": 0.066042,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.340583,
+            "lockWaitMs": 0.003834,
+            "updateMs": 0.014625,
+            "checkpointMs": 0.040709,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 4.213541,
+            "lockWaitMs": 0.007791,
+            "updateMs": 0.025084,
+            "checkpointMs": 0.105666,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 1.598625,
+            "lockWaitMs": 0.003458,
+            "updateMs": 0.021583,
+            "checkpointMs": 0.04275,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 10.363125,
+            "lockWaitMs": 0.003209,
+            "updateMs": 0.023917,
+            "checkpointMs": 0.043083,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 1.218666,
+            "lockWaitMs": 0.003959,
+            "updateMs": 0.06925,
+            "checkpointMs": 0.121375,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.555334,
+            "lockWaitMs": 0.002292,
+            "updateMs": 0.017125,
+            "checkpointMs": 0.0945,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 2.159292,
+            "lockWaitMs": 0.002167,
+            "updateMs": 0.014667,
+            "checkpointMs": 1.938333,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.277417,
+            "lockWaitMs": 0.001875,
+            "updateMs": 0.014375,
+            "checkpointMs": 0.041958,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.8545,
+            "lockWaitMs": 0.002041,
+            "updateMs": 0.036917,
+            "checkpointMs": 0.586,
+            "checkpointBytes": 15159
+          },
+          {
+            "processingMs": 0.375083,
+            "lockWaitMs": 0.003416,
+            "updateMs": 0.04625,
+            "checkpointMs": 0.042583,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.698375,
+            "lockWaitMs": 0.004334,
+            "updateMs": 0.02975,
+            "checkpointMs": 0.110375,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 2.225375,
+            "lockWaitMs": 0.003125,
+            "updateMs": 0.034208,
+            "checkpointMs": 1.957583,
+            "checkpointBytes": 15550
+          },
+          {
+            "processingMs": 0.473333,
+            "lockWaitMs": 0.003583,
+            "updateMs": 0.016042,
+            "checkpointMs": 0.143292,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.303834,
+            "lockWaitMs": 0.002458,
+            "updateMs": 0.014042,
+            "checkpointMs": 0.042791,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.315709,
+            "lockWaitMs": 0.003375,
+            "updateMs": 0.015,
+            "checkpointMs": 0.042333,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.275541,
+            "lockWaitMs": 0.002375,
+            "updateMs": 0.014209,
+            "checkpointMs": 0.044334,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.265416,
+            "lockWaitMs": 0.002,
+            "updateMs": 0.014459,
+            "checkpointMs": 0.042375,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.296083,
+            "lockWaitMs": 0.003625,
+            "updateMs": 0.01425,
+            "checkpointMs": 0.042417,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 1.459459,
+            "lockWaitMs": 0.002584,
+            "updateMs": 0.042084,
+            "checkpointMs": 0.758833,
+            "checkpointBytes": 15940
+          },
+          {
+            "processingMs": 0.467792,
+            "lockWaitMs": 0.00325,
+            "updateMs": 0.016291,
+            "checkpointMs": 0.043625,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.965833,
+            "lockWaitMs": 0.002667,
+            "updateMs": 0.03975,
+            "checkpointMs": 0.6665,
+            "checkpointBytes": 16336
+          },
+          {
+            "processingMs": 0.280458,
+            "lockWaitMs": 0.002042,
+            "updateMs": 0.013833,
+            "checkpointMs": 0.043375,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.292208,
+            "lockWaitMs": 0.002375,
+            "updateMs": 0.014708,
+            "checkpointMs": 0.043667,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.286875,
+            "lockWaitMs": 0.002084,
+            "updateMs": 0.014541,
+            "checkpointMs": 0.043917,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.315542,
+            "lockWaitMs": 0.003,
+            "updateMs": 0.015209,
+            "checkpointMs": 0.044583,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.298959,
+            "lockWaitMs": 0.001833,
+            "updateMs": 0.015875,
+            "checkpointMs": 0.045792,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.262917,
+            "lockWaitMs": 0.002167,
+            "updateMs": 0.013875,
+            "checkpointMs": 0.044625,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 1.237375,
+            "lockWaitMs": 0.003375,
+            "updateMs": 0.046916,
+            "checkpointMs": 0.670083,
+            "checkpointBytes": 16729
+          },
+          {
+            "processingMs": 0.498083,
+            "lockWaitMs": 0.025,
+            "updateMs": 0.017208,
+            "checkpointMs": 0.061959,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.47875,
+            "lockWaitMs": 0.002333,
+            "updateMs": 0.016375,
+            "checkpointMs": 0.049875,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 1.185958,
+            "lockWaitMs": 0.002041,
+            "updateMs": 0.035458,
+            "checkpointMs": 0.918958,
+            "checkpointBytes": 17121
+          },
+          {
+            "processingMs": 0.308292,
+            "lockWaitMs": 0.001875,
+            "updateMs": 0.014625,
+            "checkpointMs": 0.045792,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 1.002625,
+            "lockWaitMs": 0.004209,
+            "updateMs": 0.072458,
+            "checkpointMs": 0.05025,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.336333,
+            "lockWaitMs": 0.003375,
+            "updateMs": 0.016084,
+            "checkpointMs": 0.046417,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.324166,
+            "lockWaitMs": 0.004542,
+            "updateMs": 0.018417,
+            "checkpointMs": 0.046125,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.363334,
+            "lockWaitMs": 0.002958,
+            "updateMs": 0.015583,
+            "checkpointMs": 0.045458,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.268792,
+            "lockWaitMs": 0.002542,
+            "updateMs": 0.014041,
+            "checkpointMs": 0.045583,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.864709,
+            "lockWaitMs": 0.002292,
+            "updateMs": 0.053792,
+            "checkpointMs": 0.514792,
+            "checkpointBytes": 17515
+          },
+          {
+            "processingMs": 0.558417,
+            "lockWaitMs": 0.002959,
+            "updateMs": 0.016833,
+            "checkpointMs": 0.04725,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.395167,
+            "lockWaitMs": 0.003083,
+            "updateMs": 0.016,
+            "checkpointMs": 0.046667,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.311167,
+            "lockWaitMs": 0.002416,
+            "updateMs": 0.015875,
+            "checkpointMs": 0.047916,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.822,
+            "lockWaitMs": 0.002167,
+            "updateMs": 0.034167,
+            "checkpointMs": 0.550625,
+            "checkpointBytes": 17906
+          },
+          {
+            "processingMs": 0.398083,
+            "lockWaitMs": 0.002541,
+            "updateMs": 0.015333,
+            "checkpointMs": 0.047458,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.292792,
+            "lockWaitMs": 0.001958,
+            "updateMs": 0.014167,
+            "checkpointMs": 0.046375,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.297917,
+            "lockWaitMs": 0.002792,
+            "updateMs": 0.014666,
+            "checkpointMs": 0.047333,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.300541,
+            "lockWaitMs": 0.002333,
+            "updateMs": 0.015875,
+            "checkpointMs": 0.04825,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 5.084833,
+            "lockWaitMs": 0.006416,
+            "updateMs": 0.028208,
+            "checkpointMs": 0.050041,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.296792,
+            "lockWaitMs": 0.00225,
+            "updateMs": 0.014333,
+            "checkpointMs": 0.054666,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.304042,
+            "lockWaitMs": 0.002375,
+            "updateMs": 0.014209,
+            "checkpointMs": 0.047833,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.295125,
+            "lockWaitMs": 0.0015,
+            "updateMs": 0.015042,
+            "checkpointMs": 0.046625,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.326,
+            "lockWaitMs": 0.002292,
+            "updateMs": 0.015291,
+            "checkpointMs": 0.047833,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 1.080167,
+            "lockWaitMs": 0.002417,
+            "updateMs": 0.034875,
+            "checkpointMs": 0.810792,
+            "checkpointBytes": 18565
+          },
+          {
+            "processingMs": 0.306167,
+            "lockWaitMs": 0.002166,
+            "updateMs": 0.0145,
+            "checkpointMs": 0.048167,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.296625,
+            "lockWaitMs": 0.002042,
+            "updateMs": 0.014375,
+            "checkpointMs": 0.0485,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.351875,
+            "lockWaitMs": 0.002125,
+            "updateMs": 0.014958,
+            "checkpointMs": 0.057375,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.330917,
+            "lockWaitMs": 0.002042,
+            "updateMs": 0.015208,
+            "checkpointMs": 0.049833,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.309542,
+            "lockWaitMs": 0.003083,
+            "updateMs": 0.014875,
+            "checkpointMs": 0.05275,
+            "checkpointBytes": 0
+          }
+        ]
+      },
+      "elapsedMs": 90265.40000000596
+    }
+  ],
+  "clients": [
+    {
+      "playerId": "ce8208098d6fc992af0d6f60ee7532b0",
+      "version": 52,
+      "state": "online",
+      "pending": 0,
+      "metrics": {
+        "startedAt": 1654.300000011921,
+        "requests": 22,
+        "bytesSent": 5355,
+        "bytesReceived": 9671,
+        "latencyMs": [
+          3,
+          5.699999988079071,
+          2.5,
+          8.399999976158142,
+          18.299999982118607,
+          190.69999998807907,
+          1619.5,
+          46.5,
+          194.5,
+          94.59999999403954,
+          256.69999998807907,
+          48.19999998807907,
+          185.59999999403954,
+          114.19999998807907,
+          256.7000000178814,
+          44.599999994039536,
+          256.09999999403954,
+          46.19999998807907
+        ],
+        "inputLatencyMs": [
+          7991.300000011921,
+          2124.4000000059605,
+          65.7999999821186,
+          351.2999999821186,
+          265.7000000178814
+        ],
+        "correctionM": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "server": [
+          {
+            "processingMs": 1.083708,
+            "lockWaitMs": 0.002166,
+            "updateMs": 0.031042,
+            "checkpointMs": 0.78375,
+            "checkpointBytes": 18928
+          },
+          {
+            "processingMs": 0.4485,
+            "lockWaitMs": 0.003584,
+            "updateMs": 0.019916,
+            "checkpointMs": 0.04925,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.296625,
+            "lockWaitMs": 0.00225,
+            "updateMs": 0.014541,
+            "checkpointMs": 0.048584,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 3.055834,
+            "lockWaitMs": 0.003084,
+            "updateMs": 0.027042,
+            "checkpointMs": 0.051667,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 1.063583,
+            "lockWaitMs": 0.002,
+            "updateMs": 0.053583,
+            "checkpointMs": 0.774708,
+            "checkpointBytes": 19365
+          },
+          {
+            "processingMs": 0.324833,
+            "lockWaitMs": 0.002875,
+            "updateMs": 0.015292,
+            "checkpointMs": 0.049791,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.311875,
+            "lockWaitMs": 0.002667,
+            "updateMs": 0.025042,
+            "checkpointMs": 0.050875,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.892667,
+            "lockWaitMs": 0.002042,
+            "updateMs": 0.032834,
+            "checkpointMs": 0.616875,
+            "checkpointBytes": 20349
+          },
+          {
+            "processingMs": 0.375833,
+            "lockWaitMs": 0.003708,
+            "updateMs": 0.031292,
+            "checkpointMs": 0.056708,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.336333,
+            "lockWaitMs": 0.002417,
+            "updateMs": 0.014541,
+            "checkpointMs": 0.055375,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.937416,
+            "lockWaitMs": 0.001958,
+            "updateMs": 0.035959,
+            "checkpointMs": 0.659125,
+            "checkpointBytes": 20823
+          },
+          {
+            "processingMs": 0.330125,
+            "lockWaitMs": 0.002334,
+            "updateMs": 0.016166,
+            "checkpointMs": 0.0565,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.333792,
+            "lockWaitMs": 0.002666,
+            "updateMs": 0.015125,
+            "checkpointMs": 0.05725,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.325333,
+            "lockWaitMs": 0.002125,
+            "updateMs": 0.015166,
+            "checkpointMs": 0.055958,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.950583,
+            "lockWaitMs": 0.002042,
+            "updateMs": 0.032917,
+            "checkpointMs": 0.671958,
+            "checkpointBytes": 21295
+          },
+          {
+            "processingMs": 0.302584,
+            "lockWaitMs": 0.002,
+            "updateMs": 0.014959,
+            "checkpointMs": 0.055875,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.305208,
+            "lockWaitMs": 0.00225,
+            "updateMs": 0.014583,
+            "checkpointMs": 0.056458,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.344875,
+            "lockWaitMs": 0.002917,
+            "updateMs": 0.014375,
+            "checkpointMs": 0.057292,
+            "checkpointBytes": 0
+          }
+        ]
+      },
+      "elapsedMs": 71976.5,
+      "predictionErrorM": 0
+    },
+    {
+      "playerId": "f2b452a256021e8575131ccf054a5f9e",
+      "version": 52,
+      "state": "online",
+      "pending": 0,
+      "metrics": {
+        "startedAt": 953,
+        "requests": 818,
+        "bytesSent": 193978,
+        "bytesReceived": 323084,
+        "latencyMs": [
+          2.699999988079071,
+          3.300000011920929,
+          3.0999999940395355,
+          11.799999982118607,
+          2.5999999940395355,
+          2.5,
+          2.300000011920929,
+          3.5,
+          2.300000011920929,
+          2.5999999940395355,
+          5.0999999940395355,
+          2.9000000059604645,
+          2.399999976158142,
+          3.4000000059604645,
+          2.699999988079071,
+          2.5,
+          3.4000000059604645,
+          2.4000000059604645,
+          3.2000000178813934,
+          18.700000017881393,
+          8.200000017881393,
+          5.799999982118607,
+          83.2000000178814,
+          2.7000000178813934,
+          2.7999999821186066,
+          7.699999988079071,
+          19.799999982118607,
+          2.9000000059604645,
+          2.800000011920929,
+          2.5999999940395355,
+          7.0999999940395355,
+          2.5,
+          5.299999982118607,
+          8,
+          6.200000017881393,
+          2.4000000059604645,
+          2.5,
+          4.9000000059604645,
+          3.5,
+          2.600000023841858,
+          3.300000011920929,
+          2.5999999940395355,
+          2.5,
+          43.80000001192093,
+          2.5,
+          3.0999999940395355,
+          2.699999988079071,
+          5.300000011920929,
+          2.4000000059604645,
+          2.5,
+          5.5,
+          4.299999982118607,
+          2.9000000059604645,
+          4,
+          6.799999982118607,
+          3.5,
+          2.5999999940395355,
+          2.399999976158142,
+          3.199999988079071,
+          2.9000000059604645,
+          3,
+          3.9000000059604645,
+          17.19999998807907,
+          2.2000000178813934,
+          2.7999999821186066,
+          6.5,
+          2.4000000059604645,
+          3.5,
+          2.5,
+          2.800000011920929,
+          3.300000011920929,
+          2.5999999940395355,
+          2.399999976158142,
+          2.5,
+          2.300000011920929,
+          2.2999999821186066,
+          2.4000000059604645,
+          2.300000011920929,
+          3.9000000059604645,
+          9.900000005960464,
+          2.5999999940395355,
+          56.900000005960464,
+          20.099999994039536,
+          13.099999994039536,
+          2.5,
+          3,
+          2.300000011920929,
+          2.4000000059604645,
+          2.4000000059604645,
+          2.600000023841858,
+          3.899999976158142,
+          2.5,
+          5.699999988079071,
+          3.7999999821186066,
+          10.199999988079071,
+          2.699999988079071,
+          2.5999999940395355,
+          2.5999999940395355,
+          2.300000011920929,
+          3,
+          4.5,
+          3.199999988079071,
+          3.2000000178813934,
+          3,
+          2.5,
+          7.4000000059604645,
+          6.300000011920929,
+          3.9000000059604645,
+          2.5999999940395355,
+          7.399999976158142,
+          55.099999994039536,
+          2.4000000059604645,
+          3.4000000059604645,
+          16.80000001192093,
+          6.699999988079071,
+          2.5999999940395355,
+          2.800000011920929,
+          3.300000011920929,
+          3.0999999940395355,
+          3.5,
+          2.5,
+          162.19999998807907,
+          3.4000000059604645,
+          4.200000017881393,
+          3.5999999940395355,
+          2.5,
+          24.400000005960464,
+          5.800000011920929,
+          3.199999988079071,
+          5.600000023841858,
+          4.200000017881393,
+          6.9000000059604645,
+          18.900000005960464,
+          121.2000000178814,
+          3,
+          4,
+          3,
+          3.4000000059604645,
+          3.7999999821186066,
+          3,
+          40.20000001788139,
+          3.5999999940395355,
+          2.9000000059604645,
+          8.300000011920929,
+          3.7999999821186066,
+          5.600000023841858,
+          3,
+          8.400000005960464,
+          2.9000000059604645,
+          5.200000017881393,
+          2.800000011920929,
+          2.699999988079071,
+          5.5,
+          2.5,
+          3.2000000178813934,
+          9.400000005960464,
+          2.699999988079071,
+          2.800000011920929,
+          4.399999976158142,
+          2.5,
+          2.5999999940395355,
+          2.5,
+          2.4000000059604645,
+          2.699999988079071,
+          2.4000000059604645,
+          5.600000023841858,
+          2.5,
+          2.800000011920929,
+          4.799999982118607,
+          4.199999988079071,
+          2.7999999821186066,
+          9.199999988079071,
+          2.4000000059604645,
+          2.5999999940395355,
+          3.0999999940395355,
+          2.2999999821186066,
+          3.199999988079071,
+          2.5,
+          2.699999988079071,
+          59,
+          6.800000011920929,
+          3.100000023841858,
+          2.399999976158142,
+          2.5999999940395355,
+          7,
+          2.5999999940395355,
+          2.5999999940395355,
+          2.5,
+          2.9000000059604645,
+          2.300000011920929,
+          2.199999988079071,
+          4.699999988079071,
+          2.800000011920929,
+          8,
+          2.5,
+          5.4000000059604645,
+          2.7000000178813934,
+          3.7000000178813934,
+          3.4000000059604645,
+          3.9000000059604645,
+          2.899999976158142,
+          3,
+          2.9000000059604645,
+          3.2000000178813934,
+          2.699999988079071,
+          2.699999988079071,
+          2.5999999940395355,
+          3.0999999940395355,
+          3.2000000178813934,
+          2.5,
+          6,
+          2.699999988079071,
+          13.299999982118607,
+          2.300000011920929,
+          2.0999999940395355,
+          4.699999988079071,
+          4.700000017881393,
+          3.100000023841858,
+          3.0999999940395355,
+          2.5999999940395355,
+          3.5999999940395355,
+          3.100000023841858,
+          2.699999988079071,
+          23.900000005960464,
+          3.5,
+          3,
+          2.5999999940395355,
+          4.399999976158142,
+          3.0999999940395355,
+          38.29999998211861,
+          3.0999999940395355,
+          2.600000023841858,
+          2.7999999821186066,
+          2.7999999821186066,
+          4,
+          2.5999999940395355,
+          3.9000000059604645,
+          2.5,
+          4.699999988079071,
+          6.699999988079071,
+          2.5999999940395355,
+          6,
+          2.5,
+          2.5,
+          11,
+          3.199999988079071,
+          9,
+          2.5999999940395355,
+          10.200000017881393,
+          6.199999988079071,
+          14.599999994039536,
+          4.4000000059604645,
+          2.7000000178813934,
+          5.800000011920929,
+          2.4000000059604645,
+          3.4000000059604645
+        ],
+        "inputLatencyMs": [
+          6468.899999976158,
+          48.80000001192093,
+          60.099999994039536,
+          65.7999999821186,
+          35.5,
+          90.09999999403954,
+          85.69999998807907,
+          86,
+          244.90000000596046,
+          76.7000000178814,
+          47.60000002384186,
+          25.5,
+          11.199999988079071,
+          42,
+          26,
+          99.7999999821186,
+          17.099999994039536,
+          11.200000017881393,
+          46.70000001788139,
+          75.30000001192093,
+          103.09999999403954,
+          55
+        ],
+        "correctionM": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "server": [
+          {
+            "processingMs": 0.300833,
+            "lockWaitMs": 0.002125,
+            "updateMs": 0.014875,
+            "checkpointMs": 0.049208,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.347292,
+            "lockWaitMs": 0.001916,
+            "updateMs": 0.012959,
+            "checkpointMs": 0.057292,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.580125,
+            "lockWaitMs": 0.003334,
+            "updateMs": 0.019125,
+            "checkpointMs": 0.051083,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.90575,
+            "lockWaitMs": 0.008375,
+            "updateMs": 0.01975,
+            "checkpointMs": 0.05025,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.300917,
+            "lockWaitMs": 0.002542,
+            "updateMs": 0.015291,
+            "checkpointMs": 0.049042,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.298458,
+            "lockWaitMs": 0.002084,
+            "updateMs": 0.015125,
+            "checkpointMs": 0.048667,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.298042,
+            "lockWaitMs": 0.002042,
+            "updateMs": 0.015459,
+            "checkpointMs": 0.048667,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.31775,
+            "lockWaitMs": 0.002667,
+            "updateMs": 0.01525,
+            "checkpointMs": 0.04875,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.300625,
+            "lockWaitMs": 0.002375,
+            "updateMs": 0.0145,
+            "checkpointMs": 0.049,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.302917,
+            "lockWaitMs": 0.001834,
+            "updateMs": 0.014833,
+            "checkpointMs": 0.049167,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.35825,
+            "lockWaitMs": 0.004917,
+            "updateMs": 0.020041,
+            "checkpointMs": 0.050875,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.347583,
+            "lockWaitMs": 0.002791,
+            "updateMs": 0.016042,
+            "checkpointMs": 0.050375,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.295958,
+            "lockWaitMs": 0.002208,
+            "updateMs": 0.014834,
+            "checkpointMs": 0.048834,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.331875,
+            "lockWaitMs": 0.002541,
+            "updateMs": 0.015333,
+            "checkpointMs": 0.049375,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.32525,
+            "lockWaitMs": 0.002625,
+            "updateMs": 0.014833,
+            "checkpointMs": 0.052917,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.306416,
+            "lockWaitMs": 0.002375,
+            "updateMs": 0.016,
+            "checkpointMs": 0.049167,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.303083,
+            "lockWaitMs": 0.00225,
+            "updateMs": 0.014167,
+            "checkpointMs": 0.048666,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.29325,
+            "lockWaitMs": 0.0025,
+            "updateMs": 0.01425,
+            "checkpointMs": 0.049292,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.298667,
+            "lockWaitMs": 0.002334,
+            "updateMs": 0.014541,
+            "checkpointMs": 0.048958,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 6.325458,
+            "lockWaitMs": 0.004166,
+            "updateMs": 0.025291,
+            "checkpointMs": 0.05225,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 1.486334,
+            "lockWaitMs": 0.003333,
+            "updateMs": 0.0245,
+            "checkpointMs": 0.052917,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.72375,
+            "lockWaitMs": 0.002625,
+            "updateMs": 0.017083,
+            "checkpointMs": 0.049417,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 6.013625,
+            "lockWaitMs": 0.003,
+            "updateMs": 0.021834,
+            "checkpointMs": 0.148583,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.314291,
+            "lockWaitMs": 0.002416,
+            "updateMs": 0.015208,
+            "checkpointMs": 0.052625,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.382458,
+            "lockWaitMs": 0.002708,
+            "updateMs": 0.022541,
+            "checkpointMs": 0.061666,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.853334,
+            "lockWaitMs": 0.004416,
+            "updateMs": 0.030792,
+            "checkpointMs": 0.126792,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 1.086917,
+            "lockWaitMs": 0.020209,
+            "updateMs": 0.089542,
+            "checkpointMs": 0.237625,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.316083,
+            "lockWaitMs": 0.002459,
+            "updateMs": 0.014833,
+            "checkpointMs": 0.050084,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.300458,
+            "lockWaitMs": 0.002125,
+            "updateMs": 0.014584,
+            "checkpointMs": 0.049708,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.31075,
+            "lockWaitMs": 0.001834,
+            "updateMs": 0.014417,
+            "checkpointMs": 0.050917,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.777625,
+            "lockWaitMs": 0.004666,
+            "updateMs": 0.031583,
+            "checkpointMs": 0.166041,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.301375,
+            "lockWaitMs": 0.002042,
+            "updateMs": 0.014167,
+            "checkpointMs": 0.048,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.695708,
+            "lockWaitMs": 0.004209,
+            "updateMs": 0.023,
+            "checkpointMs": 0.129167,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.3055,
+            "lockWaitMs": 0.002208,
+            "updateMs": 0.013708,
+            "checkpointMs": 0.04975,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.371917,
+            "lockWaitMs": 0.003375,
+            "updateMs": 0.018375,
+            "checkpointMs": 0.056041,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.302041,
+            "lockWaitMs": 0.002167,
+            "updateMs": 0.014875,
+            "checkpointMs": 0.048958,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.304791,
+            "lockWaitMs": 0.002333,
+            "updateMs": 0.014708,
+            "checkpointMs": 0.048542,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.405125,
+            "lockWaitMs": 0.003375,
+            "updateMs": 0.016667,
+            "checkpointMs": 0.051042,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.285125,
+            "lockWaitMs": 0.001833,
+            "updateMs": 0.014875,
+            "checkpointMs": 0.050083,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.352125,
+            "lockWaitMs": 0.002209,
+            "updateMs": 0.020083,
+            "checkpointMs": 0.051542,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.288458,
+            "lockWaitMs": 0.002416,
+            "updateMs": 0.014041,
+            "checkpointMs": 0.04925,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.288667,
+            "lockWaitMs": 0.001917,
+            "updateMs": 0.015125,
+            "checkpointMs": 0.050375,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.363291,
+            "lockWaitMs": 0.003625,
+            "updateMs": 0.016209,
+            "checkpointMs": 0.050084,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 19.766625,
+            "lockWaitMs": 0.008875,
+            "updateMs": 0.030625,
+            "checkpointMs": 0.055333,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.295375,
+            "lockWaitMs": 0.002958,
+            "updateMs": 0.014375,
+            "checkpointMs": 0.050708,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.280875,
+            "lockWaitMs": 0.002333,
+            "updateMs": 0.015,
+            "checkpointMs": 0.050166,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.37125,
+            "lockWaitMs": 0.003875,
+            "updateMs": 0.014708,
+            "checkpointMs": 0.057875,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.30975,
+            "lockWaitMs": 0.002708,
+            "updateMs": 0.014959,
+            "checkpointMs": 0.050625,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.302666,
+            "lockWaitMs": 0.002583,
+            "updateMs": 0.016708,
+            "checkpointMs": 0.049667,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.288042,
+            "lockWaitMs": 0.002334,
+            "updateMs": 0.015209,
+            "checkpointMs": 0.04925,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.872666,
+            "lockWaitMs": 0.002833,
+            "updateMs": 0.049125,
+            "checkpointMs": 0.051875,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.490958,
+            "lockWaitMs": 0.003042,
+            "updateMs": 0.018,
+            "checkpointMs": 0.051208,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.31925,
+            "lockWaitMs": 0.005583,
+            "updateMs": 0.018916,
+            "checkpointMs": 0.048416,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.407875,
+            "lockWaitMs": 0.003417,
+            "updateMs": 0.016541,
+            "checkpointMs": 0.057583,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.282791,
+            "lockWaitMs": 0.001708,
+            "updateMs": 0.014583,
+            "checkpointMs": 0.049,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.28325,
+            "lockWaitMs": 0.001875,
+            "updateMs": 0.014666,
+            "checkpointMs": 0.049291,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.379375,
+            "lockWaitMs": 0.003125,
+            "updateMs": 0.015375,
+            "checkpointMs": 0.048917,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.296541,
+            "lockWaitMs": 0.002,
+            "updateMs": 0.014541,
+            "checkpointMs": 0.048958,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.305833,
+            "lockWaitMs": 0.002708,
+            "updateMs": 0.016375,
+            "checkpointMs": 0.050875,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.319208,
+            "lockWaitMs": 0.002542,
+            "updateMs": 0.016125,
+            "checkpointMs": 0.049417,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.423542,
+            "lockWaitMs": 0.003375,
+            "updateMs": 0.015958,
+            "checkpointMs": 0.049583,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.348708,
+            "lockWaitMs": 0.002416,
+            "updateMs": 0.015708,
+            "checkpointMs": 0.049542,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 5.04125,
+            "lockWaitMs": 0.006625,
+            "updateMs": 0.030416,
+            "checkpointMs": 0.051959,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.298542,
+            "lockWaitMs": 0.002416,
+            "updateMs": 0.014167,
+            "checkpointMs": 0.050417,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.302083,
+            "lockWaitMs": 0.002167,
+            "updateMs": 0.014,
+            "checkpointMs": 0.050208,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.6895,
+            "lockWaitMs": 0.0045,
+            "updateMs": 0.030375,
+            "checkpointMs": 0.129041,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.29475,
+            "lockWaitMs": 0.001917,
+            "updateMs": 0.0145,
+            "checkpointMs": 0.048625,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.313458,
+            "lockWaitMs": 0.003084,
+            "updateMs": 0.015208,
+            "checkpointMs": 0.048708,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.302583,
+            "lockWaitMs": 0.002541,
+            "updateMs": 0.015167,
+            "checkpointMs": 0.049125,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.313709,
+            "lockWaitMs": 0.002583,
+            "updateMs": 0.015667,
+            "checkpointMs": 0.053042,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.372,
+            "lockWaitMs": 0.002042,
+            "updateMs": 0.014917,
+            "checkpointMs": 0.061459,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.293084,
+            "lockWaitMs": 0.002167,
+            "updateMs": 0.015125,
+            "checkpointMs": 0.049125,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.311209,
+            "lockWaitMs": 0.0025,
+            "updateMs": 0.015208,
+            "checkpointMs": 0.064875,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.31275,
+            "lockWaitMs": 0.003167,
+            "updateMs": 0.021958,
+            "checkpointMs": 0.0495,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.287959,
+            "lockWaitMs": 0.00225,
+            "updateMs": 0.014834,
+            "checkpointMs": 0.048334,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.286333,
+            "lockWaitMs": 0.002625,
+            "updateMs": 0.015833,
+            "checkpointMs": 0.048875,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.278583,
+            "lockWaitMs": 0.001958,
+            "updateMs": 0.013833,
+            "checkpointMs": 0.048417,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.288916,
+            "lockWaitMs": 0.001958,
+            "updateMs": 0.014333,
+            "checkpointMs": 0.049292,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.329417,
+            "lockWaitMs": 0.002584,
+            "updateMs": 0.043709,
+            "checkpointMs": 0.053292,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.387667,
+            "lockWaitMs": 0.00225,
+            "updateMs": 0.014042,
+            "checkpointMs": 0.048542,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.291417,
+            "lockWaitMs": 0.0025,
+            "updateMs": 0.014458,
+            "checkpointMs": 0.049167,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.321083,
+            "lockWaitMs": 0.002667,
+            "updateMs": 0.016416,
+            "checkpointMs": 0.051083,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.399541,
+            "lockWaitMs": 0.003209,
+            "updateMs": 0.014958,
+            "checkpointMs": 0.051584,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 2.028917,
+            "lockWaitMs": 0.022334,
+            "updateMs": 0.072208,
+            "checkpointMs": 0.130333,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.29225,
+            "lockWaitMs": 0.002375,
+            "updateMs": 0.014333,
+            "checkpointMs": 0.049417,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.357083,
+            "lockWaitMs": 0.002459,
+            "updateMs": 0.0145,
+            "checkpointMs": 0.048916,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.316708,
+            "lockWaitMs": 0.002625,
+            "updateMs": 0.015417,
+            "checkpointMs": 0.049708,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.286583,
+            "lockWaitMs": 0.002125,
+            "updateMs": 0.014708,
+            "checkpointMs": 0.048458,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.290834,
+            "lockWaitMs": 0.0025,
+            "updateMs": 0.015833,
+            "checkpointMs": 0.049125,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.2895,
+            "lockWaitMs": 0.002209,
+            "updateMs": 0.014458,
+            "checkpointMs": 0.050125,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.369791,
+            "lockWaitMs": 0.003042,
+            "updateMs": 0.017625,
+            "checkpointMs": 0.050625,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.291542,
+            "lockWaitMs": 0.002,
+            "updateMs": 0.014792,
+            "checkpointMs": 0.05075,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.297667,
+            "lockWaitMs": 0.002541,
+            "updateMs": 0.01475,
+            "checkpointMs": 0.0495,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.340167,
+            "lockWaitMs": 0.002709,
+            "updateMs": 0.016,
+            "checkpointMs": 0.05125,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.844083,
+            "lockWaitMs": 0.00325,
+            "updateMs": 0.020542,
+            "checkpointMs": 0.059542,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.346834,
+            "lockWaitMs": 0.002416,
+            "updateMs": 0.0145,
+            "checkpointMs": 0.057875,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.290208,
+            "lockWaitMs": 0.001583,
+            "updateMs": 0.013917,
+            "checkpointMs": 0.050041,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.289542,
+            "lockWaitMs": 0.002375,
+            "updateMs": 0.014458,
+            "checkpointMs": 0.04875,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.287791,
+            "lockWaitMs": 0.001916,
+            "updateMs": 0.015667,
+            "checkpointMs": 0.049542,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.303667,
+            "lockWaitMs": 0.001917,
+            "updateMs": 0.015375,
+            "checkpointMs": 0.049333,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.357542,
+            "lockWaitMs": 0.004375,
+            "updateMs": 0.020167,
+            "checkpointMs": 0.05025,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.2935,
+            "lockWaitMs": 0.00225,
+            "updateMs": 0.015166,
+            "checkpointMs": 0.049792,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.369583,
+            "lockWaitMs": 0.002708,
+            "updateMs": 0.0155,
+            "checkpointMs": 0.048875,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.291375,
+            "lockWaitMs": 0.002041,
+            "updateMs": 0.015792,
+            "checkpointMs": 0.049875,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.302041,
+            "lockWaitMs": 0.001917,
+            "updateMs": 0.014916,
+            "checkpointMs": 0.049625,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.368875,
+            "lockWaitMs": 0.00275,
+            "updateMs": 0.014958,
+            "checkpointMs": 0.053125,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.298375,
+            "lockWaitMs": 0.001875,
+            "updateMs": 0.015375,
+            "checkpointMs": 0.050375,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.363083,
+            "lockWaitMs": 0.003167,
+            "updateMs": 0.015167,
+            "checkpointMs": 0.049333,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.290792,
+            "lockWaitMs": 0.002375,
+            "updateMs": 0.014292,
+            "checkpointMs": 0.04925,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 1.088917,
+            "lockWaitMs": 0.005125,
+            "updateMs": 0.452458,
+            "checkpointMs": 0.071167,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 1.128208,
+            "lockWaitMs": 0.004166,
+            "updateMs": 0.019917,
+            "checkpointMs": 0.0515,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.289166,
+            "lockWaitMs": 0.001708,
+            "updateMs": 0.015125,
+            "checkpointMs": 0.049291,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.451542,
+            "lockWaitMs": 0.007166,
+            "updateMs": 0.023167,
+            "checkpointMs": 0.049458,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.477542,
+            "lockWaitMs": 0.002625,
+            "updateMs": 0.017833,
+            "checkpointMs": 0.050708,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.663708,
+            "lockWaitMs": 0.003083,
+            "updateMs": 0.018291,
+            "checkpointMs": 0.051167,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.291541,
+            "lockWaitMs": 0.002417,
+            "updateMs": 0.015,
+            "checkpointMs": 0.048917,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.30625,
+            "lockWaitMs": 0.00275,
+            "updateMs": 0.016584,
+            "checkpointMs": 0.048584,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.353583,
+            "lockWaitMs": 0.003041,
+            "updateMs": 0.0145,
+            "checkpointMs": 0.0485,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.30475,
+            "lockWaitMs": 0.002625,
+            "updateMs": 0.015292,
+            "checkpointMs": 0.05075,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.506125,
+            "lockWaitMs": 0.004375,
+            "updateMs": 0.019125,
+            "checkpointMs": 0.050292,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.291041,
+            "lockWaitMs": 0.002209,
+            "updateMs": 0.016166,
+            "checkpointMs": 0.049833,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 1.973042,
+            "lockWaitMs": 0.004083,
+            "updateMs": 0.025167,
+            "checkpointMs": 0.164209,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.347042,
+            "lockWaitMs": 0.002625,
+            "updateMs": 0.015791,
+            "checkpointMs": 0.056208,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.320542,
+            "lockWaitMs": 0.002541,
+            "updateMs": 0.014417,
+            "checkpointMs": 0.048334,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.311042,
+            "lockWaitMs": 0.002584,
+            "updateMs": 0.016208,
+            "checkpointMs": 0.05,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.300041,
+            "lockWaitMs": 0.003083,
+            "updateMs": 0.015125,
+            "checkpointMs": 0.0515,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.344791,
+            "lockWaitMs": 0.00525,
+            "updateMs": 0.019958,
+            "checkpointMs": 0.049542,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.309667,
+            "lockWaitMs": 0.0025,
+            "updateMs": 0.014792,
+            "checkpointMs": 0.050667,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.289708,
+            "lockWaitMs": 0.002708,
+            "updateMs": 0.0145,
+            "checkpointMs": 0.0495,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.517125,
+            "lockWaitMs": 0.002916,
+            "updateMs": 0.026917,
+            "checkpointMs": 0.076166,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.76225,
+            "lockWaitMs": 0.002959,
+            "updateMs": 0.020667,
+            "checkpointMs": 0.050333,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.301125,
+            "lockWaitMs": 0.002709,
+            "updateMs": 0.015708,
+            "checkpointMs": 0.050667,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 3.352625,
+            "lockWaitMs": 0.014541,
+            "updateMs": 0.039042,
+            "checkpointMs": 0.054833,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 93.159583,
+            "lockWaitMs": 0.003042,
+            "updateMs": 0.039584,
+            "checkpointMs": 0.06425,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.32975,
+            "lockWaitMs": 0.002834,
+            "updateMs": 0.015084,
+            "checkpointMs": 0.050916,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.276417,
+            "lockWaitMs": 0.002083,
+            "updateMs": 0.015209,
+            "checkpointMs": 0.049084,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.329,
+            "lockWaitMs": 0.002833,
+            "updateMs": 0.014708,
+            "checkpointMs": 0.049333,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.294458,
+            "lockWaitMs": 0.00225,
+            "updateMs": 0.015292,
+            "checkpointMs": 0.049625,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.302166,
+            "lockWaitMs": 0.002583,
+            "updateMs": 0.015708,
+            "checkpointMs": 0.051125,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.2915,
+            "lockWaitMs": 0.003083,
+            "updateMs": 0.01525,
+            "checkpointMs": 0.049417,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 1.732708,
+            "lockWaitMs": 0.00375,
+            "updateMs": 0.022916,
+            "checkpointMs": 0.160542,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.30125,
+            "lockWaitMs": 0.002209,
+            "updateMs": 0.014875,
+            "checkpointMs": 0.048875,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.315875,
+            "lockWaitMs": 0.004292,
+            "updateMs": 0.017583,
+            "checkpointMs": 0.049,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.50825,
+            "lockWaitMs": 0.002,
+            "updateMs": 0.016958,
+            "checkpointMs": 0.157375,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.354125,
+            "lockWaitMs": 0.002625,
+            "updateMs": 0.015,
+            "checkpointMs": 0.049917,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.401417,
+            "lockWaitMs": 0.002917,
+            "updateMs": 0.020875,
+            "checkpointMs": 0.049625,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.3045,
+            "lockWaitMs": 0.002333,
+            "updateMs": 0.013416,
+            "checkpointMs": 0.049542,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.389042,
+            "lockWaitMs": 0.002542,
+            "updateMs": 0.015667,
+            "checkpointMs": 0.04975,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.335209,
+            "lockWaitMs": 0.00225,
+            "updateMs": 0.014916,
+            "checkpointMs": 0.05,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.310333,
+            "lockWaitMs": 0.00225,
+            "updateMs": 0.016125,
+            "checkpointMs": 0.05225,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.333208,
+            "lockWaitMs": 0.00275,
+            "updateMs": 0.021625,
+            "checkpointMs": 0.049541,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.331583,
+            "lockWaitMs": 0.002459,
+            "updateMs": 0.016,
+            "checkpointMs": 0.050667,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.298834,
+            "lockWaitMs": 0.002166,
+            "updateMs": 0.014083,
+            "checkpointMs": 0.048958,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.311375,
+            "lockWaitMs": 0.00225,
+            "updateMs": 0.014916,
+            "checkpointMs": 0.049583,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.293125,
+            "lockWaitMs": 0.001834,
+            "updateMs": 0.014167,
+            "checkpointMs": 0.048708,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 2.578125,
+            "lockWaitMs": 0.003125,
+            "updateMs": 0.015458,
+            "checkpointMs": 0.04925,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.3105,
+            "lockWaitMs": 0.002459,
+            "updateMs": 0.0145,
+            "checkpointMs": 0.04925,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.302916,
+            "lockWaitMs": 0.002584,
+            "updateMs": 0.015125,
+            "checkpointMs": 0.04975,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.968625,
+            "lockWaitMs": 0.0055,
+            "updateMs": 0.02075,
+            "checkpointMs": 0.049208,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.309667,
+            "lockWaitMs": 0.002625,
+            "updateMs": 0.015917,
+            "checkpointMs": 0.048917,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.308542,
+            "lockWaitMs": 0.002625,
+            "updateMs": 0.014334,
+            "checkpointMs": 0.049583,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.30525,
+            "lockWaitMs": 0.003125,
+            "updateMs": 0.015125,
+            "checkpointMs": 0.049375,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.297292,
+            "lockWaitMs": 0.002041,
+            "updateMs": 0.014916,
+            "checkpointMs": 0.050083,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.320541,
+            "lockWaitMs": 0.002834,
+            "updateMs": 0.014625,
+            "checkpointMs": 0.049459,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.297042,
+            "lockWaitMs": 0.00225,
+            "updateMs": 0.013959,
+            "checkpointMs": 0.049167,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.618792,
+            "lockWaitMs": 0.00275,
+            "updateMs": 0.018875,
+            "checkpointMs": 0.05075,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.302792,
+            "lockWaitMs": 0.001667,
+            "updateMs": 0.014833,
+            "checkpointMs": 0.050083,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.302333,
+            "lockWaitMs": 0.00225,
+            "updateMs": 0.015667,
+            "checkpointMs": 0.049417,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.370167,
+            "lockWaitMs": 0.002334,
+            "updateMs": 0.015709,
+            "checkpointMs": 0.050542,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.286833,
+            "lockWaitMs": 0.002125,
+            "updateMs": 0.01275,
+            "checkpointMs": 0.048708,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.300125,
+            "lockWaitMs": 0.001917,
+            "updateMs": 0.01425,
+            "checkpointMs": 0.048375,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.308708,
+            "lockWaitMs": 0.002625,
+            "updateMs": 0.015375,
+            "checkpointMs": 0.048958,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.297208,
+            "lockWaitMs": 0.002333,
+            "updateMs": 0.014875,
+            "checkpointMs": 0.049125,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.330458,
+            "lockWaitMs": 0.00275,
+            "updateMs": 0.015,
+            "checkpointMs": 0.049166,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.736583,
+            "lockWaitMs": 0.002542,
+            "updateMs": 0.019917,
+            "checkpointMs": 0.058083,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.29825,
+            "lockWaitMs": 0.002084,
+            "updateMs": 0.014583,
+            "checkpointMs": 0.048792,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.313708,
+            "lockWaitMs": 0.0025,
+            "updateMs": 0.01575,
+            "checkpointMs": 0.050333,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.3085,
+            "lockWaitMs": 0.002542,
+            "updateMs": 0.015541,
+            "checkpointMs": 0.049875,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.412167,
+            "lockWaitMs": 0.002667,
+            "updateMs": 0.088208,
+            "checkpointMs": 0.07825,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.5425,
+            "lockWaitMs": 0.007791,
+            "updateMs": 0.022584,
+            "checkpointMs": 0.050209,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.358208,
+            "lockWaitMs": 0.002833,
+            "updateMs": 0.014875,
+            "checkpointMs": 0.049125,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.317666,
+            "lockWaitMs": 0.0025,
+            "updateMs": 0.015208,
+            "checkpointMs": 0.049375,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.298583,
+            "lockWaitMs": 0.002416,
+            "updateMs": 0.014208,
+            "checkpointMs": 0.04875,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.310792,
+            "lockWaitMs": 0.00225,
+            "updateMs": 0.016292,
+            "checkpointMs": 0.048792,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 1.138916,
+            "lockWaitMs": 0.003708,
+            "updateMs": 0.017708,
+            "checkpointMs": 0.068625,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.308583,
+            "lockWaitMs": 0.002542,
+            "updateMs": 0.014625,
+            "checkpointMs": 0.04925,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.302334,
+            "lockWaitMs": 0.00225,
+            "updateMs": 0.015375,
+            "checkpointMs": 0.050042,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.306,
+            "lockWaitMs": 0.002083,
+            "updateMs": 0.014666,
+            "checkpointMs": 0.050375,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.321833,
+            "lockWaitMs": 0.003042,
+            "updateMs": 0.01475,
+            "checkpointMs": 0.049834,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.294958,
+            "lockWaitMs": 0.002125,
+            "updateMs": 0.014041,
+            "checkpointMs": 0.04825,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.360084,
+            "lockWaitMs": 0.002917,
+            "updateMs": 0.023292,
+            "checkpointMs": 0.049708,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.300125,
+            "lockWaitMs": 0.002375,
+            "updateMs": 0.015083,
+            "checkpointMs": 0.0625,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.314375,
+            "lockWaitMs": 0.002541,
+            "updateMs": 0.015333,
+            "checkpointMs": 0.053167,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.60125,
+            "lockWaitMs": 0.002583,
+            "updateMs": 0.042792,
+            "checkpointMs": 0.1505,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.304375,
+            "lockWaitMs": 0.002667,
+            "updateMs": 0.014167,
+            "checkpointMs": 0.050125,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.369875,
+            "lockWaitMs": 0.002917,
+            "updateMs": 0.016084,
+            "checkpointMs": 0.049541,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.309417,
+            "lockWaitMs": 0.00225,
+            "updateMs": 0.014875,
+            "checkpointMs": 0.063667,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.407584,
+            "lockWaitMs": 0.003458,
+            "updateMs": 0.017916,
+            "checkpointMs": 0.052583,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.314583,
+            "lockWaitMs": 0.0025,
+            "updateMs": 0.015542,
+            "checkpointMs": 0.052292,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.424041,
+            "lockWaitMs": 0.003958,
+            "updateMs": 0.020834,
+            "checkpointMs": 0.052167,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.307375,
+            "lockWaitMs": 0.00225,
+            "updateMs": 0.014333,
+            "checkpointMs": 0.052666,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.321375,
+            "lockWaitMs": 0.002709,
+            "updateMs": 0.017458,
+            "checkpointMs": 0.052625,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.378542,
+            "lockWaitMs": 0.001875,
+            "updateMs": 0.016291,
+            "checkpointMs": 0.060791,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.459166,
+            "lockWaitMs": 0.001875,
+            "updateMs": 0.023333,
+            "checkpointMs": 0.063958,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.340083,
+            "lockWaitMs": 0.002333,
+            "updateMs": 0.015166,
+            "checkpointMs": 0.052542,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.312208,
+            "lockWaitMs": 0.00225,
+            "updateMs": 0.01675,
+            "checkpointMs": 0.052541,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.308916,
+            "lockWaitMs": 0.001959,
+            "updateMs": 0.015208,
+            "checkpointMs": 0.052792,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.489292,
+            "lockWaitMs": 0.002042,
+            "updateMs": 0.15075,
+            "checkpointMs": 0.066083,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.313084,
+            "lockWaitMs": 0.00275,
+            "updateMs": 0.016708,
+            "checkpointMs": 0.053625,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.308417,
+            "lockWaitMs": 0.002542,
+            "updateMs": 0.0155,
+            "checkpointMs": 0.052041,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 2.820166,
+            "lockWaitMs": 0.004292,
+            "updateMs": 0.019667,
+            "checkpointMs": 0.052292,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.313167,
+            "lockWaitMs": 0.002083,
+            "updateMs": 0.015166,
+            "checkpointMs": 0.053334,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.36875,
+            "lockWaitMs": 0.002083,
+            "updateMs": 0.048208,
+            "checkpointMs": 0.053667,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.301584,
+            "lockWaitMs": 0.001875,
+            "updateMs": 0.015542,
+            "checkpointMs": 0.0515,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.304375,
+            "lockWaitMs": 0.002,
+            "updateMs": 0.0155,
+            "checkpointMs": 0.05175,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.85675,
+            "lockWaitMs": 0.002417,
+            "updateMs": 0.017625,
+            "checkpointMs": 0.054084,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.317125,
+            "lockWaitMs": 0.00225,
+            "updateMs": 0.014791,
+            "checkpointMs": 0.051875,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.321792,
+            "lockWaitMs": 0.002125,
+            "updateMs": 0.014958,
+            "checkpointMs": 0.0525,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.365167,
+            "lockWaitMs": 0.002791,
+            "updateMs": 0.016125,
+            "checkpointMs": 0.05275,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.323083,
+            "lockWaitMs": 0.002375,
+            "updateMs": 0.014167,
+            "checkpointMs": 0.062,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.328458,
+            "lockWaitMs": 0.002333,
+            "updateMs": 0.015458,
+            "checkpointMs": 0.054792,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.327209,
+            "lockWaitMs": 0.002958,
+            "updateMs": 0.014625,
+            "checkpointMs": 0.053125,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.319833,
+            "lockWaitMs": 0.002708,
+            "updateMs": 0.01575,
+            "checkpointMs": 0.053667,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.664208,
+            "lockWaitMs": 0.00375,
+            "updateMs": 0.018125,
+            "checkpointMs": 0.054375,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.41875,
+            "lockWaitMs": 0.001958,
+            "updateMs": 0.02275,
+            "checkpointMs": 0.053917,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.315542,
+            "lockWaitMs": 0.002333,
+            "updateMs": 0.011458,
+            "checkpointMs": 0.054833,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.3285,
+            "lockWaitMs": 0.002084,
+            "updateMs": 0.015417,
+            "checkpointMs": 0.057125,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.358125,
+            "lockWaitMs": 0.003417,
+            "updateMs": 0.015959,
+            "checkpointMs": 0.055834,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.319875,
+            "lockWaitMs": 0.002166,
+            "updateMs": 0.015208,
+            "checkpointMs": 0.056333,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 1.847583,
+            "lockWaitMs": 0.002458,
+            "updateMs": 0.020417,
+            "checkpointMs": 0.056583,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.397125,
+            "lockWaitMs": 0.002791,
+            "updateMs": 0.01875,
+            "checkpointMs": 0.055291,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.348417,
+            "lockWaitMs": 0.003208,
+            "updateMs": 0.015125,
+            "checkpointMs": 0.056792,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.359084,
+            "lockWaitMs": 0.002542,
+            "updateMs": 0.0155,
+            "checkpointMs": 0.085709,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.323792,
+            "lockWaitMs": 0.001875,
+            "updateMs": 0.014667,
+            "checkpointMs": 0.056209,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.327,
+            "lockWaitMs": 0.002541,
+            "updateMs": 0.015209,
+            "checkpointMs": 0.057667,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.319375,
+            "lockWaitMs": 0.001583,
+            "updateMs": 0.014833,
+            "checkpointMs": 0.055875,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 1.058916,
+            "lockWaitMs": 0.028625,
+            "updateMs": 0.014791,
+            "checkpointMs": 0.607333,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.318792,
+            "lockWaitMs": 0.002,
+            "updateMs": 0.013209,
+            "checkpointMs": 0.055042,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.48725,
+            "lockWaitMs": 0.002709,
+            "updateMs": 0.015584,
+            "checkpointMs": 0.055958,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.329333,
+            "lockWaitMs": 0.002291,
+            "updateMs": 0.016708,
+            "checkpointMs": 0.057875,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.33675,
+            "lockWaitMs": 0.00275,
+            "updateMs": 0.015334,
+            "checkpointMs": 0.056708,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.316708,
+            "lockWaitMs": 0.002334,
+            "updateMs": 0.014459,
+            "checkpointMs": 0.056334,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.335041,
+            "lockWaitMs": 0.002333,
+            "updateMs": 0.0165,
+            "checkpointMs": 0.057542,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.328125,
+            "lockWaitMs": 0.002958,
+            "updateMs": 0.01525,
+            "checkpointMs": 0.056584,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 1.299542,
+            "lockWaitMs": 0.0025,
+            "updateMs": 0.492625,
+            "checkpointMs": 0.177542,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.31775,
+            "lockWaitMs": 0.002209,
+            "updateMs": 0.014292,
+            "checkpointMs": 0.056208,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.575083,
+            "lockWaitMs": 0.002083,
+            "updateMs": 0.016875,
+            "checkpointMs": 0.186458,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.327792,
+            "lockWaitMs": 0.002583,
+            "updateMs": 0.015792,
+            "checkpointMs": 0.056583,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.399125,
+            "lockWaitMs": 0.00225,
+            "updateMs": 0.015792,
+            "checkpointMs": 0.057083,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.482833,
+            "lockWaitMs": 0.009459,
+            "updateMs": 0.029833,
+            "checkpointMs": 0.058375,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.464458,
+            "lockWaitMs": 0.002291,
+            "updateMs": 0.022125,
+            "checkpointMs": 0.05825,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.346292,
+            "lockWaitMs": 0.002417,
+            "updateMs": 0.016333,
+            "checkpointMs": 0.057958,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.343541,
+            "lockWaitMs": 0.002792,
+            "updateMs": 0.014584,
+            "checkpointMs": 0.056333,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.524,
+            "lockWaitMs": 0.002709,
+            "updateMs": 0.018708,
+            "checkpointMs": 0.061208,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.323625,
+            "lockWaitMs": 0.002209,
+            "updateMs": 0.015208,
+            "checkpointMs": 0.056708,
+            "checkpointBytes": 0
+          },
+          {
+            "processingMs": 0.35075,
+            "lockWaitMs": 0.001834,
+            "updateMs": 0.015125,
+            "checkpointMs": 0.055708,
+            "checkpointBytes": 0
+          }
+        ]
+      },
+      "elapsedMs": 166198.59999999404,
+      "predictionErrorM": 0
+    }
+  ],
+  "final": {
+    "version": 52,
+    "participants": 2,
+    "objective": true,
+    "eventRetention": 52
+  },
+  "status": "PASS"
+}

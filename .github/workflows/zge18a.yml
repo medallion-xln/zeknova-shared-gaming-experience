@@ -40,6 +40,11 @@ jobs:
         run: |
           npm run test:engine
           npm run test:sdk
+      - name: Gameplay, routing, persistence and cooperation regression
+        run: |
+          npm test
+          npm run test:improvements
+          npm run test:studio:game
       - name: SDK release and public consumer
         run: |
           npm run build:sdk
@@ -98,6 +103,24 @@ jobs:
           name: test-evidence
           path: artifacts/ci/
           if-no-files-found: ignore
+  browser-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: sudo apt-get update && sudo apt-get install -y php-cli
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser:smoke
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-smoke-evidence
+          path: artifacts/browser-smoke
   # GPU certification is a separate, explicit self-hosted lane. The pinned
   # Playwright module and real browser/GPU are supplied by that runner.
   browser-certification:

@@ -1,0 +1,210 @@
+{
+  "label": "optimized",
+  "timings": {
+    "fresh": {
+      "usable": 3381,
+      "native": 651,
+      "controllers": 3022,
+      "start": "launch button",
+      "stages": [
+        [
+          "wasm",
+          418
+        ],
+        [
+          "world",
+          493
+        ],
+        [
+          "terrain",
+          510
+        ],
+        [
+          "terrain-ready",
+          595
+        ],
+        [
+          "ready",
+          651
+        ]
+      ],
+      "planetKitResponse": 1414.6000000014901,
+      "campaignSurfaces": 8,
+      "forestBossResponse": null
+    },
+    "resume": {
+      "usable": 3151,
+      "native": 509,
+      "controllers": 2790,
+      "start": "launch button",
+      "stages": [
+        [
+          "wasm",
+          347
+        ],
+        [
+          "world",
+          357
+        ],
+        [
+          "terrain",
+          397
+        ],
+        [
+          "terrain-ready",
+          487
+        ],
+        [
+          "ready",
+          509
+        ]
+      ],
+      "planetKitResponse": 1425.2999999970198,
+      "campaignSurfaces": 8,
+      "forestBossResponse": null
+    },
+    "visit": {
+      "usable": 2212,
+      "native": 356,
+      "controllers": 1841,
+      "start": "launch button unavailable, from navigation",
+      "stages": [
+        [
+          "wasm",
+          260
+        ],
+        [
+          "world",
+          266
+        ],
+        [
+          "terrain",
+          289
+        ],
+        [
+          "terrain-ready",
+          349
+        ],
+        [
+          "ready",
+          356
+        ]
+      ],
+      "planetKitResponse": 1389.1000000014901,
+      "campaignSurfaces": 8,
+      "forestBossResponse": null
+    },
+    "coop": {
+      "usable": 2089,
+      "native": 373,
+      "controllers": 1528,
+      "start": "launch button",
+      "stages": [
+        [
+          "wasm",
+          281
+        ],
+        [
+          "world",
+          289
+        ],
+        [
+          "terrain",
+          296
+        ],
+        [
+          "terrain-ready",
+          366
+        ],
+        [
+          "ready",
+          373
+        ]
+      ],
+      "planetKitResponse": 1545,
+      "campaignSurfaces": 1,
+      "forestBossResponse": 1539.8999999985099
+    }
+  },
+  "checks": [
+    {
+      "name": "Training civilian and patrol motion",
+      "input": "Launch and stand still for 2 seconds",
+      "data": {
+        "residentCount": 54,
+        "patrolCount": 10,
+        "health": 100
+      }
+    },
+    {
+      "name": "Sprinting turn and retained movement",
+      "input": "Hold W+Shift, add Right for 360 ms, release Right before W and Shift",
+      "data": {
+        "body": 0.8800800000071526,
+        "view": 0.8800800000071526
+      }
+    },
+    {
+      "name": "Strafing turn and retained movement",
+      "input": "Hold A, add Left for 360 ms, release Left before A",
+      "data": {
+        "body": 0.8798399999856947,
+        "view": 0.8798399999856947
+      }
+    },
+    {
+      "name": "Aimed shot during mouse turn",
+      "input": "Hold right mouse, drag 140 pixels, click left while right is held, then release right",
+      "data": {
+        "body": 0.5599999999999999,
+        "view": 0.5599999999999999
+      }
+    },
+    {
+      "name": "Build Mode and return",
+      "input": "Tab, hold J for 300 ms, Tab, hold L and press W",
+      "data": {
+        "body": 0.7550400000035762,
+        "view": 0.7550400000035764,
+        "afterReturn": {
+          "body": 0.7188000000000001,
+          "view": 0.7188000000000005
+        }
+      }
+    },
+    {
+      "name": "Pause and resume",
+      "input": "P, press W, P, hold W for 300 ms"
+    },
+    {
+      "name": "Finale returns keyboard focus",
+      "input": "Open the developer finale preview, press Escape, then hold Right",
+      "data": {
+        "body": 0.7591200000107287,
+        "view": 0.7591200000107285
+      }
+    },
+    {
+      "name": "First contact freezes the world and restores controls",
+      "input": "Leave training, hold W and press P while First Contact is open, select Negotiate a Safe Zone, then hold W",
+      "data": {
+        "health": 100,
+        "position": [
+          0.06798837067192971,
+          1.8075878157168093,
+          11.085386303221878
+        ]
+      }
+    },
+    {
+      "name": "Defeat recovery returns control",
+      "input": "Set up a defeated officer in the separate test save, wait for extraction, hold Right",
+      "data": {
+        "body": 0.7740000000000005,
+        "view": 0.7740000000000005
+      }
+    }
+  ],
+  "failures": [],
+  "errors": []
+}

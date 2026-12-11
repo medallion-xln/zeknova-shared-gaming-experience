@@ -1,0 +1,229 @@
+{
+  "milestone": "ZGE-29",
+  "baselineHead": "01c1bf3edcadcec82c9cf283362ca3172f69eacd",
+  "baselineBranch": "codex/zge18a-ci",
+  "note": "Severity scale per ZGE-29 brief. Evidence paths are relative to the repository root. 'Verified in browser' means the corrected behaviour was measured in the real game, not only in a unit test.",
+  "defects": [
+    {
+      "id": "ZGE29-D004",
+      "severity": "P0",
+      "area": "memory / render model lifecycle",
+      "title": "RenderModelRegistry kept despawned enemies (meshes, geometries, materials, GPU bindings) alive",
+      "reproduction": "Published world, captain, cycle the World survey through forest, desert, highlands, arctic, wetlands, settlement; repeat; force GC between rotations (scripts/zge29/leak-probe.mjs travel 7 6).",
+      "expected": "Despawned authored-patrol enemies are released when they leave the scene.",
+      "actual": "Each six-world rotation retained +48 bundle Object3D, +43 geometries, +30 materials while scene node and renderer geometry counts stayed flat. Heap-snapshot retainer: window.ZekNovaGraphics.registry -> RenderModelRegistry.records (Map). The ZGE-27-SCC.2 amortised prune only ran inside register() once the record count doubled, so dead enemies accumulated for ~40 rotations.",
+      "rootCause": "Strong Map of registered roots reconciled lazily (prune threshold = 2x live size, only on registration).",
+      "fix": "src/game/RenderModelRegistry.js: a one-shot Three.js 'removed' listener per registered root reconciles on the next microtask (re-parenting is not a despawn; live enemies still in game.enemies keep their record), drops the record and releases what the enemy owned. The prune remains as backstop.",
+      "files": [
+        "src/game/RenderModelRegistry.js",
+        "tests/zge29-registry-reconcile.test.mjs"
+      ],
+      "regressionTest": "tests/zge29-registry-reconcile.test.mjs (2 of 5 cases fail against the original file; 5/5 pass after)",
+      "evidence": [
+        "artifacts/zge29/phase8/travel-pre.json",
+        "artifacts/zge29/phase8/retain-travel-pre.json",
+        "artifacts/zge29/phase8/heap-retainers-pre.json",
+        "artifacts/zge29/phase8/travel-post.json"
+      ],
+      "status": "FIXED",
+      "verifiedInBrowser": true,
+      "before": "bundle Object3D 2096 -> 2382 over 7 rotations",
+      "after": "bundle Object3D 2048 -> 2026 (flat) over 7 rotations; 2037 -> 2027 over 14 rotations"
+    },
+    {
+      "id": "ZGE29-D006",
+      "severity": "P0",
+      "area": "memory / renderer (embedded three.js r185)",
+      "title": "Destroyed bind groups stayed referenced from long-lived textures",
+      "reproduction": "Same travel workload; V8 sampling heap profiler started after 3 warm rotations, objects collected by GC excluded (scripts/zge29/diag/alloc-sampling.mjs travel 3 4).",
+      "expected": "Bind groups of disposed render objects become collectable.",
+      "actual": "Bindings._update (bundle line 32) held 754 KB of the 2.09 MB still alive after 4 rotations. three.js common Bindings adds every bind group that samples a texture to textureData.bindGroups but _destroyBindings never removes it, so cached actor/terrain textures keep every despawned actor's bind groups.",
+      "rootCause": "Upstream three.js r185 Bindings lifecycle omission (present in node_modules/three and the embedded copy).",
+      "fix": "src/game/RendererBindGroupRelease.js installed from src/main.js: wraps renderer._bindings._destroyBindings, captures sampled textures before release(), and removes each actually-deleted group from those textures' bindGroups Set. Vendor segment untouched.",
+      "files": [
+        "src/game/RendererBindGroupRelease.js",
+        "src/main.js",
+        "tests/zge29-bindgroup-release.test.mjs"
+      ],
+      "regressionTest": "tests/zge29-bindgroup-release.test.mjs (runs three's own Bindings class; first case documents the unpatched defect)",
+      "evidence": [
+        "artifacts/zge29/phase8/alloc-travel.json",
+        "artifacts/zge29/phase8/alloc-travel-after.json",
+        "artifacts/zge29/phase8/travel-long-after.json",
+        "artifacts/zge29/phase8/travel-long-final.json"
+      ],
+      "status": "FIXED",
+      "verifiedInBrowser": true,
+      "before": "14 rotations with D004 fixed: post-GC heap 38.2 -> 49.1 MB, +1.59 MB/min, +0.80 MB/rotation",
+      "after": "14 rotations with D004+D006: 37.7 -> 38.9 MB, +0.16 MB/min, +0.07 MB/rotation; live sampled allocations 2.09 MB -> 0.91 MB"
+    },
+    {
+      "id": "ZGE29-D008",
+      "severity": "P1",
+      "area": "enemy AI / spawn safety",
+      "title": "World Juggernaut patrol slots spawned on the colony extraction point (respawn kill loop)",
+      "reproduction": "Fresh campaign team per rank, LAUNCH ZEKNOVA, stand idle 25 s, force extraction, stand idle 25 s (scripts/zge29/spawn-safety.mjs).",
+      "expected": "Officers arrive and respawn outside a heavy unit’s engage range.",
+      "actual": "Both Highlands world-Juggernaut slots resolved 0.4–15 m from the extraction point (0,6) (engage range 15 m). Lieutenant: 21 damage events (health 100→7) at spawn, then 48 damage events and a second death after extraction. Captain boot runs logged “hit” during the first movement sample.",
+      "rootCause": "worldJuggernautSpawnPoint places Highlands slots 11 m from the AO centre (0,0), which is also the colony spawn; no arrival-point exclusion.",
+      "fix": "Segment 08 and the shipping bundle (identical edit, scripts/zge29/patches/d008-juggernaut-spawn-clearance.py): slots keep 26 m from the extraction point, the team safe spawn and every AO arrival point, stepping outward along the slot bearing (then the opposite bearing) inside the slot biome; clear slots are unchanged. Provenance updated with a beforeZge29 entry.",
+      "files": [
+        "src/runtime-reconstructed/compat/segments/08-picasso-certification-and-entry.js",
+        "assets/index-02987539.js",
+        "artifacts/runtime-reconstruction/index-reconstructed.js",
+        "src/runtime-reconstructed/provenance.json",
+        "tests/zge29-juggernaut-spawn-clearance.test.mjs"
+      ],
+      "regressionTest": "tests/zge29-juggernaut-spawn-clearance.test.mjs (runs the bundle placement code for all 10 slots; documents the original formula placing both Highlands slots inside 26 m)",
+      "evidence": [
+        "artifacts/zge29/phase4/spawn-safety-before.json",
+        "artifacts/zge29/phase4/spawn-safety-after.json"
+      ],
+      "status": "FIXED",
+      "verifiedInBrowser": true,
+      "before": "nearest world Juggernaut at arrival 0.4–9 m; lieutenant 21 hits (HP 7) at spawn, 48 hits + death after extraction",
+      "after": "nearest at spawn 16–25 m; lieutenant 1 hit (HP 94) at spawn and after extraction",
+      "residual": "Patrolling Juggernauts can still roam toward the colony (Highlands-1 reached ~7 m within 25 s after extraction); this is their designed perimeter patrol and was not changed. See ZGE29-O07."
+    },
+    {
+      "id": "ZGE29-D005",
+      "severity": "P1",
+      "area": "performance / WebGL2 backend",
+      "title": "WebGL frame stalls of 140 ms to 3.4 s from synchronous shader linking",
+      "reproduction": "Published world with ?webgl=1, one six-world rotation under a Chrome trace with V8 CPU samples (scripts/zge29/diag/longtask-trace.mjs webgl travel 1).",
+      "expected": "New material variants do not freeze the frame.",
+      "actual": "9 main-thread long tasks (156-784 ms) in one rotation; 14,216 CPU samples in getProgramParameter plus getUniformBlockIndex, all under renderer.render -> _renderObjectDirect -> Pipelines.getForRender. WebGPU does not block there, which is why only WebGL stalled.",
+      "rootCause": "The render path calls getForRender() without a promises array, so the WebGL backend never used its existing KHR_parallel_shader_compile path and waited for each link on the main thread.",
+      "fix": "src/game/WebGLParallelCompile.js installed from src/main.js: render-path getForRender passes a promises array on the WebGL backend when KHR_parallel_shader_compile exists; the backend links in the background and Renderer._renderObjectDirect draws only once Pipelines.isReady(). No-op on WebGPU; ?shaderCompile=sync restores old behaviour.",
+      "files": [
+        "src/game/WebGLParallelCompile.js",
+        "src/main.js",
+        "tests/zge29-webgl-parallel-compile.test.mjs"
+      ],
+      "regressionTest": "tests/zge29-webgl-parallel-compile.test.mjs",
+      "evidence": [
+        "artifacts/zge29/phase8/longtask-webgl-travel.json",
+        "artifacts/zge29/phase8/longtask-webgl-travel-after.json",
+        "artifacts/zge29/phase8/mixed-webgl-before.json",
+        "artifacts/zge29/phase8/mixed-webgl-after.json"
+      ],
+      "status": "FIXED",
+      "verifiedInBrowser": true,
+      "before": "one rotation: 9 long tasks, max 784 ms; 12.8 min mixed soak: 205 long tasks, 188 > 100 ms, worst 3408 ms, p99 73.4 ms",
+      "after": "one rotation: 2 long tasks (158, 100 ms), no getProgramParameter samples; 12.6 min mixed soak: 50 long tasks, 31 > 100 ms, worst 425 ms, p99 33.3 ms",
+      "tradeoff": "A new material variant on WebGL can appear a few frames after it first enters view instead of stalling the frame."
+    },
+    {
+      "id": "ZGE29-D002",
+      "severity": "P2",
+      "area": "QA tooling",
+      "title": "ZGE-27.1 soak and combat probes produced false failures and contaminated measurements",
+      "actual": "officerAimDirection() is null by design when aim is released, the probes dereferenced it (266/295 step failures in soak-diag-combat); buildings were removed by records.shift()+group.remove behind the manager; skipped steps spun without awaiting (447,849,502 'cycles' in the idle control); the 52 s first-contact modal paused the game during death steps (respawn timeouts); frame/long-task samples included the forced GC pauses.",
+      "fix": "New probes scripts/zge29/leak-probe.mjs, workloads.mjs, combat-hardened.mjs: camera-ray fallback for aim, no manager bypass, diplomacy timer suppressed, respawn timeout records blocking state, frame stats read before forced GC. Historical ZGE-27 probes left unchanged.",
+      "files": [
+        "scripts/zge29/leak-probe.mjs",
+        "scripts/zge29/workloads.mjs",
+        "scripts/zge29/combat-hardened.mjs"
+      ],
+      "status": "FIXED",
+      "verifiedInBrowser": true
+    },
+    {
+      "id": "ZGE29-D007",
+      "severity": "P2",
+      "area": "assets / LOD manifest",
+      "title": "Stale LOD manifest: lieutenant-astronaut declared .high/.medium/.low tiers that were never built",
+      "reproduction": "Boot ?game=zeknova&qaRank=lieutenant through LAUNCH ZEKNOVA (scripts/zge29/boot-worlds.mjs <out> lieutenant).",
+      "expected": "No 404s or LOD fallback warnings for shipped officer models.",
+      "actual": "4x 404 /assets/models/lieutenant-astronaut.medium.glb plus \"LOD ... was unavailable; loading its source model\" warnings. The serialised model queue waits for each failed fetch before later models load. The tier files do not exist anywhere in git history although assets/model-lod-manifest.js (committed in 9015537) lists the model. Other 20 entries ship all tiers.",
+      "rootCause": "Hand-maintained manifest out of sync with scripts/build-model-lods.mjs outputs.",
+      "fix": "Removed the entry from assets/model-lod-manifest.js (behaviour now matches what every player already received through the fallback). Generating the LOD tiers would change the default lieutenant mesh and is left for owner approval.",
+      "files": [
+        "assets/model-lod-manifest.js",
+        "tests/zge29-lod-manifest.test.mjs"
+      ],
+      "regressionTest": "tests/zge29-lod-manifest.test.mjs (fails on the original manifest listing the three missing tiers)",
+      "evidence": [
+        "artifacts/zge29/phase10/browser/boot-worlds-lieutenant-default.json",
+        "scripts/zge29/diag/initiator-404.mjs"
+      ],
+      "status": "FIXED",
+      "verifiedInBrowser": true,
+      "before": "4 x 404 + 2 fallback warnings per lieutenant boot",
+      "after": "lieutenant boot requests only lieutenant-astronaut.glb and its run clip"
+    },
+    {
+      "id": "ZGE29-D001",
+      "severity": "P3",
+      "area": "engine tests",
+      "title": "legacy-effects engine tests failed: VM sandbox lacked document after the input-modal guard was added",
+      "actual": "5 of 347 engine tests failed with ReferenceError: document is not defined from the live onPointerDown handler.",
+      "fix": "Fixture provides document.documentElement.hasAttribute; new test asserts placement is ignored while a game input modal owns the pointer.",
+      "files": [
+        "packages/gameplay-construction/test/legacy-effects.test.mjs"
+      ],
+      "status": "FIXED",
+      "verifiedInBrowser": false,
+      "before": "engine suite 342 pass / 5 fail",
+      "after": "legacy-effects 9/9"
+    },
+    {
+      "id": "ZGE29-D003",
+      "severity": "P3",
+      "area": "runtime mutation tests",
+      "title": "runtime-disposal-mutations anchors drifted after the authored-environment guard",
+      "actual": "M3/M4/M5 failed 'mutation must apply exactly once' (unwired test). The staged loader now re-checks disposal in a second guard.",
+      "fix": "Mutants re-anchored so each removes every disposal check at its point; all four mutants killed with passing controls.",
+      "files": [
+        "tests/runtime-disposal-mutations.test.mjs"
+      ],
+      "status": "FIXED",
+      "verifiedInBrowser": false
+    }
+  ],
+  "observations": [
+    {
+      "id": "ZGE29-O01",
+      "severity": "P3",
+      "status": "EXPLAINED",
+      "title": "Captain campaign-spawn movement samples (sprint ratio 0.21–0.39) were enemy interrupts from the Juggernaut slot beside spawn (D008). zkInterruptMarine clears controls; a physical keyboard re-arms through key repeat, the Playwright held key does not.",
+      "evidence": "scripts/zge29/diag/spawn-move.mjs, scripts/zge29/diag/spawn-trap.mjs"
+    },
+    {
+      "id": "ZGE29-O02",
+      "severity": "P3",
+      "status": "OPEN_UNVERIFIED",
+      "title": "zkInterruptMarine switches command->explore by assignment without updateHud(true); HUD refresh after an enemy interrupt was not independently verified. Under Wetlands pressure, repeated interrupts clear build selection (designed)."
+    },
+    {
+      "id": "ZGE29-O03",
+      "severity": "P3",
+      "status": "BY_DESIGN",
+      "title": "AZL identity contract keeps every retired entity id forever (no reuse invariant); the persisted snapshot grows by one id per despawned enemy (~123 KB live after 4 rotations, rewritten on each spawn)."
+    },
+    {
+      "id": "ZGE29-O04",
+      "severity": "P2",
+      "status": "OPEN",
+      "title": "Remaining WebGL first-use cost: node-material (TSL) code generation ~100 ms on a new variant; independent of D005."
+    },
+    {
+      "id": "ZGE29-O05",
+      "severity": "P3",
+      "status": "OPEN_FLAKY",
+      "title": "Reticle reported 'locked' on a peaceful creature once (1 of 2 runs) at the 1.2 s lock-lapse boundary; no damage was applied."
+    },
+    {
+      "id": "ZGE29-O06",
+      "severity": "P3",
+      "status": "BY_DESIGN",
+      "title": "Team-wide ZekNovan aid cooldown is re-applied by room sync every 1.2 s, so aid buildings must be certified one per session."
+    },
+    {
+      "id": "ZGE29-O07",
+      "severity": "P2",
+      "status": "OPEN_DESIGN_DECISION",
+      "title": "Highlands world Juggernauts patrol near the colony after spawning clear (D008 residual). A patrol exclusion radius around arrival points would need a design decision."
+    }
+  ]
+}

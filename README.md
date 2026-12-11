@@ -1,6 +1,126 @@
 # ZekNova: Prepare the Planet — WebGPU Vertical Slice V7
 
-A first-playable browser game for the AI × Crypto Expo 2026 hackathon experience. It uses Three.js `WebGPURenderer`, TypeScript, Vite, PHP session/save adapters, and a deterministic procedural lush-highland biome.
+A cooperative browser game and reusable engine/Studio workspace. The live game uses Three.js `WebGPURenderer`, browser ES modules, PHP session/save adapters, and a deterministic procedural lush-highland biome. Node tooling builds and verifies the reconstructed runtime and public SDK.
+
+The default `/` entry opens the engine platform. Launch the flagship with
+`?game=zeknova`; recognized legacy links such as `?demo=1`, `?safe`, and `?v=7`
+remain supported. Marketing parameters such as `utm_source` leave the platform
+entry unchanged. Platform, Studio, and sample links also support deployment
+beneath `/zeknova/`.
+
+## Physics, navigation, and terrain authoring
+
+Run `npm ci` and `npm run dev` to launch the updated browser game.
+
+- **Jolt Physics** sweeps enemy, officer, and Guardian projectiles against character capsules. Add `physics=legacy` to the launch query to compare with the JavaScript fallback.
+- **Recast Navigation** builds a walkable mesh from terrain, obstacles, and living structures in a worker. Stalkers, advancing Spitters, and Saboteurs follow Detour waypoints through their native movement controls. Add `navigation=0` to use the original steering. Run `npm run build:navigation` to regenerate the bundled worker.
+- **Effekseer** adds world-positioned impacts, explosions, and Guardian attack cues to WebGPU and WebGL play. Add `effekseer=0` to disable the extra effects.
+- **Terrain and voxels** are edited in Studio. Open any of the five authored worlds in Studio and choose **Play ZekNova** to try its refined Terrain3D draft and voxel approach markers. Use **Terrain3D heightmap** to bring an R16 export into a project, or **Voxel tool** to place, paint, and erase solid blocks. [Terrain3D and voxel workflow](docs/engine/TERRAIN3D_AND_VOXELS.md)
+
+## Edit ZekNova in Studio
+
+Run `npm run dev`, then open `http://127.0.0.1:8790/examples/studio/`.
+Studio opens **ZekNova · actual game** by default and renders the real game
+world inside its viewport. Select a tree, rock, resource, building, or officer
+spawn in the hierarchy or viewport. Drag the transform gizmo, or edit the
+transform fields and choose **Apply transform**. Grounded objects use Y as an
+offset above the terrain. Use the object menu and **Add to game** to place
+ZekNova buildings, resource deposits, and props. **Game settings** exposes
+starting supplies, ambient threats, field training, and the preview officer rank.
+
+**Save** writes `games/zeknova/project.json` through the local development
+server. New game launches read that source project. Unchanged procedural trees
+and rocks keep their team seed; only authored changes are saved. Existing
+campaigns keep their saved officer position and resources.
+
+**Play ZekNova** opens the actual game with the current edits, including unsaved
+changes. Each playtest has isolated API responses and browser fallback storage;
+it cannot overwrite a team campaign. Use **Reload** to reopen the saved source
+project, and **Export JSON** for a portable project. Orbital Outpost and Beacon
+Haven remain available in the project menu (or `?project=orbital` / `?project=haven`).
+
+Repository writes are available only on the loopback local development server,
+with session-bound tokens and revision checks. A hosted production instance can
+read and preview the project but cannot write repository files through this API.
+The bridge edits world layout, the reflected settings above, and authored
+mission sequences. Terrain generation algorithms, built-in campaign logic,
+and combat code remain source-code systems.
+
+### Author playable missions
+
+Choose **Missions** in the Studio toolbar, then **New mission**. Set its title
+and briefing, choose an objective type, and select **Add objective**. Objectives
+appear as selectable markers in the real world. **Place marker in world** lets
+you click the terrain; the transform gizmo and **Marker X/Y/Z** fields also move
+markers. **Focus marker** frames the selected objective.
+
+- **Reach a location:** enter the green radius around its marker.
+- **Collect resources:** collect the selected resource after the objective
+  starts. Production, starting supplies, and objective rewards do not count.
+- **Build a structure:** place new matching buildings inside the amber radius
+  after the objective starts. Preplaced or previously built structures do not count.
+
+Use **Add to game** to place resource deposits along the route when you need a
+guaranteed supply. Starting supplies or earlier objective rewards can fund
+construction; buildings still use the native terrain and placement requirements.
+
+Set required amounts, marker radius, instructions, and a resource reward, then
+choose **Apply objective**. **Move up / Move down** arrange objectives; **Earlier
+mission / Later mission** arrange missions. These edits and mission deletion
+use the same undo history as world editing. Deleting a mission also deletes its
+objectives in one undo step. Disabled missions and objectives are skipped. An
+enabled mission needs at least one enabled objective before playing.
+
+**Save** persists missions in `games/zeknova/project.json`; **Reload** and
+**Export JSON** include the complete sequence. **Play ZekNova** opens an isolated
+playtest with **Start mission**, an objective checklist, progress, reward feedback,
+and **Restart playtest**. **Walk to marker** uses the native movement target;
+**Collect nearby …** collects a matching deposit within the native harvest range,
+and **Build …** selects the native construction tool. WASD, E, and command mode
+remain available. Restarting begins a
+fresh world and fresh mission progress. Normal campaign launches retain the
+built-in mission system; authored missions run only in Studio playtests.
+
+Validate world and mission authoring with `npm run test:studio:game`.
+The CI browser smoke also authors, saves, reloads, completes, and restarts a
+three-objective mission using temporary projects at root and subpath deployments.
+
+## Gameplay and validation
+
+New officers receive seven-step field training with ambient combat, regional
+hazards, and first-contact prompts held until they choose **Begin patrol** or
+explicitly leave training. Guidance follows the current officer/team and stays
+above the construction dock. The shared **First Outpost** objective tracks living,
+connected power, water, communications, and defense. Team location signals
+(rally, supplies, build, defend) use the existing heartbeat, expire after 90
+seconds, and enforce a server-side cooldown.
+Tree meshes blocking the exploration camera fade temporarily; collision,
+harvesting, and shared materials remain unchanged.
+
+Public leaderboard summaries are persisted alongside shared buildings. A
+teammate's earlier personal campaign cannot reduce the team's best score/phase
+within the run; resetting creates a fresh summary and preserves the archived run.
+These prototype scores and world snapshots remain client reported. Record
+validation and authenticated team signals do not replace the separate supervised
+engine's server command authority; full flagship authority transfer remains open.
+
+Regression and browser checks:
+
+```bash
+npm run test:improvements
+npm test
+npm run test:engine
+npm run test:sdk
+npx playwright install chromium
+npm run test:browser:smoke
+```
+
+The ordinary browser smoke lane uses software WebGL, real PHP sessions, and
+temporary saves at both `/` and `/zeknova/`. It checks launch, training health,
+construction layout, and missing assets. Hardware WebGPU performance and a full
+human campaign playthrough remain separate certifications. Diagnostics at
+`?game=zeknova&zge=overlay` expose startup and foreground frame-time samples;
+paused/background intervals are excluded and long foreground stalls are retained.
 
 Authentication and team enrollment run in a lightweight standalone bootstrap.
 The Three.js runtime, source gameplay modules, models, terrain, WASM core, and
@@ -92,15 +212,16 @@ Runtime budgets, automatic quality tiers, and asset delivery rules are documente
 
 ## Controls
 
-- `WASD` or arrow keys — move
-- `Shift` — sprint
+- `WASD` or the left controller stick — move. Left/right arrows or `J`/`L` turn the camera.
+- Hold `Shift` or press the left stick while moving — sprint
 - `E` — context action: collect a deposit, chop the nearest tree, direct the companion to mine a rock, or pick up a power-up
-- `Space` — fire a defensive pulse
+- `Space` — jump
+- Point the mouse to aim. Left-click or press `Z` to fire. Right-drag to turn the camera.
 - `Tab` — switch between exploration and command mode
 - `R` — reset to safe terrain
 - `F` — Captain-only Heavy Command Mech flight toggle
 - `P` or `Escape` — pause or resume the simulation
-- Click terrain — auto-walk
+- Alt-click or tap terrain to auto-walk, or SCOUT-01 to open the companion console. In Civilian Mode, a plain click also works.
 
 To cross water before the advanced hydro upgrade, earn Colony Credits through tree harvesting or power-ups, mine minerals, and construct either:
 
@@ -357,7 +478,23 @@ Players control the score from the pause menu: a mute toggle and a volume
 slider, both real form controls with visible focus, state carried by text as
 well as colour, persisted in `localStorage` under `zeknova.music.v1`. Audio
 never starts before the LAUNCH gesture — browsers refuse autoplay, and a
-rejected `play()` leaves the director silent rather than throwing.
+rejected `play()` leaves the director silent rather than throwing. The score
+crossfade is equal-power, so a Guardian arriving does not open a 3 dB hole in
+the music, and the score bus ducks under blasts, phase warnings and player
+death (see below).
+
+### The mix
+
+The sampled effects library and its gameplay routing are
+[ZGE-28](docs/engine/ZGE_28_AUDIO.md): 228 original cue banks, every gameplay
+event mapped. The signal path they run through is
+[ZGE-31](docs/engine/ZGE_31_SOUND_DESIGN.md) — seven synthesized convolution
+rooms selected by biome and interior, air absorption and geometry occlusion on
+every world voice, a wet/dry ratio that rises with distance, ducking for the
+handful of events the player must not miss, and a master limiter in place of
+the broad compressor that was flattening loud scenes. `npm run test:audio`
+grades the model and the graph in Node; `npm run test:audio:browser` measures
+the real PCM in Chromium.
 
 Files live in `assets/audio/` (~15 MB total) and are served as `audio/mpeg`
 with range requests enabled, so seeking works.

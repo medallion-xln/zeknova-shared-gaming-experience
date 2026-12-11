@@ -1,0 +1,290 @@
+--- a/src/game/OfficerPresentation.js
++++ b/src/game/OfficerPresentation.js
+@@ -1,7 +1,6 @@
+ import { createOfficerWeaponIK } from './OfficerWeaponIK.js';
+ import { createShoulderCamera } from './ShoulderCamera.js';
+ import { bindShoulderLook } from './ShoulderLookInput.js';
+-import { createOfficerGrounding } from './animation/OfficerGrounding.js';
+ import { Box3, Vector3 } from '../../assets/vendor/three.module.min.js';
+ import {
+   OFFICER_GRAVITY, OFFICER_HEIGHT, OFFICER_JUMP_SPEED, OFFICER_MUZZLE_HEIGHT, OFFICER_RADIUS,
+@@ -14,14 +13,9 @@
+   const bones = new Map();
+   root?.traverse(o=>{if(o.isBone)bones.set(o.name,o);});
+   const offsets = new Map();
+-  const positions = new Map();
+   return {
+     count:bones.size,
+-    restore(){
+-      for(const [bone,pose] of offsets)bone.quaternion.copy(pose);
+-      for(const [bone,position] of positions)bone.position.copy(position);
+-      offsets.clear();positions.clear();
+-    },
++    restore(){for(const [bone,pose] of offsets)bone.quaternion.copy(pose);offsets.clear();},
+     rotate(name,x=0,y=0,z=0){
+       const bone=bones.get(name);if(!bone)return;
+       if(!offsets.has(bone))offsets.set(bone,bone.quaternion.clone());
+@@ -30,10 +24,6 @@
+     setRotation(bone, rotation, weight) {
+       if(!offsets.has(bone))offsets.set(bone,bone.quaternion.clone());
+       bone.quaternion.slerp(rotation,weight);
+-    },
+-    setPosition(bone, position) {
+-      if(!positions.has(bone))positions.set(bone,bone.position.clone());
+-      bone.position.copy(position);
+     },
+   };
+ }
+@@ -44,8 +34,6 @@
+   const nativeEnemy=game.updateEnemyUnit,nativeEnemyGroup=game.updateEnemies;
+   const nativeTarget=game.findHostileWeaponTarget;
+   const rigCache=new WeakMap(), weaponRigs=new WeakMap(), animations=[], enemies=[], shots=[], costs={officer:0,camera:0,enemy:0,frames:0};
+-  const groundingEnabled=new URLSearchParams(location.search).get('rigGrounding')!=='0';
+-  let groundRoot, grounding, footIK=null;
+   let previousActor, state, jumpRequested=false, yaw=game.player.group.rotation.y, pitch=.23, aim=false;
+   let poseWeight=0, lastEnemySample=0, lastCommandFrame, trackedGuardian, guardianBearing, guardianModel, guardianHeight;
+   const nativeControlsUpdate=game.controls?.update;
+@@ -155,16 +143,8 @@
+     if(this!==game.player)return nativeUpdate.call(this,dt,terrain,forward,enabled,traverse);
+     const began=performance.now();
+     look.advance(dt);
+-    if(previousActor!==this){
+-      previousActor=this;grounding?.reset();
+-      state={vertical:0,phase:'grounded',action:'idle',health:this.health,shot:game.lastShotAt,landing:0,fire:0,hit:0,equip:0,recovery:0,weapon:game.weaponState?.equipped};
+-    }
++    if(previousActor!==this){previousActor=this;state={vertical:0,phase:'grounded',action:'idle',health:this.health,shot:game.lastShotAt,landing:0,fire:0,hit:0,equip:0,weapon:game.weaponState?.equipped};}
+     const root=playerRoot(this),pose=rig(root);pose?.restore();
+-    if(root!==groundRoot){
+-      rig(groundRoot)?.restore();
+-      groundRoot=root;
+-      grounding=groundingEnabled&&root&&pose?createOfficerGrounding(root,pose):null;
+-    }
+     const position=this.group.position,y=position.y;
+     const solids=game.interiorCollision;
+     if(solids)previousPosition.copy(position);
+@@ -199,13 +179,6 @@
+     if(canLook()&&(!enabled||look.active||performance.now()-(game.lastShotAt??0)>240))this.group.rotation.y=yaw;
+     if(game.lastShotAt!==state.shot){state.shot=game.lastShotAt;state.fire=.23;}
+     if(this.health<state.health)state.hit=.29;
+-    const extracted=this.health>=100&&state.health<100&&(state.health<=0||state.lastPosition?.distanceToSquared(position)>9);
+-    if(extracted){
+-      state.vertical=0;state.phase='grounded';state.fire=0;state.hit=0;state.landing=0;state.recovery=.36;
+-      grounding?.reset();
+-    }
+-    state.lastPosition??=new Vector3();
+-    state.lastPosition.copy(position);
+     state.health=this.health;state.fire=Math.max(0,state.fire-dt);state.hit=Math.max(0,state.hit-dt);state.landing=Math.max(0,state.landing-dt);
+     if(state.weapon!==game.weaponState?.equipped){state.weapon=game.weaponState?.equipped;state.equip=.24;}
+     state.equip=Math.max(0,state.equip-dt);
+@@ -213,19 +186,13 @@
+     const moving=Math.hypot(this.velocity.x,this.velocity.z)>.2;
+     const interacting=this.chopAnimationUntil>performance.now()||this.mineAnimationUntil>performance.now();
+     const reloading=Number(game.weaponReloadUntil)>performance.now();
+-    state.recovery=Math.max(0,state.recovery-dt);
+-    const action=this.health<=0?'death':state.recovery?'respawn':dodging&&state.phase==='grounded'?'dodge':state.hit?'hit':state.fire?'fire':state.phase!=='grounded'?state.phase:state.landing?'land':reloading?'reload':state.equip?'equip':interacting?'interact':!enabled?'construction':aim?(moving?'aim-strafe':'aim'):moving?this.isSprinting?'sprint':'walk':'idle';
++    const action=this.health<=0?'death':state.hit?'hit':state.fire?'fire':state.phase!=='grounded'?state.phase:state.landing?'land':dodging?'dodge':reloading?'reload':state.equip?'equip':interacting?'interact':!enabled?'construction':aim?(moving?'aim-strafe':'aim'):moving?this.isSprinting?'sprint':'walk':'idle';
+     if(action!==state.action){state.action=action;track(animations,{action,rigBones:pose?.count??0,atY:position.y,velocityY:state.vertical});}
+     poseWeight+=(Number(aim||state.fire>0)-poseWeight)*blend(dt,18);
+     if(pose){
+       if(!moving)pose.rotate('Spine',Math.sin(performance.now()*.003)*.032,0,.018);
+       const jump=state.phase==='ascent'?1:state.phase==='fall'?.65:state.landing*2.6;
+       if(jump){pose.rotate('LeftUpLeg',-.42*jump);pose.rotate('RightUpLeg',-.58*jump);pose.rotate('RightLeg',.88*jump);pose.rotate('LeftLeg',.75*jump);pose.rotate('Spine',.18*jump);}
+-      const grounded=state.phase==='grounded'&&!dodging&&!state.recovery&&this.health>0&&!this.isFlying()
+-        &&!movement.traversalMode&&!terrain.isWaterAt(position.x,position.z,.12);
+-      footIK=grounding?.update({dt,actorPosition:position,
+-        forward:horizontal.set(Math.sin(this.group.rotation.y),0,Math.cos(this.group.rotation.y)),
+-        grounded,moving,sampleGround:(x,z)=>terrain.walkHeightAt(x,z,false)})??null;
+       if(poseWeight>.015&&this.health>0&&!reloading&&!interacting){
+         const forward=horizontal.set(Math.sin(this.group.rotation.y),0,Math.cos(this.group.rotation.y));
+         if(aim){aimPoint.copy(game.camera.position).addScaledVector(heading(),32);}
+@@ -244,7 +211,6 @@
+       if(interacting)pose.rotate('RightArm',-.38+Math.sin(performance.now()*.028)*.45);
+       if(reloading){pose.rotate('RightForeArm',.42);pose.rotate('LeftForeArm',.58);pose.rotate('Spine',.1);}
+       if(this.health<=0){pose.rotate('Hips',1.05);pose.rotate('LeftUpLeg',-.38);}
+-      if(state.recovery){const settle=.18*Math.sin(Math.PI*state.recovery/.36);pose.rotate('Spine',settle);pose.rotate('LeftLeg',settle);pose.rotate('RightLeg',settle);}
+       if(state.hit)pose.rotate('Spine',-.21*state.hit/.29,0,.09*state.hit/.29);
+     }
+     if(shotFrame){shotFrame.recoilFrameMs=performance.now()-shotFrame.t;shotFrame=undefined;}
+@@ -359,7 +325,6 @@
+   };
+   game.officerPresentation={
+     animations,enemies,costs,shots,
+-    get footIK(){return footIK;},
+     get dimensions(){
+       const root=playerRoot(game.player),box=root?new Box3().setFromObject(root):null;
+       return {height:OFFICER_HEIGHT,modelTarget:root?.userData?.targetHeight??null,radius:OFFICER_RADIUS,renderHeight:box?box.max.y-box.min.y:null,footGap:box?box.min.y-game.player.group.position.y:null,bones:rig(root)?.count??0};
+@@ -368,7 +333,6 @@
+   };
+   game.updateExploreCamera(0);
+   game.dispose=function(...args){
+-    grounding?.reset();rig(groundRoot)?.restore();
+     look.dispose();controller.abort();config.remove();cursor.remove();prototype.update=nativeUpdate;
+     game.alignExploreCameraToPlayer=nativeAlign;game.updateExploreCamera=nativeCamera;game.toggleMode=nativeToggleMode;
+     if(game.controls)game.controls.update=nativeControlsUpdate;
+--- a/src/game/SerephinaModel.js
++++ b/src/game/SerephinaModel.js
+@@ -1,7 +1,6 @@
+-import { Box3, Vector3 } from "../../assets/vendor/three.module.min.js";
++import { AnimationMixer, Box3, LoopOnce, Vector3 } from "../../assets/vendor/three.module.min.js";
+ import { clone } from "../../assets/vendor/SkeletonUtils.js";
+ import { getThreeAssetService } from "../../packages/assets/src/threeAssetService.js";
+-import { createCharacterMotion } from "./animation/CharacterMotion.js";
+ 
+ export async function attachSerephina(game, actor) {
+   const lease = await getThreeAssetService().service.acquire("assets/models/boss-serephina.glb", {
+@@ -9,10 +8,11 @@
+   });
+   const skeletons = new Set();
+   const materials = new Map();
+-  let root, motion;
++  let root, mixer;
+   function dispose() {
+     root?.removeFromParent();
+-    motion?.dispose();
++    mixer?.stopAllAction();
++    if (mixer) mixer.uncacheRoot(root);
+     for (const skeleton of skeletons) skeleton.dispose();
+     for (const material of materials.values()) material.dispose();
+     lease.release();
+@@ -34,9 +34,12 @@
+       part.castShadow = part.receiveShadow = true;
+       part.frustumCulled = false;
+     });
+-    motion = createCharacterMotion(root, lease.value.animations, { fadeSeconds: 0.16 });
+-    motion.setBase("Reverie");
+-    motion.update(0);
++    mixer = new AnimationMixer(root);
++    const action = name => mixer.clipAction(lease.value.animations.find(clip => clip.name === name));
++    const idle = action("Reverie"), cast = action("Resonance");
++    cast.setLoop(LoopOnce, 1);
++    idle.play();
++    mixer.update(0);
+     const size = new Box3().setFromObject(root, true).getSize(new Vector3());
+     actor.add(root);
+     for (const part of actor.userData.fallbackParts ?? []) part.visible = false;
+@@ -47,9 +50,8 @@
+     manager.weakPoint?.position.set(0, 1.41, 0.19);
+     actor.userData.bossHqModel = {
+       root, dispose,
+-      get motion() { return motion.state; },
+-      update(delta) { motion.update(delta); },
+-      playAttack() { motion.playCue("Resonance"); },
++      update(delta) { mixer.update(delta); },
++      playAttack() { cast.reset().fadeIn(0.12).play(); },
+     };
+   } catch (error) {
+     dispose();
+--- a/src/game/SentinelPrimeModel.js
++++ b/src/game/SentinelPrimeModel.js
+@@ -1,6 +1,5 @@
+-import { Box3, Vector3 } from "../../assets/vendor/three.module.min.js";
++import { AnimationMixer, Box3, LoopOnce, Vector3 } from "../../assets/vendor/three.module.min.js";
+ import { getThreeAssetService } from "../../packages/assets/src/threeAssetService.js";
+-import { createCharacterMotion } from "./animation/CharacterMotion.js";
+ 
+ const STANCES = { phase_1: "Observation", phase_2: "Adaptation", phase_3: "PrimeAscension" };
+ 
+@@ -10,10 +9,13 @@
+   });
+   const manager = game.bossManager;
+   const materials = new Map();
+-  let root, motion;
++  let root, mixer;
+   function dispose() {
+     root?.removeFromParent();
+-    motion?.dispose();
++    if (mixer) {
++      mixer.stopAllAction();
++      mixer.uncacheRoot(root);
++    }
+     for (const material of materials.values()) material.dispose();
+     lease.release();
+   }
+@@ -34,9 +36,24 @@
+       part.material = materials.get(source);
+       part.castShadow = part.receiveShadow = true;
+     });
+-    motion = createCharacterMotion(root, lease.value.animations, { fadeSeconds: 0.13 });
+-    motion.setBase("Observation");
+-    motion.update(0);
++    mixer = new AnimationMixer(root);
++    const actions = Object.fromEntries(lease.value.animations.map(clip => [clip.name, mixer.clipAction(clip)]));
++    let stance = actions.Observation, attack = null;
++    for (const name of ["NullDischarge", "AegisPulse", "SimulationZero"]) {
++      actions[name].setLoop(LoopOnce, 1);
++      actions[name].clampWhenFinished = true;
++    }
++    function transition(from, to) {
++      to.reset().play();
++      if (from !== to) to.crossFadeFrom(from, 0.13, false);
++    }
++    mixer.addEventListener("finished", event => {
++      if (event.action !== attack) return;
++      transition(attack, stance);
++      attack = null;
++    });
++    stance.play();
++    mixer.update(0);
+     const size = new Box3().setFromObject(root, true).getSize(new Vector3());
+     actor.add(root);
+     for (const part of actor.userData.fallbackParts ?? []) part.visible = false;
+@@ -47,15 +64,20 @@
+     manager.weakPoint?.position.set(0, 3.60 * scale, 0.46 * scale);
+     actor.userData.bossHqModel = {
+       root, dispose,
+-      get motion() { return motion.state; },
+       update(delta) {
+-        motion.setBase(STANCES[manager.phase?.id] ?? "Observation");
+-        motion.update(delta);
++        const next = actions[STANCES[manager.phase?.id]] ?? actions.Observation;
++        if (next !== stance) {
++          if (!attack) transition(stance, next);
++          stance = next;
++        }
++        mixer.update(delta);
+       },
+       playAttack(pattern) {
+         const critical = actor.userData.health <= manager.maxHealth * 0.15;
+         const defensive = /shield|wall|grid|defense/.test(pattern);
+-        motion.playCue(critical ? "SimulationZero" : defensive ? "AegisPulse" : "NullDischarge");
++        const next = critical ? actions.SimulationZero : defensive ? actions.AegisPulse : actions.NullDischarge;
++        transition(attack ?? stance, next);
++        attack = next;
+       },
+     };
+   } catch (error) {
+--- a/src/game/MaxGuardianModel.js
++++ b/src/game/MaxGuardianModel.js
+@@ -24,12 +24,10 @@
+     }));
+     let clock = 0;
+     let recoil = 0;
+-    let strideWeight = 0;
+     function update(delta, moving, running) {
+       clock += delta * (running ? 4.1 : 2.7);
+       recoil = Math.max(0, recoil - delta * 1.8);
+-      strideWeight += (Number(Boolean(moving)) - strideWeight) * (1 - Math.exp(-delta * 8));
+-      const stride = Math.sin(clock) * strideWeight;
++      const stride = moving ? Math.sin(clock) : 0;
+       body.rotation.y = stride * 0.035;
+       body.rotation.x = -0.065 * recoil;
+       for (const { sign, arm, elbow, hip, knee } of limbs) {
+--- a/examples/studio/studio.js
++++ b/examples/studio/studio.js
+@@ -2,7 +2,6 @@
+ import { isGameProject, validateGameProject } from '../../src/authoring/GameProject.js';
+ import {installRuleEditor} from './rule-editor.js';
+ import {createStudioTools} from './studio-tools.js';
+-import { mountCharacterRigging } from './character-rigging.js';
+ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+ import {TransformControls} from 'three/addons/controls/TransformControls.js';
+ import * as THREE from 'three/webgpu';
+@@ -55,8 +54,6 @@
+ const releasedActions=new Set();addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();safe(()=>{editable();e.shiftKey?state.scene.redo():state.scene.undo();}) ();return;}if(e.key==='Delete'&&state.selection){e.preventDefault();$('#delete').click();}if(state.simulation&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d','b','e'].includes(e.key)){e.preventDefault();releasedActions.delete(e.key);state.input.add(e.key);}});addEventListener('keyup',e=>{if(['b','e'].includes(e.key))releasedActions.add(e.key);else state.input.delete(e.key);});addEventListener('blur',()=>state.input.clear());
+ for(const [id,variable,min,max,direction] of [['left-split','--left',150,400,1],['right-split','--right',220,450,-1]]){const splitter=$('#'+id);let origin=null;splitter.onpointerdown=e=>{origin={x:e.clientX,value:parseFloat(getComputedStyle(document.documentElement).getPropertyValue(variable))};splitter.setPointerCapture(e.pointerId);};splitter.onpointermove=e=>{if(origin)document.documentElement.style.setProperty(variable,Math.max(min,Math.min(max,origin.value+(e.clientX-origin.x)*direction))+'px');};splitter.onpointerup=()=>origin=null;splitter.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();const v=parseFloat(getComputedStyle(document.documentElement).getPropertyValue(variable));document.documentElement.style.setProperty(variable,Math.max(min,Math.min(max,v+(e.key==='ArrowRight'?10:-10)*direction))+'px');}};}
+ extensions=createStudioTools({state,viewport,refresh,open,safe,status,current,editable,$,event});
+-const characterRigging=mountCharacterRigging({host:$('#inspector'),projectId:()=>state.engine?.project.id});
+-addEventListener('pagehide',()=>characterRigging.dispose(),{once:true});
+ ruleEditor=installRuleEditor({state,current,editable,refresh,status});
+ const playMode=installPlayMode({state,viewport,ensureSimulation,reset,status,current,$,createCameraDirector,presentation:new PresentationController({initial:'NATIVE',allowMock:false,onChange:(from,to,reason)=>{status(`Renderer ${from} → ${to}${reason?` · ${reason}`:''}`);}}),hasRealNeuralBackend:()=>false});
+ gameEditor=createZekNovaEditor({state,refresh,open,status,editable,$,onCaptured:()=>{extensions?.opened();refresh();}});

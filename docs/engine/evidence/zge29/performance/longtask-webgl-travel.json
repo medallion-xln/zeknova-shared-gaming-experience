@@ -1,0 +1,387 @@
+{
+ "renderer": "webgl",
+ "workload": "travel",
+ "backend": "webgl",
+ "longTasks": 9,
+ "longTaskMs": [
+  156,
+  420,
+  784,
+  277,
+  109,
+  256,
+  142,
+  318,
+  244
+ ],
+ "profiles": 1,
+ "samples": 103408,
+ "attribution": [
+  {
+   "ms": 156,
+   "samples": 5,
+   "selfTop": [
+    "2 (program) :undefined",
+    "1 refresh RelationsPanel.js:205",
+    "1 querySelector :undefined",
+    "1 querySelectorAll :undefined"
+   ],
+   "inclusiveTop": [
+    "5 (root) :undefined",
+    "2 (program) :undefined",
+    "2 refresh RelationsPanel.js:205",
+    "2 (anon) RelationsPanel.js:104",
+    "1 querySelector :undefined",
+    "1 querySelectorAll :undefined",
+    "1 visible LegacyInteractionGuards.js:3",
+    "1 check LegacyInteractionGuards.js:6"
+   ],
+   "timeline": [
+    "156ms TimerBase::run",
+    "156ms TimerFire",
+    "156ms AsyncTask Run",
+    "155ms FunctionCall RelationsPanel.js",
+    "155ms V8.StackGuard",
+    "155ms V8.HandleInterrupts"
+   ]
+  },
+  {
+   "ms": 420,
+   "samples": 2802,
+   "selfTop": [
+    "2303 getProgramParameter :undefined",
+    "98 getUniformBlockIndex :undefined",
+    "36 getMaterialCacheKey index-02987539.js:31",
+    "25 (program) :undefined",
+    "22 build index-02987539.js:6",
+    "15 cd index-02987539.js:6",
+    "15 getCacheKey index-02987539.js:31",
+    "14 bufferData :undefined"
+   ],
+   "inclusiveTop": [
+    "2639 (root) :undefined",
+    "2627 renderObject index-02987539.js:42",
+    "2626 _renderObjectDirect index-02987539.js:42",
+    "2626 _renderObjects index-02987539.js:42",
+    "2625 _renderScene index-02987539.js:42",
+    "2622 animate index-02987539.js:963",
+    "2622 render index-02987539.js:42",
+    "2616 game.renderer.render WorldLandscape.js:193"
+   ],
+   "timeline": [
+    "419ms WebFrameWidgetImpl::BeginMainFrame",
+    "419ms Blink.Animate.UpdateTime",
+    "419ms PageAnimator::serviceScriptedAnimations",
+    "419ms FrameRequestCallbackCollection::ExecuteFrameCallbacks",
+    "419ms FireAnimationFrame",
+    "419ms AsyncTask Run"
+   ]
+  },
+  {
+   "ms": 784,
+   "samples": 4975,
+   "selfTop": [
+    "4193 getProgramParameter :undefined",
+    "170 getUniformBlockIndex :undefined",
+    "109 build index-02987539.js:6",
+    "29 build index-02987539.js:19",
+    "25 _getChildren index-02987539.js:6",
+    "24 generate index-02987539.js:6",
+    "21 (program) :undefined",
+    "20 getCacheKey index-02987539.js:31"
+   ],
+   "inclusiveTop": [
+    "4548 _renderObjectDirect index-02987539.js:42",
+    "4543 _renderScene index-02987539.js:42",
+    "4540 renderObject index-02987539.js:42",
+    "4535 _renderObjects index-02987539.js:42",
+    "4527 render index-02987539.js:42",
+    "4506 game.renderer.render WorldLandscape.js:193",
+    "4492 animate index-02987539.js:963",
+    "4412 updateForRender index-02987539.js:31"
+   ],
+   "timeline": [
+    "784ms WebFrameWidgetImpl::BeginMainFrame",
+    "784ms Blink.Animate.UpdateTime",
+    "784ms PageAnimator::serviceScriptedAnimations",
+    "783ms FrameRequestCallbackCollection::ExecuteFrameCallbacks",
+    "783ms FireAnimationFrame",
+    "783ms AsyncTask Run"
+   ]
+  },
+  {
+   "ms": 277,
+   "samples": 1798,
+   "selfTop": [
+    "1646 getProgramParameter :undefined",
+    "63 getUniformBlockIndex :undefined",
+    "17 (program) :undefined",
+    "4 _renderObjectDirect index-02987539.js:42",
+    "3 showToast index-02987539.js:811",
+    "3 updateMatrixWorld index-02987539.js:3",
+    "3 _projectObject index-02987539.js:42",
+    "2 zR.updateResourceInteraction index-02987539.js:1159"
+   ],
+   "inclusiveTop": [
+    "1752 _renderScene index-02987539.js:42",
+    "1752 render index-02987539.js:42",
+    "1752 game.renderer.render WorldLandscape.js:193",
+    "1746 _renderObjectDirect index-02987539.js:42",
+    "1745 renderObject index-02987539.js:42",
+    "1744 _renderObjects index-02987539.js:42",
+    "1720 i index-02987539.js:33",
+    "1719 updateForRender index-02987539.js:31"
+   ],
+   "timeline": [
+    "277ms WebFrameWidgetImpl::BeginMainFrame",
+    "277ms Blink.Animate.UpdateTime",
+    "277ms PageAnimator::serviceScriptedAnimations",
+    "277ms FrameRequestCallbackCollection::ExecuteFrameCallbacks",
+    "276ms FireAnimationFrame",
+    "276ms AsyncTask Run"
+   ]
+  },
+  {
+   "ms": 109,
+   "samples": 743,
+   "selfTop": [
+    "677 getProgramParameter :undefined",
+    "14 (program) :undefined",
+    "8 getUniformBlockIndex :undefined",
+    "3 multiplyMatrices index-02987539.js:3",
+    "3 _renderObjectDirect index-02987539.js:42",
+    "3 needsRefresh index-02987539.js:3",
+    "2 _projectObject index-02987539.js:42",
+    "2 updateForRender index-02987539.js:39"
+   ],
+   "inclusiveTop": [
+    "718 _renderScene index-02987539.js:42",
+    "718 render index-02987539.js:42",
+    "717 game.renderer.render WorldLandscape.js:193",
+    "712 renderObject index-02987539.js:42",
+    "710 _renderObjectDirect index-02987539.js:42",
+    "710 _renderObjects index-02987539.js:42",
+    "691 i index-02987539.js:33",
+    "690 updateForRender index-02987539.js:31"
+   ],
+   "timeline": [
+    "108ms WebFrameWidgetImpl::BeginMainFrame",
+    "108ms Blink.Animate.UpdateTime",
+    "108ms PageAnimator::serviceScriptedAnimations",
+    "108ms FrameRequestCallbackCollection::ExecuteFrameCallbacks",
+    "108ms FireAnimationFrame",
+    "108ms AsyncTask Run"
+   ]
+  },
+  {
+   "ms": 256,
+   "samples": 1648,
+   "selfTop": [
+    "1501 getProgramParameter :undefined",
+    "74 getUniformBlockIndex :undefined",
+    "15 (program) :undefined",
+    "8 build index-02987539.js:6",
+    "3 updateMatrixWorld index-02987539.js:3",
+    "3 bindBufferBase index-02987539.js:231",
+    "2 multiplyMatrices index-02987539.js:3",
+    "2 getCacheKey index-02987539.js:6"
+   ],
+   "inclusiveTop": [
+    "1614 _renderScene index-02987539.js:42",
+    "1614 render index-02987539.js:42",
+    "1612 game.renderer.render WorldLandscape.js:193",
+    "1611 _renderObjectDirect index-02987539.js:42",
+    "1611 renderObject index-02987539.js:42",
+    "1609 _renderObjects index-02987539.js:42",
+    "1584 i index-02987539.js:33",
+    "1580 updateForRender index-02987539.js:31"
+   ],
+   "timeline": [
+    "256ms WebFrameWidgetImpl::BeginMainFrame",
+    "256ms Blink.Animate.UpdateTime",
+    "256ms PageAnimator::serviceScriptedAnimations",
+    "256ms FrameRequestCallbackCollection::ExecuteFrameCallbacks",
+    "256ms FireAnimationFrame",
+    "256ms AsyncTask Run"
+   ]
+  },
+  {
+   "ms": 142,
+   "samples": 893,
+   "selfTop": [
+    "768 getProgramParameter :undefined",
+    "29 getUniformBlockIndex :undefined",
+    "19 (program) :undefined",
+    "9 build index-02987539.js:6",
+    "5 multiplyMatrices index-02987539.js:3",
+    "5 _projectObject index-02987539.js:42",
+    "5 n index-02987539.js:6",
+    "4 updateMatrixWorld three.core.min.js:5"
+   ],
+   "inclusiveTop": [
+    "833 _renderScene index-02987539.js:42",
+    "833 render index-02987539.js:42",
+    "832 game.renderer.render WorldLandscape.js:193",
+    "827 _renderObjectDirect index-02987539.js:42",
+    "825 animate index-02987539.js:963",
+    "825 renderObject index-02987539.js:42",
+    "821 _renderObjects index-02987539.js:42",
+    "817 (root) :undefined"
+   ],
+   "timeline": [
+    "141ms WebFrameWidgetImpl::BeginMainFrame",
+    "141ms Blink.Animate.UpdateTime",
+    "141ms PageAnimator::serviceScriptedAnimations",
+    "141ms FrameRequestCallbackCollection::ExecuteFrameCallbacks",
+    "140ms FireAnimationFrame",
+    "140ms AsyncTask Run"
+   ]
+  },
+  {
+   "ms": 318,
+   "samples": 1731,
+   "selfTop": [
+    "1622 getProgramParameter :undefined",
+    "59 getUniformBlockIndex :undefined",
+    "18 (program) :undefined",
+    "4 _projectObject index-02987539.js:42",
+    "4 build index-02987539.js:6",
+    "2 multiplyMatrices index-02987539.js:3",
+    "2 generateNodeType index-02987539.js:6",
+    "1 updateWorldMatrix three.core.min.js:5"
+   ],
+   "inclusiveTop": [
+    "1697 _renderScene index-02987539.js:42",
+    "1697 render index-02987539.js:42",
+    "1697 game.renderer.render WorldLandscape.js:193",
+    "1697 _renderObjectDirect index-02987539.js:42",
+    "1695 renderObject index-02987539.js:42",
+    "1693 _renderObjects index-02987539.js:42",
+    "1688 i index-02987539.js:33",
+    "1684 updateForRender index-02987539.js:31"
+   ],
+   "timeline": [
+    "317ms WebFrameWidgetImpl::BeginMainFrame",
+    "317ms Blink.Animate.UpdateTime",
+    "317ms PageAnimator::serviceScriptedAnimations",
+    "317ms FrameRequestCallbackCollection::ExecuteFrameCallbacks",
+    "317ms FireAnimationFrame",
+    "317ms AsyncTask Run"
+   ]
+  },
+  {
+   "ms": 244,
+   "samples": 1686,
+   "selfTop": [
+    "1506 getProgramParameter :undefined",
+    "113 getUniformBlockIndex :undefined",
+    "19 (program) :undefined",
+    "7 build index-02987539.js:6",
+    "4 multiplyMatrices index-02987539.js:3",
+    "3 renderObject index-02987539.js:42",
+    "2 zkResidentSeparation index-02987539.js:2743",
+    "2 updateMatrixWorld index-02987539.js:3"
+   ],
+   "inclusiveTop": [
+    "1643 _renderScene index-02987539.js:42",
+    "1642 render index-02987539.js:42",
+    "1640 renderObject index-02987539.js:42",
+    "1638 _renderObjectDirect index-02987539.js:42",
+    "1638 _renderObjects index-02987539.js:42",
+    "1630 i index-02987539.js:33",
+    "1628 _renderTransparents index-02987539.js:42",
+    "1622 getForRender index-02987539.js:31"
+   ],
+   "timeline": [
+    "243ms WebFrameWidgetImpl::BeginMainFrame",
+    "243ms Blink.Animate.UpdateTime",
+    "243ms PageAnimator::serviceScriptedAnimations",
+    "243ms FrameRequestCallbackCollection::ExecuteFrameCallbacks",
+    "243ms FireAnimationFrame",
+    "243ms AsyncTask Run"
+   ]
+  }
+ ],
+ "selfAcrossLongTasks": [
+  [
+   "getProgramParameter :undefined",
+   14216
+  ],
+  [
+   "getUniformBlockIndex :undefined",
+   614
+  ],
+  [
+   "build index-02987539.js:6",
+   159
+  ],
+  [
+   "(program) :undefined",
+   150
+  ],
+  [
+   "getMaterialCacheKey index-02987539.js:31",
+   36
+  ],
+  [
+   "getCacheKey index-02987539.js:31",
+   35
+  ],
+  [
+   "build index-02987539.js:19",
+   29
+  ],
+  [
+   "_getChildren index-02987539.js:6",
+   25
+  ],
+  [
+   "generate index-02987539.js:6",
+   24
+  ],
+  [
+   "multiplyMatrices index-02987539.js:3",
+   16
+  ],
+  [
+   "cd index-02987539.js:6",
+   15
+  ],
+  [
+   "bufferData :undefined",
+   14
+  ],
+  [
+   "_projectObject index-02987539.js:42",
+   14
+  ],
+  [
+   "updateMatrixWorld index-02987539.js:3",
+   8
+  ],
+  [
+   "_renderObjectDirect index-02987539.js:42",
+   7
+  ],
+  [
+   "n index-02987539.js:6",
+   5
+  ],
+  [
+   "updateMatrixWorld three.core.min.js:5",
+   4
+  ],
+  [
+   "showToast index-02987539.js:811",
+   3
+  ],
+  [
+   "needsRefresh index-02987539.js:3",
+   3
+  ],
+  [
+   "bindBufferBase index-02987539.js:231",
+   3
+  ]
+ ]
+}
