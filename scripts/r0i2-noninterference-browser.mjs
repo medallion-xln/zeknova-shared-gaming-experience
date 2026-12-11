@@ -80,6 +80,17 @@ async function run(browser, server, diagnostics, teamCode) {
     // Colony production ticks once per accumulated second, with the same pre-takeover phase.
     game.simulation.productionAccumulator = 0;
     game.simulation.elapsed = 0;
+    // Colony indicators (ecology etc.) feed production and drift before the takeover.
+    for (const key of Object.keys(game.simulation.indicators || {})) { if (typeof game.simulation.indicators[key] === "number") game.simulation.indicators[key] = 50; }
+    // Any other clock-phase field on the game, simulation or buildings: zero it and
+    // report which ones, so remaining drift sources stay visible.
+    const phaseField = /(Accumulator|Elapsed|lastTick|LastTick|nextAt|NextAt|Phase|At)$/;
+    const phaseResets = [];
+    for (const [label, owner] of [["game", game], ["simulation", game.simulation], ["buildings", game.buildings]]) {
+      for (const key of Object.keys(owner || {})) {
+        if (phaseField.test(key) && typeof owner[key] === "number" && Number.isFinite(owner[key])) { phaseResets.push(`${label}.${key}=${Math.round(owner[key] * 1000) / 1000}`); owner[key] = 0; }
+      }
+    }
     seed = 0x5eed1234;
     for (const [i, type] of ["sentinel", "brute", "flyer", "ranged"].entries()) {
       const enemy = game.spawnEnemy(true, type);
@@ -103,13 +114,13 @@ async function run(browser, server, diagnostics, teamCode) {
       hashes.push(state());
     }
     return {
-      startState, world: { teamCode: game.user?.teamCode ?? null, biomeSeed: game.biomeSeed ?? null }, hashes, timings, enemyCount: game.enemies.length,
+      startState, phaseResets, world: { teamCode: game.user?.teamCode ?? null, biomeSeed: game.biomeSeed ?? null }, hashes, timings, enemyCount: game.enemies.length,
       collectorInstalled: Boolean(globalThis.ZekNovaDecisionWindowExport), perceptionEvents: globalThis.ZekNovaPerceptionEventIntegration?.captureSnapshot().events.length ?? 0,
       scriptedActions: diagnostics ? (globalThis.ZGE?.compat?.engine?.world?.getResource?.("legacy.incumbentRecorder")?.snapshot().scriptedActions.length ?? null) : null,
     };
   }, { steps: STEPS, diagnostics });
   await context.close();
-  return { ...result, startStateHash: sha256(result.startState), hashes: result.hashes.map(sha256), errors };
+  return { ...result, raw: result.hashes, startStateHash: sha256(result.startState), hashes: result.hashes.map(sha256), errors };
 }
 
 const browser = await chromium.launch({ args: metal ? ["--use-angle=metal"] : ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
@@ -128,12 +139,23 @@ try {
   const baselineRepeatable = firstDiff(off.hashes, off2.hashes) === -1;
   const divergence = firstDiff(off.hashes, on.hashes);
   const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
+  // On divergence, name the first differing state fields (raw states are kept in memory only).
+  const fieldDiff = (a, b, path = "", out = []) => {
+    if (JSON.stringify(a) === JSON.stringify(b) || out.length >= 12) return out;
+    if (a && b && typeof a === "object" && typeof b === "object") { for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) fieldDiff(a[k], b[k], path ? `${path}.${k}` : k, out); }
+    else out.push({ field: path, a, b });
+    return out;
+  };
+  const describe = (x, y, step) => step < 0 ? null : { step, fields: fieldDiff(JSON.parse(x.raw[step]), JSON.parse(y.raw[step])) };
   const report = {
     contract: "ZEKNOVA_R0I2_NONINTERFERENCE_V1", steps: STEPS, authority: { tier: "R0", canDispatch: false, canMutateLiveWorld: false },
     world: { off: off.world, off2: off2.world, on: on.world },
     startStateHash: { off: off.startStateHash, off2: off2.startStateHash, on: on.startStateHash },
+    phaseResets: { off: off.phaseResets, off2: off2.phaseResets, on: on.phaseResets },
     baselineRepeatable, firstBaselineDivergence: firstDiff(off.hashes, off2.hashes),
     noninterference: baselineRepeatable && divergence === -1, firstDivergenceStep: divergence,
+    baselineDivergenceFields: describe(off, off2, firstDiff(off.hashes, off2.hashes)),
+    onDivergenceFields: describe(off, on, divergence),
     finalStateHash: { off: off.hashes.at(-1), on: on.hashes.at(-1) },
     collection: { installed: on.collectorInstalled, perceptionEvents: on.perceptionEvents, scriptedActions: on.scriptedActions, offInstalled: off.collectorInstalled },
     costMsPerStep: { off: mean(off.timings), on: mean(on.timings) },
