@@ -17,6 +17,9 @@ try {
   const enrollment=await context.request.post(server.base+'api/session.php',{data:{displayName:'Legacy QA',email:'legacy-qa@example.invalid',teamName:'Legacy QA',teamCode:'LEGACY-QA'}});assert.equal(enrollment.status(),201);
   await page.goto(server.base+'?game=zeknova&webgl=1&safe=1');await page.getByRole('button',{name:'LAUNCH ZEKNOVA',exact:true}).click();
   const training=page.getByRole('complementary',{name:'Field training'});await training.waitFor({timeout:120000});
+  // Field training mounts before the world finishes deploying; wait, as the
+  // project smoke check does, until the deployment cover has gone.
+  await page.waitForFunction(()=>globalThis.ZekNovaGame?.planetArt?.ready&&!document.querySelector('#zeknova-startup-cover'),null,{timeout:240000});
   await page.locator('.zk-cooperation summary').waitFor();
   const health=page.locator('#health-value'),initial=await health.textContent();await page.waitForTimeout(16000);assert.equal(await health.textContent(),initial);check('protected training keeps health stable through live frames');
   await page.locator('.zk-cooperation summary').click();await page.getByRole('button',{name:'Rally here',exact:true}).click();
