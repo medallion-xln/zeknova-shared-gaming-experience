@@ -59,7 +59,7 @@
     "test:bail": "node scripts/run-tests.mjs --bail",
     "test:perf": "node tests/picasso-performance-report.mjs --strict",
     "test:runner": "node --test tests/run-tests.test.mjs",
-    "test:frame-spikes": "node --test tests/frame-spikes.test.mjs tests/zge29-webgl-parallel-compile.test.mjs",
+    "test:frame-spikes": "node --test tests/frame-spikes.test.mjs tests/zge29-webgl-parallel-compile.test.mjs tests/shadow-quality.test.mjs",
     "test:engine": "node --test --test-concurrency=1 packages/*/test/*.test.mjs",
     "demo:engine": "node examples/construction-world/main.mjs",
     "test:engine:browser": "node scripts/zge03-browser-certification.mjs",

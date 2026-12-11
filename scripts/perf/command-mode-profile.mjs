@@ -6,6 +6,9 @@
  *     ZGE_QUERY='&x=y'    extra URL parameters (e.g. &commandWarmup=0)
  *     ZGE_WINDOW_MS=8000  how long to watch after pressing Tab (default 8 s, 60 s with ZGE_SWGL)
  *     ZGE_SETTLE_MS=8000  how long to play before pressing Tab
+ *     ZGE_SCENARIO=reenable  instead of Tab: step the adaptive tier down to Performance
+ *                         (old behaviour: shadows off), wait 4 s, step back up to Balanced
+ *                         (shadows back on), and watch that window
  *
  * The real player path: a PHP dev server with an empty data directory, enlist, LAUNCH
  * ZEKNOVA, wait for the planet and the startup cover to clear, let the staged environment
@@ -60,6 +63,11 @@ try {
   await page.getByRole('button', { name: 'LAUNCH ZEKNOVA', exact: true }).click();
   await page.waitForFunction(() => globalThis.ZekNovaGame?.planetArt?.ready && !document.querySelector('#zeknova-startup-cover'), null, { timeout: 300000 });
   const bootMs = Date.now() - t0;
+  // Who writes renderer.shadowMap.enabled, and when (each write rebuilds every shadow receiver's program).
+  await page.evaluate(() => {
+    const sm = ZekNovaGame.renderer.shadowMap; let value = sm.enabled; window.__zkShadowWrites = [];
+    Object.defineProperty(sm, 'enabled', { configurable: true, get: () => value, set: (v) => { if (v !== value) window.__zkShadowWrites.push({ at: Math.round(performance.now()), to: v, by: (new Error().stack ?? '').split('\n').slice(2, 5).map((l) => l.trim().replace(/https?:\/\/[^/]+/, '')).join(' < ') }); value = v; } });
+  });
   // The staged environment meshes start after a 5.5 s pause; wait for them to attach.
   await page.waitForFunction(() => globalThis.ZekNovaGame?.aoEnvironment || globalThis.ZekNovaGame?.usesAuthoredEnvironment, null, { timeout: 120000 }).catch(() => {});
   await page.waitForTimeout(settleMs);
@@ -86,10 +94,20 @@ try {
     window.__zkT0 = performance.now();
   });
   const shadowsBefore = await page.evaluate(() => ZekNovaGame.renderer.shadowMap.enabled);
-  await page.evaluate(() => { window.__zkTab = performance.now(); });
-  await page.keyboard.press('Tab');
-  const viaKey = await page.evaluate(() => ZekNovaGame.mode === 'command');
-  if (!viaKey) await page.evaluate(() => ZekNovaGame.toggleMode());
+  const scenario = process.env.ZGE_SCENARIO ?? 'tab';
+  let viaKey = null;
+  if (scenario === 'reenable') {
+    const toPerformance = () => page.evaluate(() => { const a = globalThis.ZekNovaAdaptiveRuntime; for (let i = 0; i < 6 && a.quality() !== 'Performance'; i++) a.stepQuality(a.quality() === 'Emergency' ? -1 : 1); return a.quality(); });
+    await toPerformance();
+    await page.waitForTimeout(4000);
+    await toPerformance();
+    await page.evaluate(() => { window.__zkLinks.length = 0; window.__zkPipelines.length = 0; window.__zkFrames.length = 0; window.__zkTasks.length = 0; window.__zkT0 = performance.now(); window.__zkTab = performance.now(); ZekNovaAdaptiveRuntime.stepQuality(-1); });
+  } else {
+    await page.evaluate(() => { window.__zkTab = performance.now(); });
+    await page.keyboard.press('Tab');
+    viaKey = await page.evaluate(() => ZekNovaGame.mode === 'command');
+    if (!viaKey) await page.evaluate(() => ZekNovaGame.toggleMode());
+  }
   await page.waitForTimeout(windowMs);
   const result = await page.evaluate(() => {
     window.__zkWatch = false;
@@ -107,7 +125,7 @@ try {
     };
   });
   const shadowsAfter = await page.evaluate(() => ZekNovaGame.renderer.shadowMap.enabled);
-  const summary = { backend, software: swgl, query, bootMs, settleMs, windowMs, viaKey, ...before, pageErrors, consoleErrors, shadowsBefore, shadowsAfter, ...result };
+  const summary = { backend, software: swgl, query, scenario, bootMs, settleMs, windowMs, viaKey, ...before, pageErrors, consoleErrors, shadowWrites: await page.evaluate(() => window.__zkShadowWrites), shadowsBefore, shadowsAfter, ...result };
   await writeFile(out + '.json', JSON.stringify(summary, null, 2));
   const { tasks, pipelines, ...brief } = summary;
   console.log(JSON.stringify(brief));

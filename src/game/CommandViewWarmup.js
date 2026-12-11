@@ -18,9 +18,8 @@
  * Nothing visible changes: the batch root borrows the meshes in a detached `children`
  * array, and hidden objects are visible only for the synchronous part of the compile.
  *
- * Not covered: the adaptive quality tier turns shadows off under load and back on when
- * frames recover, which often happens a few seconds into command mode; three then
- * rebuilds every shadow-receiving program. See docs/perf/frame-spikes.md.
+ * The larger first-entry freeze (shadows switching back on and rebuilding every receiver's
+ * program) is removed at its source in ShadowQuality.js (perf/7).
  *
  * Disable with ?commandWarmup=0.
  */

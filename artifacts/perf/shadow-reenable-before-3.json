@@ -1,0 +1,667 @@
+{
+  "backend": "WebGL",
+  "software": false,
+  "query": "&webgl=1&adaptiveShadows=toggle",
+  "scenario": "reenable",
+  "bootMs": 22760,
+  "settleMs": 8000,
+  "windowMs": 5000,
+  "viaKey": null,
+  "mode": "explore",
+  "bootLinks": 266,
+  "warmup": {
+    "scans": 6,
+    "queued": 460,
+    "compiled": 460,
+    "batches": 116,
+    "batchesPrepared": 98,
+    "lastScanMeshes": 912,
+    "longestSliceMs": 7,
+    "errors": 0,
+    "lastError": null
+  },
+  "environment": true,
+  "pageErrors": [],
+  "consoleErrors": [
+    "THREE.WARNING: Multiple instances of Three.js being imported.",
+    "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+    "WebGL: INVALID_OPERATION: bufferSubData: no buffer",
+    "WebGL: INVALID_OPERATION: bufferSubData: no buffer",
+    "WebGL: INVALID_OPERATION: bufferSubData: no buffer",
+    "[.WebGL-0x13400856400] GL_INVALID_OPERATION: glDrawElements: It is undefined behaviour to have a used but unbound uniform buffer.",
+    "WebGL: INVALID_OPERATION: bufferSubData: no buffer",
+    "WebGL: INVALID_OPERATION: bufferSubData: no buffer",
+    "WebGL: INVALID_OPERATION: bufferSubData: no buffer",
+    "WebGL: INVALID_OPERATION: bufferSubData: no buffer",
+    "[.WebGL-0x13400856400] GL_INVALID_OPERATION: glDrawElements: It is undefined behaviour to have a used but unbound uniform buffer.",
+    "[.WebGL-0x13400856400] GL_INVALID_OPERATION: glDrawElements: It is undefined behaviour to have a used but unbound uniform buffer.",
+    "[.WebGL-0x13400856400] GL_INVALID_OPERATION: glDrawElements: It is undefined behaviour to have a used but unbound uniform buffer.",
+    "[.WebGL-0x13400856400] GL_INVALID_OPERATION: glDrawElements: It is undefined behaviour to have a used but unbound uniform buffer.",
+    "[.WebGL-0x13400856400] GL_INVALID_OPERATION: glDrawElements: It is undefined behaviour to have a used but unbound uniform buffer.",
+    "[.WebGL-0x13400856400] GL_INVALID_OPERATION: glDrawElements: It is undefined behaviour to have a used but unbound uniform buffer.",
+    "[.WebGL-0x13400856400] GL_INVALID_OPERATION: glDrawElements: It is undefined behaviour to have a used but unbound uniform buffer.",
+    "WebGL: INVALID_OPERATION: bufferSubData: no buffer",
+    "WebGL: INVALID_OPERATION: bufferSubData: no buffer",
+    "[.WebGL-0x13400856400] GL_INVALID_OPERATION: glDrawElements: It is undefined behaviour to have a used but unbound uniform buffer.",
+    "[.WebGL-0x13400856400] GL_INVALID_OPERATION: glDrawElements: It is undefined behaviour to have a used but unbound uniform buffer.",
+    "[.WebGL-0x13400856400] GL_INVALID_OPERATION: glDrawElements: It is undefined behaviour to have a used but unbound uniform buffer.",
+    "[.WebGL-0x13400856400] GL_INVALID_OPERATION: glDrawElements: It is undefined behaviour to have a used but unbound uniform buffer.",
+    "[.WebGL-0x13400856400] GL_INVALID_OPERATION: glDrawElements: It is undefined behaviour to have a used but unbound uniform buffer.",
+    "[.WebGL-0x13400856400] GL_INVALID_OPERATION: glDrawElements: It is undefined behaviour to have a used but unbound uniform buffer.",
+    "[.WebGL-0x13400856400] GL_INVALID_OPERATION: glDrawElements: It is undefined behaviour to have a used but unbound uniform buffer.",
+    "[.WebGL-0x13400856400] GL_INVALID_OPERATION: glDrawElements: It is undefined behaviour to have a used but unbound uniform buffer.",
+    "[.WebGL-0x13400856400] GL_INVALID_OPERATION: glDrawElements: It is undefined behaviour to have a used but unbound uniform buffer.",
+    "[.WebGL-0x13400856400] GL_INVALID_OPERATION: glDrawElements: It is undefined behaviour to have a used but unbound uniform buffer.",
+    "[.WebGL-0x13400856400] GL_INVALID_OPERATION: glDrawElements: It is undefined behaviour to have a used but unbound uniform buffer."
+  ],
+  "shadowWrites": [
+    {
+      "at": 34394,
+      "to": true,
+      "by": "at syncQualityShadows (/src/game/ShadowQuality.js:31:58) < at zR.applyGraphicsQuality (/assets/index-02987539.js?v=automatic-boss-physics1:2223:3) < at zR.applyGraphicsQuality (/assets/index-02987539.js?v=automatic-boss-physics1:2749:149)"
+    },
+    {
+      "at": 34853,
+      "to": false,
+      "by": "at syncQualityShadows (/src/game/ShadowQuality.js:31:58) < at setAdaptiveShadowBudget (/src/game/ShadowQuality.js:52:3) < at AdaptiveSimulationDirector.changeQuality (/src/game/AdaptiveSimulationDirector.js:274:30)"
+    },
+    {
+      "at": 36607,
+      "to": true,
+      "by": "at syncQualityShadows (/src/game/ShadowQuality.js:31:58) < at setAdaptiveShadowBudget (/src/game/ShadowQuality.js:52:3) < at AdaptiveSimulationDirector.changeQuality (/src/game/AdaptiveSimulationDirector.js:274:30)"
+    }
+  ],
+  "shadowsBefore": false,
+  "shadowsAfter": true,
+  "modeAfter": "explore",
+  "longestFrameMs": 1767,
+  "framesOver50": 4,
+  "tasksOver50": 1,
+  "longestTaskMs": 383,
+  "totalBlockingMs": 333,
+  "programLinks": 64,
+  "pipelines": [
+    {
+      "t": 16,
+      "shadowsNow": true,
+      "object": "Day sky",
+      "material": "MeshBasicMaterial:",
+      "parents": "ZEK_WORLD < Scene",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 26,
+      "shadowsNow": true,
+      "object": "char1",
+      "material": "MeshPhysicalMaterial:Material_1",
+      "parents": "Armature < Scene < zeknovanSpitterHighQualityModelNormalizationFrame",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 43,
+      "shadowsNow": true,
+      "object": "RootReliquary_L3",
+      "material": "MeshStandardMaterial:Hammered metal and polished ice",
+      "parents": "ZEK_WORLD < Scene",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 58,
+      "shadowsNow": true,
+      "object": "KilnHouse_L2",
+      "material": "MeshStandardMaterial:Phosphor and occupied windows",
+      "parents": "ZEK_WORLD < Scene",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 75,
+      "shadowsNow": true,
+      "object": "StoneGallery_L2",
+      "material": "MeshStandardMaterial:Hammered metal and polished ice",
+      "parents": "ZEK_WORLD < Scene",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 93,
+      "shadowsNow": true,
+      "object": "IceHouse_L3",
+      "material": "MeshStandardMaterial:Phosphor and occupied windows",
+      "parents": "ZEK_WORLD < Scene",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 109,
+      "shadowsNow": true,
+      "object": "IceHouse_L2",
+      "material": "MeshStandardMaterial:Phosphor and occupied windows",
+      "parents": "ZEK_WORLD < Scene",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 126,
+      "shadowsNow": true,
+      "object": "IceHouse_L3",
+      "material": "MeshStandardMaterial:Hammered metal and polished ice",
+      "parents": "ZEK_WORLD < Scene",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 142,
+      "shadowsNow": true,
+      "object": "IceHouse_L2",
+      "material": "MeshStandardMaterial:Hammered metal and polished ice",
+      "parents": "ZEK_WORLD < Scene",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 160,
+      "shadowsNow": true,
+      "object": "KilnHouse_L2",
+      "material": "MeshStandardMaterial:Hammered metal and polished ice",
+      "parents": "ZEK_WORLD < Scene",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 179,
+      "shadowsNow": true,
+      "object": "TideGauge_L2",
+      "material": "MeshStandardMaterial:Stratified mineral and plant tissue",
+      "parents": "ZEK_WORLD < Scene",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 196,
+      "shadowsNow": true,
+      "object": "Grass tussocks",
+      "material": "MeshStandardMaterial:",
+      "parents": "ZEK_WORLD < Scene",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 212,
+      "shadowsNow": true,
+      "object": "TrailMarker_L2",
+      "material": "MeshStandardMaterial:Stratified mineral and plant tissue",
+      "parents": "ZEK_WORLD < Scene",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 229,
+      "shadowsNow": true,
+      "object": "TrailMarker_L1",
+      "material": "MeshStandardMaterial:Stratified mineral and plant tissue",
+      "parents": "ZEK_WORLD < Scene",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 245,
+      "shadowsNow": true,
+      "object": "IceHouse_L2",
+      "material": "MeshStandardMaterial:Stratified mineral and plant tissue",
+      "parents": "ZEK_WORLD < Scene",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 264,
+      "shadowsNow": true,
+      "object": "IceHouse_L3",
+      "material": "MeshStandardMaterial:Stratified mineral and plant tissue",
+      "parents": "ZEK_WORLD < Scene",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 280,
+      "shadowsNow": true,
+      "object": "KilnHouse_L2",
+      "material": "MeshStandardMaterial:Stratified mineral and plant tissue",
+      "parents": "ZEK_WORLD < Scene",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 296,
+      "shadowsNow": true,
+      "object": "GlassAcacia_L2",
+      "material": "MeshStandardMaterial:Hammered metal and polished ice",
+      "parents": "ZEK_WORLD < Scene",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 312,
+      "shadowsNow": true,
+      "object": "AntennaPine_L2",
+      "material": "MeshStandardMaterial:Stratified mineral and plant tissue",
+      "parents": "ZEK_WORLD < Scene",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 328,
+      "shadowsNow": true,
+      "object": "AntennaPine_L1",
+      "material": "MeshStandardMaterial:Stratified mineral and plant tissue",
+      "parents": "ZEK_WORLD < Scene",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 346,
+      "shadowsNow": true,
+      "object": "GlassAcacia_L2",
+      "material": "MeshStandardMaterial:Stratified mineral and plant tissue",
+      "parents": "ZEK_WORLD < Scene",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 362,
+      "shadowsNow": true,
+      "object": "Loose shale",
+      "material": "MeshStandardMaterial:",
+      "parents": "ZEK_WORLD < Scene",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 379,
+      "shadowsNow": true,
+      "object": "GlassAcacia_L3",
+      "material": "MeshStandardMaterial:Stratified mineral and plant tissue",
+      "parents": "ZEK_WORLD < Scene",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 419,
+      "shadowsNow": true,
+      "object": "char1",
+      "material": "MeshPhysicalMaterial:Material_1",
+      "parents": "Armature < Scene < zeknovanSpitterHighQualityModelNormalizationFrame",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 436,
+      "shadowsNow": true,
+      "object": "RelayBloom_L1",
+      "material": "MeshStandardMaterial:Hammered metal and polished ice",
+      "parents": "ZEK_WORLD < Scene",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 449,
+      "shadowsNow": true,
+      "object": "RelayBloom_L2",
+      "material": "MeshStandardMaterial:Hammered metal and polished ice",
+      "parents": "ZEK_WORLD < Scene",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 464,
+      "shadowsNow": true,
+      "object": "GlassRosette_L2",
+      "material": "MeshStandardMaterial:Hammered metal and polished ice",
+      "parents": "ZEK_WORLD < Scene",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 476,
+      "shadowsNow": true,
+      "object": "IceFans_L1",
+      "material": "MeshStandardMaterial:Hammered metal and polished ice",
+      "parents": "ZEK_WORLD < Scene",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 489,
+      "shadowsNow": true,
+      "object": "Stronghold_L2",
+      "material": "MeshStandardMaterial:Stratified mineral and plant tissue",
+      "parents": "ZEK_WORLD < Scene",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 503,
+      "shadowsNow": true,
+      "object": "Fossil_L2",
+      "material": "MeshStandardMaterial:Stratified mineral and plant tissue",
+      "parents": "ZEK_WORLD < Scene",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 522,
+      "shadowsNow": true,
+      "object": "OrbitalWreck_L2",
+      "material": "MeshStandardMaterial:Hammered metal and polished ice",
+      "parents": "ZEK_WORLD < Scene",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 536,
+      "shadowsNow": true,
+      "object": "RootReliquary_L3",
+      "material": "MeshStandardMaterial:Stratified mineral and plant tissue",
+      "parents": "ZEK_WORLD < Scene",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 553,
+      "shadowsNow": true,
+      "object": "StiltPalm_L3",
+      "material": "MeshStandardMaterial:Stratified mineral and plant tissue",
+      "parents": "ZEK_WORLD < Scene",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 569,
+      "shadowsNow": true,
+      "object": "IceFans_L2",
+      "material": "MeshStandardMaterial:Hammered metal and polished ice",
+      "parents": "ZEK_WORLD < Scene",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 586,
+      "shadowsNow": true,
+      "object": "Bunting_L2",
+      "material": "MeshStandardMaterial:Stratified mineral and plant tissue",
+      "parents": "ZEK_WORLD < Scene",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 603,
+      "shadowsNow": true,
+      "object": "StoneGallery_L2",
+      "material": "MeshStandardMaterial:Stratified mineral and plant tissue",
+      "parents": "ZEK_WORLD < Scene",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 619,
+      "shadowsNow": true,
+      "object": "alienFlowerVariant2",
+      "material": "MeshStandardMaterial:",
+      "parents": "alienFlowersAndFauna < areaOfOperationEnvironment < Scene",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 636,
+      "shadowsNow": true,
+      "object": "alienFlowerVariant3",
+      "material": "MeshStandardMaterial:",
+      "parents": "alienFlowersAndFauna < areaOfOperationEnvironment < Scene",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 654,
+      "shadowsNow": true,
+      "object": "redTrumpetFlower-highlands-instances",
+      "material": "MeshStandardMaterial:",
+      "parents": "ao-highlands < areaOfOperationEnvironment < Scene",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 668,
+      "shadowsNow": true,
+      "object": "alienFlowerStems",
+      "material": "MeshStandardMaterial:",
+      "parents": "alienFlowersAndFauna < areaOfOperationEnvironment < Scene",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 686,
+      "shadowsNow": true,
+      "object": "VentField_L2",
+      "material": "MeshStandardMaterial:Stratified mineral and plant tissue",
+      "parents": "ZEK_WORLD < Scene",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 704,
+      "shadowsNow": true,
+      "object": "OrbitalWreck_L2",
+      "material": "MeshStandardMaterial:Stratified mineral and plant tissue",
+      "parents": "ZEK_WORLD < Scene",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 718,
+      "shadowsNow": true,
+      "object": "alienFlowerVariant1",
+      "material": "MeshStandardMaterial:",
+      "parents": "alienFlowersAndFauna < areaOfOperationEnvironment < Scene",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 736,
+      "shadowsNow": true,
+      "object": "VentField_L2",
+      "material": "MeshStandardMaterial:Hammered metal and polished ice",
+      "parents": "ZEK_WORLD < Scene",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 752,
+      "shadowsNow": true,
+      "object": "TideGauge_L2",
+      "material": "MeshStandardMaterial:Hammered metal and polished ice",
+      "parents": "ZEK_WORLD < Scene",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 771,
+      "shadowsNow": true,
+      "object": "TrailMarker_L2",
+      "material": "MeshStandardMaterial:Hammered metal and polished ice",
+      "parents": "ZEK_WORLD < Scene",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 787,
+      "shadowsNow": true,
+      "object": "TrailMarker_L1",
+      "material": "MeshStandardMaterial:Hammered metal and polished ice",
+      "parents": "ZEK_WORLD < Scene",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 805,
+      "shadowsNow": true,
+      "object": "Fossil_L2",
+      "material": "MeshStandardMaterial:Hammered metal and polished ice",
+      "parents": "ZEK_WORLD < Scene",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 821,
+      "shadowsNow": true,
+      "object": "AntennaPine_L1",
+      "material": "MeshStandardMaterial:Hammered metal and polished ice",
+      "parents": "ZEK_WORLD < Scene",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 838,
+      "shadowsNow": true,
+      "object": "AntennaPine_L2",
+      "material": "MeshStandardMaterial:Hammered metal and polished ice",
+      "parents": "ZEK_WORLD < Scene",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 856,
+      "shadowsNow": true,
+      "object": "terrain",
+      "material": "MeshStandardMaterial:",
+      "parents": "Group < Scene",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 870,
+      "shadowsNow": true,
+      "object": "Continental shelf and horizon ranges",
+      "material": "MeshStandardMaterial:",
+      "parents": "ZEK_WORLD < Scene",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 888,
+      "shadowsNow": true,
+      "object": "char1",
+      "material": "MeshPhysicalMaterial:Material_1",
+      "parents": "Scene < ensignHighQualityModelNormalizationFrame < ensignHighQualityModel",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 904,
+      "shadowsNow": true,
+      "object": "Mesh_0",
+      "material": "MeshStandardMaterial:Material_0",
+      "parents": "Scene < ensignScoutHighQualityModelNormalizationFrame < ensignScoutHighQualityModel",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 938,
+      "shadowsNow": true,
+      "object": "Mesh_0",
+      "material": "MeshStandardMaterial:Material_0",
+      "parents": "Scene < Group < Group",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 947,
+      "shadowsNow": true,
+      "object": "Points",
+      "material": "PointsMaterial:",
+      "parents": "Scene",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 960,
+      "shadowsNow": true,
+      "object": "Mesh",
+      "material": "MeshStandardMaterial:",
+      "parents": "Group < Group < Scene",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 1104,
+      "shadowsNow": true,
+      "object": "Rampart ascent and watch platform",
+      "material": "MeshStandardMaterial:",
+      "parents": "ZEK_WORLD < Scene",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 1114,
+      "shadowsNow": true,
+      "object": "Night sky",
+      "material": "MeshBasicMaterial:",
+      "parents": "ZEK_WORLD < Scene",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 1117,
+      "shadowsNow": true,
+      "object": "Local pollen, diamond dust and rain",
+      "material": "PointsMaterial:",
+      "parents": "ZEK_WORLD < Scene",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 1119,
+      "shadowsNow": true,
+      "object": "Officer and Guardian ground contact",
+      "material": "MeshBasicMaterial:",
+      "parents": "ZEK_WORLD < Scene",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 1130,
+      "shadowsNow": true,
+      "object": "water",
+      "material": "MeshPhysicalMaterial:",
+      "parents": "Group < Scene",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    },
+    {
+      "t": 1131,
+      "shadowsNow": true,
+      "object": "Output Color Transform",
+      "material": "NodeMaterial:outputColorTransform",
+      "parents": "",
+      "camera": "OrthographicCamera",
+      "visible": true
+    },
+    {
+      "t": 2971,
+      "shadowsNow": true,
+      "object": "purplePodPlant-highlands-instances",
+      "material": "MeshStandardMaterial:",
+      "parents": "ao-highlands < areaOfOperationEnvironment < Scene",
+      "camera": "PerspectiveCamera",
+      "visible": true
+    }
+  ],
+  "tasks": [
+    {
+      "afterTabMs": 11,
+      "ms": 383
+    }
+  ]
+}

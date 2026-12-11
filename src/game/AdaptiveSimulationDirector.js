@@ -1,4 +1,4 @@
-import { setAdaptiveShadowBudget } from "./ShadowQuality.js";
+import { setAdaptiveShadowBudget, tickShadowRefresh } from "./ShadowQuality.js";
 import { biomeAt } from "../world/Biomes.js";
 import {
   SentinelPrimeAdaptiveSignal,
@@ -14,11 +14,11 @@ export const SIMULATION_TIERS = Object.freeze({
 });
 
 export const ADAPTIVE_QUALITY_TIERS = Object.freeze({
-  Ultra: Object.freeze({ pixelRatio: 1, shadows: true, outlineScale: 1, postScale: 1, splatScale: 1, particleScale: 1 }),
-  High: Object.freeze({ pixelRatio: .9, shadows: true, outlineScale: .82, postScale: .85, splatScale: .8, particleScale: .82 }),
-  Balanced: Object.freeze({ pixelRatio: .78, shadows: true, outlineScale: .58, postScale: .62, splatScale: .55, particleScale: .65 }),
-  Performance: Object.freeze({ pixelRatio: .66, shadows: false, outlineScale: .32, postScale: .35, splatScale: .25, particleScale: .45 }),
-  Emergency: Object.freeze({ pixelRatio: .5, shadows: false, outlineScale: 0, postScale: .12, splatScale: 0, particleScale: .25 }),
+  Ultra: Object.freeze({ pixelRatio: 1, shadows: true, shadowRefresh: 1, outlineScale: 1, postScale: 1, splatScale: 1, particleScale: 1 }),
+  High: Object.freeze({ pixelRatio: .9, shadows: true, shadowRefresh: 1, outlineScale: .82, postScale: .85, splatScale: .8, particleScale: .82 }),
+  Balanced: Object.freeze({ pixelRatio: .78, shadows: true, shadowRefresh: 1, outlineScale: .58, postScale: .62, splatScale: .55, particleScale: .65 }),
+  Performance: Object.freeze({ pixelRatio: .66, shadows: false, shadowRefresh: 2, outlineScale: .32, postScale: .35, splatScale: .25, particleScale: .45 }),
+  Emergency: Object.freeze({ pixelRatio: .5, shadows: false, shadowRefresh: 4, outlineScale: 0, postScale: .12, splatScale: 0, particleScale: .25 }),
 });
 
 export const ADAPTIVE_FRAME_BUDGET_MS = Object.freeze({
@@ -252,6 +252,7 @@ export class AdaptiveSimulationDirector {
       else if (this.goodFrameRun >= 600) { this.changeQuality(-1); this.goodFrameRun = 0; }
     }
     this.lastFrameAt = now;
+    tickShadowRefresh(this.game);
     if (now - this.lastIndexAt >= 500) {
       this.spatialIndex.rebuild([...(this.game?.enemies || []), ...(this.game?.residentNPCs || [])]);
       this.lastIndexAt = now;
@@ -269,7 +270,8 @@ export class AdaptiveSimulationDirector {
     const profile = ADAPTIVE_QUALITY_TIERS[next];
     const renderer = this.game?.renderer;
     if (renderer?.setPixelRatio) renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, 2) * profile.pixelRatio);
-    if (renderer?.shadowMap) setAdaptiveShadowBudget(this.game, profile.shadows);
+    // Shadows stay on; low tiers re-render the shadow maps less often (see ShadowQuality.js).
+    if (renderer?.shadowMap) setAdaptiveShadowBudget(this.game, profile.shadows, profile.shadowRefresh);
     this.visualThemeManager?.setAdaptiveQuality?.(next, profile);
   }
 
@@ -409,6 +411,9 @@ export class AdaptiveSimulationDirector {
     this.mountTelemetry();
     globalThis.ZekNovaAdaptiveRuntime = Object.freeze({
       report: () => this.report(),
+      // QA: read or step the adaptive quality tier (scripts/perf/command-mode-profile.mjs).
+      quality: () => this.quality,
+      stepQuality: (direction) => { this.changeQuality(Math.sign(direction)); return this.quality; },
       authority: SENTINEL_PRIME_ADAPTIVE_AUTHORITY,
       tiers: SIMULATION_TIERS,
       budgets: ADAPTIVE_FRAME_BUDGET_MS,

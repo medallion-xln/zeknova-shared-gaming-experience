@@ -91,14 +91,9 @@ real command camera sees at its widest zoom (`game.commandViewCamera()`, provide
 and vertex layout with `compileAsync()`, at most ~4 ms per frame, from inside the scene's own render call
 so the programs match the render target the game draws into. It rescans every 4 s while the world changes.
 
-Not fixed: 2. Two approaches were tried and dropped. Compiling the shadows-on variants with
-`compileAsync()` while shadows are off built nothing usable (three memoizes the lights/shadow part of
-each cache key per draw call, and with shadows off the sun has no shadow map for the sampling nodes).
-A hidden real render from the command camera built the right programs but took 5–27 s in one frame
-(~270 orthographic programs at once). The fix belongs in the adaptive tier: keep `shadowMap.enabled`
-stable and cut shadow cost another way (for example refresh the shadow map every few frames in the
-low tiers), or pre-build both variants at load. That changes how the low tiers look, so it is left
-for a decision.
+Cause 2 could not be pre-compiled (compiling the shadows-on variants with `compileAsync()` while shadows
+were off built nothing usable; a hidden real render built the right programs but took 5–27 s in one
+frame). It is fixed at the source in perf/7, below.
 
 Results, Apple M1 Pro, WebGL, interleaved A/B in one branch (`?commandWarmup=0` as control), three
 runs each, runs where shadows did not switch during the window:
@@ -116,6 +111,51 @@ Software GL (SwiftShader) gave no usable comparison: frames there take 0.5–6 s
 (`cmd-after-swgl-1.json`: 23 links, longest frame 6.1 s) against. The first profile's
 `cmd-before-WebGL-1.json` (433 ms, 52 links) was a run where shadows switched back on.
 
+## Steady shadows (perf/7)
+
+Two automatic controllers switched `renderer.shadowMap.enabled` at runtime, and every switch changes the
+program of every shadow receiver (three.js r185 keys the lighting part of each program on
+`shadowMap.enabled` and `shadowMap.type`), so switching shadows back on rebuilt ~60 programs at once:
+
+- the adaptive simulation tiers (`Performance` and `Emergency` had `shadows: false`);
+- the FPS-driven graphics tier in the compatibility runtime (balanced → low after two windows under 42 FPS,
+  back up after four windows over 57 FPS); 'low' turned shadows off.
+
+Now neither changes `shadowMap.enabled` (`src/game/ShadowQuality.js`). Under load the shadow maps stay on
+and are re-rendered every Nth frame (`shadow.autoUpdate = false`, `shadow.needsUpdate` on every Nth frame,
+ticked by the adaptive director): N = 1 for Ultra/High/Balanced, 2 for Performance, 4 for Emergency and for
+an automatic drop to 'low'. Shadows are off only when the game starts in 'low' (`?quality=low`, or a
+low-power device), which never flips at runtime. Shadow map resolution is unchanged.
+`?adaptiveShadows=toggle` restores the old on/off behaviour. `ZekNovaAdaptiveRuntime` gained
+`quality()` / `stepQuality(±1)` for QA.
+
+Visible change: on the low tiers shadows move in steps of 2–4 frames instead of switching off; the cost
+of drawing them every 2nd/4th frame replaces the saving of not drawing them at all.
+
+Results, Apple M1 Pro, WebGL, interleaved A/B (`?adaptiveShadows=toggle` as "before"), three runs each.
+
+Shadow re-enable (`ZGE_SCENARIO=reenable`: tier forced to Performance, 4 s, back to Balanced):
+
+| | Before | After |
+|---|---|---|
+| Longest frame (ms) | 1467 / 1583 / 1767 | 50 / 50 / 50 |
+| Total blocking time (ms) | 438 / 202 / 333 | 0 / 0 / 0 |
+| Program links | 56 / 61 / 64 | 2 / 2 / 2 |
+| `shadowMap.enabled` writes during the run | 3 / 3 / 3 | 0 / 0 / 0 |
+
+First Tab (machine lightly loaded: in the "before" runs shadows were already off and did not switch back
+on inside the window, so this compares steady states, not the freeze):
+
+| | Before | After |
+|---|---|---|
+| Longest frame (ms) | 100 / 217 / 67 | 117 / 133 / 150 |
+| Program links | 11 / 15 / 7 | 9 / 10 / 7 |
+| Total blocking time (ms) | 0 / 0 / 0 | 0 / 0 / 4 |
+
+Test: `tests/shadow-quality.test.mjs` (now in `npm test` via `test:frame-spikes`) walks the adaptive tiers
+up and down and the graphics tier to 'low' and back and asserts `shadowMap.enabled`/`type` are never
+written, that refreshes happen every Nth frame, and that the flag restores the old writes.
+
 ## Runtime copies touched
 
 The bounding-sphere fix is in all three copies of the model runtime (still byte-identical):
@@ -130,6 +170,7 @@ The bounding-sphere fix is in all three copies of the model runtime (still byte-
 - New effects can appear 1–3 frames late on first use.
 - The explore camera and `bodyOf()` measure skinned models by their bind-pose box instead of the animated
   pose.
+- On the low adaptive tiers shadows update every 2nd–4th frame instead of switching off (perf/7).
 - About 90 empty ecology instance batches exist from the start instead of on first use (one per type × LOD).
 - `npm test` now includes `test:frame-spikes`. The audio-mix room-warming check waits for warming to finish
   (up to 10 s) instead of a fixed 600 ms, which failed once under load.
