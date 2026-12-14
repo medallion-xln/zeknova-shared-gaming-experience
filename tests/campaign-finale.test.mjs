@@ -24,7 +24,7 @@ function completedContext() {
       if (o.kind === "biomeResource" && scope) scope.resources = 99;
       if (o.kind === "biomeStat" && scope) { scope.stats ??= {}; scope.stats[o.key] = 99; }
       if (o.kind === "biomeVisit" && scope) scope.visited = true;
-      if (o.kind === "boss") { ctx.missionStats.bossDefeats[o.bossId] = 1; ctx.bossDefeats ??= {}; ctx.bossDefeats[o.bossId] = 1; }
+      if (o.kind === "boss") { ctx.missionStats.bossDefeats[o.missionId] = 1; ctx.bossDefeats ??= {}; ctx.bossDefeats[o.missionId] = 1; }
     }
   }
   return ctx;
@@ -62,6 +62,20 @@ const doc = { createElement(){ const n = el(); made.push(n); return n; },
 const store = (() => { let v = {}; return { getItem: k => v[k] ?? null, setItem: (k,x) => { v[k] = x; } }; })();
 const win = { setInterval: () => 7, clearInterval: () => {}, matchMedia: () => ({ matches: false }) };
 
+const complete = completedContext();
+check("all five regions and all twelve Guardians unlock the finale", campaignComplete(complete));
+const damaged = structuredClone(complete);
+damaged.biomes.forest.buildings.power = 0;
+check("a missing forest project must be restored", !campaignComplete(damaged));
+let checkpoints = 0;
+const live = {...game, user:{...game.user, teamCode:"crew", id:"pilot"}, campaignId:"initial",
+  getMissionContext:()=>complete, save:()=>checkpoints++};
+const run = new CampaignFinale({game:live,doc,storage:store,windowRef:win});
+check("completion checkpoints once before pausing", run.check() && !run.check() && checkpoints === 1);
+run.dismiss();
+check("resuming a finished world preserves the ending", new CampaignFinale({game:live,storage:store}).alreadySeen());
+check("a team reset unlocks a new ending", !new CampaignFinale({game:{...live,campaignId:"second"},storage:store}).alreadySeen());
+
 const finale = new CampaignFinale({ game, doc, storage: store, windowRef: win });
 check("installs a poller", finale.install() === true);
 check("nothing shown yet", finale.snapshot().shown === false);
@@ -70,7 +84,7 @@ check("snapshot reports visible", finale.snapshot().visible === true);
 check("a second show is refused", finale.show(s) === false);
 check("the run is remembered", String(store.getItem(FINALE_STORAGE_KEY)).includes("run-1"));
 check("it announces itself as a dialog", made.some(n => n.role === "dialog" && n["aria-modal"] === "true"));
-check("the planet is named as ready", made.some(n => String(n.textContent).includes("ready for humans")));
+check("the landing is confirmed", made.some(n => String(n.textContent).includes("Humanity has arrived")));
 finale.dismiss();
 check("dismiss removes it", finale.snapshot().visible === false);
 

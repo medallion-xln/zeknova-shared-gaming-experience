@@ -153,7 +153,7 @@ export class MusicDirector {
   /** Reconciles what is playing with what the game state calls for. */
   sync() {
     const wanted = trackFor(readGameState(this.game ?? globalThis.ZekNovaGame, {
-      enabled: !this.muted,
+      enabled: !this.muted && !this.arrivalPlaying,
       started: this.started,
     }));
     if (wanted === this.current) return this.current;
