@@ -9,6 +9,7 @@ const TABS = [
   ["map", "WORLD MAP"],
   ["colony", "COLONY"],
   ["relations", "RELATIONS"],
+  ["sentinel", "SENTINEL GRID"],
   ["comms", "TEAM COMMS"],
   ["log", "MESSAGE LOG"],
   ["picasso", "PICASSO"],
@@ -121,6 +122,7 @@ export class HudDirector {
       this.tabBar = document.createElement("nav");
       this.tabBar.className = "zk-pause-tabs";
       for (const [id, label] of TABS) {
+        if(id==="sentinel" && !overlay.querySelector('.zk-grid-panel'))continue;
         const button = document.createElement("button");
         button.type = "button";
         button.dataset.tab = id;

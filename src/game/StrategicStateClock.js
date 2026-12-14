@@ -54,9 +54,24 @@ export class StrategicStateClock {
   }
 
   readRuntimeQuantum() {
+    if (this.simulationTime !== undefined) return Math.floor(this.simulationTime);
     const telemetry = this.readTelemetry();
 
     return requireQuantum(telemetry.tick);
+  }
+
+  // Older campaign simulations report a synthetic zero through the advisor.
+  // Advance only from the game's own unpaused delta, never the wall clock.
+  useCampaignTime(restoredQuantum) {
+    if (this.game.simulation?.tick == null && !Number.isFinite(this.game.tick)) {
+      this.simulationTime = Math.max(this.lastQuantum, requireQuantum(restoredQuantum));
+    }
+  }
+
+  advanceCampaignTime(dt) {
+    if (this.simulationTime !== undefined && !this.game.paused && Number.isFinite(dt) && dt>0) {
+      this.simulationTime += Math.min(dt,.1);
+    }
   }
 
   currentQuantum() {
@@ -82,7 +97,7 @@ export class StrategicStateClock {
       id: CLOCK_ID,
       version: CLOCK_VERSION,
       quantum: this.currentQuantum(),
-      quantumSource: QUANTUM_SOURCE,
+      quantumSource: this.simulationTime === undefined ? QUANTUM_SOURCE : "campaign-simulation-seconds",
       authority: AUTHORITY,
       liveCommandExecution: false,
       worldMutation: false,

@@ -8,6 +8,8 @@ remain supported. Marketing parameters such as `utm_source` leave the platform
 entry unchanged. Platform, Studio, and sample links also support deployment
 beneath `/zeknova/`.
 
+**Sentinel Grid** adapts local campaigns to the way you play. Open **Pause → Sentinel Grid** to see regional memories and current orders. The [v8 utility planner](docs/SENTINEL_GRID_V3.md) compares three-step service plans with the nine experts. With R1 active, you can approve one quoted site and resource cost at a time. [R1 campaign behavior and controls](docs/SENTINEL_GRID_R1.md)
+
 ## Physics, navigation, and terrain authoring
 
 Run `npm ci` and `npm run dev` to launch the updated browser game.

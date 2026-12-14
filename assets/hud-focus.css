@@ -537,3 +537,37 @@ html.zk-obj-collapsed .zk-mission-action-guide { display: none; }
 .zk-restart-option{border-color:rgba(255,190,92,.42)!important;background:linear-gradient(135deg,rgba(89,52,21,.72),rgba(26,30,39,.9))!important}
 .zk-restart-option:hover,.zk-restart-option:focus-visible{border-color:#ffc95a!important;box-shadow:0 0 0 2px rgba(255,201,90,.18),0 12px 30px rgba(0,0,0,.28)}
 .zk-restart-option:disabled{opacity:.62;cursor:wait}
+
+/* Sentinel Grid campaign panel */
+.zk-grid-panel { display:none; }
+html.zk-paused[data-zk-tab="sentinel"] .zk-grid-panel {
+  display:block; position:fixed; top:78px; left:50%; transform:translateX(-50%); z-index:62;
+  width:min(884px,94vw); max-height:calc(100dvh - 96px); overflow:auto; box-sizing:border-box;
+  background:linear-gradient(142deg,#0a2029,#071320 70%); border:1px solid #436172; border-radius:12px;
+  padding:clamp(14px,2.5vw,26px); color:#effbff; font:14px/1.45 system-ui; text-align:left;
+  pointer-events:auto; box-shadow:0 12px 42px #0008;
+}
+.zk-grid-panel :is(header,footer) { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.zk-grid-panel h2 { margin:0; font:700 27px/1.1 "Chakra Petch",system-ui; letter-spacing:-.03em; }
+.zk-grid-panel :is(h3,small,output) { font:700 11px/1.4 system-ui; text-transform:uppercase; letter-spacing:.11em; color:#95b4c5; }
+.zk-grid-panel h3 { margin:22px 0 10px; }
+.zk-grid-panel output,.zk-grid-panel article small,.zk-grid-regions [data-current=true] small {color:#73f2d2;}
+.zk-grid-panel article { margin-top:17px; padding:14px 18px; background:linear-gradient(90deg,#12403f,#0c2634); border-left:3px solid #73f2d2; }
+.zk-grid-panel article strong { display:block; font-size:20px; margin-top:3px; }
+.zk-grid-panel p { font-size:13px; color:#b7ced9; margin:4px 0 0; }
+.zk-grid-regions { display:grid; grid-template-columns:repeat(auto-fit,minmax(123px,1fr)); gap:7px; margin-bottom:10px; }
+.zk-grid-regions div { padding:11px; border:1px solid #294452; border-radius:5px; background:#07151d; }
+.zk-grid-regions [data-current=true] { border-color:#48af9d; background:#113339; }
+.zk-grid-regions strong { display:block; margin:5px 0; font-size:13px; }
+.zk-grid-regions meter { width:100%; display:block; height:9px; }
+.zk-grid-regions meter::-webkit-meter-optimum-value { background:#76e1c9; }
+.zk-grid-panel ol { padding:0; margin:0 0 20px; }
+.zk-grid-panel li { display:grid; grid-template-columns:48px 108px 1fr; align-items:baseline; border-top:1px solid #264252; padding:7px 0; font-size:13px; }
+.zk-grid-panel time { color:#9bb5c7; font:12px monospace; }
+.zk-grid-panel button { font:700 13px/1.4 system-ui; cursor:pointer; color:#05222b; background:#73f2d2; border-radius:5px; padding:10px 16px; border:1px solid #73f2d2; }
+.zk-grid-panel [data-v3-build] { margin-top:10px; }
+.zk-grid-panel button:first-child { background:transparent; color:#c6d7e0; border-color:#426070; }
+@media(max-width:520px){
+  .zk-grid-panel li { grid-template-columns:42px 1fr; }
+  .zk-grid-panel li small { display:none; }
+}

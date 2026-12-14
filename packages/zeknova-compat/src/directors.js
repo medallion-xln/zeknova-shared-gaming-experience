@@ -54,6 +54,16 @@ const setFlag = (ctx, key, value) => { const root = ctx.legacy.document?.documen
 const disposer = (object, method = "dispose") => () => { if (object && typeof object[method] === "function") object[method](); };
 const EPHEMERAL_R0_STORAGE = Object.freeze({ getItem: () => null, setItem: () => {} });
 
+// Campaign quanta are independent of the observer's advisor telemetry.
+// Never restore an R1 ledger into a scripted session or another officer's world.
+function strategicStorage(flags, name) {
+  if (flags.sentinelR0Diagnostics) return { storage: EPHEMERAL_R0_STORAGE };
+  const grant = flags.sentinelCampaign;
+  if (!grant) return {};
+  const key = JSON.stringify([grant.officerId, grant.campaignId]);
+  return { storagePrefix: `zeknova.grid.${name}.v1.${key}` };
+}
+
 /** @type {Array<{ id: string, requires?: string[], optional?: string[], phase: 'pre-runtime'|'runtime'|'post-runtime', restart: 'disposable'|'page-only', description: string, install: Function, dispose?: Function }>} */
 export const DIRECTORS = Object.freeze([
   // ───────────── pre-runtime ─────────────
@@ -62,7 +72,7 @@ export const DIRECTORS = Object.freeze([
     install(ctx) {
       const w = ctx.legacy.window; if (!w || ctx.legacy.flags.persistenceTransport === false) return null;
       const user = ctx.legacy.user; const teamCode = user.teamCode, userId = user.id;
-      const handle = installLegacySaveInterceptor({ window: w, teamCode, userId, getGame: () => ctx.legacy.game(), log: (level, message, detail) => ctx.log(level, message, detail), onEvent: (type, detail) => { ctx.events.emit(type, detail); ctx.metrics.counter(type); const root = ctx.legacy.document?.documentElement; if (root && type === "persistence:state") root.dataset.zgePersistence = detail.state; } });
+      const handle = installLegacySaveInterceptor({ window: w, session: ctx.legacy.flags.projectSession, teamCode, userId, getGame: () => ctx.legacy.game(), log: (level, message, detail) => ctx.log(level, message, detail), onEvent: (type, detail) => { ctx.events.emit(type, detail); ctx.metrics.counter(type); const root = ctx.legacy.document?.documentElement; if (root && type === "persistence:state") root.dataset.zgePersistence = detail.state; } });
       ctx.setResource("persistence", handle);
       const root = ctx.legacy.document?.documentElement; if (root) root.dataset.zgePersistence = handle.status().state;
       return handle;
@@ -286,8 +296,8 @@ export const DIRECTORS = Object.freeze([
   },
   {
     id: "strategic-state-clock", phase: "post-runtime", restart: "disposable", requires: ["legacy-runtime"], description: "Sentinel Grid strategic quantum clock.",
-    async install(ctx) { const m = await ctx.legacy.importModule("./game/StrategicStateClock.js"); const clock = new m.StrategicStateClock({ game: game(ctx) }).install(); ctx.setResource("legacy.quantumProvider", () => clock.currentQuantum()); return clock; },
-    dispose(ctx, clock) { disposer(clock)(); ctx.world.deleteResource("legacy.quantumProvider"); },
+    async install(ctx) { const m = await ctx.legacy.importModule("./game/StrategicStateClock.js"); const clock = new m.StrategicStateClock({ game: game(ctx) }).install(); ctx.setResource("legacy.strategicClock",clock); ctx.setResource("legacy.quantumProvider", () => clock.currentQuantum()); return clock; },
+    dispose(ctx, clock) { disposer(clock)(); ctx.world.deleteResource("legacy.quantumProvider"); ctx.world.deleteResource("legacy.strategicClock"); },
   },
   {
     id: "identity", phase: "post-runtime", restart: "disposable", requires: ["legacy-runtime", "legacy-source-modules"], description: "W0-O.0 identity capture.",
@@ -296,12 +306,14 @@ export const DIRECTORS = Object.freeze([
   },
   {
     id: "perception", phase: "post-runtime", restart: "disposable", requires: ["identity"], optional: ["strategic-state-clock"], description: "W0-O.1 grounded perception events.",
-    install(ctx) { const { PerceptionEventIntegration } = mod(ctx, "./game/PerceptionEventIntegration.js"); const q = ctx.getResource("legacy.quantumProvider"); const p = new PerceptionEventIntegration({ game: game(ctx), identityIntegration: ctx.getResource("legacy.identity"), ...(q ? { quantumProvider: q } : {}), ...(ctx.legacy.flags.sentinelR0Diagnostics ? { storage: EPHEMERAL_R0_STORAGE } : {}) }); p.install(); ctx.setResource("legacy.perception", p); return p; },
+    install(ctx) { const { PerceptionEventIntegration } = mod(ctx, "./game/PerceptionEventIntegration.js"); const q = ctx.getResource("legacy.quantumProvider"); const p = new PerceptionEventIntegration({ game: game(ctx), identityIntegration: ctx.getResource("legacy.identity"), ...(q ? { quantumProvider: q } : {}), ...strategicStorage(ctx.legacy.flags, "perception") }); p.install(); ctx.setResource("legacy.perception", p); return p; },
     dispose(ctx, p) { disposer(p)(); ctx.world.deleteResource("legacy.perception"); },
   },
   {
     id: "knowledge", phase: "post-runtime", restart: "disposable", requires: ["identity", "perception"], optional: ["strategic-state-clock"], description: "W0-O.2 private faction knowledge ledger.",
-    install(ctx) { const { FactionKnowledgeIntegration } = mod(ctx, "./game/FactionKnowledgeIntegration.js"); const q = ctx.getResource("legacy.quantumProvider"); const k = new FactionKnowledgeIntegration({ game: game(ctx), identityIntegration: ctx.getResource("legacy.identity"), perceptionIntegration: ctx.getResource("legacy.perception"), ...(q ? { quantumProvider: q } : {}), ...(ctx.legacy.flags.sentinelR0Diagnostics ? { storage: EPHEMERAL_R0_STORAGE } : {}) }); k.install(); ctx.setResource("legacy.knowledge", k); return k; },
+    install(ctx) { const { FactionKnowledgeIntegration } = mod(ctx, "./game/FactionKnowledgeIntegration.js"); const q = ctx.getResource("legacy.quantumProvider"); const k = new FactionKnowledgeIntegration({ game: game(ctx), identityIntegration: ctx.getResource("legacy.identity"), perceptionIntegration: ctx.getResource("legacy.perception"), ...(q ? { quantumProvider: q } : {}), ...strategicStorage(ctx.legacy.flags, "knowledge") });
+      if(ctx.legacy.flags.sentinelCampaign)ctx.getResource("legacy.strategicClock")?.useCampaignTime(k.ledger.currentQuantum);
+      k.install(); ctx.setResource("legacy.knowledge", k); return k; },
     dispose(ctx, k) { disposer(k)(); ctx.world.deleteResource("legacy.knowledge"); },
   },
   {
@@ -331,26 +343,72 @@ export const DIRECTORS = Object.freeze([
   },
   {
     id: "forest-commands-v2", phase: "post-runtime", restart: "disposable", requires: ["identity", "forest-actions", "relations-panel"], optional: ["perception", "knowledge"], description: "W0-P.2 incumbent Forest command runtime (v1 module is loaded for ZekNovaSource but not installed, as in main.js).",
-    install(ctx) { const { ForestDefensiveCommandIntegrationV2 } = mod(ctx, "./game/ForestDefensiveCommandIntegrationV2.js"); const c = new ForestDefensiveCommandIntegrationV2({ game: game(ctx), identityIntegration: ctx.getResource("legacy.identity"), forestActionIntegration: ctx.getResource("legacy.forestActions"), perceptionIntegration: ctx.getResource("legacy.perception") ?? null, knowledgeIntegration: ctx.getResource("legacy.knowledge") ?? null, relationsPanel: ctx.getResource("legacy.relationsPanel") }); c.install(); ctx.setResource("legacy.forestCommands", c); return c; },
+    install(ctx) { const { ForestDefensiveCommandIntegrationV2 } = mod(ctx, "./game/ForestDefensiveCommandIntegrationV2.js"); const c = new ForestDefensiveCommandIntegrationV2({ game: game(ctx), identityIntegration: ctx.getResource("legacy.identity"), forestActionIntegration: ctx.getResource("legacy.forestActions"), perceptionIntegration: ctx.getResource("legacy.perception") ?? null, knowledgeIntegration: ctx.getResource("legacy.knowledge") ?? null, relationsPanel: ctx.getResource("legacy.relationsPanel"), quantumProvider: ctx.legacy.flags.sentinelCampaign ? ctx.getResource("legacy.quantumProvider") : null }); c.install(); ctx.setResource("legacy.forestCommands", c); return c; },
     dispose(ctx, c) { disposer(c)(); ctx.world.deleteResource("legacy.forestCommands"); },
   },
   {
-    id: "prime-executor", phase: "post-runtime", restart: "disposable", requires: ["prime-shadow", "forest-commands-v2"], optional: ["strategic-state-clock"], description: "Sentinel Prime R1 executor + canary session (awaited, R0 awaiting human authorization). ZGE-02: owns no listeners or timers; dispose() drops its globals and evidence reference.",
+    id: "prime-executor", phase: "post-runtime", restart: "disposable", requires: ["prime-shadow", "forest-commands-v2"], optional: ["strategic-state-clock"], description: "Sentinel Grid campaign R1 and isolated historical canary. Missing grants leave Prime at R0.",
     async install(ctx) {
       const { SentinelPrimeExecutor } = mod(ctx, "./game/SentinelPrimeExecutor.js"); const { SentinelPrimeR1CanarySession } = mod(ctx, "./game/SentinelPrimeR1CanarySession.js");
       const primeShadowIntegration = ctx.getResource("legacy.primeShadow"); const commandIntegration = ctx.getResource("legacy.forestCommands");
       const primeExecutor = new SentinelPrimeExecutor({ commandIntegration, quantumProvider: ctx.getResource("legacy.quantumProvider") ?? null });
+      let grid, unsubscribe, advisory, unsubscribeAdvisory;
       const controller = Object.freeze({
-        status: () => primeExecutor.status(),
+        status: () => grid?.status() ?? primeExecutor.status(),
         dryRun: (options = {}) => primeExecutor.dryRun(primeShadowIntegration.runLocalShadow(options), options),
-        killSwitch: (reason) => primeExecutor.killSwitch(reason),
+        killSwitch: (reason) => { advisory?.stop(); return grid?.stop(reason) ?? primeExecutor.killSwitch(reason); },
       });
       globalThis.ZekNovaSentinelPrimeR1 = controller; setFlag(ctx, "zeknovaPrimeAuthority", "r0-awaiting-human-authorization");
       const canary = ctx.legacy.flags.sentinelR0Diagnostics ? null : new SentinelPrimeR1CanarySession({ executor: primeExecutor, shadowIntegration: primeShadowIntegration, commandIntegration, user: ctx.legacy.user });
       const evidence = await canary?.run(); if (evidence) globalThis.ZekNovaSentinelPrimeCanaryEvidence = Object.freeze(evidence);
-      return { primeExecutor, controller, canary };
+      if(ctx.legacy.flags.sentinelCampaign && !evidence){
+        try {
+          const { installSentinelGrid }=await ctx.legacy.importModule("./game/SentinelGrid.js");
+          grid=installSentinelGrid({
+            game:game(ctx), grant:ctx.legacy.flags.sentinelCampaign, executor:primeExecutor,
+            clock:ctx.getResource("legacy.strategicClock"), commands:commandIntegration, shadow:primeShadowIntegration,
+          });
+          globalThis.ZekNovaSentinelGrid=controller;
+          const checkSession=({state})=>{
+            if(state==="conflict"||state==="auth-expired")grid.stop(state);
+          };
+          unsubscribe=ctx.events.on("persistence:state",checkSession,{owner:"prime-executor"});
+          checkSession(ctx.getResource("persistence")?.status()??{});
+        } catch(error){
+          primeExecutor.fallbackR0("campaign-install");
+          setFlag(ctx,"zeknovaPrimeAuthority","r0");
+          console.warn("Sentinel Grid is in observation mode.",error);
+        }
+      }
+      // The isolated worker only sees a survey. Live utility orders require the installed campaign grant.
+      const campaign=ctx.legacy.flags.sentinelAdvisory;
+      if(campaign && !evidence && !primeExecutor.killed){
+        try {
+          const { installUtilityAdviser }=await ctx.legacy.importModule("./game/sentinel-v3/Campaign.js");
+          advisory=installUtilityAdviser({game:game(ctx),campaign,authority:grid?.utilities,stopped:()=>primeExecutor.killed});
+          const check=({state})=>{
+            if(state==="conflict" || state==="auth-expired") advisory.stop();
+          };
+          unsubscribeAdvisory=ctx.events.on("persistence:state",check,{owner:"prime-executor"});
+          check(ctx.getResource("persistence")?.status()??{});
+          globalThis.ZekNovaSentinelV3=Object.freeze({status:advisory.status});
+        } catch(error) {
+          unsubscribeAdvisory?.();
+          advisory?.dispose();
+          console.warn("Sentinel v3 advisory unavailable.",error);
+        }
+      }
+      return { primeExecutor, controller, canary, grid, unsubscribe, advisory, unsubscribeAdvisory };
     },
-    dispose(_ctx, h) { if (globalThis.ZekNovaSentinelPrimeR1 === h?.controller) delete globalThis.ZekNovaSentinelPrimeR1; delete globalThis.ZekNovaSentinelPrimeCanaryEvidence; },
+    dispose(ctx, h) {
+      h?.unsubscribeAdvisory?.();
+      h?.advisory?.dispose();
+      if(h?.advisory && globalThis.ZekNovaSentinelV3?.status===h.advisory.status) delete globalThis.ZekNovaSentinelV3;
+      h?.unsubscribe?.();
+      h?.grid?.dispose();
+      if(globalThis.ZekNovaSentinelGrid===h?.controller)delete globalThis.ZekNovaSentinelGrid;
+      setFlag(ctx,"zeknovaPrimeAuthority","r0");
+      if (globalThis.ZekNovaSentinelPrimeR1 === h?.controller) delete globalThis.ZekNovaSentinelPrimeR1; delete globalThis.ZekNovaSentinelPrimeCanaryEvidence; },
   },
   {
     id: "sentinel-r0-diagnostics", phase: "post-runtime", restart: "disposable",

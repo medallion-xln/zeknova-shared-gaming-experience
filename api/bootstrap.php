@@ -57,7 +57,8 @@ define('ZEKNOVA_AUTH_MODE', ZEKNOVA_ENVIRONMENT === 'local' ? 'demo' : 'medallio
 $zeknovaDataDirectory = trim((string)(getenv('ZEKNOVA_DATA_DIR') ?: ''));
 define('ZEKNOVA_DATA_DIR', $zeknovaDataDirectory !== '' ? rtrim($zeknovaDataDirectory, '/\\') : __DIR__ . '/../data');
 
-if (session_status() !== PHP_SESSION_ACTIVE) {
+// CLI world sweeps use the shared paths and biome rules without a web session.
+if (PHP_SAPI !== 'cli' && session_status() !== PHP_SESSION_ACTIVE) {
     if (ZEKNOVA_AUTH_MODE === 'medallion') {
         // Match the cookie parameters set by /api/auth/login on the parent
         // site so both apps keep refreshing the same week-long session.
@@ -447,4 +448,34 @@ function zeknova_rank_for_infrastructure(int $completedProjects): string
     if ($completedProjects >= 8) return 'captain';
     if ($completedProjects >= 4) return 'lieutenant';
     return 'ensign';
+}
+
+// Legacy campaigns have no id until their first reset. Once assigned, the
+// shared file is the source of truth even if a room or profile is older.
+function campaign_read(string $path): array {
+    if (!is_file($path)) return [];
+    $raw = file_get_contents($path);
+    $data = $raw === false ? null : json_decode($raw, true);
+    if (!is_array($data)) zeknova_error('Campaign data could not be read. Existing save preserved.', 503);
+    return $data;
+}
+
+function campaign_lock(string $path, int $mode) {
+    $lock = fopen($path . '.lock', 'c+');
+    if (!$lock || !flock($lock, $mode)) zeknova_error('Campaign busy. Retry shortly.', 503);
+    return $lock;
+}
+
+function campaign_check(array $shared, array $input, array $user): string {
+    $id = $shared['campaignId'] ?? 'initial';
+    if (($input['campaignId'] ?? 'initial') !== $id) {
+        zeknova_response(['error'=>'campaign-changed'], 409);
+    }
+    if (isset($input['campaignTeam']) && $input['campaignTeam'] !== $user['teamCode']) {
+        zeknova_error('Team changed. Sign in again.', 403);
+    }
+    if (isset($input['officerId']) && (string)$input['officerId'] !== (string)$user['id']) {
+        zeknova_error('Officer changed. Sign in again.', 403);
+    }
+    return $id;
 }

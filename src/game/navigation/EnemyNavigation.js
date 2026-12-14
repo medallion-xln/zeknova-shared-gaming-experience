@@ -85,7 +85,9 @@ export class EnemyNavigation {
       || this.terrainRevision !== this.terrain.navigationRevision || enemy.userData?.guardian || enemy.userData?.isMissionBoss || enemy.userData?.commissioningId) return;
     const position = enemy.position;
     const start = { x: position.x, y: position.y, z: position.z };
-    const goal = { x: start.x + direction.x, z: start.z + direction.z };
+    const target = { x: start.x + direction.x, z: start.z + direction.z };
+    const approach = this.game.sentinelGrid?.approach(enemy, target);
+    const goal = approach ?? target;
     if (distance(start, goal) < 2.5) return;
     if (Math.abs(goal.x) > 82 || Math.abs(goal.z) > 82) return;
     let route = this.routes.get(enemy);
@@ -94,7 +96,7 @@ export class EnemyNavigation {
       this.routes.set(enemy, route);
     }
     const now = performance.now();
-    const goalChanged = distance(goal, route.goal) > goalTolerance;
+    const goalChanged = distance(goal, route.goal) > goalTolerance || (route.adaptive && !this.game.sentinelGrid);
     if (goalChanged || now >= route.expires) {
       if (route.id !== null) this.pending.delete(route.id);
       if (goalChanged) route.path = [];
@@ -105,6 +107,7 @@ export class EnemyNavigation {
         route.id = ++this.requestId;
         route.expires = now + pathLifetime;
         route.goal = goal;
+        route.adaptive = !!approach;
         this.pending.set(route.id, route);
         goal.y = this.terrain.heightAt(goal.x, goal.z);
         this.worker.postMessage({ type: "route", generation: this.generation, id: route.id, start, goal });

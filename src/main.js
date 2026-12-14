@@ -61,6 +61,21 @@ async function launch() {
   const practice = !authority && !projectSession.preview && params.get("combat22") === "1"
     && ["localhost","127.0.0.1","[::1]"].includes(location.hostname);
   const restorePractice = practice ? (await import('./multiplayer/AuthorityGame.js')).isolatePracticeStorage(user) : null;
+  if (!practice && !authority && !projectSession.preview && location.protocol !== 'file:') {
+    const { openCampaign } = await import('./game/CampaignSession.js');
+    await openCampaign(projectSession, user);
+  }
+  let sentinelCampaign=null, sentinelAdvisory=null;
+  if (projectSession.checkpoint && !authority && !practice && !projectSession.preview && projectSession.mode!=='edit'
+      && !sentinelCollector && !sentinelR0Diagnostics && !params.has('primeR1Canary') && params.get('sentinel')!=='off') {
+    sentinelAdvisory={id:projectSession.checkpoint.campaignId,officerId:String(user.id),teamCode:user.teamCode};
+    try {
+      const { requestGridSession } = await import('./game/SentinelGrid.js');
+      sentinelCampaign=await requestGridSession(user,projectSession.checkpoint.campaignId);
+    } catch(error) {
+      console.warn('Sentinel Grid is in observation mode.',error);
+    }
+  }
   const engine = createEngine({
     id: "zeknova", clock: { mode: "delegated" }, scheduler: "auto",
     config: { features: { construction: params.get("construction") === "shadow" ? "SHADOW" : "LEGACY", combat: "LEGACY", missions: "LEGACY", physics: "LEGACY" } },
@@ -70,6 +85,8 @@ async function launch() {
   const compat = installZekNovaCompat(engine, { user, Game, importModule: (specifier) => import(specifier), window, document, flags: {
     sentinelCollector,
     sentinelR0Diagnostics,
+    sentinelCampaign,
+    sentinelAdvisory,
     musicStorage: audioEngine.storage,
     campaignPlanet: !authority && !projectSession.preview,
     // Expeditions already pin the published release and mount their own
@@ -122,6 +139,8 @@ async function launch() {
     if (!authority && projectSession.mode !== 'edit') {
       const { installOfficerPresentation } = await import('./game/OfficerPresentation.js');
       installOfficerPresentation(globalThis.ZekNovaGame);
+      const { installGuardianCounters } = await import('./game/encounters/GuardianCounters.js');
+      installGuardianCounters(globalThis.ZekNovaGame);
     }
     if (globalThis.ZekNovaGame?.buildings && new URLSearchParams(location.search).get('buildingModels') !== '0') {
       // Blender-built construction models; the procedural set remains the fallback (?buildingModels=0).
@@ -129,6 +148,11 @@ async function launch() {
       installBuildingModels(globalThis.ZekNovaGame);
     }
     const game = globalThis.ZekNovaGame;
+    if (projectSession.checkpoint && game) {
+      game.campaignId = projectSession.checkpoint.campaignId;
+      if (projectSession.recoveredConflict) game.ui?.showToast?.('Newer campaign loaded', 'An older offline copy was kept separately on this device.', 'warning');
+      else if (projectSession.hasSavedGame) game.ui?.showToast?.('Campaign resumed', 'Your officer and team world are loaded.', 'success');
+    }
     if (projectSession.mode !== 'edit') new GameSound(game, audioEngine, projectSession.project?.metadata?.game?.worldId ?? params.get('world'), authority ? globalThis.ZekNovaAuthority : null).install();
     else audioEngine.dispose();
     // ZGE-30: proportionate companion, bounded rotation, straight companion cannon (?companion=native disables).
@@ -162,6 +186,13 @@ launch().catch((error) => {
   const root = document.getElementById("app");
   if (!root) return;
   root.innerHTML = '<main class="fatal-error"><h1>ZekNova could not start</h1><p>Reload the page or contact mission control.</p></main>';
+  if (error.message === 'campaign-unavailable') {
+    root.querySelector('.fatal-error p').textContent = 'Could not verify your campaign. Reconnect or sign back in to load your saved world.';
+    const retry = document.createElement('button');
+    retry.textContent = 'Retry campaign';
+    retry.onclick = () => location.reload();
+    root.querySelector('.fatal-error').append(retry);
+  }
   if(params.has('run')&&params.get('authority')==='1'){
     const message={
       'run-release-mismatch':'This expedition is pinned to another published revision. Select its original revision or enter a new run name.',

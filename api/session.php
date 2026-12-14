@@ -4,9 +4,19 @@ require __DIR__ . '/bootstrap.php';
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
+// The launch card must show the same rank as the campaign checkpoint,
+// including when a different device advanced or reset this team.
+function launch_profile(?array $user): ?array {
+    if ($user && !empty($user['teamCode'])) {
+        $team = zeknova_team_key((string)$user['teamCode']);
+        $user['officerClass'] = zeknova_rank_for_infrastructure(zeknova_standing_projects($team));
+    }
+    return $user;
+}
+
 if ($method === 'GET') {
     zeknova_response([
-        'user' => zeknova_current_user(),
+        'user' => launch_profile(zeknova_current_user()),
         'auth' => zeknova_auth_context(),
         'environment' => ZEKNOVA_ENVIRONMENT,
     ]);
@@ -76,7 +86,7 @@ if (ZEKNOVA_AUTH_MODE === 'medallion') {
         'updatedAt' => gmdate('c'),
     ]);
 
-    zeknova_response(['user' => zeknova_current_user_from_medallion()], 201);
+    zeknova_response(['user' => launch_profile(zeknova_current_user_from_medallion())], 201);
 }
 
 $input = zeknova_json_input();
@@ -85,6 +95,14 @@ $displayName = trim((string)($input['displayName'] ?? ''));
 $teamName = trim((string)($input['teamName'] ?? ''));
 $biome = strtolower((string)($input['biome'] ?? 'highlands'));
 $allowedBiomes = ['forest', 'desert', 'highlands', 'arctic', 'wetlands'];
+
+// A local crew can share the launch code without listing all demo players.
+if (($input['joinExisting'] ?? false) === true) {
+    $code = zeknova_team_key(trim((string)($input['teamCode'] ?? '')));
+    $team = campaign_read(zeknova_save_path($code));
+    $teamName = (string)($team['summary']['teamName'] ?? '');
+    if ($teamName === '') zeknova_error('No saved campaign for this code. Check the code and ask the host to launch and save first.', 404);
+}
 
 if ($email === false || $displayName === '' || $teamName === '') {
     zeknova_error('Callsign, valid email, and team name are required.', 422);
@@ -98,21 +116,13 @@ $teamCode = $requestedCode !== ''
     ? zeknova_team_key($requestedCode)
     : zeknova_team_key(substr(preg_replace('/[^A-Z0-9]/i', '', strtoupper($teamName)) ?: 'TEAM', 0, 4) . '-' . random_int(1000, 9999));
 
-$existing = zeknova_current_user();
-$sameOfficer = is_array($existing)
-    && strtolower((string)($existing['email'] ?? '')) === strtolower((string)$email)
-    && zeknova_team_key((string)($existing['teamCode'] ?? '')) === $teamCode;
-$class = $sameOfficer && in_array(($existing['officerClass'] ?? ''), ['ensign', 'lieutenant', 'captain'], true)
-    ? (string)$existing['officerClass']
-    : 'ensign';
-
 $user = [
     'id' => 'demo-' . substr(hash('sha256', strtolower((string)$email)), 0, 16),
     'displayName' => substr($displayName, 0, 80),
     'email' => strtolower((string)$email),
     'teamName' => substr($teamName, 0, 80),
     'teamCode' => $teamCode,
-    'officerClass' => $class,
+    'officerClass' => zeknova_rank_for_infrastructure(zeknova_standing_projects($teamCode)),
     'biome' => $biome,
     'rankXp' => 0,
 ];

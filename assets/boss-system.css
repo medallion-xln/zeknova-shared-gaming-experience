@@ -72,3 +72,39 @@ html.zk-boss-active .toast-stack .toast p { margin: .2rem 0; font-size: .72rem; 
   .boss-status-line { grid-template-columns: 1fr; }
   .boss-status-line > b { justify-self: start; }
 }
+
+/* The legacy health card replaces its children on refresh. Keep this live
+   region next to the card so updates never restart the countdown. */
+.guardian-counter {
+  --cue: #71ffda;
+  position: fixed;
+  top: calc(clamp(5.9rem, 8.5vh, 6.8rem) + 4rem);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 73;
+  box-sizing: border-box;
+  width: min(35rem, calc(100vw - 32rem));
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 3px 10px;
+  padding: 8px 12px 11px;
+  background: #031821f5;
+  color: #efffff;
+  border-left: 3px solid var(--cue);
+  font: 600 13px/1.3 system-ui, sans-serif;
+  pointer-events: none;
+}
+.guardian-counter[data-state="danger"] { --cue: #ff9979; }
+.guardian-counter b, .guardian-counter span { color: var(--cue); letter-spacing: .1em; text-transform: uppercase; font-size: 11px; }
+.guardian-counter span, .guardian-counter output { text-align: right; font-variant-numeric: tabular-nums; }
+.guardian-counter[data-ready="true"] output { color: #71ffda; }
+.guardian-counter i { position: absolute; inset: auto 0 0; height: 3px; background: var(--cue); transform-origin: left; }
+.guardian-counter[hidden], html.zk-paused .guardian-counter,
+html.zk-guardian-counter .boss-encounter-hud::after,
+html.zk-guardian-counter [aria-label="Local guardian practice"] { display: none; }
+@media(max-width: 960px) {
+  .guardian-counter { width: min(35rem, calc(100vw - 1rem)); font-size: 12px; }
+}
+@media(max-width: 760px) {
+  .guardian-counter { top: 8.3rem; }
+}

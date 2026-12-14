@@ -50,7 +50,9 @@ test('world release pinning, team boundaries and stable officer grants survive r
     assert.equal((await request(a,team,{...scope,revision:4})).body.error,'run-release-mismatch');
     assert.equal((await request(a,team,{...scope,revision:4},{action:'sync',...credentials})).body.error,'run-release-mismatch');
     assert.equal(await readFile(file,'utf8'),save);
-    const scopes = [{world:'zeknova',revision:0,run:'forest'}, ...worlds.map(name=>({world:'zeknova-'+name,revision:5,run:'forest'})), {...scope,revision:4,run:'archive'}];
+    const library = await (await fetch(server.base+'api/world-library.php')).json();
+    const original = library.worlds.find(world => world.id === 'zeknova');
+    const scopes = [{world:'zeknova',revision:original.published,run:'forest'}, ...worlds.map(name=>({world:'zeknova-'+name,revision:5,run:'forest'})), {...scope,revision:4,run:'archive'}];
     const identities = new Set();
     for (const item of scopes) {
       const joined = await request(a,team,item);

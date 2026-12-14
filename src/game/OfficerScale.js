@@ -9,7 +9,8 @@ export function updateOfficerStamina(stamina, dt, moving, sprinting) {
 }
 export const OFFICER_MUZZLE_HEIGHT = 1.27;
 export const OFFICER_GRAVITY = 17;
-export const OFFICER_JUMP_SPEED = 5.15;
+// A 1.60 m apex with the existing gravity and ceiling sweep.
+export const OFFICER_JUMP_SPEED = Math.sqrt(2 * OFFICER_GRAVITY * 1.60);
 
 /**
  * Sprint applies to forward and sideways input. Backpedalling never sprints:

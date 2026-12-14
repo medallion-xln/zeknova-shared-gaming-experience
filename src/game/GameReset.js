@@ -38,6 +38,7 @@
  * restart the campaign:
  *
  *   zeknova.visualTheme.v1   Picasso visual theme
+ *   zeknova.picasso.paletteMix.v1   Picasso palette strength
  *   zeknova.user.v1          who is signed in
  *   zeknova.gameMode         which game mode was chosen
  *
@@ -79,6 +80,7 @@ export const PROGRESS_KEY_PREFIXES = Object.freeze([
 /** Storage keys that hold PREFERENCES/IDENTITY and must survive. */
 export const PRESERVED_KEYS = Object.freeze([
   "zeknova.visualTheme.v1",
+  "zeknova.picasso.paletteMix.v1",
   "zeknova.user.v1",
   "zeknova.gameMode",
 ]);
@@ -256,11 +258,8 @@ export function resetMissionUi(doc) {
  * The one entry point. Coordinates persisted, per-run and runtime resets in
  * an order that cannot re-save the dirty world.
  *
- * ORDERING MATTERS, and got this wrong before:
- *   1. clear the RUNTIME world first, so any save triggered by the reload
- *      writes the fresh state and not the old one;
- *   2. then ask the server for a fresh save + room world;
- *   3. then reload.
+ * Online campaigns must acknowledge a new generation before clearing
+ * anything locally. The old generation cannot save during the reload.
  *
  * @returns {Promise<boolean>} false when the player cancelled.
  */
@@ -276,7 +275,7 @@ export async function resetGameToInitialState({
 } = {}) {
   const accepted = typeof confirmFn === "function"
     ? confirmFn(
-        "Restart Game\n\n" +
+        "Restart the campaign for everyone on this team?\n\n" +
         "This will reset all mission progress, boss progress, resources, and " +
         "constructed infrastructure and return ZekNova to a new-game state.\n\n" +
         "This cannot be undone."
@@ -286,30 +285,37 @@ export async function resetGameToInitialState({
 
   const teamCode = game?.user?.teamCode;
 
-  // 1. RUNTIME first — see the ordering note above.
-  resetRuntimeWorld(game);
-  resetBossProgression({ teamCode, storage: session });
-  clearProgressStorage(session);
-  clearProgressStorage(local);
-  resetMissionUi(doc);
-  try { game?.updateHud?.(true); } catch { /* ignore */ }
-
-  // 2. PERSISTED. The server owns the fresh save and clears the shared room
-  //    world so other clients cannot re-sync the old buildings back.
   let serverReset = false;
   try {
-    const res = await fetchFn?.("./api/reset.php", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: "{}",
+    const response = await fetchFn?.("./api/reset.php", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(game?.campaignId ? {campaignId:game.campaignId} : {}),
     });
-    if (res && res.ok === false) throw new Error(`Reset failed: ${res.status}`);
+    if (!response?.ok) throw Error("Team reset was not confirmed.");
+    if (game?.campaignId && !(await response.json()).gameId) throw Error("Missing campaign receipt.");
     serverReset = true;
-  } catch {
-    /* No backend (local/demo). The runtime is already clean and the progress
-       keys are gone, so a reload still comes up as a new game. */
-    serverReset = false;
+  } catch (error) {
+    // Only standalone demos without a server checkpoint can reset offline.
+    if (game?.campaignId) throw error;
   }
+
+  resetRuntimeWorld(game);
+  resetBossProgression({ teamCode, storage: session });
+  if (game?.campaignId) {
+    // Other teams on this device keep their own progress.
+    for (const storage of [local,session]) {
+      try {
+        storage?.removeItem(BOSS_RUN_KEY(teamCode));
+        storage?.removeItem(QA_BOSS_KEY(teamCode));
+        storage?.removeItem('zeknova.reconciliation.v1.' + teamCode + '.' + game.user.id);
+      } catch { /* campaign id also invalidates old checkpoints */ }
+    }
+  } else {
+    clearProgressStorage(session);
+    clearProgressStorage(local);
+  }
+  resetMissionUi(doc);
+  try { game?.updateHud?.(true); } catch { /* ignore */ }
 
   // 3. Reload into the fresh world. Deliberately NOT calling game.save() —
   //    that is what used to overwrite the fresh save with the old world.

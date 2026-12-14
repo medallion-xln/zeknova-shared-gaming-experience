@@ -10,10 +10,11 @@ $team = zeknova_team_key((string)$user['teamCode']);
 $personalPath = zeknova_personal_save_path($team, (string)$user['id']);
 $sharedPath = zeknova_save_path($team);
 
-function read_save(string $path): array {
-    if (!is_file($path)) return [];
-    $raw = file_get_contents($path); $value = $raw !== false ? json_decode($raw, true) : null;
-    return is_array($value) ? $value : [];
+function current_personal(string $path, string $id): array {
+    $personal = campaign_read($path);
+    if (($personal['campaignId'] ?? 'initial') === $id) return $personal;
+    return ['version'=>4, 'campaignId'=>$id, 'gameId'=>$id, 'buildings'=>[], 'missionStats'=>[],
+        'worldProgress'=>[], 'civilizationScore'=>0, 'phase'=>1];
 }
 function write_save(string $path, array $value): void {
     $json = json_encode($value, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
@@ -35,8 +36,13 @@ function compose_save(array $personal, array $shared): array {
 if ($method === 'GET') {
     $requested = zeknova_team_key((string)($_GET['team'] ?? $team));
     if ($requested !== $team) zeknova_error('You do not have access to this team world.', 403);
-    $personal = read_save($personalPath);
-    zeknova_response(['save' => $personal ? compose_save($personal, read_save($sharedPath)) : null]);
+    $lock = campaign_lock($sharedPath, LOCK_SH);
+    $shared = campaign_read($sharedPath);
+    $id = $shared['campaignId'] ?? 'initial';
+    $personal = current_personal($personalPath, $id);
+    $rank = zeknova_rank_for_infrastructure(zeknova_standing_projects($team));
+    zeknova_response(['campaignId'=>$id, 'rank'=>$rank, 'officerId'=>(string)$user['id'],
+        'save'=>$personal ? compose_save($personal, $shared) : null]);
 }
 if ($method !== 'POST') zeknova_error('Method not allowed.', 405);
 
@@ -54,7 +60,12 @@ unset($record);
 
 $lock = fopen($sharedPath . '.lock', 'c+');
 if ($lock === false || !flock($lock, LOCK_EX)) zeknova_error('Unable to lock team world data.', 503);
-$personal = read_save($personalPath); $shared = read_save($sharedPath);
+$shared = campaign_read($sharedPath);
+$campaignId = campaign_check($shared, $input, $user);
+if (isset($input['user']['id']) && (string)$input['user']['id'] !== (string)$user['id']) {
+    zeknova_error('Cannot write another officer’s save.', 403);
+}
+$personal = current_personal($personalPath, $campaignId);
 $operationId = substr(trim((string)($input['persistence']['operationId'] ?? '')), 0, 128);
 $currentRevision = (int)($personal['persistence']['revision'] ?? 0);
 if ($operationId !== '' && $operationId === ($personal['persistence']['operationId'] ?? '')) {
@@ -62,9 +73,39 @@ if ($operationId !== '' && $operationId === ($personal['persistence']['operation
     zeknova_response(['ok'=>true, 'duplicate'=>true, 'revision'=>$currentRevision]);
 }
 $baseRevision = isset($input['persistence']['baseRevision']) ? (int)$input['persistence']['baseRevision'] : null;
-if ($baseRevision !== null && $baseRevision < $currentRevision) {
+// The previous request may have committed just as connectivity dropped.
+// Only the immediate successor of that exact operation can advance from
+// the older base. A different tab's snapshot remains a conflict.
+$predecessor = $input['persistence']['predecessor'] ?? null;
+$followsReceipt = is_string($predecessor) && $predecessor !== ''
+    && $predecessor === ($personal['persistence']['operationId'] ?? null)
+    && $baseRevision === $currentRevision - 1;
+if ($baseRevision !== null && $baseRevision !== $currentRevision && !$followsReceipt) {
     flock($lock, LOCK_UN); fclose($lock);
-    zeknova_error('Save snapshot is stale at revision ' . $currentRevision . '.', 409);
+    zeknova_response(['error'=>'save-changed','revision'=>$currentRevision], 409);
+}
+
+// Regional progress is personal and monotonic within this campaign. Protect it
+// from older clients that still post only the global resourcesCollected total.
+$priorStats = $personal['missionStats'] ?? [];
+$stats = $input['missionStats'] ?? [];
+if (!is_array($stats)) zeknova_error('Invalid mission statistics.', 422);
+if (isset($stats['aoResourceCollected']) || isset($priorStats['aoResourceCollected'])) {
+    $counts = [];
+    $completed = [];
+    foreach (ZEKNOVA_BIOME_BANDS as $region) {
+        foreach ([$priorStats, $stats] as $source) {
+            $count = $source['aoResourceCollected'][$region] ?? 0;
+            if (is_int($count) && $count > 0 && $count <= 9007199254740991) {
+                $counts[$region] = max($counts[$region] ?? 0, $count);
+            }
+            if (is_array($source['completedAOs'] ?? null) && in_array($region, $source['completedAOs'], true)) {
+                $completed[$region] = true;
+            }
+        }
+    }
+    $input['missionStats']['aoResourceCollected'] = $counts;
+    $input['missionStats']['completedAOs'] = array_keys($completed);
 }
 
 $byId = [];
@@ -91,8 +132,8 @@ foreach ([$shared,$input] as $snapshot) {
 }
 foreach ($treeTimes as $id=>$at) if ($at <= 0 || $nowMs-$at >= 10800000) unset($treeTimes[$id]);
 $progress['treeHarvestedAt']=$treeTimes; $progress['harvestedTreeIds']=array_keys($treeTimes);
-$nextShared = ['version'=>1,'revision'=>(int)($shared['revision']??0)+1,'buildings'=>array_values($byId),'worldProgress'=>$progress,'summary'=>zeknova_team_summary($user, $input, $shared['summary'] ?? []),'updatedAt'=>gmdate('c')];
-$input['user']=$user; $input['updatedAt']=gmdate('c');
+$nextShared = ['campaignId'=>$campaignId,'version'=>1,'revision'=>(int)($shared['revision']??0)+1,'buildings'=>array_values($byId),'worldProgress'=>$progress,'summary'=>zeknova_team_summary($user, $input, $shared['summary'] ?? []),'updatedAt'=>gmdate('c')];
+$input['campaignId']=$campaignId; $input['user']=$user; $input['updatedAt']=gmdate('c');
 $input['persistence']=['revision'=>$currentRevision+1,'baseRevision'=>$currentRevision+1,'operationId'=>$operationId ?: hash('sha256',(string)$user['id'].':'.json_encode($input))];
 write_save($sharedPath,$nextShared); write_save($personalPath,$input);
 flock($lock,LOCK_UN); fclose($lock);

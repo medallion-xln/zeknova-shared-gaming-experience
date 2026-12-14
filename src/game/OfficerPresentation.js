@@ -511,6 +511,7 @@ export function installOfficerPresentation(game) {
   game.updateEnemyUnit=function(actor,dt){
     const at=performance.now(),u=actor.userData;
     if(u.isMissionBoss)return nativeEnemy.call(this,actor,dt);
+    if(game.sentinelGrid?.standDown(actor))return game.updateEnemyPatrol(actor,dt);
     const x=actor.position.x,z=actor.position.z,projectiles=game.enemyProjectiles.length,playerHealth=game.player.health;
     const sabotageTimer=u.enemyType==='saboteur'?Number(u.attackCooldown):Infinity;
     const pose=rig(u.hqModel?.root);

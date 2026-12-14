@@ -50,7 +50,8 @@ export class PlanetDirector {
   }
   update(p,day){
     const seconds=Date.now()/1000,localTime=seconds%36000,[a,b,blend]=regionMix(p.x,p.z),region=blend<.5?a:b;
-    const weather=.5+.5*Math.sin(seconds/58+region*1.67+this.game.terrain.seed%19);
+    const natural=.5+.5*Math.sin(seconds/58+region*1.67+this.game.terrain.seed%19);
+    const weather=this.game.sentinelGrid?.weather(natural)??natural;
     this.surfaces.update(p,day,weather,localTime);this.weather.update(p,region,localTime,weather,day);
     this.ecology.refreshSuppression();this.ecology.setCourt(this.game.bossManager);this.courtFloor.update(this.game.bossManager,p);
     for(const [m,base] of this.ecology.emissions)m.emissiveIntensity=base*(1.3+.52*Math.cos(day*2*Math.PI));
