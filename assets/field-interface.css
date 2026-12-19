@@ -1,0 +1,510 @@
+/* Shared ZekNova field display. The three columns reserve their own space
+   around the camera, including when the training and traversal panels appear. */
+html.zk-hud {
+  --edge: 16px;
+  --rail: clamp(215px, 18vw, 264px);
+  --middle: calc(100vw - 2 * var(--rail) - 4 * var(--edge));
+  --ink: #ecfaf8;
+  --ice: #89ebef;
+  --mint: #75efc7;
+  --line: #95dcdd42;
+  --glass: linear-gradient(115deg, #0d2531ef, #05141ee8);
+  --shadow: 0 5px 18px #00101a33, inset 0 1px #e3ffff08;
+  accent-color: var(--mint);
+}
+html.zk-hud #game-shell { min-width: 0; min-height: 0; }
+html.zk-hud .vignette {
+  background: radial-gradient(ellipse at 50% 44%, transparent 45%, #01112628 79%, #000a1e75),
+    linear-gradient(transparent 76%, #00111c62);
+}
+html.zk-hud :is(.top-hud,.crew-card,.status-card,.resources-card,.readiness-card,.objective-card,
+  .zk-cooperation,.ff-card,.mode-switcher,.build-dock,.zk-minimap,.pause-card,.zk-travel-status),
+html.zk-hud :is(#special-attack-status,#weapon-system-status,#ao-operation-status,#utility-network-status) {
+  background: var(--glass);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  border-radius: 9px;
+  box-shadow: var(--shadow);
+  font-variant-numeric: tabular-nums;
+}
+html.zk-hud:not(.zk-paused) :is(.left-hud,.right-hud) { top: var(--edge); width: var(--rail); gap: 8px; }
+html.zk-hud .left-hud { left: var(--edge); }
+html.zk-hud .right-hud { right: var(--edge); }
+html.zk-hud :is(.crew-card,.status-card) { padding: 9px 13px; }
+html.zk-hud .crew-card { min-height: 61px; gap: 11px; border-radius: 9px 9px 0 0; border-bottom: 0; }
+html.zk-hud .crew-card .crew-avatar {
+  width: 35px; height: 38px; color: var(--mint); font-size: 17px;
+  clip-path: polygon(50% 0,100% 15%,100% 75%,50% 100%,0 75%,0 15%);
+  background: linear-gradient(#31626a,#143442); border: 0;
+}
+html.zk-hud .crew-card small { color: var(--mint); letter-spacing: .15em; }
+html.zk-hud .crew-card span { font-size: 10px; color: #b3ced5; }
+html.zk-hud .status-card { margin-top: -8px; padding-block: 6px; border-radius: 0 0 9px 9px; }
+html.zk-hud .meter-row { font: 550 11px/1.16 system-ui; margin: 5px 0; color: #c8dce0; }
+html.zk-hud .meter-row > div { height: 5px; border-radius: 3px; }
+html.zk-hud .meter-row i { box-shadow: none; border-radius: inherit; }
+#health-bar { background: linear-gradient(90deg,#26b696,#89f5b7); }
+#stamina-bar { background: linear-gradient(90deg,#409ac7,#80eafb); }
+#xp-bar { background: linear-gradient(90deg,#ee994b,#ffdf89); }
+html.zk-hud .top-hud {
+  top: var(--edge); width: min(620px,var(--middle)); min-width: 0; height: 61px;
+  padding: 6px 13px 6px 18px; grid-template-columns: 1fr 1.95fr 46px;
+  gap: 12px; clip-path: none; border-top-color: #89ebef96;
+}
+html.zk-hud .brand-lockup strong { font-size: 19px; letter-spacing: .09em; }
+html.zk-hud .brand-lockup span { font-size: 9px; color: var(--ice); }
+html.zk-hud .phase-block { padding-left: 15px; }
+html.zk-hud .phase-block small { color: var(--mint); }
+html.zk-hud .phase-block strong { font-size: clamp(11px,1vw,14px); line-height: 1.12; }
+html.zk-hud .score-ring {
+  height: 46px; width: 46px; box-shadow: inset 0 0 14px #5bffd322;
+  border: 2px solid var(--mint); border-left-color: #418e83;
+}
+html.zk-hud .score-ring span { font-size: 17px; }
+html.zk-hud .score-ring small { font-size: 6px; }
+html.zk-hud:not(.zk-paused) .toast-stack {
+  top: calc(var(--edge) + 68px); width: min(440px,var(--middle)); padding: 0; border: 0;
+}
+html.zk-hud:not(.zk-paused) .toast-stack .toast {
+  background: #051623eb; border: 1px solid var(--line); border-radius: 7px;
+  margin: 0; font-size: 11px; line-height: 1.35; padding: 9px 12px;
+}
+html.zk-hud:not(.zk-paused) .toast-stack .toast strong { font-size: 11px; }
+html.zk-hud:not(.zk-paused):has(.boss-encounter-hud:not(.hidden)) :is(.top-hud,.zk-guide-waypoint) { visibility: hidden; }
+html.zk-hud:not(.zk-paused) .boss-encounter-hud { top: var(--edge); width: min(600px,var(--middle)); border-radius: 8px; }
+html.zk-hud #zeknova-first-fifteen {
+  left: var(--edge); width: var(--rail); top: calc(var(--edge) + 141px);
+  font-size: 13px; line-height: 1.46; max-height: calc(100dvh - 390px);
+}
+html.zk-hud .ff-card { padding: 14px; border-left: 2px solid #bde790; }
+html.zk-hud .ff-card h2 { margin: 12px 0 7px; font-size: 17px; }
+html.zk-hud .ff-card p { margin-bottom: 9px; }
+html.zk-hud .ff-card .ff-hint { font-size: 12px; }
+html.zk-hud .ff-card details { margin-top: 6px; }
+html.zk-hud:not(.zk-command,.zk-paused) .resources-card { padding: 8px 11px; min-height: 61px; }
+html.zk-hud:not(.zk-command,.zk-paused) .resources-card .section-title { margin: 0 0 7px; }
+html.zk-hud #save-button,html.zk-hud .zk-log-chip {
+  border-radius: 5px; color: var(--ice); border: 1px solid var(--line);
+  padding: 5px 9px; height: 24px; font-size: 10px;
+}
+html.zk-hud .zk-log-chip { top: calc(var(--edge) + 9px); right: calc(var(--edge) + 10px); }
+html.zk-hud:not(.zk-command) .resource-grid { justify-content: space-between; gap: 4px; }
+html.zk-hud:not(.zk-command) .resource-item strong { font-size: 11px; }
+html.zk-hud .zk-cooperation { padding: 9px 10px; }
+html.zk-hud #ao-operation-status { padding: 9px 10px; }
+html.zk-hud #ao-operation-status :is(div,small,p,span) { font-size: 10px; line-height: 1.4; }
+html.zk-hud .zk-minimap { bottom: 160px; width: var(--rail); right: var(--edge); padding: 10px; }
+html.zk-hud .zk-map-surface {
+  background-color: #071d28;
+  background-image: linear-gradient(#c2fcff12 1px,transparent 1px),linear-gradient(90deg,#c2fcff12 1px,transparent 1px);
+  background-size: 12px 12px;
+}
+html.zk-hud .zk-minimap .zk-map-biome b { font-size: 7px; }
+html.zk-hud .zk-minimap > small { color: var(--mint); font-size: 10px; }
+html.zk-hud .zk-minimap header button { width: 26px; height: 19px; font-size: 10px; }
+html.zk-hud:has(.zk-cooperation[open]) .zk-minimap { visibility: hidden; }
+
+/* Move persistent charge and traversal information out of the center stack. */
+html.zk-hud:not(.zk-command) #special-attack-status {
+  bottom: 53px; left: var(--edge); transform: none; width: var(--rail);
+  padding: 11px; border-left: 2px solid var(--ice); gap: 7px;
+}
+html.zk-hud #special-attack-status :is(strong,span) { font-size: 10px; line-height: 1.3; letter-spacing: .04em; }
+html.zk-hud #special-attack-status small { font-size: 10px; line-height: 1.33; color: #c1d6dc; }
+html.zk-hud .zk-travel-status { bottom: 164px; left: var(--edge); width: var(--rail); max-width: none; }
+html.zk-hud:not(.zk-command) .zk-game-mode-badge {
+  left: var(--edge); bottom: var(--edge); width: var(--rail); height: 30px;
+  transform: none; border-radius: 6px; font-size: 10px; background: #081824f2;
+}
+html.zk-hud:not(.zk-command) #weapon-system-status {
+  bottom: 61px; width: min(690px,var(--middle)); padding: 8px;
+  margin: 0; justify-content: space-between; gap: 7px;
+}
+html.zk-hud #weapon-system-status nav { gap: 4px; margin: 0; }
+html.zk-hud #weapon-system-status nav button {
+  padding: 0 9px; height: 36px; border-radius: 5px; background: #0b212e;
+  border-color: #9bcbd138; color: #bad3dd;
+}
+html.zk-hud #weapon-system-status nav button.active {
+  color: white; background: linear-gradient(120deg,#1a7368,#104347);
+  border-color: var(--mint); box-shadow: inset 0 -2px var(--mint);
+}
+html.zk-hud #weapon-system-status nav button strong { font-size: 10px; }
+html.zk-hud #weapon-system-status nav em { color: var(--mint); }
+html.zk-hud #weapon-system-status .weapon-readout { padding: 0; border: 0; flex-direction: column; align-items: start; gap: 3px; font-size: 10px; }
+html.zk-hud #weapon-system-status footer button { border-radius: 5px; padding: 5px; min-height: 34px; }
+html.zk-hud #weapon-system-status footer button:disabled { opacity: .63; }
+html.zk-hud .interaction-prompt {
+  bottom: 127px; z-index: 15; max-width: var(--middle); text-align: center;
+  font-size: 13px; font-weight: 600; color: #effffb; background: #02151df2;
+  border-color: #6df6cc96; border-radius: 7px; box-shadow: var(--shadow);
+}
+html.zk-hud .action-pad { bottom: var(--edge); gap: 6px; }
+html.zk-hud .action-pad button {
+  border-radius: 6px; font-size: 10px; border-color: var(--line);
+  height: 37px; color: #d6edef; background: #051722ef;
+}
+html.zk-hud .action-pad kbd { border-radius: 4px; color: var(--mint); }
+html.zk-hud .mode-switcher { bottom: var(--edge); right: var(--edge); width: var(--rail); }
+html.zk-hud .mode-switcher .mode-button { min-width: 0; width: 100%; min-height: 0; height: 44px; border-radius: 5px; font-size: 11px; }
+html.zk-hud .advisor-orb { bottom: 81px; right: var(--edge); }
+html.zk-hud #advisor-toggle { height: 43px; width: 43px; font-size: 12px; background: #10394a; border: 1px solid var(--mint); box-shadow: var(--shadow); }
+html.zk-hud .zk-controls-toggle { right: calc(var(--edge) + 53px); bottom: 85px; border-radius: 6px; }
+html.zk-hud:not(.zk-paused) .team-chat { right: calc(var(--edge) + 98px); bottom: 87px; }
+html.zk-hud .team-chat-toggle { border-radius: 6px; }
+html.zk-hud :is(.action-pad,.mode-switcher,#weapon-system-status) button:enabled:hover {
+  color: white; border-color: var(--mint); background-color: #16414a;
+}
+html.zk-hud .guardian-counter { top: calc(var(--edge) + 66px); width: min(600px,var(--middle)); border-radius: 7px; }
+html.zk-boss-active .zk-minimap { visibility: hidden; }
+html.zk-boss-active .team-card .toast-stack {
+  right: var(--edge) !important; bottom: 148px !important; width: var(--rail) !important;
+}
+html.zk-hud:not(.zk-paused) .right-hud:has(.zk-cooperation[open]) {
+  max-height: calc(100dvh - 170px); overflow-y: auto; scrollbar-width: thin;
+}
+html.zk-civilian-mode:not(.zk-paused) .zk-civilian-hud {
+  right: var(--edge); width: var(--rail); top: 275px; max-height: calc(100dvh - 430px); overflow: auto;
+}
+html.zk-civilian-mode .zk-minimap { display: none; }
+html.zk-command:not(.zk-paused) .build-dock { bottom: 16px; }
+html.zk-hud.zk-command:not(.zk-paused) .build-dock { right: calc(var(--rail) + 32px); }
+html.zk-command:not(.zk-paused) .build-dock .build-options {
+  display: grid; grid-template-columns: repeat(auto-fit,minmax(102px,1fr));
+  grid-auto-flow: column; grid-auto-columns: minmax(102px,1fr); min-width: 0;
+}
+html.zk-command .build-button { border-radius: 6px; }
+html.zk-command .build-button span { font-size: 10px; line-height: 1.1; white-space: normal; }
+html.zk-command .build-button small { font-size: 9px; }
+html.zk-command .build-button:disabled { opacity: .76; }
+html.zk-command:not(.zk-paused) .right-hud {
+  max-height: calc(100dvh - 102px); overflow-y: auto; scrollbar-width: thin; pointer-events: auto;
+}
+html.zk-paused .zk-pause-tabs {
+  max-width: calc(100vw - 22px); top: 12px; padding: 5px;
+  background: #071620ed; border: 1px solid var(--line); border-radius: 9px;
+  gap: 3px; overflow-x: auto; scrollbar-width: thin;
+}
+html.zk-paused .zk-pause-tabs button {
+  border-color: transparent; color: #c4d7e1; border-radius: 5px;
+  padding: 10px; font-size: 10px; letter-spacing: .04em; white-space: nowrap;
+}
+html.zk-paused .zk-pause-tabs button[data-active="true"] {
+  color: #072628; background: var(--mint); font-weight: 800;
+}
+html.zk-paused:not([data-zk-tab="comms"]) .team-chat { visibility: hidden; }
+html.zk-paused .pause-overlay { padding: 72px 12px 16px; }
+html.zk-paused .pause-card {
+  width: min(670px,100%); max-height: calc(100dvh - 94px);
+  padding: 22px; overflow: auto; scrollbar-width: thin;
+  background: linear-gradient(140deg, #102f3b, #051722 75%);
+  border-top: 2px solid var(--mint);
+}
+html.zk-paused .pause-option { border-radius: 7px; padding: 13px; min-height: 78px; }
+html.zk-paused .pause-option > :is(span,small) { font: 500 11px/1.3 system-ui; color: #b2ced5; letter-spacing: 0; }
+html.zk-paused .pause-card h3 { font-size: 24px; }
+html.zk-paused .pause-card p { font-size: 13px; line-height: 1.5; }
+html.zk-paused .pause-card > a {
+  display: inline-block; font-size: 12px; margin: 6px 0 0 14px; color: var(--ice); text-underline-offset: 4px;
+}
+html.zk-paused #resume-button { border-radius: 6px; font-size: 14px; min-height: 40px; }
+html.zk-paused .officer-camera-settings {
+  padding: 10px 15px; border: 1px solid var(--line); border-radius: 6px;
+  font-size: 13px; text-align: left;
+}
+html.zk-paused .officer-camera-settings label:has(input[type="checkbox"]) { flex-direction: row-reverse; }
+html.zk-paused .officer-camera-settings small { font-size: 11px; line-height: 1.5; color: #b6cdd3; }
+@media (max-width: 1160px), (max-height: 745px) {
+  html.zk-hud { --edge: 12px; }
+  html.zk-hud .ff-card { padding: 11px; font-size: 12px; }
+  html.zk-hud .ff-card h2 { margin-top: 9px; }
+  html.zk-hud .ff-card p { margin-bottom: 7px; }
+  html.zk-hud #weapon-system-status nav button { padding: 0 6px; }
+  html.zk-hud .mode-switcher .mode-button {
+    padding: 3px 6px; grid-template-columns: 23px 1fr 20px; gap: 4px;
+  }
+  html.zk-hud .mode-switcher .mode-button strong { font-size: 10px; line-height: 1.15; letter-spacing: .04em; }
+  html.zk-hud .mode-switcher .mode-button small { font-size: 10px; }
+  html.zk-hud .zk-cooperation summary { font-size: 9px; letter-spacing: .02em; }
+  html.zk-hud .zk-cooperation summary::after { content: ""; display: block; clear: both; }
+  html.zk-hud .zk-travel-status { bottom: 168px; font-size: 11px; }
+  html.zk-hud #special-attack-status small { font-size: 9px; }
+  html.zk-hud:not(.zk-command) #special-attack-status { padding: 8px; }
+  html.zk-hud .action-pad button { font-size: 9px; }
+}
+@media (max-width: 1060px) {
+  html.zk-hud { --rail: 196px; --edge: 10px; }
+  html.zk-hud .top-hud { gap: 8px; padding: 6px 10px; grid-template-columns: auto 1fr 46px; }
+  html.zk-hud .brand-lockup strong { font-size: 15px; }
+  html.zk-hud .phase-block { padding-left: 10px; }
+  html.zk-hud #weapon-system-status nav em { display: none; }
+  html.zk-hud #weapon-system-status nav button strong { font-size: 9px; }
+  html.zk-hud:not(.zk-command,.zk-paused) .team-chat { right: 104px; }
+  html.zk-hud .team-chat-toggle { padding-inline: 6px; }
+  html.zk-hud .zk-minimap .zk-map-biome b { font-size: 6px; }
+  html.zk-hud.zk-command:not(.zk-paused) .build-dock { left: var(--edge); }
+}
+@media (max-width: 940px) {
+  html.zk-hud { --rail: 180px; --edge: 8px; }
+  html.zk-hud .top-hud .brand-lockup { display: none; }
+  html.zk-hud .top-hud { grid-template-columns: 1fr 46px; }
+  html.zk-hud .phase-block { border: 0; padding: 0; }
+  html.zk-hud .crew-card,html.zk-hud .status-card { padding-inline: 8px; }
+  html.zk-hud .meter-row { grid-template-columns: 52px 1fr 24px; gap: 5px; font-size: 10px; }
+  html.zk-hud:not(.zk-command) #weapon-system-status {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 6px; bottom: 54px;
+  }
+  html.zk-hud #weapon-system-status nav { grid-column: 1 / -1; }
+  html.zk-hud #weapon-system-status nav button { flex: 1; height: 28px; justify-content: center; }
+  html.zk-hud #weapon-system-status footer button { min-height: 26px; padding: 3px; }
+  html.zk-hud .action-pad { gap: 3px; }
+  html.zk-hud .action-pad button { min-width: 0; height: 35px; padding: 4px; letter-spacing: 0; }
+  html.zk-hud .interaction-prompt { bottom: 146px; font-size: 11px; }
+  html.zk-hud #special-attack-status small { display: none; }
+  html.zk-hud #special-attack-status :is(strong,span) { font-size: 9px; }
+  html.zk-hud .zk-travel-status { bottom: 139px; }
+  html.zk-hud .zk-minimap { display: none; }
+  html.zk-hud:not(.zk-command) .zk-game-mode-badge { display: block; font-size: 8px; }
+}
+@media (max-width: 760px) {
+  html.zk-hud { --rail: min(42vw,176px); --middle: calc(100vw - 16px); }
+  html.zk-hud:not(.zk-paused) .top-hud { display: none; }
+  html.zk-hud:not(.zk-paused) .toast-stack { top: 189px; width: var(--rail); left: auto; right: var(--edge); transform: none; }
+  html.zk-hud:not(.zk-command,.zk-paused) .right-hud #ao-operation-status { display: none; }
+  html.zk-hud:not(.zk-command) #special-attack-status { bottom: 187px; }
+  html.zk-hud:not(.zk-command) .zk-game-mode-badge { bottom: 250px; }
+  html.zk-hud .zk-travel-status { bottom: 288px; }
+  html.zk-hud .interaction-prompt { bottom: 138px; max-width: var(--middle); width: max-content; }
+  html.zk-hud .mode-switcher { bottom: 187px; }
+  html.zk-hud .advisor-orb { bottom: 246px; }
+  html.zk-hud .zk-controls-toggle { bottom: 250px; }
+  html.zk-hud:not(.zk-command,.zk-paused) .team-chat { bottom: 252px; }
+  html.zk-hud .action-pad { width: var(--middle); justify-content: center; }
+  html.zk-hud .zk-cooperation summary { font-size: 8px; }
+  html.zk-hud .ff-card { font-size: 11px; padding: 8px; }
+  html.zk-hud .ff-card h2 { font-size: 14px; }
+  html.zk-hud .ff-card .ff-hint { font-size: 10px; }
+  html.zk-hud .resource-item { font-size: 9px; }
+  html.zk-hud .resource-item strong { font-size: 10px; }
+  html.zk-hud .right-hud .resource-grid { gap: 2px; }
+  html.zk-hud #special-attack-status :is(strong,span) { font-size: 8px; }
+  html.zk-hud .mode-switcher .mode-button { padding: 3px; font-size: 9px; }
+  html.zk-hud .action-pad button { flex: 1; font-size: 8px; }
+  html.zk-hud #zeknova-first-fifteen { max-height: calc(100dvh - 500px); }
+  html.zk-hud.zk-boss-active .left-hud,html.zk-hud.zk-boss-active .right-hud { top: 150px; }
+  html.zk-hud.zk-command:not(.zk-paused) .build-dock { right: var(--edge); }
+  html.zk-command:not(.zk-paused) .right-hud { max-height: calc(100dvh - 245px); }
+  html.zk-paused .pause-card { padding: 13px; }
+  html.zk-paused .pause-actions { grid-template-columns: 1fr; }
+}
+html.zk-boss-active #zeknova-first-fifteen { visibility: hidden; }
+html.zk-hud.zk-boss-active #qa-gameplay-state-badge {
+  left: var(--edge) !important; right: auto !important; top: 163px !important;
+  bottom: auto !important; max-width: var(--rail); white-space: normal;
+}
+@media (max-width: 600px) {
+  html.zk-hud #zeknova-first-fifteen { max-height: min(16dvh,144px); }
+  html.zk-hud .ff-card header { font-size: 9px; }
+  html.zk-hud .ff-card .ff-progress { margin-top: 5px; }
+  html.zk-hud .ff-card h2 { margin: 5px 0; }
+  html.zk-hud .ff-card { line-height: 1.35; }
+}
+
+/* Opening shot, driven by encounter time. Input passes through to the game. */
+.zk-guardian-intro:not([hidden]) {
+  position: fixed; inset: 0; z-index: 95; display: grid; align-items: end; pointer-events: none;
+  color: #f7fcff; text-shadow: 0 2px 16px #000b;
+  background: linear-gradient(#030b11 0 5%, transparent 5.1% 49%, #010c16a8 83%, #030b11 95%);
+}
+.zk-guardian-intro div { margin: 0 6vw 12vh; }
+.zk-guardian-intro small {
+  display: flex; align-items:center; gap: 14px; color: color-mix(in srgb,var(--sigil) 68%,white);
+  font: 700 clamp(10px,1vw,14px)/1.4 system-ui; letter-spacing: .24em;
+  text-transform: uppercase; white-space: pre;
+}
+.zk-guardian-intro small::before { content: ''; background: var(--sigil); width: 5vw; height: 2px; }
+.zk-guardian-intro strong {
+  display:block; margin: 8px 0; font: 800 clamp(28px,min(5.1vw,8vh),84px)/1.03 system-ui;
+  letter-spacing: -.045em; text-wrap: balance;
+}
+.zk-guardian-intro span { font: 500 clamp(14px,1.55vw,24px)/1.3 system-ui; color:#e2edf4; }
+html.zk-introducing:not(.zk-paused) :is(#crosshair,.zk-log-chip,#save-button,.action-pad,.top-hud,.left-hud,.right-hud,.bottom-hud,.boss-encounter-hud,
+  .zk-minimap,.zk-guide-waypoint,.zk-cooperation,.mode-switcher,.zk-game-mode-badge,.team-chat,.toast-stack,
+  .advisor-orb,.zk-controls-toggle,.zk-travel-status,.interaction-prompt,#weapon-system-status,
+  #ao-operation-status,#special-attack-status,#qa-gameplay-state-badge,#zeknova-first-fifteen),
+html.zk-paused .zk-guardian-intro { visibility:hidden!important; }
+
+/* Reward arrives over the still-playable world, leaving the reticle clear. */
+.zk-move-reward:not([hidden]) {
+  position:fixed; z-index:92; pointer-events:none; top:16%; left:50%; transform:translateX(-50%);
+  width:min(90vw,620px); box-sizing:border-box; text-align:center; padding:14px 6% 19px;
+  background:linear-gradient(90deg,transparent,#03131ddb 22% 78%,transparent);
+  font:500 clamp(12px,1vw,15px)/1.45 system-ui; color:#e9f8ff; text-shadow:0 2px 8px #03131d;
+  animation:zk-reward 4.5s both;
+}
+.zk-move-reward small { display:block; font-weight:750; letter-spacing:.16em; text-transform:uppercase; color:#ffdf99; }
+.zk-move-reward strong { display:block; font-size:clamp(22px,2.5vw,38px); margin:2px 0 6px; letter-spacing:-.035em; }
+.zk-move-reward kbd { color:#92ffdf; margin-right:.55em; font:700 1em system-ui; white-space:nowrap; }
+html:is(.zk-paused,.zk-introducing) .zk-move-reward {visibility:hidden;}
+@keyframes zk-reward {
+  from { opacity:0; transform:translate(-50%,8px); }
+  10%,85% { opacity:1; transform:translate(-50%,0); }
+  to { opacity:0; transform:translate(-50%,-5px); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .zk-move-reward:not([hidden]) { animation:none; }
+}
+
+.zk-grid-panel { display:none; }
+html.zk-paused[data-zk-tab="sentinel"] .zk-grid-panel {
+  display:block; position:fixed; top:78px; left:50%; transform:translateX(-50%); z-index:62;
+  width:min(884px,94vw); max-height:calc(100dvh - 96px); overflow:auto; box-sizing:border-box;
+  background:linear-gradient(142deg,#0a2029,#071320 70%); border:1px solid #436172; border-radius:12px;
+  padding:clamp(14px,2.5vw,26px); color:#effbff; font:14px/1.45 system-ui; text-align:left;
+  pointer-events:auto; box-shadow:0 12px 42px #0008;
+}
+.zk-grid-panel :is(header,footer) { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.zk-grid-panel h2 { margin:0; font:700 27px/1.1 "Chakra Petch",system-ui; letter-spacing:-.03em; }
+.zk-grid-panel :is(h3,small,output) { font:700 11px/1.4 system-ui; text-transform:uppercase; letter-spacing:.11em; color:#95b4c5; }
+.zk-grid-panel h3 { margin:22px 0 10px; }
+.zk-grid-panel output,.zk-grid-panel article small,.zk-grid-regions [data-current=true] small {color:#73f2d2;}
+.zk-grid-panel article { margin-top:17px; padding:14px 18px; background:linear-gradient(90deg,#12403f,#0c2634); border-left:3px solid #73f2d2; }
+.zk-grid-panel article strong { display:block; font-size:20px; margin-top:3px; }
+.zk-grid-panel p { font-size:13px; color:#b7ced9; margin:4px 0 0; }
+.zk-grid-regions { display:grid; grid-template-columns:repeat(auto-fit,minmax(123px,1fr)); gap:7px; margin-bottom:10px; }
+.zk-grid-regions div { padding:11px; border:1px solid #294452; border-radius:5px; background:#07151d; }
+.zk-grid-regions [data-current=true] { border-color:#48af9d; background:#113339; }
+.zk-grid-regions strong { display:block; margin:5px 0; font-size:13px; }
+.zk-grid-regions meter { width:100%; display:block; height:9px; }
+.zk-grid-regions meter::-webkit-meter-optimum-value { background:#76e1c9; }
+.zk-grid-panel ol { padding:0; margin:0 0 20px; }
+.zk-grid-panel li { display:grid; grid-template-columns:48px 108px 1fr; align-items:baseline; border-top:1px solid #264252; padding:7px 0; font-size:13px; }
+.zk-grid-panel time { color:#9bb5c7; font:12px monospace; }
+.zk-grid-panel button { font:700 13px/1.4 system-ui; cursor:pointer; color:#05222b; background:#73f2d2; border-radius:5px; padding:10px 16px; border:1px solid #73f2d2; }
+.zk-grid-panel [data-v3-build] { margin-top:10px; }
+.zk-grid-panel button:first-child { background:transparent; color:#c6d7e0; border-color:#426070; }
+@media(max-width:520px){
+  .zk-grid-panel li { grid-template-columns:42px 1fr; }
+  .zk-grid-panel li small { display:none; }
+}
+
+.zk-forest {display:none; --tint:#83e1bc; --sky:#80b8a4; --shade:#0e2e31}
+.zk-forest nav {display:flex; background:#06161b; padding:6px; gap:4px; overflow:auto}
+.zk-forest nav button {flex:1; cursor:pointer; padding:9px 12px; border-radius:7px; border:1px solid transparent; background:transparent; color:#b9d4d8; letter-spacing:.04em; font:600 13px/1.2 system-ui}
+.zk-forest nav button:hover {background:#122d33; color:var(--tint)}
+.zk-forest nav button[aria-pressed=true] {border-color:var(--tint); background:var(--shade); color:var(--tint)}
+.zk-forest article strong:not(:empty) {display:block; font-size:13px; font-weight:500; color:var(--tint); margin-top:5px}
+.zk-forest .zk-forest-goal {color:var(--tint); font-weight:600}
+
+html.zk-paused[data-zk-tab="forest"] .zk-forest {
+  display:block; position:fixed; z-index:62; top:76px; left:50%; transform:translateX(-50%);
+  width:min(864px,94vw); max-height:calc(100dvh - 92px); overflow:auto; box-sizing:border-box;
+  background:#081b22; border:1px solid #406065; border-radius:14px; color:#ecfff9;
+  font:14px/1.45 system-ui; pointer-events:auto; text-align:left; box-shadow:0 12px 42px #0008;
+}
+.zk-forest header { position:relative; isolation:isolate; padding:13px 26px; overflow:hidden; background:linear-gradient(95deg,var(--shade),var(--sky)) }
+.zk-forest header svg { position:absolute; width:64%; height:100%; right:0; top:0; z-index:-2 }
+.zk-forest header::before { content:''; position:absolute; inset:0; background:linear-gradient(90deg,var(--shade) 12%,var(--shade) 36%,transparent 78%); z-index:-1 }
+.zk-forest h2 { margin:3px 0; font:700 32px/1.08 "Chakra Petch",system-ui; letter-spacing:-.03em }
+.zk-forest :is(h3,small) {font:700 11px/1.4 system-ui; color:var(--tint); letter-spacing:.11em; text-transform:uppercase }
+.zk-forest output { font-size:13px; color:#ceeddf }
+.zk-forest article { padding:11px 26px; background:#0d282e; border-bottom:1px solid #234245 }
+.zk-forest p { margin:3px 0 0; color:#deefea; font-size:14px }
+.zk-forest-stats { display:grid; grid-template-columns:repeat(6,1fr); gap:6px; padding:18px 26px 0 }
+.zk-forest-stats div { padding:10px 13px; background:#102c33; border-radius:7px }
+.zk-forest-stats small { color:#aec8c9; font-size:10px }
+.zk-forest-stats strong {display:block; overflow-wrap:anywhere; font:700 22px/1.2 "Chakra Petch",system-ui; margin-top:2px }
+.zk-forest-columns { display:grid; grid-template-columns:2fr 3fr; gap:30px; padding:14px 26px }
+.zk-forest-columns h3 {margin:0 0 10px}
+.zk-forest-columns ol {list-style:none; padding:0; margin:0}
+.zk-forest-columns p { font-size:12px; color:#abd0cf; margin-top:10px }
+.zk-forest-sites li {padding:3px 0; color:#829ea2; font-size:13px }
+.zk-forest-sites li::before {content:''; display:inline-block; width:8px; height:8px; border:1px solid currentColor; border-radius:50%; margin-right:10px}
+.zk-forest-sites li[data-open=true] { color:#ecfff9 }
+.zk-forest-sites li[data-open=true]::before { background:var(--tint); border-color:var(--tint); box-shadow:0 0 8px color-mix(in srgb,var(--tint) 25%,transparent) }
+.zk-forest-history {max-height:208px; overflow:auto; scrollbar-width:thin; scrollbar-color:#436c70 transparent; overscroll-behavior:contain}
+.zk-forest-history li { padding:6px 0; font-size:13px; border-top:1px solid #234245 }
+.zk-forest-history time { display:block; color:#95b6b9; font:11px/1.6 monospace }
+.zk-forest footer { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:14px 26px; border-top:1px solid #234245; font-size:12px; color:#adc8c9 }
+.zk-forest footer button { background:var(--tint); color:#05222b; cursor:pointer; font:700 13px/1.4 system-ui; padding:10px 16px; border:0; border-radius:6px; white-space:nowrap }
+@media (max-width:680px){
+  .zk-forest-stats {grid-template-columns:repeat(3,1fr)}
+  .zk-forest-columns {grid-template-columns:1fr}
+  .zk-forest :is(header, article, footer, .zk-forest-columns, .zk-forest-stats){padding-inline:15px}
+  .zk-forest header svg {width:52%}
+  .zk-forest header::before {background:linear-gradient(90deg,var(--shade) 50%,transparent 85%)}
+}
+
+/* Sentinel Grid council inside the civilization report */
+.zk-council-clock {float:right;color:#c0d5d9;font-size:12px}
+.zk-council-peers li {padding:9px 0;border-bottom:1px solid #244149}
+.zk-council-peers em {float:right;font:600 11px/1.6 system-ui;color:#b4cdd1}
+.zk-council-peers span {display:block;color:#deefea;font-size:12px;margin-top:3px}
+.zk-council-passes li {display:flex;justify-content:space-between;gap:4px;padding:3px 0;color:#9bb6bc;font-size:13px}
+.zk-council-passes li[data-local=true] {color:white}
+.zk-council-passes+p+h3 {margin-top:15px}
+.zk-council-log {max-height:146px;font-size:13px}
+.zk-council-log li:is([data-kind=border],[data-kind=alliance],[data-kind=split]) {color:var(--tint)}
+@media (max-width:550px){
+  .zk-council-clock {display:block;float:none}
+}
+.zk-world-views:not([hidden]) {position:absolute;bottom:16px;right:22px;display:flex;gap:3px;padding:4px;background:#06161bf5;border:1px solid #56767d;border-radius:9px}
+.zk-world-views button {font:650 12px system-ui;cursor:pointer;border:none;background:transparent;color:#c6dada;padding:8px 13px;border-radius:6px}
+.zk-world-views button:hover {color:var(--tint)}
+.zk-world-views button[aria-pressed=true] {color:#06161b;background:var(--tint)}
+.zk-standing {float:right;color:var(--tint);font-size:14px}
+.zk-standing[data-standing=rival] {color:#ffac89}
+.zk-strategy .zk-forest-columns {grid-template-columns: 1fr 1.55fr;gap:32px}
+.zk-strategy h3:not(:first-child) {margin-top:18px}
+.zk-player-log,.zk-reviews {font-size:13px;max-height:150px;overflow:auto;scrollbar-width:thin}
+.zk-player-log time {display:block;font:11px/1.5 monospace;color:#adc8c9}
+.zk-player-log li,.zk-reviews li {padding:4px 0;border-top:1px solid #234245}
+.zk-player-log b {float:right;color:var(--tint)}
+.zk-strategy .zk-plan {color:var(--tint);font-size:13px}
+.zk-strategy .zk-influence {margin-top:12px}
+.zk-influence li {display:grid;grid-template-columns:75px 1fr 27px 94px;align-items:center;gap:7px;font-size:13px;padding:4px 0}
+.zk-influence b {text-align:right}
+.zk-influence meter {width:100%;min-width:0;height:11px;background:none}
+.zk-influence meter::-webkit-meter-bar {background:#203d43;border:0}
+.zk-influence meter::-webkit-meter-optimum-value {background:var(--tint)}
+.zk-strategy summary {color:var(--tint);font-size:12px;cursor:pointer;margin:9px 0}
+@media(max-width:680px){
+  .zk-world-views:not([hidden]) {position:relative;inset:auto;margin-top:10px}
+  .zk-world-views button {flex:1;padding:7px 1px}
+  .zk-strategy .zk-forest-columns {grid-template-columns:1fr}
+  .zk-standing {display:block;float:none}
+}
+
+/* Amber Ford */
+.zk-forest nav [data-ford]{white-space:nowrap;color:#ffda95}
+.zk-forest nav [data-ford][data-active=true]::before {content:'◆ ';color:#ffb76d}
+.zk-forest nav [data-ford][aria-pressed=true]{background:#422b23;border-color:#d2a773}
+.zk-ford-body {padding:16px 26px 20px;font-size:13px}
+.zk-ford-body h3 {margin:15px 0 4px}
+.zk-ford-body h3:first-child {margin-top:0}
+.zk-ford-body p {font-size:13px;color:#bad1d6;margin:7px 0}
+.zk-ford-routes {display:flex;gap:10px}
+.zk-ford-routes section {display:flex;flex-direction:column;flex:1;min-width:0;padding:16px;background:#102e32;border:1px solid #285155;border-radius:9px}
+.zk-ford-routes section:nth-child(2) {background:#322923;border-color:#5e4836}
+.zk-ford-routes section:nth-child(3) {background:#122a3a;border-color:#28495e}
+.zk-ford-routes b {margin-top:3px;font:700 17px/1.25 "Chakra Petch",system-ui}
+.zk-ford-routes p {flex:1;margin:5px 0 10px}
+.zk-ford-routes strong {margin-bottom:8px}
+.zk-ford-body button {font:600 13px system-ui;border:1px solid #749292;background:none;color:#dbefec;border-radius:6px;padding:8px 13px;cursor:pointer}
+.zk-ford-routes button {color:#21180a;background:var(--tint);border-color:var(--tint)}
+.zk-ford-body button:hover {background:#ebfffa;color:#142c2d}
+.zk-ford-body button:disabled {opacity:.45}
+.zk-ford-guide:not([hidden]) {position:fixed;top:17%;left:50%;transform:translateX(-50%);z-index:54;max-width:89vw;border:1px solid #ffdc96;background:#101e20f7;color:#ffdc96;padding:10px 18px;font:700 13px/1.4 system-ui;border-radius:8px;cursor:pointer}
+.zk-ford-guide:disabled {opacity:1;pointer-events:none}
+.zk-ford-guide:not(:disabled) {background:#ffdc96;color:#21180a}
+html:is(.zk-paused,.zk-introducing,.zk-boss-active) .zk-ford-guide {visibility:hidden}
+.zk-map-surface .zk-map-marker[data-kind=ford] {display:block!important;width:23px;height:23px;z-index:12;cursor:pointer;background:#ffda95;color:#102e32;font:800 15px/1 system-ui;border:1px solid #0d2529;border-radius:50%}
+@media(max-width:680px){
+  .zk-ford-routes {flex-direction:column}
+  .zk-ford-body {padding-inline:14px}
+  .zk-forest nav [data-ford] {order:-1}
+}
+.zk-ford-body button+button {margin:6px 0 0 8px}
+.zk-ford-body button:not([data-route]) {background:transparent;color:#c6d8db;border-color:#456268}
+html.zk-hud .zk-ford-guide:not([hidden]) {top:clamp(163px,21vh,208px)}
+@media (max-height:680px){html.zk-hud .zk-ford-guide:not([hidden]){top:26%;font-size:11px;padding:7px 10px}}

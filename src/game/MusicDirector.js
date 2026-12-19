@@ -73,7 +73,7 @@ export function readGameState(game, { enabled = true, started = true } = {}) {
     started,
     bossActive: Boolean(active),
     // A boss whose health has hit zero is no longer a fight.
-    bossDefeated: Boolean(active) && Number(active?.userData?.health ?? 1) <= 0,
+    bossDefeated: Boolean(active) && Number((manager?.boss??active)?.userData?.health ?? 1) <= 0,
   };
 }
 
@@ -153,7 +153,7 @@ export class MusicDirector {
   /** Reconciles what is playing with what the game state calls for. */
   sync() {
     const wanted = trackFor(readGameState(this.game ?? globalThis.ZekNovaGame, {
-      enabled: !this.muted,
+      enabled: !this.muted && !this.arrivalPlaying,
       started: this.started,
     }));
     if (wanted === this.current) return this.current;
@@ -237,7 +237,8 @@ export class MusicDirector {
       muted: this.muted,
       volume: this.volume,
       started: this.started,
-      title: this.current ? TRACKS[this.current].title : null,
+      title: this.current==='boss' ? this.game?.sound?.score?.title??TRACKS.boss.title
+        : this.current ? TRACKS[this.current].title : null,
     });
   }
 

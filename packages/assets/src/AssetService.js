@@ -11,6 +11,10 @@ export class AssetService {
     if (this.loaders.has(type) || typeof loader.load !== 'function' || typeof loader.clone !== 'function') throw new TypeError('unique loader with load and clone required');
     this.loaders.set(type, loader);
   }
+  /**
+   * @param {string} path
+   * @param {{ type?: string, variant?: string, owner?: string, signal?: AbortSignal, retries?: number, dependencies?: string[] }} [options]
+   */
   async acquire(path, { type, variant = '', owner = 'anonymous', signal, retries = 0, dependencies = [] } = {}) {
     if (this.disposed) throw new Error('asset service disposed');
     if (!Number.isSafeInteger(retries) || retries < 0 || retries > 10) throw new RangeError('retries must be 0..10');
@@ -23,7 +27,9 @@ export class AssetService {
       if (pending) this.metrics.joined++;
       else {
         const controller = new AbortController();
-        pending = { controller, consumers: 0 };
+        /** @type {{ controller: AbortController, consumers: number, promise: Promise<any> | null }} */
+        const nextPending = { controller, consumers: 0, promise: null };
+        pending = nextPending;
         const load = async () => {
           for (let attempt = 0; ; attempt++) {
             let timer, abortWork, expired = false;

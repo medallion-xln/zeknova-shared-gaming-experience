@@ -1,4 +1,5 @@
 import * as T from '../../assets/vendor/three.module.min.js';
+import { createUnderstory } from './Understory.js';
 import { REGIONS, LANDMARKS, COURTS, regionMix, roadDistance } from './PlanetLayout.js';
 
 const clamp=T.MathUtils.clamp;
@@ -40,6 +41,7 @@ export class PlanetEcology{
     }
     if(!this.catalog.has('MotherTree_L0'))throw Error('ZEK_WORLD library missing MotherTree');
     this.populate();
+    this.understory=createUnderstory(group,game.terrain,seeded);
     const terrain=game.terrain,prior=terrain.isObstacleAt;
     this.nativeObstacle=prior;terrain.planetObstacles=this.discs;
     // Only permanent walls and occupied houses receive proxies. All visual projections pass through.
@@ -111,6 +113,44 @@ export class PlanetEcology{
         this.add(r.tree,x,zz,.93+rand()*1.17,rand()*6.28,{foliage:true});
       }
     }
+    // Grow along the rim opposite each original settlement. Stagger
+    // houses around the central landmarks and leave player plots alone.
+    this.districts=[];
+    this.borderMarkers=[];
+    const emblems=['Bunting','SolarDial','RelayMast','IceFans','TideGauge'];
+    // Two possible emblems per crossing. Claim changes only swap scenery.
+    for(let i=0;i<REGIONS.length-1;i++){
+      const x=(REGIONS[i].x+REGIONS[i+1].x)/2;
+      const z=[-39,-32,39,33].find(z=>!t.isWaterAt(x,z,.5)&&!inSite(x,z));
+      if(z===undefined)continue;
+      for(const index of [i,i+1]){
+        this.borderMarkers.push(this.add(emblems[index],x,z,index===0?.78:.48,.25,{
+          left:REGIONS[i].id,biome:REGIONS[index].id,small:true,
+        }));
+      }
+    }
+    for(const [index,r] of REGIONS.entries()){
+      const side=index%2 ? -1 : 1;
+      const marker=emblems[index];
+      for(let i=0;i<6;i++){
+        const district=i+1;
+        const x=r.x+(index===0?-13+5*i:[-14,14,-10,10,-6,6][i]),z=side*(85+(i%3===1?3:0));
+        const props={biome:r.id,district};
+        this.districts.push(this.add(r.house,x,z,.89,(side>0?Math.PI:0)+.28*Math.sin(i),{...props,hero:true}));
+        const trailZ=i*22-55,trailX=r.x+2.2*Math.sin(trailZ*.073)+3;
+        if(t.isWaterAt(trailX,trailZ,.5)||inSite(trailX,trailZ))continue;
+        this.districts.push(this.add(marker,trailX,trailZ,index===0?.48:.23,.25,{...props,small:true}));
+        for(let j=0;j<7;j++){
+          const x=trailX+1.4*Math.cos(j*2.4);
+          const z=index===4?t.riverCenterAt(x)+2*Math.sin(j*2.4):trailZ+2*Math.sin(j*2.4);
+          const water=t.isWaterAt(x,z,.2);
+          if(Boolean(water)!==(index===4))continue;
+          this.districts.push(this.add(r.plant,x,z,.45+.04*j,j,{...props,small:true,cover:j*14,
+            ...(water?{y:t.water.position.y+.034}:{})}));
+        }
+      }
+    }
+    this.forestPlots=this.districts.filter(p=>p.biome==='forest');
     // Built environments beyond the construction limit frame the routes from the river.
     this.add('SignalLab',-9,-83.9,1.05,.31,{hero:true});
     this.add('SignalLab',9,-86.4,.91,-.24,{hero:true});
@@ -125,6 +165,23 @@ export class PlanetEcology{
   }
   refreshSuppression(){
     const buildings=this.game.buildings?.records??[];
+    const regions=this.game.civilizations,active=this.game.bossManager?.active;
+    const density={forest:regions?.forest.canopy,desert:regions?.desert.water,
+      highlands:regions?.highlands.coverage,arctic:regions?.arctic.heat,wetlands:regions?.wetlands.fish};
+    const passes=Object.values(this.game.diplomacy?.passes??{});
+    for(const p of this.borderMarkers){
+      const pass=passes.find(pass=>pass.neighbors[0]===p.left);
+      p.suppressed=pass?.owner!==p.biome || !!active || buildings.some(b=>{
+        const q=b.position??b;return Math.abs(q.x-p.x)<4 && Math.abs(q.z-p.z)<4;
+      });
+    }
+    for(const p of this.districts){
+      const city=regions?.[p.biome];
+      p.suppressed=!city || p.district>city.territory || p.cover>density[p.biome] ||
+        (!p.hero && (active || buildings.some(b=>{
+          const q=b.position??b;return Math.abs(q.x-p.x)<3 && Math.abs(q.z-p.z)<3;
+        })));
+    }
     for(const p of this.sites.values())if(houseParts[p.type])p.suppressed=buildings.some(b=>{
       const q=b.position??b;return Math.hypot(q.x-p.x,q.z-p.z)<10;
     });
@@ -162,10 +219,12 @@ export class PlanetEcology{
     batch={parts,meshes,count:0};this.batches.set(key,batch);return batch;
   }
   updateLods(camera){
-    const player=this.game.player.group.position,dx=player.x-camera.x,dz=player.z-camera.z,segment=dx*dx+dz*dz;
+    const player=this.game.player.group.position,target=this.introFocus??player;
+    const dx=target.x-camera.x,dz=target.z-camera.z,segment=dx*dx+dz*dz;
+    this.understory.update(player);
     const populations=new Map();for(const p of this.records)populations.set(p.type,(populations.get(p.type)??0)+1);
     for(const b of this.batches.values())b.count=0;
-    const t=performance.now()*.001;
+    this.moving??=[];this.moving.length=0;
     const cam=this.game.camera;cam.updateMatrixWorld();
     this.frustum??=new T.Frustum();this.clipMatrix??=new T.Matrix4();this.sphere??=new T.Sphere();
     this.frustum.setFromProjectionMatrix(this.clipMatrix.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse),cam.coordinateSystem);
@@ -179,22 +238,54 @@ export class PlanetEcology{
       if(p.court&&!p.simulation&&foot<4*p.s)continue;
       const rel=segment?clamp(((p.x-camera.x)*dx+(p.z-camera.z)*dz)/segment,0,1):0;
       // Same line-of-sight rule as the native canopy fade, for the shared instance batch.
-      if(p.foliage&&this.game.mode!=='command'&&distance<19&&Math.hypot(camera.x+rel*dx-p.x,camera.z+rel*dz-p.z)<1.5*p.s&&camera.y+rel*(player.y+1.3-camera.y)<p.y+5*p.s)continue;
+      if(p.foliage&&this.game.mode!=='command'){
+        const offset=Math.hypot(camera.x+rel*dx-p.x,camera.z+rel*dz-p.z);
+        if(this.introFocus ? offset<3*p.s+1.8 : distance<19&&offset<1.5*p.s&&camera.y+rel*(player.y+1.3-camera.y)<p.y+5*p.s)continue;
+      }
       const lod=distance<(p.hero?32:12)?0:distance<(p.hero?64:27)?1:distance<(p.hero?110:52)?2:3;
       const b=this.bucket(p.type,lod,(populations.get(p.type)??1)+32);if(!b)continue;
-      const o=this.transform;o.scale.setScalar(p.s);o.position.set(p.x,p.y+(p.hover?.24*Math.sin(t*.75+p.x):0),p.z);o.rotation.set(0,p.yaw,0);
-      if(p.tree){o.rotation.copy(p.tree.rotation);o.position.copy(p.tree.position);}
-      if(p.foliage&&lod<2)o.rotation.z+=.022*Math.sin(t*1.51+p.z);
-      o.updateMatrix();
-      b.meshes.forEach((mesh,i)=>{this.matrix.multiplyMatrices(o.matrix,b.parts[i].matrix);mesh.setMatrixAt(b.count,this.matrix);});b.count++;
+      const index=b.count++;
+      if(p.hover||p.foliage&&lod<2)this.moving.push({p,b,index});
+      this.place(p,b,index,this.time??0,this.wind??0);
     }
     for(const b of this.batches.values())for(const mesh of b.meshes){mesh.count=b.count;mesh.visible=b.count>0;if(b.count)mesh.instanceMatrix.needsUpdate=true;}
+  }
+  place(p,b,index,time,wind){
+    const o=this.transform;
+    o.scale.setScalar(p.s);o.position.set(p.x,p.y,p.z);o.rotation.set(0,p.yaw,0);
+    if(p.tree){o.rotation.copy(p.tree.rotation);o.position.copy(p.tree.position);}
+    if(p.hover&&wind){
+      o.position.y+=.32*Math.sin(time*.93+p.x);
+      o.rotation.y+=.24*Math.sin(time*.44+p.z);
+    }
+    if(p.foliage&&wind){
+      const phase=time*2.25-p.x*.69-p.z*.31;
+      o.rotation.z-=wind*.036*(.55+Math.sin(phase));
+      o.rotation.x+=wind*.013*Math.cos(phase*.6);
+    }
+    o.updateMatrix();
+    for(let i=0;i<b.meshes.length;i++){
+      this.matrix.multiplyMatrices(o.matrix,b.parts[i].matrix);
+      b.meshes[i].setMatrixAt(index,this.matrix);
+    }
+  }
+  animate(player,time,wind){
+    if(!this.moving||!wind&&!this.wind)return;
+    this.time=time;this.wind=wind;
+    this.understory.animate(player,time,wind);
+    for(const {p,b,index} of this.moving){
+      this.place(p,b,index,time,wind);
+      if(b.frame===time)continue;
+      for(const mesh of b.meshes)mesh.instanceMatrix.needsUpdate=true;
+      b.frame=time;
+    }
   }
   dispose(){
     if(this.game.terrain.isObstacleAt===this.obstacle)this.game.terrain.isObstacleAt=this.nativeObstacle;
     if(this.game.terrain.planetObstacles===this.discs)delete this.game.terrain.planetObstacles;
     for(const [o,visible] of this.visibility)o.visible=visible;
     for(const b of this.batches.values())for(const m of b.meshes)m.dispose();
+    this.understory.dispose();
     this.micro.dispose();this.grain.dispose();
   }
 }

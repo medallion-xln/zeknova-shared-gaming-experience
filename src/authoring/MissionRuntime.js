@@ -1,5 +1,6 @@
 import { Group, Mesh, RingGeometry, CylinderGeometry, SphereGeometry, MeshBasicMaterial } from '../../assets/vendor/three.module.min.js';
-import { MissionRun } from './MissionProject.js';
+import { placementGuide } from '../game/PlacementGuide.js';
+import { MissionRun, inObjectiveArea } from './MissionProject.js';
 import { HUMAN_BUILDINGS } from '../game/Buildings.js';
 
 const colors={reach:0xa7e486,collect:0x72d6e8,build:0xe5bf79};
@@ -83,6 +84,14 @@ export class MissionRuntime {
   tick(){
     if(!this.run||!this.panel)return;
     if(!this.game.paused)this.run.tick({position:this.game.player.group.position,buildings:this.game.buildings.records});
+    const objective = this.run.active?.objective;
+    const manager = this.game.buildings;
+    if (objective?.type === 'build' && this.game.mode === 'command' && manager.selectedType === objective.buildingType) {
+      const site = placementGuide(this.game);
+      const outside = manager.preview?.visible && !inObjectiveArea(objective,manager.preview.position);
+      const text = outside ? 'Move inside the amber circle to count this building toward the mission.' : site.text;
+      if (this.feedback.textContent !== text) this.feedback.textContent = text;
+    }
     this.render();
   }
   render(){

@@ -15,15 +15,39 @@ const urlOf = (input) => (typeof input === "string" ? input : input instanceof U
  *                     merged over the server copy so the client restores the newest state; the
  *                     extension block is remembered for post-ready restoration (XP).
  */
-export function installLegacySaveInterceptor({ window: win = globalThis.window, teamCode, userId, getGame = () => globalThis.ZekNovaGame ?? null, transportOptions = {}, onEvent = null, log = null }) {
+export function installLegacySaveInterceptor({ window: win = globalThis.window, session, teamCode, userId, getGame = () => globalThis.ZekNovaGame ?? null, transportOptions = {}, onEvent = null, log = null }) {
   if (!win || typeof win.fetch !== "function") throw new Error("legacy save interceptor needs a window with fetch");
   const originalFetch = win.fetch; const nativeFetch = (...args) => originalFetch.apply(win, args);
   let recoveryUI;
-  const transport = new SaveTransport({ fetchImpl: nativeFetch, teamCode, userId, pendingStore: win.localStorage ?? null, beacon: win.navigator?.sendBeacon ? (u, b) => win.navigator.sendBeacon(u, b) : null, onEvent:(...args)=>{onEvent?.(...args);recoveryUI?.refresh();}, log, ...transportOptions });
+  const transport = new SaveTransport({ checkpoint:session?.checkpoint, fetchImpl: nativeFetch, teamCode, userId, pendingStore: win.localStorage ?? null, beacon: win.navigator?.sendBeacon ? (u, b) => win.navigator.sendBeacon(u, b) : null, onEvent:(...args)=>{onEvent?.(...args); recoveryUI?.refresh();
+      if (args[0] === "persistence:saved" && state.manual && args[1].seq >= state.manual) {
+        state.manual = null;
+        getGame()?.ui?.showToast?.("Campaign saved", "Your officer and team world are saved.", "success");
+      }}, log, ...transportOptions });
   recoveryUI=installAuthRecoveryUI({window:win,transport,nativeFetch,teamCode,userId});
   const state = { loadedExtension: null, serverSave: null, lastGetAt: null, restoredXp: null, interceptedPosts: 0, interceptedGets: 0 };
 
-  const extensionFromGame = () => { const g = getGame(); return g?.player ? { xp: Number(g.player.xp), officerClass: g.user?.officerClass ?? null, rankXp: Number.isFinite(Number(g.user?.rankXp)) ? Number(g.user.rankXp) : null } : {}; };
+  if (session?.checkpoint) {
+    session.onConflict = reason => {
+      transport.stopForConflict(reason);
+      const game = getGame();
+      if (game) {
+        game.paused = true;
+        game.player?.clearControls?.();
+      }
+    };
+    session.onReset = () => transport.dispose();
+  }
+  const extensionFromGame = () => {
+    const g = getGame();
+    if (!g?.player) return {};
+    const training = g.trainingCheckpoint ?? state.loadedExtension?.extra?.training;
+    return {
+      xp: Number(g.player.xp), officerClass: g.user?.officerClass ?? null,
+      rankXp: Number.isFinite(Number(g.user?.rankXp)) ? Number(g.user.rankXp) : null,
+      extra: training ? { training } : null,
+    };
+  };
 
   const wrapped = async function zgeSaveFetch(input, init = {}) {
     const url = urlOf(input);
@@ -33,6 +57,7 @@ export function installLegacySaveInterceptor({ window: win = globalThis.window, 
       state.interceptedPosts += 1;
       let body = null; try { body = JSON.parse(typeof init.body === "string" ? init.body : await new Response(init.body).text()); } catch { body = null; }
       if (!body) return nativeFetch(input, init);
+      session?.captureRegions?.(body, getGame());
       const snapshot = attachExtension(body, extensionFromGame());
       transport.submit(snapshot, { source: init.keepalive ? "legacy-keepalive" : "legacy" }).catch(() => {});
       return new Response(JSON.stringify({ ok: true, deferred: true, transport: "zge-save-transport" }), { status: 202, headers: { "Content-Type": "application/json" } });
@@ -50,6 +75,11 @@ export function installLegacySaveInterceptor({ window: win = globalThis.window, 
       const serverRevision = serverSave?.persistence?.revision; const ourRevision = transport.revision;
       const serverIsAhead = Number.isFinite(serverRevision) && Number.isFinite(ourRevision) && serverRevision > ourRevision;
       if (pending && !serverIsAhead) { save = { ...(serverSave ?? {}), ...pending, buildings: pending.buildings ?? serverSave?.buildings ?? [], persistence: serverSave?.persistence ?? pending.persistence }; onEvent?.("persistence:restored-from-pending", { pendingUpdatedAt: pending.updatedAt ?? null, serverUpdatedAt: serverSave?.updatedAt ?? null }); }
+      if (session?.checkpoint && pending) {
+        session.hasSavedGame = Boolean(save.player);
+        transport.reconnect();
+      }
+      session?.loadRegions?.(save);
       state.loadedExtension = readExtension(save);
       if (Number.isFinite(serverSave?.persistence?.revision) && transport.revision === null) transport.revision = serverSave.persistence.revision;
       return new Response(JSON.stringify({ ...json, save }), { status: 200, headers: { "Content-Type": "application/json" } });
@@ -67,12 +97,40 @@ export function installLegacySaveInterceptor({ window: win = globalThis.window, 
     if (Number.isFinite(ext.player.xp) && ext.player.xp > Number(g.player.xp || 0)) { g.player.xp = ext.player.xp; state.restoredXp = ext.player.xp; onEvent?.("persistence:xp-restored", { xp: ext.player.xp }); return ext.player.xp; }
     return null;
   };
-  const onReady = () => { restoreProgression(); };
+  const listeners = new AbortController();
+  const onReady = () => {
+    restoreProgression();
+    if (!session?.checkpoint) return;
+    const {signal} = listeners;
+    const game = getGame();
+    if (game) {
+      game.campaignId = session.checkpoint.campaignId;
+      session.restoreRegions?.(game);
+      game.trainingCheckpoint = state.loadedExtension?.extra?.training;
+    }
+    session.recoveredConflict = transport.recoveredConflict;
+    if (!game) return;
+    // The bundled click handler claims success before the request returns.
+    win.document.getElementById("save-button")?.addEventListener("click", async event => {
+      event.stopImmediatePropagation();
+      const before = transport.seq;
+      await game.save();
+      if (transport.seq > before) state.manual = transport.seq;
+    }, {capture:true, signal});
+    win.addEventListener("offline", () => {
+      if (!transport.disposed && transport.state !== "conflict") game.save();
+    }, {signal});
+    win.addEventListener("online", () => transport.reconnect(), {signal});
+    win.addEventListener("pageshow", () => transport.reconnect(), {signal});
+    win.document.addEventListener("visibilitychange", () => {
+      if (win.document.hidden && !transport.disposed && transport.state !== "conflict") game.save();
+    }, {signal});
+  };
   win.addEventListener("zeknova:gameplay-ready", onReady, { once: true });
 
   return Object.freeze({
     transport, state, restoreProgression,
     status: () => Object.freeze({ ...transport.status(), interceptedPosts: state.interceptedPosts, interceptedGets: state.interceptedGets, loadedExtension: state.loadedExtension, restoredXp: state.restoredXp }),
-    dispose() { recoveryUI.dispose(); if (win.fetch === wrapped) win.fetch = originalFetch; win.removeEventListener("pagehide", onUnload); win.removeEventListener("beforeunload", onUnload); win.removeEventListener("zeknova:gameplay-ready", onReady); transport.dispose(); },
+    dispose() { listeners.abort(); recoveryUI.dispose(); if (win.fetch === wrapped) win.fetch = originalFetch; win.removeEventListener("pagehide", onUnload); win.removeEventListener("beforeunload", onUnload); win.removeEventListener("zeknova:gameplay-ready", onReady); transport.dispose(); },
   });
 }

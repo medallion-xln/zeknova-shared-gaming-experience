@@ -1,9 +1,45 @@
+import { gloveLandmarks } from './animation/OfficerGloves.js';
 import { Quaternion, Vector3 } from '../../assets/vendor/three.module.min.js';
 
 const epsilon = 1e-5;
 const unitX = new Vector3(1, 0, 0);
 const up = new Vector3(0, 1, 0);
 const down = new Vector3(0, -1, 0);
+const unitZ = new Vector3(0, 0, 1);
+
+const silhouettes = {
+  voidsting: { size: .84, reach: .46, drop: .23 },
+  singularity: { size: .80, reach: .49, drop: .34 },
+  thunderclaw: { size: .66, reach: .53, drop: .42 },
+};
+
+function fitGloves(root) {
+  const landmarks = gloveLandmarks[root.name];
+  if (!landmarks) return;
+  const [palm, otherPalm] = landmarks.map(point => new Vector3(...point));
+  const dominant = new Quaternion().setFromAxisAngle(unitZ, 1.36)
+    .multiply(new Quaternion().setFromAxisAngle(up, -1.45));
+  palm.addScaledVector(up.clone().applyQuaternion(dominant.clone().invert()), -4);
+  const brace = new Quaternion().setFromAxisAngle(up, -.54)
+    .multiply(new Quaternion().setFromAxisAngle(unitZ, 1.62))
+    .multiply(new Quaternion().setFromAxisAngle(up, -2.22));
+  for (const [id, style] of Object.entries(silhouettes)) {
+    const mount = root.getObjectByName('weapon-' + id);
+    if (!mount) continue;
+    const size = style.size * (root.name === 'captainHighQualityModel' ? .79 : 1);
+    mount.scale.setScalar(size);
+    mount.quaternion.copy(dominant).invert();
+    const support = mount.getObjectByName('ZGE support grip');
+    if (!support) continue;
+    // Keep the authored palm contact. Derive the arm solver's wrist socket
+    // in the scaled prop's coordinates, including the turn of the glove.
+    support.userData.palmContact ??= support.position.toArray();
+    support.position.fromArray(support.userData.palmContact)
+      .multiplyScalar(id === 'thunderclaw' ? .64 : .92)
+      .addScaledVector(otherPalm.clone().applyQuaternion(brace), -1 / size);
+  }
+  return { palm, brace };
+}
 
 /** End of an articulated chain with a pole direction in world coordinates. */
 export function solveElbow(shoulder, elbow, wrist, goal, pole) {
@@ -29,6 +65,7 @@ export function createOfficerWeaponIK(root, pose) {
   root.traverse(node => { if (node.isBone) bones[node.name] = node; });
   const arms = ['Right', 'Left'].map(side => [bones[side + 'Arm'], bones[side + 'ForeArm'], bones[side + 'Hand']]);
   if (arms.some(arm => arm.some(bone => !bone))) return null;
+  const gloves = fitGloves(root);
   const world = node => node.getWorldPosition(new Vector3());
   function rotateToward(bone, current, desired, weight) {
     const parent = bone.parent.getWorldQuaternion(new Quaternion()).invert();
@@ -46,7 +83,21 @@ export function createOfficerWeaponIK(root, pose) {
     rotateToward(lower, world(hand).sub(actualElbow), solution.wrist.sub(actualElbow), weight);
   }
 
+  function distributeTwist([, forearm, hand]) {
+    // Local +Y runs from the elbow to the wrist on these rigs. Splitting its
+    // twist across both joints keeps the glove cuff from pinching into a spike.
+    const { y, w } = hand.quaternion;
+    if (w*w + y*y < epsilon) return;
+    const twist = new Quaternion(0, y, 0, w).normalize();
+    twist.slerp(new Quaternion(), .30);
+    pose.setRotation(forearm, forearm.quaternion.clone().multiply(twist), 1);
+    pose.setRotation(hand, hand.quaternion.clone().premultiply(twist.invert()), 1);
+  }
+
   return {
+    reach(point,side,weight) {
+      solve(arms[0],point,side.clone().addScaledVector(down,.86),weight);
+    },
     align(id, endpoint, heading, weight = 1, recoil = 0, measure = false) {
       const mount = root.getObjectByName('weapon-' + id);
       const muzzle = mount?.getObjectByName('ZGE muzzle'), barrel = mount?.getObjectByName('ZGE barrel base');
@@ -55,10 +106,12 @@ export function createOfficerWeaponIK(root, pose) {
       const shoulder = world(right[0]);
       const side = new Vector3(-heading.z, 0, heading.x).normalize();
       const forward = new Vector3(heading.x, 0, heading.z).normalize();
-      const pole = side.clone().addScaledVector(down, .9);
+      const pole = side.clone().addScaledVector(down, 1.6);
       const support = mount.getObjectByName('ZGE support grip');
-      const grip = shoulder.clone().addScaledVector(forward, (support ? .255 : .46) - recoil * .045)
-        .addScaledVector(side, support ? -.16 : -.055).addScaledVector(down, support ? .23 : .19);
+      if (gloves) pose.setPosition(mount, gloves.palm);
+      const { reach, drop } = silhouettes[id] ?? silhouettes.voidsting;
+      const grip = shoulder.clone().addScaledVector(forward, reach - recoil * .045)
+        .addScaledVector(side, support ? -.19 : -.065).addScaledVector(down, drop);
       function placeDominantHand() {
         solve(right, grip, pole, weight);
         const wrist = world(right[2]);
@@ -104,6 +157,15 @@ export function createOfficerWeaponIK(root, pose) {
           placeDominantHand();
         }
         solve(left, world(support), side.clone().negate().addScaledVector(down, 1.15), weight);
+        if (gloves) {
+          const local = left[1].getWorldQuaternion(new Quaternion()).invert()
+            .multiply(mount.getWorldQuaternion(new Quaternion())).multiply(gloves.brace);
+          pose.setRotation(left[2], local, weight);
+        }
+      }
+      if (gloves) {
+        distributeTwist(right);
+        if (support) distributeTwist(left);
       }
       if (!measure) return null;
       const origin = world(muzzle), axis = origin.clone().sub(world(barrel)).normalize();

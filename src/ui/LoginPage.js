@@ -120,9 +120,10 @@ function renderReady(root, user, launch, options = {}) {
     <h3>Welcome, ${escapeHtml(user.displayName || "Crew Member")}</h3>
     <div class="login-boot-profile">
       <span>TEAM</span><strong>${escapeHtml(user.teamName || "Unassigned")}</strong>
+      <span>TEAM CODE</span><strong>${escapeHtml(user.teamCode)}</strong>
       <span>RANK</span><strong>${escapeHtml(user.officerClass || "ensign").toUpperCase()}</strong>
     </div>
-    <p class="login-boot-copy">The game is still unloaded. Launch when you are ready to initialize the shared world.</p>
+    <p class="login-boot-copy">Launch to join your team’s world. Returning officers resume from their last saved checkpoint.</p>
     <button id="launch-game" class="login-boot-primary" type="button">LAUNCH ZEKNOVA</button>
     <button id="change-team" class="login-boot-secondary" type="button">CHANGE TEAM</button>
     <div id="login-boot-error" class="login-boot-error" role="alert"></div>
@@ -150,6 +151,7 @@ async function renderEnrollment(root, session, launch, isLocal = false, persistL
   const identity = auth.identity ?? {};
   const enrollment = auth.enrollment ?? {};
   const teams = isLocal ? [] : await fetchTeams();
+  const joinByCode = isLocal && persistLocalSession;
   root.innerHTML = pageShell(`
     <div class="login-boot-kicker">${isLocal ? "LOCAL DEVELOPMENT" : "ZEKNOVA ENLISTMENT"}</div>
     <h3>Choose your team</h3>
@@ -158,10 +160,12 @@ async function renderEnrollment(root, session, launch, isLocal = false, persistL
       ${isLocal ? `<label>Email<input name="email" type="email" required value="${escapeHtml(identity.email || "")}" placeholder="you@company.com" /></label>` : ""}
       <div class="login-team-switch">
         <button type="button" class="selected" data-team-mode="create">Create a new team</button>
-        <button type="button" data-team-mode="join" ${teams.length ? "" : "disabled"}>Join an existing team</button>
+        <button type="button" data-team-mode="join" ${teams.length || joinByCode ? "" : "disabled"}>Join an existing team</button>
       </div>
       <div data-team-panel="create"><label>New team name<input id="login-new-team" maxlength="80" placeholder="Terraformers" /></label></div>
-      <div data-team-panel="join" hidden><label>Existing team<select id="login-existing-team">${teams.map((team) => `<option value="${escapeHtml(team.id)}" data-name="${escapeHtml(team.name)}">${escapeHtml(team.name)} · ${Number(team.members)} member${Number(team.members) === 1 ? "" : "s"}</option>`).join("")}</select></label></div>
+      <div data-team-panel="join" hidden>${joinByCode
+        ? '<label>Team code<input id="login-existing-team" maxlength="40" autocomplete="off" placeholder="TEAM-1234" /></label><p class="login-boot-copy">Use the code on your teammate’s launch screen. Use the same email to resume your officer.</p>'
+        : `<label>Existing team<select id="login-existing-team">${teams.map((team) => `<option value="${escapeHtml(team.id)}" data-name="${escapeHtml(team.name)}">${escapeHtml(team.name)} · ${Number(team.members)} member${Number(team.members) === 1 ? "" : "s"}</option>`).join("")}</select></label>`}</div>
       <input type="hidden" name="teamName" /><input type="hidden" name="teamCode" />
       <button class="login-boot-primary" type="submit">COMPLETE ENLISTMENT</button>
       <div id="login-boot-error" class="login-boot-error" role="alert"></div>
@@ -183,11 +187,12 @@ async function renderEnrollment(root, session, launch, isLocal = false, persistL
     root.querySelector('[data-team-panel="create"]').hidden = joining;
     root.querySelector('[data-team-panel="join"]').hidden = !joining;
     hiddenCode.value = joining ? (existing?.value || "") : "";
-    hiddenName.value = joining ? (existing?.selectedOptions[0]?.dataset.name || "") : newTeam.value.trim();
+    hiddenName.value = joining ? (existing?.selectedOptions?.[0]?.dataset.name || "") : newTeam.value.trim();
   };
   create.addEventListener("click", () => { mode = "create"; sync(); newTeam.focus(); });
   join.addEventListener("click", () => { mode = "join"; sync(); existing.focus(); });
   newTeam.addEventListener("input", sync);
+  existing?.addEventListener("input", sync);
   existing?.addEventListener("change", sync);
   sync();
 
@@ -195,6 +200,7 @@ async function renderEnrollment(root, session, launch, isLocal = false, persistL
     event.preventDefault();
     const submit = form.querySelector('button[type="submit"]');
     const error = root.querySelector("#login-boot-error");
+    sync();
     const data = new FormData(form);
     submit.disabled = true;
     submit.textContent = "ENLISTING…";
@@ -205,9 +211,12 @@ async function renderEnrollment(root, session, launch, isLocal = false, persistL
         const email = String(data.get("email") || "").trim().toLowerCase();
         const displayName = String(data.get("displayName") || "").trim();
         const teamName = String(data.get("teamName") || "").trim();
-        if (!email || !displayName || !teamName) throw new Error("Callsign, email, and team name are required.");
+        const joining = joinByCode && mode === "join";
+        const teamCode = String(data.get("teamCode") || "").trim().toUpperCase();
+        if (joining && !/^[A-Z0-9_-]{1,40}$/.test(teamCode)) throw new Error("Enter a valid team code.");
+        if (!email || !displayName || (!joining && !teamName)) throw new Error("Callsign, email, and team name are required.");
         if (persistLocalSession) {
-          user = await postEnrollment({ email, displayName, teamName, teamCode: String(data.get("teamCode") || "") });
+          user = await postEnrollment({ email, displayName, teamName, teamCode, joinExisting:joining });
         } else {
           user = { id: `demo-${Date.now()}`, displayName, email, teamName, teamCode: `LOCAL-${crypto.randomUUID().slice(0, 8).toUpperCase()}`, officerClass: "ensign", biome: "highlands", rankXp: 0 };
           localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(user));

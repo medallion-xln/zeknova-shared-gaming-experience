@@ -2,7 +2,13 @@
 declare(strict_types=1);
 require __DIR__ . '/bootstrap.php';
 require_once __DIR__ . '/team-summary.php';
+require_once __DIR__ . '/index-store.php';
 zeknova_require_user();
+
+$indexed = zeknova_index_leaderboard(100);
+if ($indexed !== null) {
+    zeknova_response(['leaderboard' => $indexed]);
+}
 
 $rows = [];
 foreach (glob(ZEKNOVA_DATA_DIR . '/team-*.json') ?: [] as $path) {

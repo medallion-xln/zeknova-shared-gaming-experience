@@ -39,7 +39,7 @@ export class EngineKernel {
     this.authority = new Authority(config.features);
     this.commands = new CommandQueue(this.authority, this.events);
     this.scheduler = scheduler === "auto" ? autoScheduler() : scheduler === "manual" ? { kind: "manual" } : { kind: "custom", ...scheduler };
-    /** @type {Array<{ id: string, phase: string, order: number, run: Function, owner: string }>} */
+    /** @type {Array<{ id: string, phase: string, order: number, run: Function, owner: string, after?: string[], dispose?: () => void }>} */
     this.systems = [];
     this._systemSeq = 0;
     /** @type {Map<string, { state: string, reason: string|null, ms: number|null, required: boolean, at: number }>} */
@@ -71,7 +71,7 @@ export class EngineKernel {
   use(plugin) { this.plugins.register(plugin); return this; }
 
   /**
-   * @param {{ id: string, phase?: string, run: (world: World, dt: number, info: any) => void, owner?: string }} system
+   * @param {{ id: string, phase?: string, run: (world: World, dt: number, info: any) => void, owner?: string, after?: string[], dispose?: () => void }} system
    * @returns {() => void} remove
    */
   addSystem(system) {
@@ -106,6 +106,11 @@ export class EngineKernel {
   /**
    * Failure isolation for optional work: resolves to the result, or to `fallback`
    * on timeout/error, recording a status entry. `required:true` rethrows.
+   */
+  /**
+   * @param {string} name
+   * @param {any} factory
+   * @param {{ timeoutMs?: number, fallback?: any, required?: boolean }} [options]
    */
   async guard(name, factory, { timeoutMs = 10000, fallback = undefined, required = false } = {}) {
     const began = this.metrics.now();
@@ -180,11 +185,18 @@ export class EngineKernel {
   // ───────────────────────── frame pipeline ─────────────────────────
   _startLoop() {
     if (this.scheduler.kind === "manual" || this._loopActive) return;
+    /** @type {any} */
+    const scheduler = this.scheduler;
     this._loopActive = true;
-    const loop = (nowMs) => { if (!this._loopActive) return; this.frame(typeof nowMs === "number" ? nowMs : undefined); if (this._loopActive) this._frameHandle = this.scheduler.requestFrame(loop); };
-    this._frameHandle = this.scheduler.requestFrame(loop);
+    const loop = (nowMs) => { if (!this._loopActive) return; this.frame(typeof nowMs === "number" ? nowMs : undefined); if (this._loopActive) this._frameHandle = scheduler.requestFrame(loop); };
+    this._frameHandle = scheduler.requestFrame(loop);
   }
-  _stopLoop() { this._loopActive = false; if (this._frameHandle !== null) { this.scheduler.cancelFrame(this._frameHandle); this._frameHandle = null; } }
+  _stopLoop() {
+    this._loopActive = false;
+    /** @type {any} */
+    const scheduler = this.scheduler;
+    if (this._frameHandle !== null) { scheduler.cancelFrame(this._frameHandle); this._frameHandle = null; }
+  }
 
   _runStep(dt, stepNumber) {
     this.commands.drain(this.world, stepNumber);

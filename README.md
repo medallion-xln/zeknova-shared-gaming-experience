@@ -8,6 +8,12 @@ remain supported. Marketing parameters such as `utm_source` leave the platform
 entry unchanged. Platform, Studio, and sample links also support deployment
 beneath `/zeknova/`.
 
+**Sentinel Grid** adapts local campaigns to the way you play. Open **Pause → Sentinel Grid** to see regional memories and current orders. The [v8 utility planner](docs/SENTINEL_GRID_V3.md) compares three-step service plans with the nine experts. With R1 active, you can approve one quoted site and resource cost at a time. [R1 campaign behavior and controls](docs/SENTINEL_GRID_R1.md)
+
+**Amber Ford** is playable under **Pause → Civilizations → Amber Ford**. Run `npm run dev:ford` for a [separate local trial](docs/SENTINEL_FOREST.md#local-playtest) with the first dispute already open.
+
+**Sentinel Grid’s persistent world** keeps five civilizations growing and trading between sessions. Open **Pause → Civilizations** to see what changed, what each settlement needs next and which local buildings can help. Select **Strategy** to see [your standing and each civilization’s long-term plans](docs/SENTINEL_FOREST.md#phase-3-strategy). Select **Diplomacy** to inspect [learned trade preferences, alliances and contested frontiers](docs/SENTINEL_FOREST.md#phase-2-councils). The development server runs the simulation automatically. [Civilizations and offline verification](docs/SENTINEL_FOREST.md)
+
 ## Physics, navigation, and terrain authoring
 
 Run `npm ci` and `npm run dev` to launch the updated browser game.
@@ -85,6 +91,23 @@ Validate world and mission authoring with `npm run test:studio:game`.
 The CI browser smoke also authors, saves, reloads, completes, and restarts a
 three-objective mission using temporary projects at root and subpath deployments.
 
+## Starting and resuming a team campaign
+
+On the local PHP server, choose **Create a new team**, launch, and save once.
+Share the team code shown before launch. Other officers can choose **Join an
+existing team** and enter that code. Use the same email and team code to resume
+a local officer. Hosted Medallion enrollment uses the existing team picker.
+
+The browser checks the active team run before starting. If the connection drops
+during play, keep the tab open. Saves retry on reconnect. **Campaign saved**
+confirms that the server acknowledged a manual save. If another session has
+advanced the same officer or restarted the team world, **Load current campaign**
+returns to the current checkpoint. The previous offline snapshot stays separate
+on that device. Restarting affects everyone on the team.
+
+Deploy the PHP and browser changes together. Older pages must reload after a
+team restart. Existing worlds use their original save until their first reset.
+
 ## Gameplay and validation
 
 New officers receive seven-step field training with ambient combat, regional
@@ -112,6 +135,7 @@ npm test
 npm run test:engine
 npm run test:sdk
 npx playwright install chromium
+npm run test:campaign:recovery
 npm run test:browser:smoke
 ```
 
@@ -291,6 +315,7 @@ php -l api/save.php
 5. Confirm the URL is served over HTTPS.
 6. Open `/zeknova/?v=7` and hard-refresh.
 7. Confirm the Readiness Matrix says `WEBGPU ACTIVE · V7` or `WEBGL 2 FALLBACK · V7`.
+8. For unattended progression across all five biomes, include `scripts/forest-tick.php` and schedule its [one-minute cron job](docs/SENTINEL_FOREST.md#hosting) with access to the same private campaign data.
 
 The included `index.php` serves the built `index.html` with no-cache headers.
 

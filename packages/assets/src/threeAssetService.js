@@ -1,6 +1,10 @@
+// @ts-ignore third-party vendored browser module
 import { GLTFLoader } from '../../../assets/vendor/GLTFLoader.js';
+// @ts-ignore third-party vendored browser module
 import { KTX2Loader } from '../../../assets/vendor/KTX2Loader.bundle.js';
+// @ts-ignore third-party vendored browser module
 import { MeshoptDecoder } from '../../../assets/vendor/meshopt_decoder.module.js';
+// @ts-ignore third-party vendored browser module
 import { clone as cloneSkeleton } from '../../../assets/vendor/SkeletonUtils.js';
 import { AssetService } from './AssetService.js';
 import { BoundedWorkerPool } from './BoundedWorkerPool.js';
@@ -44,7 +48,9 @@ function sizeOf(gltf) {
  * KTX2 transcoder support can only be detected once a renderer exists, so detection stays lazy
  * and a model with no Basis textures still loads before one is available. */
 export function createThreeGLTFLoaderType({ getRenderer = () => globalThis.ZekNovaGame?.renderer ?? null } = {}) {
+  /** @type {any} */
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  /** @type {any} */
   const ktx2 = new KTX2Loader().setTranscoderPath(new URL('../../../assets/vendor/basis/',import.meta.url).href);
   ktx2.workerPool.dispose(); ktx2.workerPool = new BoundedWorkerPool();
   let configured = false;

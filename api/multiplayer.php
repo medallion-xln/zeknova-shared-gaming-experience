@@ -3,6 +3,7 @@ declare(strict_types=1);
 require __DIR__ . '/bootstrap.php';
 require_once __DIR__ . '/cooperation.php';
 require_once __DIR__ . '/world-records.php';
+require_once __DIR__ . '/forest/Observations.php';
 
 $user = zeknova_require_user();
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
@@ -21,6 +22,10 @@ if ($clientId === '' || strlen($clientId) > 80) {
     zeknova_error('Invalid multiplayer client id.', 422);
 }
 
+$sharedPath = zeknova_save_path($teamCode);
+$campaignLock = campaign_lock($sharedPath, LOCK_SH);
+$shared = campaign_read($sharedPath);
+$campaignId = campaign_check($shared, $input, $user);
 $path = zeknova_room_path($teamCode);
 $handle = fopen($path, 'c+');
 if ($handle === false || !flock($handle, LOCK_EX)) {
@@ -30,12 +35,13 @@ if ($handle === false || !flock($handle, LOCK_EX)) {
 
 $raw = stream_get_contents($handle);
 $room = $raw !== false && trim($raw) !== '' ? json_decode($raw, true) : null;
-if (!is_array($room)) {
+if (!is_array($room) || ($campaignId !== 'initial' && ($room['world']['gameId'] ?? '') !== $campaignId)) {
     $room = [
         'version' => 1,
         'revision' => 0,
         'players' => [],
         'world' => [
+            'gameId' => $campaignId,
             'buildings' => [],
             'harvestedTreeIds' => [],
             'treeHarvestedAt' => [],
@@ -135,6 +141,18 @@ $bossDamageEventAcks = [];
 $world = is_array($input['world'] ?? null) ? $input['world'] : [];
 $allowedTypes = zeknova_building_types();
 $storedBuildings = is_array($room['world']['buildings'] ?? null) ? $room['world']['buildings'] : [];
+// A team save can reach disk before the last room heartbeat. Recover
+// missing installations for a new teammate even if the builder went offline.
+if (($room['saveRevision'] ?? -1) !== ($shared['revision'] ?? 0)) {
+    foreach ($shared['buildings'] ?? [] as $record) {
+        $id = $record['id'];
+        if (!isset($storedBuildings[$id]) || ($record['healthUpdatedAt'] ?? 0) > ($storedBuildings[$id]['healthUpdatedAt'] ?? 0)) {
+            $storedBuildings[$id] = $record;
+            $changed = true;
+        }
+    }
+    $room['saveRevision'] = $shared['revision'] ?? 0;
+}
 foreach (($world['buildings'] ?? []) as $building) {
     if (!is_array($building)) continue;
     $building = zeknova_world_record($building, (int)floor(microtime(true) * 1000));
@@ -318,6 +336,7 @@ if ($storedRelations === null) {
     foreach ($incomingRelationEvents as $event) {
         $id = preg_replace('/[^a-zA-Z0-9_.:-]/', '', (string)($event['id'] ?? '')) ?? '';
         if ($id === '' || strlen($id) > 120) continue;
+        if (!isset($relationIdSet[$id]) && is_array($event)) Observations::relation($room,(string)$user['id'],$clientId,$event);
         $relationIdSet[$id] = true;
         $ackedRelationIds[] = $id;
     }
@@ -329,6 +348,7 @@ if ($storedRelations === null) {
         if ($id === '' || strlen($id) > 120) continue;
         $ackedRelationIds[] = $id;
         if (isset($relationIdSet[$id])) continue;
+        Observations::relation($room,(string)$user['id'],$clientId,$event);
         $tensionDelta = max(-25.0, min(25.0, (float)($event['tensionDelta'] ?? 0)));
         $trustDelta = max(-25.0, min(25.0, (float)($event['trustDelta'] ?? 0)));
         $storedRelations['tension'] = max(0.0, min(100.0, (float)($storedRelations['tension'] ?? 50) + $tensionDelta));

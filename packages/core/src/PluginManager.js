@@ -124,7 +124,9 @@ export class PluginManager {
       const plugin = this.plugins.get(id); const record = this.records.get(id);
       if (record.status !== "started") continue;
       if (typeof plugin.stop === "function") await this._run(id, "stop", (c) => plugin.stop(c, record.handle), ctx);
-      if (record.status !== "failed") record.status = "stopped";
+      /** @type {string} */
+      const nextStatus = record.status;
+      if (nextStatus !== "failed") record.status = "stopped";
       results.push({ id, status: record.status });
     }
     return results;

@@ -10,6 +10,11 @@ if (!in_array($method, ['GET', 'POST'], true)) {
 
 $teamCode = zeknova_team_key((string)($user['teamCode'] ?? ''));
 $userId = (string)($user['id'] ?? '');
+$sharedPath = zeknova_save_path($teamCode);
+$campaignLock = campaign_lock($sharedPath, LOCK_SH);
+$shared = campaign_read($sharedPath);
+$input = $method === 'POST' ? zeknova_json_input() : [];
+$campaignId = $method === 'POST' ? campaign_check($shared, $input, $user) : ($shared['campaignId'] ?? 'initial');
 $path = zeknova_profile_path($teamCode, $userId);
 $handle = fopen($path, 'c+');
 if ($handle === false || !flock($handle, LOCK_EX)) {
@@ -30,8 +35,12 @@ if (!is_array($profile)) {
     ];
 }
 
+if (($profile['campaignId'] ?? 'initial') !== $campaignId) {
+    $profile['teamCompleted'] = 0;
+    $profile['deployed'] = false;
+}
+$profile['campaignId'] = $campaignId;
 if ($method === 'POST') {
-    $input = zeknova_json_input();
     $set = array_fill_keys(array_map('strval', is_array($profile['personalObjectives'] ?? null) ? $profile['personalObjectives'] : []), true);
     foreach (($input['personalObjectives'] ?? []) as $objective) {
         $clean = preg_replace('/[^a-zA-Z0-9_.:-]/', '', (string)$objective) ?? '';

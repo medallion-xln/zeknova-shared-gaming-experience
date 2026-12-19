@@ -6,10 +6,12 @@ import { authorityServer } from '../tests/helpers/authority-server.mjs';
 const output = process.argv[2] ?? 'docs/engine/evidence/zge26';
 await mkdir(output, { recursive: true });
 const world = process.env.ZGE26_COOP_WORLD ?? 'zeknova-verdant-reclamation';
-const revision=world==='zeknova'?0:5;
+
 const file=world==='zeknova-verdant-reclamation'?'forest-expedition':'forest-expedition-'+world;
 const browser = await chromium.launch({ args: ['--use-angle=metal'] });
 let server = await authorityServer({ persistent: true });
+const library = await (await fetch(server.base+'api/world-library.php')).json();
+const revision = library.worlds.find(row => row.id === world)?.published;
 const directory = server.directory;
 const port = Number(new URL(server.base).port);
 const report = { world, revision, run: 'field-team', phases: [], errors: [], checks: [] };

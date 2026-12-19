@@ -1,4 +1,6 @@
 import * as T from '../../assets/vendor/three.module.min.js';
+import { surveyCrystal } from './SurveyCrystals.js';
+import { createContactShadows } from './ContactShadows.js';
 import { installTerrainRayLighting } from './TerrainRayLighting.js';
 import { REGIONS, regionMix, roadDistance } from './PlanetLayout.js';
 
@@ -26,7 +28,7 @@ function dyeGround(geometry,terrain) {
     const shore=clamp(1-(y-terrain.water.position.y)/2.8,0,1);
     const path=clamp(1-roadDistance(x,z,terrain)/2.2,0,1);
     const dye=(c,pal)=>c.copy(pal[0]).lerp(pal[1],clamp(.32+fold+path*.53,0,1)).lerp(pal[2],clamp(rock+shore*.68,0,1));
-    dye(c,palette[a]);dye(d,palette[b]);c.lerp(d,t).lerp(new T.Color('#dddcd3'),.61).toArray(colors,i*3);
+    dye(c,palette[a]);dye(d,palette[b]);c.lerp(d,t).lerp(new T.Color('#d7e0dc'),.45).toArray(colors,i*3);
   }
   geometry.setAttribute('color',new T.BufferAttribute(colors,3));
 }
@@ -70,7 +72,7 @@ export class PlanetSurfaces {
   constructor(game,group,textures) {
     this.game=game;this.textures=textures;this.group=group;
     const t=game.terrain,ground=t.mesh,water=t.water;
-    this.original={geo:ground.geometry,land:ground.material,water:water.material,waterGeometry:water.geometry,fog:game.scene.fog?.clone(),background:game.scene.background};
+    this.original={environment:game.scene.environment,envIntensity:game.scene.environmentIntensity,geo:ground.geometry,land:ground.material,water:water.material,waterGeometry:water.geometry,fog:game.scene.fog?.clone(),background:game.scene.background};
     this.lights=game.scene.children.filter(o=>o.isDirectionalLight||o.isHemisphereLight).map(o=>[o,o.color.clone(),o.intensity]);
     this.originalAtmosphere=game.updateBiomeAtmosphere;
     // The campaign ordinarily writes its biome colors every update. Own that visual
@@ -81,8 +83,8 @@ export class PlanetSurfaces {
     textures['stone-grain'].colorSpace=T.SRGBColorSpace;
     textures['campaign-albedo'].colorSpace=T.SRGBColorSpace;textures['campaign-albedo'].anisotropy=8;
     textures['masonry-grain'].colorSpace=T.SRGBColorSpace;textures['masonry-grain'].wrapS=textures['masonry-grain'].wrapT=T.MirroredRepeatWrapping;
-    ground.material=new T.MeshStandardMaterial({map:textures['campaign-albedo'],normalMap:textures['weathered-normal'],normalScale:new T.Vector2(.23,.23),vertexColors:true,roughness:.89,metalness:.025});
-    const w=water.material.clone();w.color.set('#4a999a');w.normalMap=textures['tidal-normal'];w.normalScale=new T.Vector2(.55,.55);w.roughness=.22;w.metalness=.26;w.opacity=.80;
+    ground.material=new T.MeshStandardMaterial({map:textures['campaign-albedo'],normalMap:textures['weathered-normal'],normalScale:new T.Vector2(.31,.31),vertexColors:true,roughness:.89,metalness:.025});
+    const w=water.material.clone();w.color.set('#4a999a');w.normalMap=textures['tidal-normal'];w.normalScale=new T.Vector2(.39,.39);w.roughness=.19;w.metalness=.17;w.opacity=.87;
     if('transmission' in w)w.transmission=0;
     const bed=new T.PlaneGeometry(t.worldSize*1.15,t.worldSize*1.15,144,144);bed.rotateX(-Math.PI/2);
     const bp=bed.attributes.position,sediment=new Float32Array(bp.count*3),color=new T.Color(),shallow=new T.Color('#c1c5a5'),deep=new T.Color('#3d737c'),ice=new T.Color('#bacfd9');
@@ -116,6 +118,38 @@ export class PlanetSurfaces {
     this.stars=game.scene.children.find(o=>o.isPoints&&!o.name);
     this.starVisibility=this.stars?.visible;
     this.env=textures['upper-atmosphere-day'].clone();this.env.mapping=T.EquirectangularReflectionMapping;this.env.needsUpdate=true;w.envMap=this.env;w.envMapIntensity=.52;
+    // The same sky reflects in water, metal, and visor glass.
+    game.scene.environment=this.env;
+    this.contacts=createContactShadows(game,group);
+    this.markers=[];
+    this.crystal=surveyCrystal();
+    this.resources=[];
+    this.crystalMaterials=new Map();
+    for(const node of t.resourceNodes??[]){
+      // Use local materials so the other models sharing the original keep
+      // their own art direction. Leave the resource and its interaction intact.
+      const mat=node.material;
+      if(node.userData.aoResource && mat?.emissive && node.isMesh){
+        if(!this.crystalMaterials.has(mat)){
+          const crystal=mat.clone();
+          crystal.vertexColors=true;
+          crystal.emissiveIntensity=.14;
+          crystal.roughness=.32;
+          this.crystalMaterials.set(mat,crystal);
+        }
+        this.resources.push([node,node.geometry,mat]);
+        node.geometry=this.crystal;
+        node.material=this.crystalMaterials.get(mat);
+      }
+      for(const marker of node.children){
+        if(!['relayGlow','resourceMarker'].includes(marker.name))continue;
+        this.markers.push([marker,marker.scale.clone(),marker.position.clone(),marker.material.opacity]);
+        const relay=marker.name==='relayGlow';
+        marker.scale.multiplyScalar(relay ? .52 : .68);
+        marker.position.y*=.6;
+        if(!relay)marker.material.opacity=.42;
+      }
+    }
     const points=[];for(let j=0;j<=90;j++){
       const x=14+j*.88,y=36+5*Math.sin(j*.065)+2*Math.sin(j*.17);
       points.push(x,y,-112-9*Math.sin(j*.033),x,y+3+5*Math.sin(j/90*Math.PI)**2,-114-9*Math.sin(j*.033));
@@ -123,29 +157,65 @@ export class PlanetSurfaces {
     const auroraGeo=new T.BufferGeometry(),idx=[],rgba=[];
     for(let j=0;j<=90;j++){const fade=Math.sin(j*Math.PI/90)**.65;rgba.push(.16,.73,.58,.32*fade,.31,.27,.69,0);if(j<90)idx.push(2*j,2*j+1,2*j+2,2*j+2,2*j+1,2*j+3);}
     auroraGeo.setAttribute('position',new T.Float32BufferAttribute(points,3));auroraGeo.setAttribute('color',new T.Float32BufferAttribute(rgba,4));auroraGeo.setIndex(idx);
+    this.curtain=auroraGeo.attributes.position.array.slice();
+    auroraGeo.attributes.position.setUsage(T.DynamicDrawUsage);
     this.aurora=new T.Mesh(auroraGeo,new T.MeshBasicMaterial({vertexColors:true,transparent:true,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending}));this.aurora.name='Polar ion curtain';group.add(this.aurora);
   }
   update(p,day,storm,seconds){
     const {game}=this,[a,b,t]=regionMix(p.x,p.z);
     const daylight=clamp((1-Math.cos(day*Math.PI*2))*.67,0,1);
     this.rayLighting?.update(daylight);
-    const fog=new T.Color(REGIONS[a].fog).lerp(new T.Color(REGIONS[b].fog),t).lerp(new T.Color('#253447'),1-daylight);
-    if(game.scene.fog){game.scene.fog.color.copy(fog);game.scene.fog.density=.0046+storm*.0018;}
-    const warm=new T.Color(['#ffe1ad','#ffd19d','#e0e6ff','#d4f0fd','#e3ebd3'][a]);
+    const fog=new T.Color(REGIONS[a].fog).lerp(new T.Color(REGIONS[b].fog),t)
+      .lerp(new T.Color('#b4d5de'),.32).lerp(new T.Color('#344d68'),1-daylight);
+    if(game.scene.fog){game.scene.fog.color.copy(fog);game.scene.fog.density=game.mode==='command' ? .0035 : .0075+storm*.0022;}
+    const sun=['#ffe1ad','#ffd19d','#ffe3be','#f7f5ff','#ffedcc'];
+    const warm=new T.Color(sun[a]).lerp(new T.Color(sun[b]),t).lerp(new T.Color('#a2bfff'),1-daylight);
+    const bounce=new T.Color('#91d3ef').lerp(new T.Color('#82a7eb'),1-daylight);
+    game.scene.environmentIntensity=.26+.28*daylight;
     for(const [light,,base] of this.lights){
-      light.intensity=base*(.24+.76*daylight)*(1-storm*.12);
-      if(light.isDirectionalLight&&light.castShadow)light.color.copy(warm).lerp(new T.Color('#9baed9'),1-daylight);
-      else light.color.copy(fog).lerp(new T.Color('#f0fbff'),.46);
+      const key=light.isDirectionalLight&&light.castShadow;
+      const intensity=key ? .39+.77*daylight : light.isHemisphereLight ? .53+.29*daylight : .62+.32*daylight;
+      light.intensity=base*intensity*(1-storm*.14);
+      if(key)light.color.copy(warm);
+      else if(light.isHemisphereLight)light.color.copy(fog).lerp(new T.Color('#e0efff'),.56);
+      else light.color.copy(bounce);
     }
     this.skies[1].material.opacity=1-daylight;this.skies[1].visible=daylight<.997;this.skies[0].rotation.y=seconds*.00065%6.283;
     if(this.stars)this.stars.visible=daylight<.58;
     this.aurora.visible=daylight<.58;this.aurora.material.opacity=1-daylight;
-    const water=game.terrain.water.material;water.normalMap.offset.set((seconds*.010)%1,(seconds*.006)%1);
-    water.color.set(a===4?'#b6deca':a===3?'#d7e7ec':'#c0dfe0');water.envMapIntensity=.23+.36*daylight;
+    const water=game.terrain.water.material;
+    water.color.set(a===4?'#85d1b8':a===3?'#acdcef':'#72d3d9');water.envMapIntensity=.33+.46*daylight;
+  }
+  animate(t,reduced){
+    if(reduced)return;
+    this.game.terrain.water.material.normalMap.offset.set(t*.018%1,(t*.009+.016*Math.sin(t*.63))%1);
+    if(!this.aurora.visible)return;
+    const v=this.aurora.geometry.attributes.position;
+    for(let i=0;i<v.count;i++){
+      const phase=(i>>1)*.16-t*.52;
+      const fold=Math.sin(phase)+.4*Math.sin(2.3*phase+t);
+      v.setY(i,this.curtain[3*i+1]+fold*(i%2?2.4:1.5));
+      v.setZ(i,this.curtain[3*i+2]+3.1*Math.cos(phase));
+    }
+    v.needsUpdate=true;
   }
   dispose(){
     const g=this.game,t=g.terrain,o=this.original;
     this.rayLighting?.dispose();
+    this.contacts.dispose();
+    if(g.scene.environment===this.env){
+      g.scene.environment=o.environment;
+      g.scene.environmentIntensity=o.envIntensity;
+    }
+    for(const [node,geometry,material] of this.resources){
+      if(node.geometry===this.crystal)node.geometry=geometry;
+      if(node.material===this.crystalMaterials.get(material))node.material=material;
+    }
+    for(const mat of this.crystalMaterials.values())mat.dispose();
+    this.crystal.dispose();
+    for(const [marker,scale,position,opacity] of this.markers){
+      marker.scale.copy(scale);marker.position.copy(position);marker.material.opacity=opacity;
+    }
     t.mesh.geometry.dispose();t.mesh.material.dispose();t.water.material.dispose();t.water.geometry.dispose();t.water.geometry=o.waterGeometry;
     t.mesh.geometry=o.geo;t.mesh.material=o.land;t.water.material=o.water;g.updateBiomeAtmosphere=this.originalAtmosphere;
     for(const [light,color,intensity] of this.lights){light.color.copy(color);light.intensity=intensity;}

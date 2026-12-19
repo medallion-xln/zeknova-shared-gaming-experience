@@ -8,7 +8,7 @@ export const COMPANION_PROFILES = Object.freeze({
   // Flying support scout: hovers over the officer's left shoulder.
   // managed: ZGE-30 owns presentation and super. Owner decision 2026-11-23: drone only; the
   // lieutenant/captain walking mechs keep the bundle's native size, motion and supers.
-  ensign: Object.freeze({ kind: 'drone', managed: true, height: .6, side: .74, back: .3, hover: 2.6, cannon: true }),
+  ensign: Object.freeze({ kind: 'drone', managed: true, height: .72, side: .74, back: .3, hover: 2.6, cannon: true }),
   // Walking escorts: hip-high beside the officer's left leg.
   // Walker profiles are retained (unmanaged) so the walker paths stay testable if the owner reverses this.
   lieutenant: Object.freeze({ kind: 'walker', managed: false, height: .8, side: .88, back: .28, hover: 0, cannon: false }),

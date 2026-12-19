@@ -1,6 +1,7 @@
 import * as T from '../../assets/vendor/three.module.min.js';
 import { getThreeAssetService } from '../../packages/assets/src/threeAssetService.js';
-import { regionMix } from './PlanetLayout.js';
+import { regionMix, REGIONS } from './PlanetLayout.js';
+import { climateStrength } from './Civilizations.js';
 import { loadSurfaces, PlanetSurfaces, KIT } from './PlanetSurfaces.js';
 import { PlanetEcology } from './PlanetEcology.js';
 import { RampartWalk } from './RampartWalk.js';
@@ -32,6 +33,8 @@ export class PlanetDirector {
     this.mural.name='The children’s portrait of Max';this.mural.position.set(school.x+2.7,school.y+1.25,school.z+1.25);this.group.add(this.mural);
     this.courtFloor=new EncounterGround(this.game,this.group,this.surfaces.env);
     this.weather=new PlanetWeather(this.game,this.group);this.game.scene.add(this.group);this.ready=true;
+    this.motion=matchMedia('(prefers-reduced-motion: reduce)');
+    this.time=0;
     this.tick();this.timer=setInterval(()=>this.tick(),180);
   }
   tick(){
@@ -47,11 +50,27 @@ export class PlanetDirector {
     const seconds=Date.now()/1000;
     this.update(p,(seconds/1140+this.game.terrain.seed%83/83)%1);
     this.updateLods(this.game.camera.position);
+    // Preview and spectator sessions can run without the campaign player loop.
+    if(!this.game.officerPresentation)this.animate(.18);
+  }
+  animate(dt){
+    if(!this.ready||this.region===undefined||this.game.paused||document.hidden||!(dt>0))return;
+    const p=this.game.player.group.position,reduced=this.motion.matches;
+    const delta=Math.min(.18,dt);
+    this.time+=delta;
+    const wind=(.38+.62*this.strength)*(.76+.24*Math.sin(this.time*.74));
+    this.weather.update(p,this.region,this.time,this.strength,delta,reduced);
+    this.surfaces.animate(this.time,reduced);
+    this.ecology.animate(p,this.time,reduced?0:wind);
   }
   update(p,day){
     const seconds=Date.now()/1000,localTime=seconds%36000,[a,b,blend]=regionMix(p.x,p.z),region=blend<.5?a:b;
-    const weather=.5+.5*Math.sin(seconds/58+region*1.67+this.game.terrain.seed%19);
-    this.surfaces.update(p,day,weather,localTime);this.weather.update(p,region,localTime,weather,day);
+    const climate=this.game.civilizations?.[REGIONS[region].id]?.weather;
+    const natural=climateStrength[climate] ??
+      .5+.5*Math.sin(seconds/58+region*1.67+this.game.terrain.seed%19);
+    const weather=this.game.sentinelGrid?.weather(natural)??natural;
+    this.region=region;this.strength=weather;
+    this.surfaces.update(p,day,weather,localTime);
     this.ecology.refreshSuppression();this.ecology.setCourt(this.game.bossManager);this.courtFloor.update(this.game.bossManager,p);
     for(const [m,base] of this.ecology.emissions)m.emissiveIntensity=base*(1.3+.52*Math.cos(day*2*Math.PI));
     this.updateWatch(p);

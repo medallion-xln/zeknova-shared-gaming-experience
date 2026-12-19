@@ -4,10 +4,31 @@ import { immutableData, validateWorldState, canonicalJSON } from '../../core/src
  * persistent session identity and transient browser connection are distinct. */
 export class StagingWorldClient {
   #generation = 0;
+  /**
+   * @param {object} options
+   * @param {string} [options.endpoint]
+   * @param {string} [options.sessionEndpoint]
+   * @param {string | null} [options.historyEndpoint]
+   * @param {string} options.worldId
+   * @param {string} options.token
+   * @param {any} [options.fetchFn]
+   * @param {any[]} [options.pending]
+   * @param {(pending: any[]) => void} [options.persist]
+   * @param {number} [options.eventWindow]
+   * @param {(metrics: any) => void} [options.onMetrics]
+   */
   constructor({ endpoint = '/staging/world', sessionEndpoint = '/staging/session', historyEndpoint = null, worldId, token,
-    fetchFn = (...args) => globalThis.fetch(...args), pending = [], persist = () => {}, eventWindow = 256, onMetrics = () => {} }) {
+    fetchFn = (/** @type {any[]} */ ...args) => /** @type {any} */ (globalThis.fetch)(...args), pending = [], persist = () => {}, eventWindow = 256, onMetrics = () => {} }) {
     if (!Number.isSafeInteger(eventWindow) || eventWindow < 1 || eventWindow > 4096) throw new TypeError('invalid event window');
-    Object.assign(this, { endpoint, sessionEndpoint, historyEndpoint, worldId, token, fetchFn, persist, eventWindow, onMetrics });
+    this.endpoint = endpoint;
+    this.sessionEndpoint = sessionEndpoint;
+    this.historyEndpoint = historyEndpoint;
+    this.worldId = worldId;
+    this.token = token;
+    this.fetchFn = fetchFn;
+    this.persist = persist;
+    this.eventWindow = eventWindow;
+    this.onMetrics = onMetrics;
     this.pending = [...pending]; this.view = null; this.world = null;
     this.cursor = 0; this.serverCursor = 0; this.connected = false; this.events = []; this.runtimeGeneration = 0; this.retryAt = 0;
     this.sessionId = null; this.connectionId = null; this.identity = null;

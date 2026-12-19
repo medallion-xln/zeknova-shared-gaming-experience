@@ -180,6 +180,7 @@ export class CombatFeedbackDirector {
     }
     this.spawnSparks(event);
     this.haptic(power);
+    this.game?.officerPresentation?.field?.damage(event);
     if (this.game?.sound) this.game.sound.impact(event);
     else if (!this.audioDirector?.play(event)) this.sound(event, power);
     try { this.window?.dispatchEvent?.(new CustomEvent("zeknova:combat-impact", { detail: event })); } catch {}

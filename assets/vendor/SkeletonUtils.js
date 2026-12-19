@@ -1,3 +1,4 @@
+// @ts-nocheck
 import {
 	AnimationClip,
 	AnimationMixer,

@@ -57,7 +57,8 @@ define('ZEKNOVA_AUTH_MODE', ZEKNOVA_ENVIRONMENT === 'local' ? 'demo' : 'medallio
 $zeknovaDataDirectory = trim((string)(getenv('ZEKNOVA_DATA_DIR') ?: ''));
 define('ZEKNOVA_DATA_DIR', $zeknovaDataDirectory !== '' ? rtrim($zeknovaDataDirectory, '/\\') : __DIR__ . '/../data');
 
-if (session_status() !== PHP_SESSION_ACTIVE) {
+// CLI world sweeps use the shared paths and biome rules without a web session.
+if (PHP_SAPI !== 'cli' && session_status() !== PHP_SESSION_ACTIVE) {
     if (ZEKNOVA_AUTH_MODE === 'medallion') {
         // Match the cookie parameters set by /api/auth/login on the parent
         // site so both apps keep refreshing the same week-long session.
@@ -76,7 +77,38 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
+header('X-Frame-Options: SAMEORIGIN');
+header('Referrer-Policy: strict-origin-when-cross-origin');
 header('X-ZekNova-Environment: ' . ZEKNOVA_ENVIRONMENT);
+
+function zeknova_enforce_same_origin(): void
+{
+    $method = strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET'));
+    if (!in_array($method, ['POST', 'PUT', 'PATCH', 'DELETE'], true)) {
+        return;
+    }
+    $fetchSite = strtolower(trim((string)($_SERVER['HTTP_SEC_FETCH_SITE'] ?? '')));
+    if ($fetchSite !== '' && $fetchSite !== 'same-origin' && $fetchSite !== 'none') {
+        zeknova_error('Cross-site request rejected.', 403);
+    }
+    $origin = trim((string)($_SERVER['HTTP_ORIGIN'] ?? ''));
+    if ($origin !== '') {
+        if (strtolower($origin) === 'null') {
+            zeknova_error('Cross-origin request rejected.', 403);
+        }
+        $forwardedProto = strtolower(trim(explode(',', (string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? ''))[0]));
+        $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || $forwardedProto === 'https';
+        $host = trim((string)($_SERVER['HTTP_HOST'] ?? ''));
+        $expected = ($isHttps ? 'https://' : 'http://') . $host;
+        if ($host === '' || !hash_equals($expected, $origin)) {
+            zeknova_error('Cross-origin request rejected.', 403);
+        }
+    }
+}
+
+if (PHP_SAPI !== 'cli') {
+    zeknova_enforce_same_origin();
+}
 
 if (!is_dir(ZEKNOVA_DATA_DIR)) {
     @mkdir(ZEKNOVA_DATA_DIR, 0750, true);
@@ -241,14 +273,27 @@ function zeknova_medallion_enrollment(int $medallionId): ?array
 function zeknova_medallion_enroll(int $medallionId, array $enrollment): void
 {
     $encoded = json_encode($enrollment, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-    if ($encoded === false || @file_put_contents(zeknova_medallion_enrollment_path($medallionId), $encoded, LOCK_EX) === false) {
+    $path = zeknova_medallion_enrollment_path($medallionId);
+    if ($encoded === false || @file_put_contents($path, $encoded, LOCK_EX) === false) {
         zeknova_error('Unable to persist enlistment.', 500);
     }
+    require_once __DIR__ . '/index-store.php';
+    zeknova_index_upsert_enrollment(
+        basename($path),
+        (string)($enrollment['teamCode'] ?? ''),
+        (string)($enrollment['teamName'] ?? ''),
+        (string)($enrollment['updatedAt'] ?? gmdate('c'))
+    );
 }
 
 /** @return array<int, array{teamCode:string, teamName:string, members:int}> */
 function zeknova_team_catalog(): array
 {
+    require_once __DIR__ . '/index-store.php';
+    $indexed = zeknova_index_team_catalog();
+    if ($indexed !== null) {
+        return $indexed;
+    }
     $teams = [];
     foreach (glob(ZEKNOVA_DATA_DIR . '/enroll-*.json') ?: [] as $path) {
         $decoded = json_decode((string)@file_get_contents($path), true);
@@ -447,4 +492,34 @@ function zeknova_rank_for_infrastructure(int $completedProjects): string
     if ($completedProjects >= 8) return 'captain';
     if ($completedProjects >= 4) return 'lieutenant';
     return 'ensign';
+}
+
+// Legacy campaigns have no id until their first reset. Once assigned, the
+// shared file is the source of truth even if a room or profile is older.
+function campaign_read(string $path): array {
+    if (!is_file($path)) return [];
+    $raw = file_get_contents($path);
+    $data = $raw === false ? null : json_decode($raw, true);
+    if (!is_array($data)) zeknova_error('Campaign data could not be read. Existing save preserved.', 503);
+    return $data;
+}
+
+function campaign_lock(string $path, int $mode) {
+    $lock = fopen($path . '.lock', 'c+');
+    if (!$lock || !flock($lock, $mode)) zeknova_error('Campaign busy. Retry shortly.', 503);
+    return $lock;
+}
+
+function campaign_check(array $shared, array $input, array $user): string {
+    $id = $shared['campaignId'] ?? 'initial';
+    if (($input['campaignId'] ?? 'initial') !== $id) {
+        zeknova_response(['error'=>'campaign-changed'], 409);
+    }
+    if (isset($input['campaignTeam']) && $input['campaignTeam'] !== $user['teamCode']) {
+        zeknova_error('Team changed. Sign in again.', 403);
+    }
+    if (isset($input['officerId']) && (string)$input['officerId'] !== (string)$user['id']) {
+        zeknova_error('Officer changed. Sign in again.', 403);
+    }
+    return $id;
 }

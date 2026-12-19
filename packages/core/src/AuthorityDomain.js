@@ -2,7 +2,9 @@ import {immutableData} from './WorldState.js';
 /** Synchronous single-writer dispatch for cooperating ports. ENGINE activation
  * is deliberately restricted to isolated local fixtures, never the live bundle. */
 export class AuthorityDomain {
+  /** @type {'LEGACY'|'SHADOW'|'ENGINE'} */
   #mode; #epoch=0; #writers=new Map(); #active=false; #currentWriter=null; #disposed=false; #localFixture; #ledger=new Map();
+  /** @param {{ domain?: string, mode?: 'LEGACY'|'SHADOW', localFixture?: boolean }} [options] */
   constructor({domain,mode='LEGACY',localFixture=false}={}) {
     if(!domain||!['LEGACY','SHADOW'].includes(mode))throw new Error('authority must start LEGACY or SHADOW');
     this.domain=domain;this.#mode=mode;this.#localFixture=localFixture;
@@ -16,6 +18,10 @@ export class AuthorityDomain {
     }});
     this.#writers.set(mode,entry);return ()=>{if(this.#active)throw new Error('authority transaction in progress');if(this.#writers.get(mode)===entry)this.#writers.delete(mode);};
   }
+  /**
+   * @param {'LEGACY'|'SHADOW'|'ENGINE'} mode
+   * @param {{ validateMigration?: (state: any) => boolean, state?: any, certified?: boolean }} [options]
+   */
   transition(mode,{validateMigration=()=>true,state={},certified=false}={}) {
     if(this.#disposed||this.#active)throw new Error('authority unavailable during transaction');
     if(!['LEGACY','SHADOW','ENGINE'].includes(mode))throw new Error('invalid authority');

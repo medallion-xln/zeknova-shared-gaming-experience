@@ -57,9 +57,18 @@ export async function verifyMissionAuthoring({page,context,base,output,label,fai
     // this objective. Place a new one through the native construction tool.
     await play.getByRole('button',{name:'Build Solar Grid',exact:true}).click();
     const canvas=play.locator('#viewport canvas'),box=await canvas.boundingBox();assert.ok(box);
-    // Fixed camera/seed and authored spawn: this ray points to an open, native
-    // buildable site inside the 40m marker, verified in the real browser.
-    await canvas.click({position:{x:box.width/2+box.height*.309,y:box.height*.380}});
+    // Test the actual cursor feedback. Shorelines and rock locations vary.
+    const feedback=play.locator('.studio-mission-feedback');
+    let placed=false;
+    for (const [x,y] of [[.42,.36],[.60,.5],[.36,.48],[.52,.35],[.65,.42],[.31,.37],[.41,.55],[.55,.55],[.48,.29],[.62,.32]]) {
+      const position={x:box.width*x,y:box.height*y};
+      await canvas.hover({position});
+      if (!await feedback.filter({hasText:'Site ready'}).waitFor({timeout:900}).then(()=>true,()=>false)) continue;
+      await canvas.click({position});
+      placed=true;
+      break;
+    }
+    assert.ok(placed,'No buildable site found inside the mission marker: '+await feedback.innerText());
     await play.getByRole('heading',{name:'All missions complete',exact:true}).waitFor({timeout:15000});
     assert.match(await play.locator('.studio-mission-reward').innerText(),/\+35 credits, \+10 iron/);
     assert.deepEqual(writes,[],'playtests cannot write campaign APIs');

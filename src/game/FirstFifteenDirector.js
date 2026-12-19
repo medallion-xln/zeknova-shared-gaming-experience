@@ -16,12 +16,15 @@ export class FirstFifteenDirector {
     this.game = game;
     this.storage = storage;
     this.key = openingStorageKey(game?.user);
-    this.completedSteps = new Set();
+    const training = game?.trainingCheckpoint;
+    this.completedSteps = new Set(Array.isArray(training?.steps)
+      ? training.steps.filter(step => step !== 'ready' && OPENING_STEPS.includes(step)) : []);
     this.done = false;
     this.stepIndex = 0;
   }
 
   isComplete() {
+    if (this.game?.trainingCheckpoint?.complete) return true;
     try { return JSON.parse(this.storage?.getItem(this.key) || 'null')?.complete === true; }
     catch { return false; }
   }
@@ -31,6 +34,7 @@ export class FirstFifteenDirector {
   install() {
     if (!this.game || this.isComplete() || this.installed || Number(this.game.simulation?.phase ?? 1) > 1 || ['lieutenant', 'captain'].includes(this.game.user?.officerClass)) return null;
     this.installed = true;
+    this.game._ffDistance = Math.max(this.game._ffDistance || 0, Math.min(10, Number(this.game.trainingCheckpoint?.distance) || 0));
     this.game.openingExperience = this;
     this.buildOverlay();
     this.timer = setInterval(() => this.tick(), 400);
@@ -77,6 +81,9 @@ export class FirstFifteenDirector {
     const facts = openingFacts(this.game);
     for (const step of OPENING_STEPS) if (openingStepComplete(step, facts)) this.completedSteps.add(step);
     this.stepIndex = OPENING_STEPS.findIndex(step => !this.completedSteps.has(step));
+    this.game.trainingCheckpoint = {
+      steps: [...this.completedSteps], distance: Math.min(10, facts.distance), complete: false,
+    };
     this.render(facts);
   }
 
@@ -84,13 +91,15 @@ export class FirstFifteenDirector {
     if (!this.overlay) return;
     const step = OPENING_STEPS[this.stepIndex] ?? 'ready';
     const [title, body, hint] = GUIDANCE[step];
-    const signature = `${step}:${facts.iron}:${facts.credits}:${Math.floor(facts.distance)}:${this.game.mode}`;
+    const signature = `${step}:${facts.harvested}:${facts.iron}:${facts.credits}:${Math.floor(facts.distance)}:${this.game.mode}`;
     if (signature === this.signature) return;
     this.signature = signature;
     this.overlay.querySelector('[data-ff-title]').textContent = title;
     this.overlay.querySelector('[data-ff-body]').textContent = body;
     this.overlay.querySelector('[data-ff-hint]').textContent = step === 'mine'
       ? `Iron ${Math.min(facts.iron, 8)}/8 · Colony Credits ${facts.credits}/12`
+      : step === 'harvest' ? `${Math.min(2, facts.harvested)}/2 gathered · Press E beside a tree or resource.`
+      : step === 'build' && facts.credits < 12 ? `Chop trees for ${Math.ceil(12 - facts.credits)} more Colony Credits.`
       : step === 'move' ? `${Math.min(10, Math.floor(facts.distance))}/10 meters · ${biomeAt(this.game.player?.group?.position?.x ?? 0).name}` : hint;
     this.overlay.querySelector('[data-ff-count]').textContent = `${this.stepIndex + 1} / ${OPENING_STEPS.length}`;
     this.overlay.querySelector('[data-ff-bar]').style.width = `${this.stepIndex / OPENING_STEPS.length * 100}%`;
@@ -102,6 +111,8 @@ export class FirstFifteenDirector {
 
   finish({ skipped = false } = {}) {
     this.done = true;
+    this.game.trainingCheckpoint = {complete:true, skipped};
+    if (this.game.campaignId) this.game.save?.();
     try { this.storage?.setItem(this.key, JSON.stringify({ complete: true, skipped, at: Date.now() })); } catch {}
     this.teardown();
     document.documentElement.dataset.zeknovaFirstFifteen = skipped ? 'skipped-v2' : 'complete-v2';

@@ -19,7 +19,9 @@
  * the whole point missed.
  */
 
-import { MISSION_OBJECTIVES, createCampaignTiers, objectiveComplete } from "./Missions.js";
+import { mountArrival } from "./ColonyArrival.js";
+import { biomeAt } from "../world/Biomes.js";
+import { MISSION_OBJECTIVES, objectiveComplete } from "./Missions.js";
 import { PROJECT_LADDER, BIOMES } from "./CampaignPlan.js";
 
 export const FINALE_STORAGE_KEY = "zeknova.finale.v1";
@@ -45,9 +47,12 @@ export function finaleSummary(game) {
   const standing = records.filter((r) => r && Number(r.health ?? 1) > 0);
   const byType = new Map();
   for (const record of standing) {
-    byType.set(record.type, (byType.get(record.type) ?? 0) + 1);
+    const region = Number.isFinite(record.x) ? biomeAt(record.x).id : record.biome;
+    if (!BIOMES.includes(region)) continue;
+    if (!byType.has(record.type)) byType.set(record.type, new Set());
+    byType.get(record.type).add(region);
   }
-  const projects = PROJECT_LADDER.filter((p) => (byType.get(p.type) ?? 0) >= BIOMES.length).length;
+  const projects = PROJECT_LADDER.filter((p) => (byType.get(p.type)?.size ?? 0) >= BIOMES.length).length;
 
   return {
     projects,
@@ -88,6 +93,7 @@ export class CampaignFinale {
 
   runId() {
     const game = this.game ?? globalThis.ZekNovaGame;
+    if (game?.campaignId) return JSON.stringify([game.user.teamCode, game.user.id, game.campaignId]);
     return String(game?.gameId ?? game?.runId ?? game?.user?.teamCode ?? "session");
   }
 
@@ -110,6 +116,8 @@ export class CampaignFinale {
     try { context = game.getMissionContext?.(); } catch { return false; }
     if (!context || !campaignComplete(context)) return false;
 
+    // Submit the completed mission ledger before pausing for the ending.
+    if (game.campaignId) game.save?.();
     this.show(finaleSummary(game));
     return true;
   }
@@ -141,14 +149,13 @@ export class CampaignFinale {
     const title = this.doc.createElement("h1");
     title.className = "zk-finale-title";
     title.id = "zk-finale-title";
-    title.textContent = "ZekNova is ready for humans.";
+    title.textContent = "Humanity has arrived.";
 
     const lede = this.doc.createElement("p");
     lede.className = "zk-finale-lede";
     lede.textContent =
       "Light, water, shelter, medicine, learning and trade now reach every "
-      + "region of the planet. The Guardians are answered. The colony ships "
-      + "can be called.";
+      + "region of ZekNova. Horizon has landed with the first human settlers.";
 
     const stats = this.doc.createElement("dl");
     stats.className = "zk-finale-stats";
@@ -170,8 +177,7 @@ export class CampaignFinale {
     const coda = this.doc.createElement("p");
     coda.className = "zk-finale-coda";
     coda.textContent =
-      "The ZekNovans kept their watch, and you built beside them rather than "
-      + "over them. That is why there is a planet worth arriving on.";
+      "The ZekNovans are waiting at the gate. Today, two peoples begin sharing a home.";
 
     const close = this.doc.createElement("button");
     close.type = "button";
@@ -192,16 +198,20 @@ export class CampaignFinale {
     }
     this.doc.body?.append(overlay);
     this.node = overlay;
+    this.arrival = mountArrival({overlay, panel, close, game, reduced});
 
     this.onKey = (event) => {
       if (event.key !== "Escape" && event.key !== "Tab") return;
       event.preventDefault();
       event.stopPropagation();
-      if (event.key === "Escape") this.dismiss();
+      if (event.key === "Escape") {
+        if (this.arrival?.playing) this.arrival.skip();
+        else this.dismiss();
+      } else if (this.arrival) this.arrival.tab();
       else close.focus();
     };
     this.doc.addEventListener("keydown", this.onKey, true);
-    try { close.focus(); } catch { /* not focusable in a stub DOM */ }
+    try { if (!this.arrival?.playing) close.focus(); } catch { /* not focusable in a stub DOM */ }
 
     return true;
   }
@@ -209,6 +219,8 @@ export class CampaignFinale {
   dismiss() {
     if (this.onKey) { this.doc?.removeEventListener?.("keydown", this.onKey, true); this.onKey = null; }
     const wasVisible = Boolean(this.node);
+    this.arrival?.dispose();
+    this.arrival = null;
     this.node?.remove();
     this.node = null;
     const game = this.pausedGame;
@@ -225,7 +237,7 @@ export class CampaignFinale {
   }
 
   snapshot() {
-    return Object.freeze({ shown: this.shown, visible: Boolean(this.node), runId: this.runId() });
+    return Object.freeze({ shown: this.shown, visible: Boolean(this.node), arrivalPlaying: !!this.arrival?.playing, runId: this.runId() });
   }
 
   dispose() { this.dismiss(); }

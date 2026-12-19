@@ -1,18 +1,23 @@
 import { officerGroundHeight } from './OfficerTerrainMovement.js';
 import { createOfficerWeaponIK } from './OfficerWeaponIK.js';
+import { Traversal, traversalKeys } from './Traversal.js';
+import { traversalView } from '../ui/TraversalView.js';
 import { createShoulderCamera } from './ShoulderCamera.js';
 import { coverCylinder, isHostileTarget, pickAimTarget, segmentHitsCylinder } from './AimAssist.js';
 import { weaponRange } from './WeaponProfiles.js';
 import { bindShoulderLook } from './ShoulderLookInput.js';
+import { createOfficerFingers } from './animation/OfficerFingers.js';
+import { fieldActions } from './animation/FieldActions.js';
 import { bindPose } from './animation/PoseLayer.js';
 import { contactProbe } from './audio/AnimatedFootContacts.js';
 import { createOfficerGrounding } from './animation/OfficerGrounding.js';
 import { applyOfficerAccents, WEAPON_RECOIL } from './animation/OfficerAccents.js';
 import { poseBurrower, poseJuggernaut } from './animation/CreatureAccents.js';
+import { createGuardianIntro } from './animation/GuardianIntro.js';
 import { bindEncounterPresentation } from './animation/EncounterPresentation.js';
 import { Box3, OrthographicCamera, Vector3 } from '../../assets/vendor/three.module.min.js';
 import {
-  OFFICER_GRAVITY, OFFICER_HEIGHT, OFFICER_JUMP_SPEED, OFFICER_MUZZLE_HEIGHT, OFFICER_RADIUS, updateOfficerStamina,
+  OFFICER_HEIGHT, OFFICER_MUZZLE_HEIGHT, OFFICER_RADIUS, updateOfficerStamina,
 } from './OfficerScale.js';
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
@@ -21,15 +26,17 @@ const BUILD_HALF_HEIGHT = 22;
 const BUILD_AXIS_OFFSET = 32;
 
 export function installOfficerPresentation(game) {
-  bindEncounterPresentation(game);
   const prototype=Object.getPrototypeOf(game.player), nativeUpdate=prototype.update, nativeCamera=game.updateExploreCamera;
   const nativeAlign=game.alignExploreCameraToPlayer,nativeDispose=game.dispose;
   const nativeEnemy=game.updateEnemyUnit,nativeEnemyGroup=game.updateEnemies;
   const nativeTarget=game.findHostileWeaponTarget;
   const rigCache=new WeakMap(), weaponRigs=new WeakMap(), animations=[], enemies=[], shots=[], costs={officer:0,camera:0,enemy:0,frames:0};
   const groundingEnabled=new URLSearchParams(location.search).get('rigGrounding')!=='0';
-  let groundRoot, grounding, ankleContact, footIK=null;
-  let previousActor, extractedOfficer, state, jumpRequested=false, yaw=game.player.group.rotation.y, pitch=.23, aim=false;
+  let groundRoot, fingers, grounding, ankleContact, footIK=null;
+  const travelView=traversalView(game);
+  const traversal=game.traversal=new Traversal(game,travelView.unlock);
+  let previousActor, extractedOfficer, state, yaw=game.player.group.rotation.y, pitch=.18, aim=false;
+  let counterViewWeight=0;
   let poseWeight=0, lastEnemySample=0, trackedGuardian, guardianBearing, guardianModel, guardianHeight;
   const controls = game.controls;
   const nativeControlsUpdate = controls?.update;
@@ -46,18 +53,21 @@ export function installOfficerPresentation(game) {
     clipSolid:(from,to)=>game.interiorCollision?.clipCamera(from,to)??1,
   });
   const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
-  let options={distance:4.3,sensitivity:1,invert:false};
+  let options={distance:4.8,sensitivity:1,invert:false};
   try{options={...options,...JSON.parse(sessionStorage.getItem('zeknova.camera.v1')||'{}')};}catch{}
   const sample=new Vector3(),horizontal=new Vector3(), aimPoint=new Vector3();
   const previousPosition=new Vector3(),verticalProbe=new Vector3();
   let inputAt, shotFrame, shotEndpoint, recoilProfile=WEAPON_RECOIL.pulse;
   const viewDirection=new Vector3();
   const canvas=game.renderer.domElement, controller=new AbortController(), {signal}=controller;
+  const field=fieldActions(game,reducedMotion);
+  const intro=createGuardianIntro(game,signal);
+  bindEncounterPresentation(game,intro.interrupt);
   const add=(target,event,handler,flags={})=>target.addEventListener(event,handler,{...flags,signal});
   const input=e=>/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target?.tagName);
   const canLook=()=>!game.paused&&game.player.health>0;
   const canControl=()=>canLook()&&game.mode==='explore'&&!document.documentElement.hasAttribute('data-game-input-modal');
-  let pointerAim=false, dragAim=false, pointerX=0, pointerY=0;
+  let pointerAim=false, dragAim=false, pointerX=0, pointerY=0, lastPointer=-Infinity;
   const heading=()=>pointerAim
     ? viewDirection.set(pointerX,pointerY,.5).unproject(combatCamera).sub(combatCamera.position).normalize()
     : viewDirection.set(Math.sin(yaw)*Math.cos(pitch),-Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
@@ -95,6 +105,7 @@ export function installOfficerPresentation(game) {
     pointerX=(event.clientX-box.left)/box.width*2-1;
     pointerY=1-(event.clientY-box.top)/box.height*2;
     if(!pointerAim)canvas.classList.add('officer-pointer-aim');
+    lastPointer=performance.now();
     pointerAim=aim=true;
     cursor.style.left=event.clientX+'px';cursor.style.top=event.clientY+'px';
     cursor.hidden=false;
@@ -113,9 +124,18 @@ export function installOfficerPresentation(game) {
   };
   add(window,'keydown',e=>{
     if(!canControl()||input(e)||e.repeat)return;
-    if(e.code==='Space'){e.preventDefault();e.stopImmediatePropagation();jumpRequested=true;}
+    const action=traversalKeys[e.code];
+    if(action && !e.metaKey && !e.ctrlKey && !e.altKey){
+      e.preventDefault();e.stopImmediatePropagation();
+      if(action==='jump'||traversal.has(action))traversal.press(action);
+      else travelView.locked(action);
+    }
     if(e.code==='KeyZ'){e.preventDefault();e.stopImmediatePropagation();inputAt=performance.now();game.attack();}
   },{capture:true});
+  add(window,'keyup',e=>{if(e.code==='Space')traversal.held=false;},{capture:true});
+  add(window,'blur',()=>traversal.release());
+  add(document,'visibilitychange',()=>{if(document.hidden)traversal.release();});
+  add(window,'zeknova:hud-tab',()=>traversal.release());
   const look=bindShoulderLook(canvas,{
     enabled:canControl,
     onTurn(dx,dy){
@@ -222,6 +242,7 @@ export function installOfficerPresentation(game) {
     const grip=weaponRig(root)?.align(weapon,endpoint,forward,1,0,true);
     const style=weapon==='thunderclaw'?(game.weaponState.thunderMode==='rocket'?'rocket':'minigun')
       :weapon==='singularity'?'rifle':'pulse';
+    field.fire(style,grip?.origin);
     game.sound?.fired(style);
     recoilProfile=WEAPON_RECOIL[style];
     shotEndpoint=endpoint.clone();
@@ -243,30 +264,36 @@ export function installOfficerPresentation(game) {
     look.advance(dt);
     if(pointerAim&&(!canControl()||game.gameMode==='civilian'))clearPointerAim();
     if(previousActor!==this){
+      if(previousActor){traversal.reset();field.reset();}
       previousActor=this;grounding?.reset();
-      state={vertical:0,phase:'grounded',action:'idle',health:this.health,shot:game.lastShotAt,landing:0,fire:0,hit:0,equip:0,recovery:0,lateral:0,weapon:game.weaponState?.equipped,
+      state={vertical:0,phase:'grounded',action:'idle',health:this.health,shot:game.lastShotAt,landing:0,fire:0,hit:0,equip:0,lowering:0,recovery:0,lateral:0,weapon:game.weaponState?.equipped,
         air:0, turn:0, stoppedAgo:Infinity, moving:false, facing:this.group.rotation.y, defeat:0};
     }
     const root=playerRoot(this),pose=rig(root);pose?.restore();
     if(root!==groundRoot){
       rig(groundRoot)?.restore();
+      fingers?.dispose();
       groundRoot=root;
+      fingers=createOfficerFingers(root);
+      // Imported bounds include all three props, even the hidden ones. Their
+      // combined center can be a meter away from the armature's ground origin.
+      const frame=root?.userData.normalizationFrame;
+      if(frame)frame.position.set(0,frame.position.y,0);
       ankleContact=contactProbe(root);
       grounding=groundingEnabled&&root&&pose?createOfficerGrounding(root,pose):null;
     }
     const position=this.group.position,y=position.y;
     const solids=game.interiorCollision;
     if(solids)previousPosition.copy(position);
-    if(jumpRequested&&enabled&&state.phase==='grounded'&&!this.isFlying()&&!terrain.isWaterAt(position.x,position.z,.1)){
-      state.phase='ascent';state.vertical=OFFICER_JUMP_SPEED;
-    }
-    jumpRequested=false;
+    traversal.beforeMove(dt,this,state,forward,enabled && canControl(),terrain);
     const staminaBefore=this.stamina;
     const movement=nativeUpdate.call(this,dt,terrain,forward,enabled,traverse);
+    traversal.travel(dt,this,terrain,traverse,movement);
     if(solids&&enabled){
       verticalProbe.set(position.x,y,position.z);
       const fraction=solids.clipOfficer(previousPosition,verticalProbe);
       if(fraction<1){
+        traversal.burst=null;
         position.x=previousPosition.x+(position.x-previousPosition.x)*fraction;
         position.z=previousPosition.z+(position.z-previousPosition.z)*fraction;
         movement.traversalMode=terrain.isWaterAt(position.x,position.z)?traverse(position.x,position.z):null;
@@ -282,15 +309,16 @@ export function installOfficerPresentation(game) {
       // the surface at the accepted position even when no horizontal step ran.
       const surface=terrain.isWaterAt(position.x,position.z)?traverse(position.x,position.z):null;
       const floor=officerGroundHeight(terrain,position.x,position.z,surface);
-      let next=y+(state.vertical-OFFICER_GRAVITY*dt/2)*dt;
+      const gravity=traversal.descent(dt,state);
+      let next=y+(state.vertical-gravity*dt/2)*dt;
       if(solids&&next>y){
         previousPosition.set(position.x,y,position.z);
         verticalProbe.set(position.x,next,position.z);
         const fraction=solids.clipOfficer(previousPosition,verticalProbe);
         if(fraction<1){next=y+(next-y)*fraction;state.vertical=0;}
       }
-      state.vertical-=OFFICER_GRAVITY*dt;
-      if(state.vertical<=0&&next<=floor+.01){position.y=floor;state.impactSpeed=state.vertical;state.phase='grounded';state.vertical=0;state.landing=.22;}
+      state.vertical-=gravity*dt;
+      if(state.vertical<=0&&next<=floor+.01){position.y=floor;state.impactSpeed=state.vertical;field.land(position,game.sound?.surface??'dirt',state.vertical);state.phase='grounded';state.vertical=0;state.landing=.22;traversal.land();}
       else {position.y=Math.max(floor,next);state.phase=state.vertical>0?'ascent':'fall';}
     }
     if(pointerAim){const ray=heading();this.group.rotation.y=Math.atan2(ray.x,ray.z);}
@@ -300,17 +328,18 @@ export function installOfficerPresentation(game) {
     const extracted=this.health>=100&&(extractedOfficer===this
       ||state.health<100&&(state.health<=0||state.lastPosition?.distanceToSquared(position)>9));
     if(extracted){
-      extractedOfficer=undefined;
+      extractedOfficer=undefined;traversal.reset();field.reset();
       state.vertical=0;state.phase='grounded';state.fire=0;state.hit=0;state.landing=0;state.recovery=.36;
       state.air=state.turn=0;state.stoppedAgo=Infinity;
       grounding?.reset();
     }
+    travelView.update(traversal,state);
     state.lastPosition??=new Vector3();
     state.lastPosition.copy(position);
     state.health=this.health;state.fire=Math.max(0,state.fire-dt);state.hit=Math.max(0,state.hit-dt);state.landing=Math.max(0,state.landing-dt);
     if(state.weapon!==game.weaponState?.equipped){state.weapon=game.weaponState?.equipped;state.equip=.24;}
     state.equip=Math.max(0,state.equip-dt);
-    const dodging=Number(game.bossRollIFrameUntil)>performance.now()||Number(game.rollingShotCooldownUntil)-performance.now()>3850;
+    const dodging=!!traversal.burst||Number(game.bossRollIFrameUntil)>performance.now()||Number(game.rollingShotCooldownUntil)-performance.now()>3850;
     const moving=Math.hypot(this.velocity.x,this.velocity.z)>.2;
     const facing=this.group.rotation.y;
     const yawDelta = facing - state.facing;
@@ -331,8 +360,8 @@ export function installOfficerPresentation(game) {
     const forwardSpeed=this.velocity.x*Math.sin(facing)+this.velocity.z*Math.cos(facing);
     const lateralSpeed=-this.velocity.x*Math.cos(facing)+this.velocity.z*Math.sin(facing);
     const gait=Math.abs(lateralSpeed)>Math.abs(forwardSpeed) ? (lateralSpeed<0?'strafe-left':'strafe-right') : (forwardSpeed<0?'walk-backward':'walk');
-    // A lingering harvest gesture must yield to active aiming or an in-flight burst.
-    const interacting=!aim&&!state.fire&&(this.chopAnimationUntil>performance.now()||this.mineAnimationUntil>performance.now());
+    const interacting=field.update(dt,state,enabled,dragAim||dodging);
+    state.harvest=interacting?field.kind:null;
     const reloading=Number(game.weaponReloadUntil)>performance.now();
     state.recovery=Math.max(0,state.recovery-dt);
     const action=this.health<=0?'death':state.recovery?'respawn':state.phase!=='grounded'?state.phase:state.landing?'land':dodging?'dodge':state.hit?'hit':state.fire?'fire':reloading?'reload':state.equip?'equip':interacting?'interact':!enabled?'construction':aim?(moving?'aim-strafe':'aim'):moving?this.isSprinting&&gait==='walk'?'sprint':gait:'idle';
@@ -354,6 +383,7 @@ export function installOfficerPresentation(game) {
         applyOfficerAccents(pose, { stoppedAgo:state.stoppedAgo, landingAgo:.22-state.landing, recoveryAgo:.36-state.recovery,
           air:state.air, turn:state.phase==='grounded'&&!dodging?state.turn:0 });
       }
+      field.locomotion(pose,state,dt,forwardSpeed,pivot,walkingSurface,this.isSprinting);
       const grounded=state.phase==='grounded'&&!dodging&&!state.recovery&&this.health>0&&!this.isFlying()
         &&!movement.traversalMode&&!terrain.isWaterAt(position.x,position.z,.12);
       state.lateral+=(clamp(lateralSpeed/4.25,-1,1)*Number(grounded&&moving)-state.lateral)*blend(dt,14);
@@ -367,32 +397,40 @@ export function installOfficerPresentation(game) {
       game.sound?.feet(footIK,moving,this.isSprinting,grounded);
       const fallback=walkingSurface && moving && (!footIK || !grounded);
       if(ankleContact?.(fallback))game.sound?.footstep(this.isSprinting,movement.traversalMode==='bridge'?'metal':undefined);
-      if(state.equip)pose.rotate('RightForeArm',.54*Math.sin(Math.PI*state.equip/.24));
+
       if(dodging&&!state.fire)pose.rotate('Spine',.27);
-      if(interacting)pose.rotate('RightArm',-.38+Math.sin(performance.now()*.028)*.45);
-      if(reloading){pose.rotate('RightForeArm',.42);pose.rotate('LeftForeArm',.58);pose.rotate('Spine',.1);}
+      if(interacting)field.gesture(root,pose,weaponRig(root));
+      if(reloading)pose.rotate('Spine',.1);
       if(this.health<=0&&this.officerClass!=='ensign'){
         const fall=state.defeat*state.defeat*(3-2*state.defeat);
         pose.rotate('Hips',1.05*fall,0,.14*fall);pose.rotate('LeftUpLeg',-.38*fall);pose.rotate('RightLeg',.34*fall);
       }
-      if(state.hit)pose.rotate('Spine',-.21*state.hit/.29,0,.09*state.hit/.29);
-      const carrying=enabled&&game.gameMode!=='civilian'&&!dodging&&!state.equip&&!state.hit;
-      if((carrying||poseWeight>.015)&&this.health>0&&!reloading&&!interacting){
+      const carrying=enabled&&game.gameMode!=='civilian';
+      if((carrying||poseWeight>.015)&&this.health>0&&!interacting){
         const lookPitch=clamp(pitch,-.34,.52)*poseWeight;
         const recoil = state.fire / recoilProfile.seconds;
-        if(recoil>0)pose.rotate('Spine',-recoilProfile.spine*recoil);
+        if(recoil>0){
+          const kick=recoilProfile.spine*recoil*(reducedMotion.matches?.45:1);
+          pose.rotate('Spine',-kick,-kick*.32,kick*.19);
+          pose.rotate('Head',kick*.54);
+        }
         pose.rotate('neck',lookPitch*.36);
         pose.rotate('Head',lookPitch*.42);
         const forward=horizontal.set(Math.sin(this.group.rotation.y),0,Math.cos(this.group.rotation.y));
         // Carry the gun forward with the muzzle lowered. The native walk and
         // heavy-weapon clips alone can swing the barrel across the body.
         aimPoint.copy(position).addScaledVector(forward,30);
-        aimPoint.y+=OFFICER_MUZZLE_HEIGHT-30*.32;
+        state.lowering+=(Number(reloading||dodging)-state.lowering)*blend(dt,14);
+        const lower=state.lowering*.23+state.equip/.24*.32+state.hit/.29*.12;
+        aimPoint.y+=OFFICER_MUZZLE_HEIGHT-30*(.21+lower);
         if(aim)aimPoint.lerp(sample.copy(game.camera.position).addScaledVector(heading(),32),poseWeight);
         else if(state.fire&&shotEndpoint)aimPoint.lerp(shotEndpoint,poseWeight);
         weaponRig(root)?.align(game.weaponState?.equipped,aimPoint,forward,carrying?1:poseWeight,recoil*recoilProfile.travel);
       }
+      fingers?.update(dt,state,carrying&&!interacting&&this.health>0,aim,reducedMotion.matches);
     }
+    game.planetArt?.animate?.(dt);
+    game.planetArt?.surfaces?.contacts?.update();
     if(shotFrame){shotFrame.recoilFrameMs=performance.now()-shotFrame.t;shotFrame=undefined;}
     costs.frames++;costs.officer+=performance.now()-began;
     return movement;
@@ -451,6 +489,7 @@ export function installOfficerPresentation(game) {
   };
   game.updateExploreCamera=function(dt){
     if (game.mode === 'command') {
+      intro.dismiss();
       showBuildCamera();
       return;
     }
@@ -458,6 +497,9 @@ export function installOfficerPresentation(game) {
     const began=performance.now(),p=game.player.group.position;
     const boss=game.bossManager?.active?game.bossManager.boss:null;
     if(boss!==trackedGuardian){
+      // A parked mouse can leave hover aim set for minutes. Only a recent
+      // input or held camera control should take precedence over a reveal.
+      if(boss&&pointerAim&&!look.active&&began-lastPointer>600)clearPointerAim();
       trackedGuardian=boss;guardianHeight=undefined;guardianModel=undefined;
       guardianBearing=boss?Math.atan2(boss.position.x-p.x,boss.position.z-p.z):undefined;
     }
@@ -467,23 +509,38 @@ export function installOfficerPresentation(game) {
       yaw+=turn*blend(dt,8);
       if(Math.abs(turn)<.015)guardianBearing=undefined;
     }
-    let distance=options.distance, viewPitch=pitch;
+    let distance=options.distance, viewPitch=pitch, framingLift=0;
     if(boss&&!look.active&&!pointerAim){
       const model=boss.userData.bossHqModel?.root;
       if(model&&model!==guardianModel){
         guardianModel=model;
-        guardianHeight=Math.max(1,new Box3().setFromObject(model).max.y-boss.position.y);
+        // Skinned GLBs can report centimeter bounds a second time. Prefer
+        // the calibrated actor height when supplied by the model loader.
+        const scaled=(boss.userData.bossHqBounds?.height??model.userData.targetHeight)*boss.getWorldScale(sample).y;
+        guardianHeight=scaled>0 ? scaled : Math.max(1,new Box3().setFromObject(model).max.y-boss.position.y);
       }
       const height=guardianHeight??3;
       const range=Math.hypot(boss.position.x-p.x,boss.position.z-p.z);
-      distance=Math.max(distance,Math.min(6.8,3.6+height*.22));
-      const elevation=boss.position.y+height*.49-p.y-OFFICER_HEIGHT*.79;
       const facing=Math.sin(yaw)*(boss.position.x-p.x)+Math.cos(yaw)*(boss.position.z-p.z);
-      if(facing>range*.55)viewPitch=clamp(-Math.atan2(elevation,distance+range),-.38,.45);
+      const approach=clamp(1-Math.max(0,range-1)/12,0,1);
+      if(facing>range*.35 || range<2.5){
+        const elevation=boss.position.y+height*.48-p.y-OFFICER_HEIGHT*.79;
+        framingLift=clamp(height*.46-OFFICER_HEIGHT*.79,0,3.1)*approach;
+        distance=Math.max(distance,Math.min(14,height*1.63-Math.max(0,facing)*.82));
+        viewPitch=clamp(-Math.atan2(elevation-framingLift,distance+range),-.38,.45);
+      }
     }
+    // Reveal the ground marks while preserving manual aim and camera collision.
+    const counter=game.guardianCounters?.active;
+    const showFloor=counter && !counter.until && !['hits','still','move'].includes(counter.step.kind);
+    if(!boss||look.active||pointerAim||reducedMotion.matches)counterViewWeight=0;
+    else counterViewWeight+=(Number(Boolean(showFloor))-counterViewWeight)*blend(dt,6);
+    distance+=Math.max(0,7.6-distance)*counterViewWeight;
+    viewPitch+=Math.max(0,.46-viewPitch)*counterViewWeight;
     game.officerPresentation.camera=shoulder.update(dt,p,{
-      yaw,pitch:viewPitch,distance,aiming:dragAim,reducedMotion:reducedMotion.matches,
+      yaw,pitch:viewPitch,distance,framingLift,aiming:dragAim,reducedMotion:reducedMotion.matches,
     });
+    intro.update(combatCamera,guardianHeight,look.active||aim||state?.moving||state?.fire||state?.air>.1,reducedMotion.matches);
     // Reticle turns hot whenever a shot fired now would lock and land.
     cursor.classList.toggle('locked',aim&&!!aimCandidate(weaponRange(game.weaponState?.equipped),began));
     costs.camera+=performance.now()-began;
@@ -511,6 +568,7 @@ export function installOfficerPresentation(game) {
   game.updateEnemyUnit=function(actor,dt){
     const at=performance.now(),u=actor.userData;
     if(u.isMissionBoss)return nativeEnemy.call(this,actor,dt);
+    if(game.sentinelGrid?.standDown(actor))return game.updateEnemyPatrol(actor,dt);
     const x=actor.position.x,z=actor.position.z,projectiles=game.enemyProjectiles.length,playerHealth=game.player.health;
     const sabotageTimer=u.enemyType==='saboteur'?Number(u.attackCooldown):Infinity;
     const pose=rig(u.hqModel?.root);
@@ -574,7 +632,7 @@ export function installOfficerPresentation(game) {
     }
   };
   game.officerPresentation={
-    animations,enemies,costs,shots,
+    animations,enemies,costs,shots,field,
     get footIK(){return footIK;},
     get dimensions(){
       const root=playerRoot(game.player),box=root?new Box3().setFromObject(root):null;
@@ -584,7 +642,8 @@ export function installOfficerPresentation(game) {
   };
   game.updateExploreCamera(0);
   game.dispose=function(...args){
-    grounding?.reset();rig(groundRoot)?.restore();
+    field.dispose();intro.dispose();travelView.dispose();delete game.traversal;
+    fingers?.dispose();grounding?.reset();rig(groundRoot)?.restore();
     look.dispose();clearPointerAim();controller.abort();config.remove();cursor.remove();prototype.update=nativeUpdate;
     restoreCombatCamera();
     game.resize=nativeResize;

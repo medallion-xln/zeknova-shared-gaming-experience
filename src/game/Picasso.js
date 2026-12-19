@@ -1,4 +1,5 @@
 /** Picasso — Sentinel Grid visual diffuser expert (R0 appearance-only). */
+import { isPalette, localDiffusion } from './PicassoDiffusion.js';
 import { BOSS_VISUAL_IDENTITIES, COMBAT_READABILITY_PRIORITY, IMPACT_READABILITY, PICASSO_CERTIFICATION_AUTHORITY, PICASSO_EFFECT_BUDGETS, ROLE_COMBAT_SIGNATURES, THEME_READABILITY_VARIANTS, WEAK_POINT_SEMANTICS } from "./PicassoCombatCertification.js";
 export const PICASSO_EXPERT_ID = "sentinel.picasso.visual.v1";
 export const PICASSO_AUTHORITY = Object.freeze({
@@ -26,7 +27,7 @@ const PROFILES = Object.freeze({
   alien_dream:{id:"alien_dream",label:"Alien Dream (preview)",verticalSlice:false,material:{pbrIntensity:.68,roughness:.78,metalness:.08,emissiveBoost:1.55,flatShading:false,iridescence:.6},shading:{cel:false,outlines:false,outlineWidth:0,steps:0,hologram:true},lighting:{exposure:1.08,toneMapping:"Reinhard",fogDensity:.013,fogColor:0x3a0a5c},grading:{contrast:1.25,saturation:1.35,tint:0xff6bff,bloom:1.65,grain:.02,hueShift:18},particles:{cap:200,intensity:1.45,alien:true},projectileTrails:{width:1.25,opacity:.78,colorBoost:1.5,chromatic:true},bossVfx:{shockScale:1.5,weakPointGlow:2.6,electricIntensity:1.55,alienPulse:true},combatVfx:{beamStyle:"iridescent-ribbon",trailStyle:"helix-echo",impactStyle:"refractive-pulse",telegraphStyle:"glyph-ring",geometryScale:1.1,beamCoreWidth:.13,beamGlowWidth:.72,impactScale:1.62,sparkCount:5,trailSegments:8,flareOpacity:.76},splat:{enabled:true,quality:"dream",maxLayers:2,sceneryOnly:true,authoritativeGeometry:false}},
 });
 
-const themeCache=new Map(),assetCache=new Map(); let diffusionAdapter=null;
+const themeCache=new Map(),assetCache=new Map(); let diffusionAdapter=localDiffusion;
 function assertR0(){for(const [key,value] of Object.entries(PICASSO_AUTHORITY))if(key.startsWith("can")&&value!==false)throw new Error(`Picasso R0 authority violation: ${key}`)}
 function contextSignature(context={}){return Object.keys(context).sort().map(key=>`${key}:${String(context[key]??"")}`).join("|")}
 function deepFreeze(value){if(!value||typeof value!=="object"||Object.isFrozen(value))return value;Object.freeze(value);Object.values(value).forEach(deepFreeze);return value}
@@ -35,7 +36,7 @@ function themeId(theme){const id=String(theme||"zeknova").toLowerCase();return P
 export const Picasso=Object.freeze({
   id:PICASSO_EXPERT_ID,authority:PICASSO_AUTHORITY,capabilities:PICASSO_CAPABILITIES,
   canHandle(request={}){return PICASSO_CAPABILITIES.includes(String(request.capability||request.type||""))},
-  generateTheme(theme,sceneContext={}){assertR0();const id=themeId(theme),signature=contextSignature(sceneContext),key=`${id}::${signature}`;if(themeCache.has(key))return themeCache.get(key);const result=deepFreeze({...structuredClone(PROFILES[id]),expertId:PICASSO_EXPERT_ID,authority:PICASSO_AUTHORITY,contextSignature:signature,deterministicFallback:true,diffusionPerFrame:false});themeCache.set(key,result);return result},
+  generateTheme(theme,sceneContext={}){assertR0();const id=themeId(theme),signature=contextSignature(sceneContext),key=`${id}::${signature}`;if(themeCache.has(key))return themeCache.get(key);const result=deepFreeze({...structuredClone(PROFILES[id]),expertId:PICASSO_EXPERT_ID,authority:PICASSO_AUTHORITY,contextSignature:signature,deterministicFallback:true,diffusionPerFrame:false});if(themeCache.size>=128)themeCache.delete(themeCache.keys().next().value);themeCache.set(key,result);return result},
   styleFrame(reference={}){return this.generateTheme(reference.theme,reference.sceneContext)},styleReference(reference={}){return this.styleFrame(reference)},
   generateMaterialProfile(theme,context){return this.generateTheme(theme,context).material},
   generateVFXProfile(theme,context){const p=this.generateTheme(theme,context);return deepFreeze({particles:p.particles,projectileTrails:p.projectileTrails,bossVfx:p.bossVfx,combatVfx:p.combatVfx})},
@@ -43,8 +44,51 @@ export const Picasso=Object.freeze({
   generateCombatReadabilityProfile(theme,context){const p=this.generateTheme(theme,context);return deepFreeze({theme:p.id,variant:THEME_READABILITY_VARIANTS[p.id],priorities:COMBAT_READABILITY_PRIORITY,budgets:PICASSO_EFFECT_BUDGETS,roles:ROLE_COMBAT_SIGNATURES,weakPoints:WEAK_POINT_SEMANTICS,impacts:IMPACT_READABILITY,authority:PICASSO_CERTIFICATION_AUTHORITY,appearanceOnly:true})},
   generateEncounterVisualProfile(bossId){return BOSS_VISUAL_IDENTITIES[String(bossId)]??null},
   generateEnvironmentProfile(theme,context){const p=this.generateTheme(theme,context);return deepFreeze({lighting:p.lighting,grading:p.grading,splat:p.splat})},
-  configureDiffusion(adapter){diffusionAdapter=adapter&&typeof adapter.generateStyleTarget==="function"?adapter:null},
-  async prepareTheme(theme,sceneContext={},options={}){assertR0();const p=this.generateTheme(theme,sceneContext),key=`${p.id}::${p.contextSignature}`;if(assetCache.has(key))return assetCache.get(key);const pending=Promise.resolve().then(async()=>{if(!diffusionAdapter)return deepFreeze({profile:p,assets:[],source:"deterministic-shader-fallback"});try{const assets=await diffusionAdapter.generateStyleTarget({profile:p,sceneContext,signal:options.signal});return deepFreeze({profile:p,assets:Array.isArray(assets)?assets:[],source:"diffusion-style-target"})}catch(error){return deepFreeze({profile:p,assets:[],source:"deterministic-shader-fallback",fallbackReason:String(error?.message||error)})}});assetCache.set(key,pending);return pending},
+  configureDiffusion(adapter = localDiffusion) {
+    diffusionAdapter = typeof adapter?.generateStyleTarget === "function" ? adapter : null;
+    assetCache.clear();
+  },
+  async prepareTheme(theme, sceneContext = {}, options = {}) {
+    const profile = this.generateTheme(theme,sceneContext);
+    const adapter = diffusionAdapter;
+    const fallback = fallbackReason => deepFreeze({profile, assets:[], source:"deterministic-shader-fallback", fallbackReason});
+    if (profile.id === "zeknova") return fallback("native profile");
+    if (!adapter) return fallback("diffusion disabled");
+    if (options.signal?.aborted) return fallback("cancelled");
+    const key = profile.id + "::" + (adapter === localDiffusion ? sceneContext.biome : profile.contextSignature);
+    // A caller with its own cancellation or deadline must not cancel other users of the cache.
+    const cacheable = !options.signal && options.timeoutMs === undefined;
+    let pending = cacheable && assetCache.get(key);
+    if (!pending) {
+      const controller = new AbortController();
+      const cancel = () => controller.abort("cancelled");
+      options.signal?.addEventListener("abort",cancel,{once:true});
+      const timer = setTimeout(() => controller.abort("budget exceeded"), options.timeoutMs ?? 1800);
+      const deadline = new Promise((_,reject) => controller.signal.addEventListener("abort",
+        () => reject(Error(controller.signal.reason)),{once:true}));
+      pending = Promise.race([
+        Promise.resolve().then(() => adapter.generateStyleTarget({profile,sceneContext,signal:controller.signal})),
+        deadline,
+      ]).then(assets => {
+        const palette = Array.isArray(assets) && assets.find(isPalette);
+        if (!palette) throw Error("Invalid palette");
+        return deepFreeze([{kind:"palette", colors:palette.colors.map(rgb => [...rgb])}]);
+      }).finally(() => {
+        clearTimeout(timer);
+        options.signal?.removeEventListener("abort",cancel);
+      });
+      if (cacheable) {
+        if (assetCache.size >= 64) assetCache.delete(assetCache.keys().next().value);
+        assetCache.set(key,pending);
+      }
+    }
+    try {
+      return deepFreeze({profile, assets:await pending, source:"diffusion-style-target"});
+    } catch (error) {
+      if (assetCache.get(key) === pending) assetCache.delete(key);
+      return fallback(String(error?.message || error));
+    }
+  },
   getCachedTheme(theme,sceneContext={}){return themeCache.get(`${themeId(theme)}::${contextSignature(sceneContext)}`)||null},cacheStats(){return Object.freeze({profiles:themeCache.size,preparedAssets:assetCache.size})},reset(){themeCache.clear();assetCache.clear()},
 });
 export default Picasso;

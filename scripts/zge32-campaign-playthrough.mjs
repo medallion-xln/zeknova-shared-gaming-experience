@@ -5,15 +5,13 @@
  * then works through all twelve missions in campaign order the way the game
  * asks for them — travel to each AO, recover resources, clear hostiles, raise
  * the mission's project in every biome — and lets BossEncounterDirector start
- * each Guardian encounter on its own readiness check. Every Guardian is then
- * fought through the player's own weapon path until it dies.
+ * each Guardian encounter on its own readiness check.
  *
- * What it does NOT do, and why: a human would dodge, and spend minutes walking.
- * The driver places the officer at an AO rather than walking there, tops up the
- * construction economy, and restores health when a Guardian has it nearly dead.
- * Those three are stated in the report. Everything that decides progression —
- * readiness, encounter start, phase transitions, damage, defeat, mission
- * completion — runs untouched.
+ * This automated pilot uses assisted travel, staged enemies, replenished
+ * construction supplies, health and ammunition, and shortened cooldowns.
+ * --sentinel-v3 also tests the in-game approval button, adds native hit
+ * events for faster combat, checks the finale and reloads the saved campaign.
+ * The driver never writes defeat flags, readiness or mission completion.
  */
 import { chromium } from 'playwright';
 import { writeFile, mkdir } from 'node:fs/promises';
@@ -25,8 +23,9 @@ import { BOSS_CONFIGS } from '../src/game/BossSystem.js';
 const ORDER = CAMPAIGN_TIERS.flatMap(tier => tier.missions.map(mission => mission.id));
 const BOSS_FOR = Object.fromEntries(Object.values(BOSS_CONFIGS).map(config => [config.missionId, config]));
 const LIMIT = Number(process.env.ZGE32_MISSIONS ?? ORDER.length);
-const FIGHT_SECONDS = Number(process.env.ZGE32_FIGHT_SECONDS ?? 150);
-const out = new URL('../docs/engine/evidence/zge32/', import.meta.url);
+const FIGHT_SECONDS = Number(process.env.ZGE32_FIGHT_SECONDS ?? 900);
+const sentinel = process.argv.includes('--sentinel-v3');
+const out = new URL(sentinel ? '../output/sentinel-v3/' : '../docs/engine/evidence/zge32/', import.meta.url);
 await mkdir(out, { recursive: true });
 
 const server = await authorityServer({ enabled: false });
@@ -56,7 +55,7 @@ const snapshot = () => page.evaluate(() => {
   };
 });
 
-function install() {
+function install(accelerate) {
   const AO = { forest: -72, desert: -36, highlands: 0, arctic: 36, wetlands: 72 };
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
   const g = () => globalThis.ZekNovaGame;
@@ -264,6 +263,11 @@ function install() {
       game.minigunCooldownUntil = 0; game.rocketCooldownUntil = 0; game.rifleCooldownUntil = 0;
       game.paused = false;
       game.attack();
+      // Accelerated integration pass only. Preserve encounter logic, server
+      // acknowledgements and phase changes, but inject extra native hits.
+      if (accelerate && manager.active && manager.boss && manager.elapsed > 1) {
+        game.damageWeaponTarget(boss, Math.min(220, manager.maxHealth / 36), 0x84ffee, 'voidsting');
+      }
       log.shots += 1;
       if (Number(game.specialAttackGauge ?? 0) >= 100) { game.specialAttack?.(); log.specials += 1; }
       if (game.player.health < 30) { game.player.health = 100; log.rescues += 1; game.updateHud?.(true); }
@@ -307,6 +311,35 @@ async function fightUntilDone(label, row) {
   return summary;
 }
 
+// Use the player-facing R1 control when the local service plan matches this mission.
+// Already served sites may still need a local structure for the five-biome checklist.
+async function tryUtility({biome,key}) {
+  if(!['power','water','communications'].includes(key)) return null;
+  await page.evaluate(async id=>{
+    await ZGE32.travel(id);
+    ZGE32.economy();
+    if(!ZekNovaGame.paused) ZekNovaGame.togglePause();
+  },biome);
+  await page.locator('[data-tab=overview]').click();
+  await page.locator('[data-tab=sentinel]').click();
+  await page.waitForFunction(()=>ZekNovaSentinelV3.status().phase==='ready');
+  const status=()=>page.evaluate(()=>ZekNovaSentinelV3.status());
+  const before=await status();
+  report.plans.push({biome,key,offer:before.offer?.type,coverageGaps:before.review.missing,projects:before.review.projects});
+  if(before.offer?.type!==key) {
+    console.log('  manual build',biome,key,await page.locator('[data-sentinel-version]').innerText());
+    await page.evaluate(()=>ZekNovaGame.togglePause());
+    return null;
+  }
+  if(!report.orders.length) await page.screenshot({path:new URL('approval.png',out).pathname});
+  await page.locator('[data-v3-build]').click();
+  const after=await status();
+  if(after.completed!==before.completed+1 || after.lastOrder.type!==key) throw Error('V3 did not execute '+key+' in '+biome);
+  report.orders.push(after.lastOrder);
+  console.log('  V3 built',biome,key);
+  return {...after.lastOrder,biome,via:'v3'};
+}
+
 try {
   await page.goto(server.base + '?game=zeknova&webgl=1');
   await page.getByRole('textbox', { name: 'Callsign', exact: true }).fill('ZGE32 Pilot');
@@ -316,11 +349,24 @@ try {
   await page.getByRole('button', { name: 'LAUNCH ZEKNOVA', exact: true }).click();
   await page.waitForFunction(() => !!globalThis.ZekNovaGame?.sound && !document.querySelector('#zeknova-startup-cover'), null, { timeout: 180000 });
   await page.locator('#viewport canvas').focus();
-  await page.keyboard.press('j');
+  if(!sentinel) await page.keyboard.press('j');
   await page.waitForFunction(() => !!globalThis.ZekNovaBossEncounter, null, { timeout: 60000 });
-  await page.evaluate(install);
+  if (sentinel) {
+    const training=page.getByRole('complementary',{name:'Field training'});
+    if(await training.isVisible()){
+      await training.getByText('Leave training early').click();
+      await training.getByRole('button',{name:'Skip training and begin patrol'}).click();
+    }
+    const share=page.locator('[data-diplomacy="share"]');
+    if(await share.isVisible()) await share.click();
+    report.assists=['travel and positioning','construction resources and cooldowns','enemy staging','health and ammunition refills','extra native damage events'];
+    report.orders=[];
+    report.plans=[];
+  }
+  await page.evaluate(install,sentinel);
   await page.evaluate(() => { const g = ZekNovaGame; g.diplomacyShown = true; g.diplomacyOutcome = 'share'; g.paused = false; ZGE32.economy(); });
   report.boot = await snapshot();
+  if(sentinel) await page.waitForFunction(()=>ZekNovaSentinelV3.status().tier==='R1_LIMITED');
   console.log('booted:', JSON.stringify(report.boot.director));
 
   for (const missionId of ORDER.slice(0, LIMIT)) {
@@ -350,7 +396,7 @@ try {
         else if (objective.kind === 'biomeStat' && objective.key === 'rocksMined') row.steps.push({ mine: await page.evaluate(([id, n]) => ZGE32.mine(id, n), [objective.biome, objective.target]) });
         else if (objective.kind === 'biomeStat' && objective.key === 'powerUpsCollected') row.steps.push({ powerUps: await page.evaluate(([id, n]) => ZGE32.powerUps(id, n), [objective.biome, objective.target]) });
         else if (objective.kind === 'biomeBuilding') {
-          const placed = await page.evaluate(([id, type]) => ZGE32.build(id, type), [objective.biome, objective.key]);
+          const placed = (sentinel && await tryUtility(objective)) || await page.evaluate(([id, type]) => ZGE32.build(id, type), [objective.biome, objective.key]);
           row.steps.push({ build: placed });
           if (placed?.placed === false) issue(missionId, 'no valid site for ' + objective.key + ' in the ' + objective.biome + ' AO', { objective: objective.label, requirement: placed.requirement, repairs: placed.repairs });
         } else if (objective.kind === 'biomeEither') {
@@ -385,10 +431,22 @@ try {
       await save(); continue;
     }
     row.encounter = await snapshot();
+    if(sentinel && ['grid','population','tower-ring'].includes(missionId)) {
+      await page.waitForTimeout(1100);
+      await page.screenshot({path:new URL(missionId+'.png',out).pathname});
+    }
     console.log('  encounter active: ' + row.encounter.bossId + ' at ' + row.encounter.maxHealth + ' hp');
 
     await fightUntilDone(missionId, row);
+    if (row.fight.stillActive) {
+      await save();
+      throw Error('Encounter timed out at ' + missionId + '. Stopped before advancing with an active Guardian.');
+    }
     row.after = await snapshot();
+    if(sentinel) {
+      row.v3=await page.evaluate(()=>ZekNovaSentinelV3.status().tier);
+      if(row.v3!=='R1_LIMITED') throw Error('Sentinel authority lost at '+missionId);
+    }
     row.defeated = Object.prototype.hasOwnProperty.call(row.after.defeats ?? {}, missionId);
     if (row.defeated) {
       // The director ticks every 200ms; give it a few ticks to notice, then
@@ -406,11 +464,58 @@ try {
     await save();
   }
 
+  if(sentinel && LIMIT===ORDER.length) {
+    const required = new Set(Object.values(MISSION_OBJECTIVES).flat()
+      .filter(o=>o.kind==='biomeBuilding' && ['power','water','communications'].includes(o.key))
+      .map(o=>o.biome+'/'+o.key));
+    for(const row of report.missions) for(const {build} of row.steps) {
+      if(build?.via==='v3') required.delete(build.biome+'/'+build.type);
+    }
+    if(required.size) issue('utilities','Regional builds bypassed Sentinel Grid',{missing:[...required]});
+    const finale=page.locator('.zk-finale');
+    await finale.waitFor({timeout:30000});
+    const arrival=finale.locator('.zk-arrival-film');
+    await arrival.waitFor();
+    await page.waitForFunction(()=>document.querySelector('.zk-arrival-film')?.currentTime>=17);
+    await page.screenshot({path:new URL('arrival.png',out).pathname});
+    await finale.locator('.zk-finale-close').waitFor({timeout:16000});
+    report.ending=await finale.innerText();
+    await page.screenshot({path:new URL('finale.png',out).pathname});
+    await page.evaluate(()=>ZekNovaGame.save());
+    await page.waitForFunction(()=>ZGE.persistence().state==='saved');
+    // A same-profile reload used to hide missing server-side objective counts.
+    // Keep the session cookie but remove browser storage in this isolated fixture.
+    const regions = () => page.evaluate(()=>({
+      counts:{...ZekNovaGame.aoResourceCollected}, secured:[...ZekNovaGame.completedAOs].sort(),
+    }));
+    report.beforeReturn=await regions();
+    await page.evaluate(()=>{localStorage.clear();sessionStorage.clear();});
+    await page.reload();
+    const launch=page.getByRole('button',{name:'LAUNCH ZEKNOVA'});
+    await page.waitForFunction(()=>!!globalThis.ZekNovaGame || [...document.querySelectorAll('button')].some(b=>b.textContent.includes('LAUNCH ZEKNOVA')));
+    if(await launch.isVisible()) await launch.click();
+    await page.waitForFunction(()=>globalThis.ZekNovaGame?.planetArt?.ready&&!document.querySelector('#zeknova-startup-cover'),null,{timeout:120000});
+    await page.waitForFunction(n=>Object.keys(ZekNovaGame.missionStats.bossDefeats??{}).length===n,ORDER.length);
+    report.afterReturn=await regions();
+    const ctx=await context();
+    const outstanding=Object.values(MISSION_OBJECTIVES).flat().filter(o=>!objectiveComplete(o,ctx));
+    if(outstanding.length || Object.entries(report.beforeReturn.counts).some(([k,n])=>!(report.afterReturn.counts[k]>=n)) ||
+        report.beforeReturn.secured.some(k=>!report.afterReturn.secured.includes(k)))
+      issue('return','Campaign lost regional progress',{outstanding});
+    report.restored=await page.evaluate(orders=>({
+      tier:ZekNovaSentinelV3.status().tier, revision:ZGE.persistence().revision,
+      utilities:orders.filter(o=>ZekNovaGame.buildings.records.some(b=>b.id===o.id && b.type===o.type)).length
+    }),report.orders);
+    if(report.restored.tier!=='R1_LIMITED'||report.restored.utilities!==report.orders.length||activeCampaignMission(await context())) throw Error('Campaign did not fully restore');
+    console.log('Finale and return verified',report.restored);
+  }
   report.finished = await snapshot();
   report.defeated = Object.keys(report.finished.defeats ?? {}).length;
   console.log('\nGuardians defeated: ' + report.defeated + '/' + ORDER.slice(0, LIMIT).length);
+  if (report.issues.length || report.errors.length || report.defeated !== ORDER.slice(0, LIMIT).length) process.exitCode = 1;
   console.log('issues: ' + report.issues.length + ', page errors: ' + report.errors.length);
 } catch (error) {
+  if(sentinel) await page.screenshot({path:new URL('failure.png',out).pathname}).catch(()=>{});
   report.failure = error.message;
   console.error('FAILURE ' + error.message);
   process.exitCode = 1;

@@ -1,0 +1,33 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "strict": false,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"]
+  },
+  "include": [
+    "types/**/*.d.ts",
+    "packages/core/src/**/*.js",
+    "packages/assets/src/**/*.js",
+    "packages/persistence/src/**/*.js",
+    "packages/rendering/src/**/*.js",
+    "packages/devtools/src/**/*.js",
+    "src/game/RuntimeExtensions.js",
+    "src/game/RuntimeTelemetry.js",
+    "src/multiplayer/MultiplayerClient.js",
+    "src/multiplayer/MultiplayerRoomBridge.js",
+    "src/multiplayer/CampaignCommandClient.js"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "assets/vendor",
+    "packages/*/dist",
+    "packages/*/test"
+  ]
+}

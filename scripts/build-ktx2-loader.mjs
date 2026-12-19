@@ -13,6 +13,7 @@ await build({
   bundle: true,
   format: "esm",
   minify: true,
+  banner: { js: "// @ts-nocheck" },
   plugins: [{
     name: "zeknova-local-three",
     setup(buildContext) {

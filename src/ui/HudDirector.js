@@ -9,8 +9,11 @@ const TABS = [
   ["map", "WORLD MAP"],
   ["colony", "COLONY"],
   ["relations", "RELATIONS"],
+  ["sentinel", "SENTINEL GRID"],
+  ["forest", "CIVILIZATIONS"],
   ["comms", "TEAM COMMS"],
   ["log", "MESSAGE LOG"],
+  ["traversal", "TRAVERSAL"],
   ["picasso", "PICASSO"],
   ["controls", "CONTROLS"],
 ];
@@ -121,6 +124,9 @@ export class HudDirector {
       this.tabBar = document.createElement("nav");
       this.tabBar.className = "zk-pause-tabs";
       for (const [id, label] of TABS) {
+        if(id==="traversal" && !globalThis.ZekNovaGame?.traversal)continue;
+        if(id==="sentinel" && !overlay.querySelector('.zk-grid-panel'))continue;
+        if(id==="forest" && !overlay.querySelector('.zk-forest'))continue;
         const button = document.createElement("button");
         button.type = "button";
         button.dataset.tab = id;
@@ -141,53 +147,81 @@ export class HudDirector {
     panel.dataset.testid = "picasso-visualizer";
     panel.innerHTML = `
       <header>
-        <div><small>SENTINEL GRID · R0</small><h2>Picasso Visualizer</h2></div>
-        <span class="zk-picasso-authority">APPEARANCE ONLY</span>
+        <div><small>ART DIRECTION</small><h2>Picasso</h2></div>
+        <span class="zk-picasso-authority">LIVE PREVIEW</span>
       </header>
-      <p>Transform rendering, materials, lighting, and VFX without changing gameplay.</p>
-      <div class="zk-picasso-themes" role="list" aria-label="Visual themes"></div>
+      <div class="zk-picasso-themes" role="group" aria-label="Visual themes"></div>
       <div class="zk-picasso-status" aria-live="polite">
         <span>Active style</span><strong>Loading…</strong>
-        <small>Cached profile · no per-frame diffusion · WebGL2/WebGPU</small>
-      </div>`;
+        <small></small>
+      </div>
+      <div class="zk-picasso-ramp" aria-hidden="true"></div>
+      <label class="zk-picasso-mix">Palette strength <output></output>
+        <input type="range" min="0" max="100" step="1" aria-label="Palette strength">
+      </label>
+      <button type="button" class="zk-picasso-resume">Resume game</button>`;
+    panel.querySelector(".zk-picasso-resume").addEventListener("click", () => {
+      document.getElementById("resume-button")?.click();
+    });
+    const themes = panel.querySelector(".zk-picasso-themes");
+    const labels = {
+      zeknova: ["ZekNova Default", "Original lighting"],
+      anime: ["Anime", "Soft cel tones"],
+      cartoon: ["Cartoon", "Bold color blocks"],
+      cinematic: ["Cinematic", "Warm film grain"],
+      ultra_realistic: ["Ultra Realistic", "Natural contrast"],
+      alien_dream: ["Alien Dream", "Iridescent color"],
+    };
+    for (const [id, [title,description]] of Object.entries(labels)) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.dataset.theme = id;
+      button.innerHTML = `<i aria-hidden="true"></i><span><b>${title}</b><small>${description}</small></span>`;
+      button.addEventListener("click", () => {
+        const manager = globalThis.ZekNovaVisualThemeManager;
+        if (manager && manager.activeThemeId() !== id) manager.setTheme(id);
+      });
+      themes.append(button);
+    }
+    panel.querySelector("input").addEventListener("input",event => {
+      globalThis.ZekNovaVisualThemeManager?.setPaletteMix(event.target.valueAsNumber / 100);
+    });
     overlay.append(panel);
     this.picassoPanel = panel;
     this.paintPicassoPanel();
-    window.addEventListener("zeknova:visual-theme-changed", () => this.paintPicassoPanel());
+    for (const event of ["zeknova:visual-theme-changed","zeknova:picasso-palette"]) {
+      window.addEventListener(event, () => this.paintPicassoPanel());
+    }
   }
 
   paintPicassoPanel() {
     const panel = this.picassoPanel;
     const manager = globalThis.ZekNovaVisualThemeManager;
     if (!panel) return;
-    const themes = panel.querySelector(".zk-picasso-themes");
-    const active = manager?.activeThemeId?.() || "zeknova";
-    const labels = {
-      zeknova: ["ZekNova Default", "Canonical neon frontier"],
-      anime: ["Anime", "Cel shading and bold outlines"],
-      cinematic: ["Cinematic", "Film-grade PBR and atmosphere"],
-      ultra_realistic: ["Ultra Realistic", "High-fidelity material response"],
-      cartoon: ["Cartoon", "Graphic color and simplified shading"],
-      alien_dream: ["Alien Dream", "Iridescent surreal environment"],
-    };
-    themes.replaceChildren();
-    for (const id of manager?.themes?.() || Object.keys(labels)) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.dataset.theme = id;
-      button.dataset.active = String(id === active);
-      button.setAttribute("role", "listitem");
-      button.innerHTML = `<i aria-hidden="true"></i><span><b>${labels[id]?.[0] || id}</b><small>${labels[id]?.[1] || "Visual profile"}</small></span>`;
-      button.addEventListener("click", () => {
-        const liveManager = globalThis.ZekNovaVisualThemeManager;
-        if (!liveManager) return;
-        liveManager.setTheme(id);
-        this.paintPicassoPanel();
-      });
-      themes.append(button);
+    const active = manager?.activeThemeId() || "zeknova";
+    const report = manager?.paletteReport();
+    for (const button of panel.querySelectorAll("[data-theme]")) {
+      const selected = button.dataset.theme === active;
+      button.dataset.active = String(selected);
+      button.setAttribute("aria-pressed", String(selected));
+      if (selected) panel.querySelector("strong").textContent = manager
+        ? button.querySelector("b").textContent : "Visualizer unavailable";
     }
-    const status = panel.querySelector(".zk-picasso-status strong");
-    if (status) status.textContent = manager ? labels[active]?.[0] || active : "Visualizer unavailable";
+    const region = report?.biome || "";
+    const status = {
+      native: "Choose a style to generate a palette.",
+      pending: "Generating palette…",
+      "deterministic-shader-fallback": "Palette unavailable. Using the base style.",
+      "diffusion-style-target": `Diffusion palette · ${region.charAt(0).toUpperCase() + region.slice(1)}`,
+    };
+    panel.querySelector(".zk-picasso-status small").textContent = status[report?.source] || "";
+    const ramp = panel.querySelector(".zk-picasso-ramp");
+    ramp.hidden = !report?.colors;
+    if (report?.colors) ramp.style.background = `linear-gradient(90deg, ${report.colors.map(rgb => 'rgb('+rgb.join(',')+')').join(',')})`;
+    const slider = panel.querySelector("input");
+    slider.disabled = !report?.colors;
+    slider.value = Math.round((report?.mix ?? 1) * 100);
+    panel.querySelector("output").textContent = slider.disabled ? "Off" : slider.value + "%";
   }
 
   selectTab(id) {

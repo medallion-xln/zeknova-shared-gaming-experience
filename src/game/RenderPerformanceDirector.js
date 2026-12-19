@@ -39,7 +39,8 @@ export class RenderPerformanceDirector{
     const materials=new Set,geometries=new Set,textures=new Set;let meshes=0,triangles=0,casters=0,disabled=0;
     scene.traverse(object=>{
       if(!object?.isMesh)return;
-      meshes++;object.frustumCulled=true;
+      // Authored culling flags protect skinned rigs with pose-dependent bounds.
+      meshes++;
       for(const material of(Array.isArray(object.material)?object.material:[object.material]))if(material){materials.add(material.uuid??material);for(const value of Object.values(material))if(value?.isTexture)textures.add(value.uuid??value)}
       const geometry=object.geometry,index=geometry?.index?.count,vertices=geometry?.attributes?.position?.count;
       if(geometry)geometries.add(geometry.uuid??geometry);

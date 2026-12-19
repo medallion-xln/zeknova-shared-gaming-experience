@@ -1,12 +1,12 @@
 import {installLegacyInteractionGuards} from './ui/LegacyInteractionGuards.js';
 installLegacyInteractionGuards();
 import { GameAudioEngine } from './game/audio/GameAudioEngine.js';
-import { GameSound } from './game/audio/GameSound.js';
 import { runLoginPage } from "./ui/LoginPage.js";
 import { createEngine } from "../packages/core/src/index.js";
 import { installZekNovaCompat, installLeakProbe } from "../packages/zeknova-compat/src/index.js";
 import { createPresentationPlugin } from "../packages/neural-rendering/src/plugin.js";
 import { createProjectSession } from './authoring/ProjectSession.js';
+import { installGameplayExtensions } from './game/RuntimeExtensions.js';
 
 /* ZGE-01: ZekNova now boots through the ZekNova Engine kernel (@zge/core).
    The authoritative minified runtime (assets/index-02987539.js) is untouched and
@@ -61,6 +61,21 @@ async function launch() {
   const practice = !authority && !projectSession.preview && params.get("combat22") === "1"
     && ["localhost","127.0.0.1","[::1]"].includes(location.hostname);
   const restorePractice = practice ? (await import('./multiplayer/AuthorityGame.js')).isolatePracticeStorage(user) : null;
+  if (!practice && !authority && !projectSession.preview && location.protocol !== 'file:') {
+    const { openCampaign } = await import('./game/CampaignSession.js');
+    await openCampaign(projectSession, user);
+  }
+  let sentinelCampaign=null, sentinelAdvisory=null;
+  if (projectSession.checkpoint && !authority && !practice && !projectSession.preview && projectSession.mode!=='edit'
+      && !sentinelCollector && !sentinelR0Diagnostics && !params.has('primeR1Canary') && params.get('sentinel')!=='off') {
+    sentinelAdvisory={id:projectSession.checkpoint.campaignId,officerId:String(user.id),teamCode:user.teamCode};
+    try {
+      const { requestGridSession } = await import('./game/SentinelGrid.js');
+      sentinelCampaign=await requestGridSession(user,projectSession.checkpoint.campaignId);
+    } catch(error) {
+      console.warn('Sentinel Grid is in observation mode.',error);
+    }
+  }
   const engine = createEngine({
     id: "zeknova", clock: { mode: "delegated" }, scheduler: "auto",
     config: { features: { construction: params.get("construction") === "shadow" ? "SHADOW" : "LEGACY", combat: "LEGACY", missions: "LEGACY", physics: "LEGACY" } },
@@ -70,6 +85,8 @@ async function launch() {
   const compat = installZekNovaCompat(engine, { user, Game, importModule: (specifier) => import(specifier), window, document, flags: {
     sentinelCollector,
     sentinelR0Diagnostics,
+    sentinelCampaign,
+    sentinelAdvisory,
     musicStorage: audioEngine.storage,
     campaignPlanet: !authority && !projectSession.preview,
     // Expeditions already pin the published release and mount their own
@@ -96,6 +113,7 @@ async function launch() {
     optional: ["legacy-runtime"],
   }));
 
+  let extensions = null;
   globalThis.ZGE = Object.freeze({
     version: "zge-01", engine, compat,
     diagnostics: () => engine.diagnostics(), ownership: () => compat.ownership(), inventory: () => compat.inventory(),
@@ -103,46 +121,32 @@ async function launch() {
     persistence: () => engine.world.getResource("persistence")?.status?.() ?? null,
     construction: () => engine.world.getResource("construction.shadow")?.status?.() ?? { mode: "LEGACY" },
     assets: () => engine.world.getResource("assets")?.status?.() ?? null,
+    telemetry: () => extensions?.telemetry?.snapshot?.() ?? null,
+    disposeExtensions: () => extensions?.dispose?.(),
     restartDirectorLayer: () => compat.restartDirectorLayer(), requestFullPageRestart: (options) => compat.requestFullPageRestart(options),
   });
   engine.events.on("engine:lifecycle", ({ to }) => { document.documentElement.dataset.zgeLifecycle = to; }, { owner: "main" });
+  const startupStartedAt = performance.now();
   try {
     await engine.start();
-    // ZGE-29 D005: link new WebGL2 programs off the frame (no-op on WebGPU; ?shaderCompile=sync disables).
-    { const { installWebGLParallelCompile } = await import('./game/WebGLParallelCompile.js');
-      globalThis.ZekNovaShaderCompile = installWebGLParallelCompile(globalThis.ZekNovaGame?.renderer); }
-    // ZGE-29 D006: drop destroyed bind groups from shared textures (three.js Bindings never removed them).
-    { const { installBindGroupRelease } = await import('./game/RendererBindGroupRelease.js');
-      globalThis.ZekNovaBindGroupRelease = installBindGroupRelease(globalThis.ZekNovaGame?.renderer); }
-    if (authority) await authority.mount(globalThis.ZekNovaGame);
-    if (practice || (projectSession.preview && projectSession.mode==='play' && projectSession.project.metadata.game.worldId)) {
-      const { installCampaignPractice } = await import('./game/encounters/CampaignCombatDirector.js');
-      installCampaignPractice(globalThis.ZekNovaGame, restorePractice??(()=>{}));
-    }
-    if (!authority && projectSession.mode !== 'edit') {
-      const { installOfficerPresentation } = await import('./game/OfficerPresentation.js');
-      installOfficerPresentation(globalThis.ZekNovaGame);
-    }
-    if (globalThis.ZekNovaGame?.buildings && new URLSearchParams(location.search).get('buildingModels') !== '0') {
-      // Blender-built construction models; the procedural set remains the fallback (?buildingModels=0).
-      const { installBuildingModels } = await import('./game/construction/BuildingModels.js');
-      installBuildingModels(globalThis.ZekNovaGame);
-    }
     const game = globalThis.ZekNovaGame;
-    if (projectSession.mode !== 'edit') new GameSound(game, audioEngine, projectSession.project?.metadata?.game?.worldId ?? params.get('world'), authority ? globalThis.ZekNovaAuthority : null).install();
-    else audioEngine.dispose();
-    // ZGE-30: proportionate companion, bounded rotation, straight companion cannon (?companion=native disables).
-    if (!authority && projectSession.mode !== 'edit' && params.get('companion') !== 'native') {
-      const { installCompanionDrone } = await import('./game/companion/CompanionDrone.js');
-      installCompanionDrone(game);
-    }
-    // Respawn / Position reset never leave the officer within 8 m of water (?safeRespawn=0 disables).
-    if (!authority && projectSession.mode !== 'edit' && params.get('safeRespawn') !== '0') {
-      const { installSafeRespawn } = await import('./game/SafeRespawn.js');
-      installSafeRespawn(game);
-    }
+    extensions = await installGameplayExtensions({
+      game,
+      user,
+      authority,
+      practice,
+      restorePractice,
+      projectSession,
+      params,
+      sentinelCollector,
+      sentinelR0Diagnostics,
+      audioEngine,
+      worldId: projectSession.project?.metadata?.game?.worldId ?? params.get('world'),
+    });
+    extensions.telemetry.recordStartup(performance.now() - startupStartedAt);
     compat.runtime.instance.completeStartup();
   } catch (error) {
+    extensions?.dispose?.();
     restorePractice?.();
     authority?.dispose();
     compat.runtime.instance?.cancelStartup();
@@ -162,6 +166,13 @@ launch().catch((error) => {
   const root = document.getElementById("app");
   if (!root) return;
   root.innerHTML = '<main class="fatal-error"><h1>ZekNova could not start</h1><p>Reload the page or contact mission control.</p></main>';
+  if (error.message === 'campaign-unavailable') {
+    root.querySelector('.fatal-error p').textContent = 'Could not verify your campaign. Reconnect or sign back in to load your saved world.';
+    const retry = document.createElement('button');
+    retry.textContent = 'Retry campaign';
+    retry.onclick = () => location.reload();
+    root.querySelector('.fatal-error').append(retry);
+  }
   if(params.has('run')&&params.get('authority')==='1'){
     const message={
       'run-release-mismatch':'This expedition is pinned to another published revision. Select its original revision or enter a new run name.',

@@ -215,7 +215,9 @@ export const BUS_SEND = Object.freeze({ effects: 1, voice: 0.62, ambience: 0, ui
  * 75 m cull sounded like sounds switching off rather than receding.
  */
 export function sendFor(meta, distance, profile = SPACE_PROFILES[DEFAULT_SPACE], acoustics = 1) {
-  const bus = BUS_SEND[meta?.bus] ?? 0;
+  // Point sources outdoors travel through the room. The diffuse looping
+  // ambience already contains its own space and should remain dry.
+  const bus = meta?.bus==='ambience' && distance!=null ? .72 : BUS_SEND[meta?.bus] ?? 0;
   if (!bus) return 0;
   const scale = clamp(Number(acoustics), 0, 1);
   if (!scale) return 0;

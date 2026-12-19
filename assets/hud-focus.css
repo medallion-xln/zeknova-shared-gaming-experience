@@ -473,9 +473,9 @@ html.zk-paused[data-zk-tab="controls"] .controls-card {
   display: none;
   position: fixed;
   top: 86px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(820px, calc(100vw - 32px));
+  right: 3vw;
+  box-sizing: border-box;
+  width: min(420px, 94vw);
   max-height: calc(100vh - 120px);
   overflow-y: auto;
   z-index: 62;
@@ -491,11 +491,11 @@ html.zk-paused[data-zk-tab="picasso"] .zk-picasso-panel { display: block; }
 .zk-picasso-panel header small { color: #76e9ff; letter-spacing: 0.14em; }
 .zk-picasso-panel > p { margin: 10px 0 20px; color: #91b9c3; }
 .zk-picasso-authority { padding: 6px 9px; border: 1px solid rgba(92, 241, 196, 0.38); color: #5df1c4; font-size: 0.63rem; letter-spacing: 0.1em; }
-.zk-picasso-themes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.zk-picasso-themes button { display: flex; align-items: center; gap: 12px; min-height: 78px; padding: 12px; border: 1px solid rgba(112, 230, 255, 0.18); background: rgba(3, 13, 23, 0.72); color: #dffaff; text-align: left; cursor: pointer; }
+.zk-picasso-themes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 20px; }
+.zk-picasso-themes button { display: flex; align-items: center; gap: 9px; min-height: 66px; padding: 9px; border: 1px solid rgba(112, 230, 255, 0.18); background: rgba(3, 13, 23, 0.72); color: #dffaff; text-align: left; cursor: pointer; }
 .zk-picasso-themes button:hover { border-color: rgba(112, 230, 255, 0.6); background: rgba(17, 45, 59, 0.8); }
 .zk-picasso-themes button[data-active="true"] { border-color: #5df1c4; box-shadow: inset 0 0 0 1px rgba(93, 241, 196, 0.2); }
-.zk-picasso-themes i { flex: 0 0 38px; height: 38px; border-radius: 7px; background: linear-gradient(135deg, #22d3ee, #8b5cf6); }
+.zk-picasso-themes i { flex: 0 0 26px; height: 36px; border-radius: 7px; background: linear-gradient(135deg, #22d3ee, #8b5cf6); }
 .zk-picasso-themes [data-theme="anime"] i { background: linear-gradient(135deg, #38bdf8, #fb7185, #facc15); }
 .zk-picasso-themes [data-theme="cinematic"] i { background: linear-gradient(135deg, #101827, #d6a86d); }
 .zk-picasso-themes [data-theme="ultra_realistic"] i { background: linear-gradient(135deg, #334155, #e2e8f0); }
@@ -503,12 +503,47 @@ html.zk-paused[data-zk-tab="picasso"] .zk-picasso-panel { display: block; }
 .zk-picasso-themes [data-theme="alien_dream"] i { background: linear-gradient(135deg, #581c87, #d946ef, #22d3ee); }
 .zk-picasso-themes b,.zk-picasso-themes small { display: block; }
 .zk-picasso-themes b { font: 650 0.8rem/1.2 "Chakra Petch", sans-serif; }
-.zk-picasso-themes small { margin-top: 5px; color: #7598a3; font-size: 0.67rem; }
+.zk-picasso-themes small { margin-top: 5px; color: #9dbfc9; font-size: 0.67rem; }
 .zk-picasso-status { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin-top: 18px; padding: 12px 14px; border-left: 2px solid #5df1c4; background: rgba(0, 0, 0, 0.2); }
 .zk-picasso-status span { color: #83a9b2; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; }
 .zk-picasso-status strong { color: #5df1c4; }
-.zk-picasso-status small { grid-column: 1 / -1; color: #6f8f98; }
-@media (max-width: 720px) { .zk-picasso-themes { grid-template-columns: 1fr; } .zk-picasso-panel { padding: 16px; } }
+.zk-picasso-status small { grid-column: 1 / -1; color: #a2c4cf; }
+html.zk-paused[data-zk-tab="picasso"] #pause-overlay {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html.zk-paused[data-zk-tab="picasso"] .team-chat-toggle,
+html.zk-paused[data-zk-tab="picasso"] #game-shell > :not(#pause-overlay, #viewport, .vignette, .diplomacy-modal) {
+  visibility: hidden;
+}
+.zk-picasso-resume {
+  display: block;
+  width: 100%;
+  margin-top: 16px;
+  padding: 11px;
+  background: #5df1c4;
+  color: #062027;
+  border: none;
+  text-transform: uppercase;
+  font: 700 .76rem/1.2 "Chakra Petch", sans-serif;
+  letter-spacing: .09em;
+  cursor: pointer;
+}
+.zk-picasso-resume:hover { background: #a5ffdf; }
+.zk-picasso-ramp { height: 12px; margin-top: 16px; border-radius: 3px; }
+.zk-picasso-mix { display: grid; grid-template-columns: 1fr auto; gap: 6px; margin-top: 16px; font-size: .82rem; }
+.zk-picasso-mix output { color: #5df1c4; font-variant-numeric: tabular-nums; }
+.zk-picasso-mix input { grid-column: 1 / -1; width: 100%; height: 24px; margin: 0; accent-color: #5df1c4; }
+.zk-picasso-mix:has(:disabled) { opacity: .6; }
+@media (max-width: 720px) {
+  .zk-pause-tabs { max-width: 94vw; overflow-x: auto; }
+  .zk-picasso-panel { padding: 14px; top: auto; bottom: 3vh; max-height: min(54vh, calc(100vh - 76px)); }
+  .zk-picasso-themes { margin-top: 12px; }
+  .zk-picasso-themes button { padding: 6px; min-height: 44px; }
+  .zk-picasso-themes small { display: none; }
+  .zk-picasso-themes i { flex-basis: 18px; height: 26px; }
+}
 
 .zk-mission-action-guide {
   margin-top: 9px;
@@ -537,3 +572,40 @@ html.zk-obj-collapsed .zk-mission-action-guide { display: none; }
 .zk-restart-option{border-color:rgba(255,190,92,.42)!important;background:linear-gradient(135deg,rgba(89,52,21,.72),rgba(26,30,39,.9))!important}
 .zk-restart-option:hover,.zk-restart-option:focus-visible{border-color:#ffc95a!important;box-shadow:0 0 0 2px rgba(255,201,90,.18),0 12px 30px rgba(0,0,0,.28)}
 .zk-restart-option:disabled{opacity:.62;cursor:wait}
+
+/* Shared marine and companion movement. */
+.zk-travel-status {
+  position: fixed; left: 16px; bottom: 7rem; z-index: 18;
+  pointer-events: none; max-width: min(250px, 34vw); padding: 8px 12px;
+  background: #051825ed; border-left: 2px solid #64f3cd;
+  font: 600 12px/1.5 system-ui; color: #e8f7ff; font-variant-numeric: tabular-nums;
+}
+.zk-travel-status b { display: block; font-size: 10px; color: #64f3cd; text-transform: uppercase; letter-spacing: .1em; }
+.zk-travel-status span { white-space: pre-wrap; }
+html.zk-paused .zk-travel-status, html[data-game-input-modal] .zk-travel-status,
+.zk-travel-status[hidden], .zk-traversal { display: none; }
+html.zk-paused[data-zk-tab="traversal"] .zk-traversal {
+  display: block; position: fixed; top: 80px; left: 50%; transform: translateX(-50%);
+  width: min(970px, 94vw); max-height: calc(100dvh - 100px); overflow: auto; box-sizing: border-box;
+  background: linear-gradient(140deg,#071b27,#080f22); padding: 22px; border: 1px solid #325365;
+  box-shadow: 0 12px 40px #0008; z-index: 62; color: #e5faff; font: 14px/1.4 system-ui;
+}
+.zk-traversal header { display:flex; align-items:center; justify-content:space-between; }
+.zk-traversal h2 { margin:0; font:700 25px/1.15 "Chakra Petch",sans-serif; }
+.zk-traversal header small, .zk-traversal output { color:#63f3cd; letter-spacing:.13em; font-weight:700; }
+.zk-traversal ol { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(265px,100%),1fr)); gap:9px; padding:0; }
+.zk-traversal li {
+  display:grid; grid-template-columns:1fr auto; gap:6px; align-content:start;
+  padding:12px; background:#0e2534; border:1px solid #284451;
+}
+.zk-traversal li small, .zk-traversal li span { font-size:10px; color:#a6c4d1; }
+.zk-traversal li b { font-size:15px; }
+.zk-traversal li kbd { font:600 11px/1.7 system-ui; color:#9cdfff; text-align:right; }
+.zk-traversal li p { grid-column:1 / -1; margin:0; color:#b3ccd6; font-size:12px; }
+.zk-traversal li[data-ready="true"] { background:#0b3036; border-color:#2e857f; }
+.zk-traversal li[data-ready="true"] span { color:#64f3cd; }
+.zk-traversal button { background:#64f3cd; color:#072131; font:700 13px system-ui; border:0; padding:10px 20px; cursor:pointer; }
+@media(max-width: 900px) {
+  .zk-pause-tabs { max-width:94vw; overflow-x:auto; }
+  .zk-travel-status { bottom: 10rem; font-size: 10px; left: 8px; padding: 5px; }
+}

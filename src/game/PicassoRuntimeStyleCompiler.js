@@ -23,52 +23,85 @@ const COMPILED = Object.freeze({
     shadowOpacity: .35, textureDetail: 1,
   }),
   anime: Object.freeze({
-    shaderFamily: "AnimeToon", saturation: 1.55, contrast: 1.22, brightness: 1.08,
+    shaderFamily: "AnimeToon", saturation: 1.38, contrast: 1.10, brightness: 1.04,
     hue: -5, blur: 0, bloom: .2, grain: 0, vignette: .06, chromatic: 0,
     toonSteps: 4, outline: 1.8, outlineColor: 0x101428, rim: .55, rimColor: 0x74d9ff,
     iridescence: 0, shadowOpacity: .18, textureDetail: .58,
   }),
   cartoon: Object.freeze({
-    shaderFamily: "CartoonFlat", saturation: 1.8, contrast: 1.32, brightness: 1.12,
+    shaderFamily: "CartoonFlat", saturation: 1.29, contrast: 1.07, brightness: 1.02,
     hue: 7, blur: 0, bloom: .08, grain: 0, vignette: 0, chromatic: 0,
-    toonSteps: 2, outline: 2.8, outlineColor: 0x17131e, rim: .25, rimColor: 0xffe06b,
+    toonSteps: 3, outline: 2.8, outlineColor: 0x17131e, rim: .25, rimColor: 0xffe06b,
     iridescence: 0, shadowOpacity: .1, textureDetail: .32,
   }),
   cinematic: Object.freeze({
-    shaderFamily: "CinematicPBR", saturation: .92, contrast: 1.38, brightness: .88,
-    hue: -3, blur: 0, bloom: .48, grain: .09, vignette: .48, chromatic: .35,
+    shaderFamily: "CinematicPBR", saturation: .92, contrast: 1.12, brightness: 1.04,
+    hue: -3, blur: 0, bloom: .48, grain: .055, vignette: .38, chromatic: .35,
     toonSteps: 0, outline: 0, outlineColor: 0, rim: .12, rimColor: 0xffc986,
     iridescence: 0, shadowOpacity: .58, textureDetail: 1.1,
   }),
   ultra_realistic: Object.freeze({
-    shaderFamily: "UltraPBR", saturation: .82, contrast: 1.3, brightness: .93,
+    shaderFamily: "UltraPBR", saturation: .95, contrast: 1.09, brightness: 1.04,
     hue: 0, blur: 0, bloom: .2, grain: .025, vignette: .28, chromatic: .08,
     toonSteps: 0, outline: 0, outlineColor: 0, rim: .08, rimColor: 0xffffff,
     iridescence: 0, shadowOpacity: .68, textureDetail: 1.25,
   }),
   alien_dream: Object.freeze({
-    shaderFamily: "AlienIridescent", saturation: 1.72, contrast: 1.32, brightness: 1.02,
-    hue: 42, blur: .25, bloom: .72, grain: .035, vignette: .38, chromatic: 1.6,
+    shaderFamily: "AlienIridescent", saturation: 1.36, contrast: 1.12, brightness: 1.02,
+    hue: 0, blur: 0, bloom: .72, grain: .035, vignette: .38, chromatic: 1.6,
     toonSteps: 0, outline: .7, outlineColor: 0x40105f, rim: .75, rimColor: 0xff4dff,
     iridescence: .78, shadowOpacity: .28, textureDetail: .82,
   }),
 });
 
-function escapeCssUrl(value) {
-  return String(value).replace(/["\\\n\r]/g, "");
+// Remap luminance through the denoised palette, retaining the scene's own
+// chroma and fine detail. A single compositor filter works for both backends.
+const PALETTE_MIX = {anime:.56, cartoon:.46, cinematic:.44, ultra_realistic:.28, alien_dream:.62};
+
+export function rampTables(colors, steps) {
+  const n = 96;
+  return [0,1,2].map(channel => Array.from({length:n+1}, (_,i) => {
+    let t = i/n;
+    // Soften transitions at band boundaries to avoid shimmering in motion.
+    if (steps) {
+      const level = t*steps;
+      const blend = Math.min(1,Math.max(0,(level%1-.35)/.30));
+      t = (Math.floor(level)+blend*blend*(3-2*blend))/steps;
+    }
+    const p = t*6, k = Math.min(5,Math.floor(p));
+    return ((colors[k][channel]*(k+1-p) + colors[k+1][channel]*(p-k))/255).toFixed(4);
+  }).join(" "));
 }
 
-function installSvgFilters() {
-  if (typeof document === "undefined" || document.getElementById("picasso-svg-filters")) return;
-  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  svg.id = "picasso-svg-filters";
-  svg.setAttribute("aria-hidden", "true");
-  svg.style.cssText = "position:fixed;width:0;height:0;pointer-events:none";
+function installPalette(colors, style, mix) {
+  let svg = document.getElementById("picasso-svg-filters");
+  if (!svg) {
+    svg = document.createElementNS("http://www.w3.org/2000/svg","svg");
+    svg.id = "picasso-svg-filters";
+    svg.setAttribute("aria-hidden","true");
+    svg.style.cssText = "position:fixed;width:0;height:0;pointer-events:none";
+    document.body.appendChild(svg);
+  }
+  const key = style.profileId + ":" + colors.join(",");
+  if (svg.dataset.palette === key) {
+    const blend = svg.querySelector("feComposite");
+    blend.setAttribute("k2",1-mix);
+    blend.setAttribute("k3",mix);
+    return;
+  }
+  svg.dataset.palette = key;
+  const tables = rampTables(colors,style.toonSteps);
   svg.innerHTML = `<defs>
-    <filter id="picasso-anime"><feComponentTransfer><feFuncR type="discrete" tableValues="0 .18 .42 .7 1"/><feFuncG type="discrete" tableValues="0 .2 .48 .76 1"/><feFuncB type="discrete" tableValues="0 .24 .58 .84 1"/></feComponentTransfer></filter>
-    <filter id="picasso-cartoon"><feComponentTransfer><feFuncR type="discrete" tableValues="0 .25 .55 .82 1"/><feFuncG type="discrete" tableValues="0 .28 .6 .86 1"/><feFuncB type="discrete" tableValues="0 .22 .5 .78 1"/></feComponentTransfer></filter>
+    <filter id="picasso-grade" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer result="paint">
+        <feFuncR type="table" tableValues="${tables[0]}"/>
+        <feFuncG type="table" tableValues="${tables[1]}"/>
+        <feFuncB type="table" tableValues="${tables[2]}"/>
+      </feComponentTransfer>
+      <feComposite in="SourceGraphic" in2="paint" operator="arithmetic" k2="${1-mix}" k3="${mix}"/>
+    </filter>
   </defs>`;
-  document.body.appendChild(svg);
 }
 
 function ensureCompositeLayer(canvas) {
@@ -78,7 +111,7 @@ function ensureCompositeLayer(canvas) {
     layer = document.createElement("div");
     layer.id = "picasso-screen-composite";
     layer.setAttribute("aria-hidden", "true");
-    document.body.appendChild(layer);
+    (canvas.parentElement || document.body).appendChild(layer);
   }
   return layer;
 }
@@ -98,7 +131,11 @@ export class PicassoRuntimeStyleCompiler {
     this.scene = scene || null;
     this.canvas = renderer?.domElement || null;
     this.outlines = [];
+    this.palette = null;
+    this.paletteMix = 1;
+    this.originalFilter = this.canvas?.style?.filter ?? "";
     this.materialBaselines = new WeakMap();
+    this.shadowBaselines = new WeakMap();
     this.compiled = COMPILED.zeknova;
     this.context = null;
     this.performanceTier = "Ultra";
@@ -112,7 +149,7 @@ export class PicassoRuntimeStyleCompiler {
     const combatBloom = Math.min(.18, Number(context.combatIntensity || 0) * .18);
     return Object.freeze({
       ...base,
-      hue: base.hue + biomeHue,
+      hue: base.hue + (id === "zeknova" ? 0 : biomeHue * .25),
       bloom: Math.min(1, base.bloom + combatBloom),
       profileId: id,
       context,
@@ -120,6 +157,7 @@ export class PicassoRuntimeStyleCompiler {
   }
 
   apply(profile, context = {}) {
+    this.palette = null;
     this.compiled = this.compile(profile, context);
     this.context = context;
     this.applyScreenComposite(this.compiled);
@@ -131,7 +169,7 @@ export class PicassoRuntimeStyleCompiler {
 
   applyScreenComposite(style) {
     if (!this.canvas || typeof document === "undefined") return;
-    installSvgFilters();
+    this.displayStyle = style;
     const layer = ensureCompositeLayer(this.canvas);
     const html = document.documentElement;
     [...html.classList].filter((name) => name.startsWith(STYLE_CLASS_PREFIX)).forEach((name) => html.classList.remove(name));
@@ -148,8 +186,37 @@ export class PicassoRuntimeStyleCompiler {
     layer.dataset.theme = style.profileId;
     layer.dataset.shaderFamily = style.shaderFamily;
     layer.style.setProperty("--picasso-outline-strength", String(style.outline));
-    const svgFilter = style.profileId === "anime" || style.profileId === "cartoon" ? ` url(\"#picasso-${escapeCssUrl(style.profileId)}\")` : "";
-    this.canvas.style.filter = `saturate(${style.saturation}) contrast(${style.contrast}) brightness(${style.brightness}) hue-rotate(${style.hue}deg) blur(${style.blur}px)${svgFilter}`;
+    this.paintGrade();
+  }
+
+  setPalette(colors, mix = this.paletteMix) {
+    this.palette = colors;
+    this.paletteMix = mix;
+    this.paintGrade();
+  }
+
+  paintGrade() {
+    const style = this.displayStyle;
+    if (!style) return;
+    const mix = (PALETTE_MIX[style.profileId] ?? 0) * this.paletteMix;
+    const filters = [];
+    if (this.palette && mix) {
+      installPalette(this.palette, style, mix);
+      filters.push('url("#picasso-grade")');
+    }
+    filters.push(`saturate(${style.saturation}) contrast(${style.contrast}) brightness(${style.brightness})`);
+    if (style.hue) filters.push(`hue-rotate(${style.hue}deg)`);
+    if (style.blur) filters.push(`blur(${style.blur}px)`);
+    // Legacy graphics-quality changes rewrite the inline filter. Give Picasso
+    // its own CSS property while a non-native style is selected.
+    if (style.profileId === "zeknova") {
+      this.canvas.classList.remove("picasso-graded");
+      this.canvas.style.removeProperty("--picasso-grade");
+      this.canvas.style.filter = filters.join(" ");
+    } else {
+      this.canvas.style.setProperty("--picasso-grade", filters.join(" "));
+      this.canvas.classList.add("picasso-graded");
+    }
   }
 
   rememberMaterial(material) {
@@ -166,25 +233,32 @@ export class PicassoRuntimeStyleCompiler {
 
   applyShaderFamilies(style) {
     if (!this.scene?.traverse) return;
+    const seen = new Set();
     this.scene.traverse((node) => {
-      if (!node?.material) return;
+      if (!node?.material || node.name === OUTLINE_NAME) return;
       for (const material of materialList(node)) {
+        if (!material || seen.has(material)) continue;
+        seen.add(material);
         const baseline = this.rememberMaterial(material);
         material.userData = material.userData || {};
-        material.onBeforeCompile = (shader, renderer) => {
-          baseline.onBeforeCompile?.call(material, shader, renderer);
-          if (!shader || typeof shader.fragmentShader !== "string") return;
-          const steps = Math.max(0, Number(style.toonSteps || 0));
-          const rim = Math.max(0, Number(style.rim || 0));
-          const iri = Math.max(0, Number(style.iridescence || 0));
-          const familyCode = `${style.shaderFamily}:${steps}:${rim}:${iri}`;
-          shader.fragmentShader = String(shader.fragmentShader).replace(
-            "#include <opaque_fragment>",
-            `#include <opaque_fragment>\nfloat zkLum=dot(gl_FragColor.rgb,vec3(.299,.587,.114));\n${steps > 0 ? `gl_FragColor.rgb=floor(clamp(gl_FragColor.rgb,0.0,0.9999)*${steps.toFixed(1)})/${Math.max(1, steps - 1).toFixed(1)};` : ""}\n${rim > 0 ? `gl_FragColor.rgb+=vec3(${(rim * .08).toFixed(4)})*pow(1.0-zkLum,2.0);` : ""}\n${iri > 0 ? `gl_FragColor.rgb=mix(gl_FragColor.rgb,gl_FragColor.gbr,${(iri * .35).toFixed(4)}*(.5+.5*sin(zkLum*18.0)));` : ""}`,
-          );
-          material.userData.zkPicassoShader = { family: style.shaderFamily, code: familyCode };
-        };
-        material.customProgramCacheKey = () => `picasso:${style.profileId}:${style.shaderFamily}:${style.toonSteps}:${style.rim}:${style.iridescence}`;
+        // The screen pass owns tonal bands. Avoid stacking channel clipping
+        // on the palette and leave node materials to Three's WebGPU backend.
+        if (this.renderer?.isWebGLRenderer) {
+          material.onBeforeCompile = (shader, renderer) => {
+            baseline.onBeforeCompile?.call(material, shader, renderer);
+            if (!shader || typeof shader.fragmentShader !== "string") return;
+            const steps = Math.max(0, Number(style.toonSteps || 0));
+            const rim = Math.max(0, Number(style.rim || 0));
+            const iri = Math.max(0, Number(style.iridescence || 0));
+            const familyCode = `${style.shaderFamily}:${steps}:${rim}:${iri}`;
+            shader.fragmentShader = String(shader.fragmentShader).replace(
+              "#include <opaque_fragment>",
+              `#include <opaque_fragment>\nfloat zkLum=dot(gl_FragColor.rgb,vec3(.299,.587,.114));\n${rim > 0 ? `gl_FragColor.rgb+=vec3(${(rim * .08).toFixed(4)})*pow(max(0.0,1.0-zkLum),2.0);` : ""}\n${iri > 0 ? `gl_FragColor.rgb=mix(gl_FragColor.rgb,gl_FragColor.gbr,${(iri * .35).toFixed(4)}*(.5+.5*sin(zkLum*18.0)));` : ""}`,
+            );
+            material.userData.zkPicassoShader = { family: style.shaderFamily, code: familyCode };
+          };
+          material.customProgramCacheKey = () => `${baseline.customProgramCacheKey?.call(material) ?? ""}:picasso:${style.profileId}:${style.shaderFamily}:${style.toonSteps}:${style.rim}:${style.iridescence}`;
+        }
         material.dithering = style.profileId === "cinematic" || style.profileId === "ultra_realistic";
         if (typeof material.envMapIntensity === "number") material.envMapIntensity = style.profileId === "ultra_realistic" ? 1.8 : style.profileId === "cinematic" ? 1.3 : .8;
         material.needsUpdate = true;
@@ -225,6 +299,10 @@ export class PicassoRuntimeStyleCompiler {
     if (!this.scene?.traverse) return;
     this.scene.traverse((node) => {
       if (!node?.isLight || !node.shadow) return;
+      if (!this.shadowBaselines.has(node.shadow)) {
+        const {bias,normalBias,radius} = node.shadow;
+        this.shadowBaselines.set(node.shadow,{bias,normalBias,radius});
+      }
       node.shadow.bias = style.profileId === "cartoon" ? -.0015 : -.00025;
       node.shadow.normalBias = style.profileId === "anime" ? .035 : .015;
       node.shadow.radius = style.profileId === "cinematic" ? 3 : style.profileId === "cartoon" ? .5 : 1.5;
@@ -275,11 +353,31 @@ export class PicassoRuntimeStyleCompiler {
 
   dispose() {
     this.clearOutlines();
-    if (this.canvas) this.canvas.style.filter = "";
+    this.palette = null;
+    this.displayStyle = null;
+    if (this.canvas?.style) {
+      this.canvas.classList.remove("picasso-graded");
+      this.canvas.style.removeProperty("--picasso-grade");
+      this.canvas.style.filter = this.originalFilter;
+    }
+    this.scene?.traverse?.(node => {
+      if (this.shadowBaselines.has(node.shadow)) {
+        Object.assign(node.shadow,this.shadowBaselines.get(node.shadow));
+        delete node.userData.zkPicassoShadowOpacity;
+      }
+      for (const material of materialList(node)) {
+        const baseline = this.materialBaselines.get(material);
+        if (baseline) {
+          Object.assign(material, baseline, {needsUpdate:true});
+          delete material.userData.zkPicassoShader;
+        }
+      }
+    });
     if (typeof document !== "undefined") {
       const html = document.documentElement;
       [...html.classList].filter((name) => name.startsWith(STYLE_CLASS_PREFIX)).forEach((name) => html.classList.remove(name));
       document.getElementById("picasso-screen-composite")?.remove();
+      document.getElementById("picasso-svg-filters")?.remove();
     }
   }
 }

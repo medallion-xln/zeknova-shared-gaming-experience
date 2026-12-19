@@ -94,6 +94,7 @@ function createStartupCover() {
 export class Game {
   constructor({ runtime = "../../assets/index-02987539.js?v=automatic-boss-physics1" } = {}) {
     this.runtimeUrl = new URL(runtime, import.meta.url);
+    this.runtimeSource = "src/runtime-reconstructed";
     this.started = false;
   }
 

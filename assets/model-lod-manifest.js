@@ -10,7 +10,8 @@ const LOD_MODELS = new Set([
   "ensign-support-scout.glb",
   // ZGE-29 D007: "lieutenant-astronaut.glb" removed. Its .high/.medium/.low files were never built,
   // so every load 404ed before falling back to the source model. Re-add after `npm run assets:lod lieutenant-astronaut.glb`.
-  "lieutenant-mech-walk.glb",
+  // The Lieutenant's escort is always in the foreground. Keep its original
+  // armor seams and joint weights even when distant scenery is simplified.
   "captain-mech-walk.glb",
   "zeknovan-juggernaut-walk.glb",
   "zeknovan-stalker-walk.glb",

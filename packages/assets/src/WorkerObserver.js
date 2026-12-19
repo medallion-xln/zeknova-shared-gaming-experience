@@ -1,4 +1,7 @@
-/** Counts live Web Workers by script URL and records worker error events (transcoder pools are the leading hang suspect). */
+/** Counts live Web Workers by script URL and records worker error events (transcoder pools are the leading hang suspect).
+ * @param {any} [win]
+ * @param {{ onEvent?: ((type: string, detail: any) => void) | null }} [options]
+ */
 export function installWorkerObserver(win = globalThis, { onEvent = null } = {}) {
   const Original = win.Worker; if (!Original || Original.__zgeObserved) return win.__zgeWorkerObserver ?? null;
   const live = new Map(); const stats = { created: 0, terminated: 0, errors: 0, byScript: {} };

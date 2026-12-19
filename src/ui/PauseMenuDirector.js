@@ -192,7 +192,12 @@ export function buildMusicControl({ music = globalThis.ZekNovaMusic, doc = globa
 }
 
 export class PauseMenuDirector {
-  constructor({ game } = {}) { this.game = game || null; }
+  constructor({ game } = {}) {
+    this.game = game || null;
+    this._createdNodes = [];
+    this._listeners = [];
+    this._api = null;
+  }
 
   install() {
     const actions = document.querySelector("#pause-overlay .pause-actions");
@@ -201,12 +206,18 @@ export class PauseMenuDirector {
     // Guardian mode sits above Restart — a setting, not a destructive action.
     if (!document.getElementById("zk-boss-mode")) {
       const toggle = buildBossModeToggle();
-      if (toggle) actions.prepend(toggle);
+      if (toggle) {
+        actions.prepend(toggle);
+        this._createdNodes.push(toggle);
+      }
     }
 
     if (!document.getElementById("zk-music")) {
       const music = buildMusicControl();
-      if (music) actions.prepend(music);
+      if (music) {
+        actions.prepend(music);
+        this._createdNodes.push(music);
+      }
     }
     let button = document.getElementById("restart-game-button");
     if (!button) {
@@ -216,8 +227,9 @@ export class PauseMenuDirector {
       button.className = "pause-option zk-restart-option";
       button.innerHTML = "<span>↻</span><strong>RESTART MISSION</strong><small>Clear all mission objectives and reload</small>";
       actions.append(button);
+      this._createdNodes.push(button);
     }
-    button.addEventListener("click", async () => {
+    const onRestartMission = async () => {
       if (button.disabled) return;
       button.disabled = true;
       const label = button.querySelector("strong");
@@ -235,7 +247,9 @@ export class PauseMenuDirector {
         this.game?.ui?.showToast?.("Restart unavailable", "The current save could not be confirmed. Your game remains paused and unchanged.", "warning");
         console.warn("ZekNova restart failed safely.", error);
       }
-    });
+    };
+    button.addEventListener("click", onRestartMission);
+    this._listeners.push([button, "click", onRestartMission]);
     /* Restart Mission and Restart Game are different promises to the player.
        The mission restart clears objectives and keeps the colony standing;
        this one returns the whole world to a new game. It is listed second and
@@ -249,8 +263,9 @@ export class PauseMenuDirector {
       full.innerHTML = "<span>⟲</span><strong>RESTART GAME</strong>"
         + "<small>Reset all missions, bosses, resources and structures</small>";
       actions.append(full);
+      this._createdNodes.push(full);
     }
-    full.addEventListener("click", async () => {
+    const onResetWorld = async () => {
       if (full.disabled) return;
       full.disabled = true;
       const label = full.querySelector("strong");
@@ -268,15 +283,32 @@ export class PauseMenuDirector {
         this.game?.ui?.showToast?.("Reset unavailable", "The world could not be reset. Your game remains paused and unchanged.", "warning");
         console.warn("ZekNova world reset failed safely.", error);
       }
-    });
+    };
+    full.addEventListener("click", onResetWorld);
+    this._listeners.push([full, "click", onResetWorld]);
 
-    globalThis.ZekNovaPauseMenu = Object.freeze({
+    this._api = Object.freeze({
       restart: () => restartGame({ game: this.game }),
       restartMission: () => restartMission({ game: this.game }),
       resetWorld: () => restartGame({ game: this.game }),
       clearObjectives: () => clearAllMissionObjectives(this.game),
     });
+    globalThis.ZekNovaPauseMenu = this._api;
     return true;
+  }
+
+  dispose() {
+    for (const [el, type, fn] of this._listeners.splice(0)) {
+      el?.removeEventListener?.(type, fn);
+    }
+    for (const node of this._createdNodes.splice(0)) {
+      try { node?.dispatchEvent?.(new Event("zk-dispose")); } catch {}
+      node?.remove?.();
+    }
+    if (this._api && globalThis.ZekNovaPauseMenu === this._api) {
+      delete globalThis.ZekNovaPauseMenu;
+    }
+    this._api = null;
   }
 }
 

@@ -9,15 +9,34 @@ DirectoryIndex index.php index.html
   </IfModule>
 </FilesMatch>
 
+<IfModule mod_alias.c>
+  RedirectMatch 404 ^/(?:[^/]+/)?(?:\.git|\.github|\.claude|\.cursor|\.lingcode|\.local|\.playwright-mcp)(?:/|$)
+  RedirectMatch 404 ^/(?:[^/]+/)?(?:scripts|tests|docs|artifacts|rust|output|stable-fast-3d|assets/source-art)(?:/|$)
+  RedirectMatch 404 ^/(?:[^/]+/)?(?:package\.json|package-lock\.json|tsconfig\.json|Archive\.zip|.*\.md|.*\.blend1?|.*\.sqlite(?:-(?:wal|shm))?)$
+</IfModule>
+
 <IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+
   <FilesMatch "\.(?:html|php)$">
     Header always set Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
     Header always set Pragma "no-cache"
     Header always set Expires "0"
   </FilesMatch>
 
-  <FilesMatch "\.(?:js|css|glb|webp|wasm)$">
+  <FilesMatch "\.(?:js|css)$">
     Header always set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+
+  <FilesMatch "\.[a-f0-9]{8,}\.(?:js|css)$">
+    Header always set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+
+  <FilesMatch "\.(?:glb|webp|wasm|ogg|mp3|wav)$">
+    Header always set Cache-Control "public, max-age=86400, stale-while-revalidate=604800"
   </FilesMatch>
 </IfModule>
 

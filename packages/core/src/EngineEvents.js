@@ -100,6 +100,11 @@ export class DisposableGroup {
     const items = this.items.splice(0).reverse();
     const errors = [];
     for (const item of items) { try { item(); } catch (error) { errors.push(error); } }
-    if (errors.length) { const error = new Error(`${errors.length} disposer(s) of "${this.owner}" failed: ${errors.map((e) => e?.message ?? e).join("; ")}`); error.errors = errors; throw error; }
+    if (errors.length) {
+      /** @type {Error & { errors?: unknown[] }} */
+      const error = new Error(`${errors.length} disposer(s) of "${this.owner}" failed: ${errors.map((e) => e?.message ?? e).join("; ")}`);
+      error.errors = errors;
+      throw error;
+    }
   }
 }

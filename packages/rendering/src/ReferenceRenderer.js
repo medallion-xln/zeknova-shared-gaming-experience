@@ -19,18 +19,47 @@ const pct = (arr, p) => { if (!arr.length) return null; const s = [...arr].sort(
 export class ReferenceRenderer {
   /**
    * @param {object} options
+   * @param {() => any} options.getRenderer
+   * @param {() => any} options.getScene
+   * @param {() => any} options.getCamera
+   * @param {string} [options.sessionId]
+   * @param {string} [options.sceneId]
+   * @param {number} [options.width]
+   * @param {number} [options.height]
+   * @param {any} [options.filter]
+   * @param {() => number} [options.now]
+   * @param {((scene: any) => any) | null} [options.sceneRevision]
+   * @param {() => number} [options.getSimulationTime]
+   * @param {() => any} [options.getInputProvenance]
    * @param {'native'|'model-input'} [options.profile]  native: capture at width x height; model-input: GPU crop+resize straight to modelWidth x modelHeight (upstream geometry)
    * @param {'auto'|'always'|'never'} [options.rerender] always (default): render the scene into the canvas immediately before the snapshot.
    *   ZGE-02 measurement: on WebGPU (and WebGL without preserveDrawingBuffer) a canvas snapshot taken outside the
    *   frame that drew it is BLACK, so 'auto' only skips the re-render when the drawing buffer is known to be preserved;
    *   'never' is for tests/diagnostics only and is reported through `blankFrames`.
    * @param {'eager'|'lazy'|'videoframe'} [options.readback] eager: 2D-canvas getImageData now; lazy: keep the ImageBitmap GPU-resident and read on demand via frame.pixels(); videoframe: asynchronous WebCodecs readback (VideoFrame.copyTo) when available, else eager
+   * @param {number} [options.modelWidth]
+   * @param {number} [options.modelHeight]
    */
   constructor({ getRenderer, getScene, getCamera, sessionId = "local", sceneId = "zeknova", width = 1280, height = 720, filter = new CaptureFilter(), now = () => (globalThis.performance?.now?.() ?? Date.now()), sceneRevision = null, getSimulationTime = () => 0, getInputProvenance = () => null, profile = "native", rerender = "always", readback = "eager", modelWidth = 864, modelHeight = 480 }) {
     for (const [k, v] of Object.entries({ getRenderer, getScene, getCamera })) if (typeof v !== "function") throw new TypeError(`ReferenceRenderer needs ${k}()`);
     if (!["native", "model-input"].includes(profile)) throw new RangeError(`unknown capture profile "${profile}"`);
     if (!["auto", "always", "never"].includes(rerender)) throw new RangeError(`unknown rerender policy "${rerender}"`);
-    Object.assign(this, { getRenderer, getScene, getCamera, sessionId, sceneId, width, height, filter, now, getSimulationTime, getInputProvenance, profile, rerender, readback, modelWidth, modelHeight });
+    this.getRenderer = getRenderer;
+    this.getScene = getScene;
+    this.getCamera = getCamera;
+    this.sessionId = sessionId;
+    this.sceneId = sceneId;
+    this.width = width;
+    this.height = height;
+    this.filter = filter;
+    this.now = now;
+    this.getSimulationTime = getSimulationTime;
+    this.getInputProvenance = getInputProvenance;
+    this.profile = profile;
+    this.rerender = rerender;
+    this.readback = readback;
+    this.modelWidth = modelWidth;
+    this.modelHeight = modelHeight;
     this.stages = { render: [], bitmap: [], readback: [], total: [] }; this.rerenders = 0; this.skippedRerenders = 0; this.blankFrames = 0;
     // Scene revision must be an explicit authoring signal; child count churns on every spawn/despawn and would reset the model constantly.
     this.sceneRevisionFn = sceneRevision ?? ((scene) => scene?.userData?.sceneRevision ?? null);
@@ -42,8 +71,8 @@ export class ReferenceRenderer {
     return this.ctx2d;
   }
   cameraPose(camera) { return camera ? { id: camera.uuid ?? "camera", position: camera.position ? [camera.position.x, camera.position.y, camera.position.z] : null, quaternion: camera.quaternion ? [camera.quaternion.x, camera.quaternion.y, camera.quaternion.z, camera.quaternion.w] : null, fov: camera.fov ?? null, aspect: camera.aspect ?? null, near: camera.near ?? null, far: camera.far ?? null } : { id: "none" }; }
-  /** @param {{ width?: number, height?: number, discontinuity?: { reset: boolean, reasons: string[] }, reason?: string }} [request] */
   _record(stage, ms) { const list = this.stages[stage]; list.push(ms); if (list.length > 300) list.shift(); }
+  /** @param {{ width?: number, height?: number, profile?: string, readback?: string, rerender?: string, discontinuity?: { reset: boolean, reasons: string[] }, reason?: string }} [request] */
   async capture(request = {}) {
     if (!this.available()) throw new Error("reference capture needs createImageBitmap + OffscreenCanvas");
     const renderer = this.getRenderer(), scene = this.getScene(), camera = this.getCamera();

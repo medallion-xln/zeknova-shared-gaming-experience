@@ -7,7 +7,7 @@ const ease = (delta, rate) => 1 - Math.exp(-delta * rate);
 export function createShoulderCamera(camera, { heightAt, obstructed, clipSolid = () => 1 }) {
   const anchor = new Vector3(), eye = new Vector3(), sample = new Vector3();
   const forward = new Vector3(), right = new Vector3(), look = new Vector3(), tight = new Vector3();
-  let pivotY, length, boom, shift;
+  let pivotY, length, boom, shift, lift;
 
   function sweep(to) {
     let clear = clipSolid(anchor, to);
@@ -24,20 +24,27 @@ export function createShoulderCamera(camera, { heightAt, obstructed, clipSolid =
   }
 
   return {
-    reset() { pivotY = length = boom = shift = undefined; },
-    update(delta, position, { yaw, pitch = .16, distance = 4.3, aiming = false, reducedMotion = false }) {
+    reset() { pivotY = length = boom = shift = lift = undefined; },
+    update(delta, position, { yaw, pitch = .16, distance = 4.3, framingLift = 0, aiming = false, reducedMotion = false }) {
       pivotY ??= position.y;
       pivotY += (position.y - pivotY) * ease(delta, reducedMotion ? 8 : 11);
+      lift ??= framingLift;
+      lift += ((aiming ? 0 : framingLift) - lift) * ease(delta, 11);
       anchor.set(position.x, pivotY + OFFICER_HEIGHT * .79, position.z);
       forward.set(Math.sin(yaw) * Math.cos(pitch), -Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
       right.set(-Math.cos(yaw), 0, Math.sin(yaw));
-      const desiredBoom = aiming ? Math.min(3.05, distance) : distance;
-      const desiredShift = aiming ? .68 : .91;
+      // Reserve the bottom controls and keep both shoulders in portrait view.
+      const portrait = Math.max(0, Math.min(1, (1 - camera.aspect) * 2));
+      const desiredBoom = aiming ? Math.min(3.05, distance) : Math.max(distance, 6.5 * portrait);
+      const desiredShift = (aiming ? .68 : .91) * (1 - .54 * portrait);
       boom ??= desiredBoom;
       shift ??= desiredShift;
       boom += (desiredBoom - boom) * ease(delta, 11);
       shift += (desiredShift - shift) * ease(delta, 11);
       eye.copy(anchor).addScaledVector(forward, -boom).addScaledVector(right, shift);
+      // Elevate the eye for tall encounters, keeping collision rooted at the
+      // officer so a low ceiling or cliff contracts the entire offset.
+      eye.y += lift;
 
       const goal = boom * sweep(eye);
       length ??= goal;

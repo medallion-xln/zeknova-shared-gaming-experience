@@ -17,7 +17,7 @@ function releaseWithdrawnActor(actor) {
   data.fallbackParts = [];
 }
 
-export function bindEncounterPresentation(game) {
+export function bindEncounterPresentation(game, onCleanup) {
   const manager = game.bossManager;
   if (!manager) return;
   const start = manager.startEncounter, cleanup = manager.cleanup;
@@ -30,6 +30,7 @@ export function bindEncounterPresentation(game) {
     return result;
   };
   manager.cleanup = function (...args) {
+    onCleanup?.();
     const actor = this.boss;
     const result = cleanup.apply(this, args);
     if (actor && !actor.parent && !game.enemies.includes(actor)) {

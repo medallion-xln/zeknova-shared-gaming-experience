@@ -24,6 +24,7 @@ import {
   Euler, Mesh, MeshBasicMaterial, Object3D, Quaternion, RingGeometry, SphereGeometry, BoxGeometry, Vector3,
 } from '../../../assets/vendor/three.module.min.js';
 import { coverCylinder, isHostileTarget } from '../AimAssist.js';
+import { createCompanionDisplay } from './CompanionReactions.js';
 import { mechAssistProfile } from '../MechAssist.js';
 import {
   CANNON_TIMELINE, angleDelta, approach, beamDamage, cannonPhase, cannonRange, companionProfile, followSlot,
@@ -54,6 +55,7 @@ export function installCompanionDrone(game) {
   let disposed = false;
 
   // ---------- shared, allocated once ----------
+  const display = createCompanionDisplay(game);
   const tex = radialTexture();
   const geo = {
     beam: new CylinderGeometry(1, 1, 1, 14, 1, true),
@@ -281,6 +283,11 @@ export function installCompanionDrone(game) {
   function solveSlot(player, profile, m, dt) {
     const p = player.group.position, yawF = frameYaw(player);
     const fx = Math.sin(yawF), fz = Math.cos(yawF), lx = Math.cos(yawF), lz = -Math.sin(yawF);
+    // SCOUT lifts above the shoulder to glide and tucks in for a burst.
+    // Pass these positions through the usual clearance and camera checks.
+    const assist=cannon.active?null:game.traversal?.support;
+    const lifting=assist==='hover'||assist==='glide'||assist==='double'||assist==='boost'||assist==='spring';
+    const tucked=game.traversal?.burst&&!cannon.active;
     // Anchor: tightly filtered officer position with velocity lead (no steady-state lag).
     const vx = player.velocity?.x ?? 0, vz = player.velocity?.z ?? 0;
     S.anchor ??= p.clone();
@@ -313,6 +320,8 @@ export function installCompanionDrone(game) {
       [-.6, .45, 0],
       [.5, -.55, 0],
     ];
+    if(tucked)list.unshift([.52,.65,drone?1.32:0]);
+    else if(lifting)list.unshift([.65,.12,drone?2.38:0]);
     const chest = chestV.set(p.x, p.y + 1.2, p.z);
     let chosen = null, chosenIndex = -1;
     for (let i = 0; i < list.length; i++) {
@@ -333,7 +342,7 @@ export function installCompanionDrone(game) {
     S.slotIndex = chosenIndex;
     // Smooth only the frame offset.
     S.off ??= { side: chosen[0], back: chosen[1], up: chosen[2] };
-    const k = 9;
+    const k = assist ? 16 : 9;
     S.off.side = approach(S.off.side, chosen[0], dt, k); S.off.back = approach(S.off.back, chosen[1], dt, k); S.off.up = approach(S.off.up, chosen[2], dt, k);
     S.offsetError = Math.hypot(S.off.side - chosen[0], S.off.back - chosen[1], S.off.up - chosen[2]);
     const ax = S.anchor.x, az = S.anchor.z;
@@ -432,6 +441,20 @@ export function installCompanionDrone(game) {
     S.released = true;
   }
 
+  function placeLieutenantWalker(player, dt) {
+    const machine = player.machine;
+    if (!machine || !player.group || machine.parent !== player.group) return;
+    // Keep the full walker ahead of the shoulder camera, moving the
+    // rig as one piece so the native walk and mining poses stay intact.
+    machine.position.x = -2.3;
+    machine.position.z = 1.65;
+    const foot = player.group.localToWorld(tmpV.set(machine.position.x, 0, machine.position.z));
+    const p = player.group.getWorldPosition(tmpW);
+    const slope = game.terrain?.heightAt?.(foot.x, foot.z) - game.terrain?.heightAt?.(p.x, p.z);
+    // Match the native rest-height lerp, so the offset doesn't accumulate.
+    if (Number.isFinite(slope)) machine.position.y += clamp(slope, -.9, .9) * Math.min(1, dt * 6);
+  }
+
   function update(player, dt) {
     const machine = player.machine; if (!machine) return;
     if (!profileOf().managed) {
@@ -471,7 +494,8 @@ export function installCompanionDrone(game) {
     if (heading) {
       const turn = turnToward(S.yaw, heading.yaw, dt, { maxRate: heading.maxRate, stiffness: heading.stiffness, previousRate: S.rate });
       S.yaw = turn.angle; S.rate = turn.rate;
-      S.pitch = turnToward(S.pitch, heading.pitch, dt, { maxRate: 1.6, stiffness: 6 }).angle;
+      const pitch = heading.pitch + (cannon.active ? 0 : display.nod);
+      S.pitch = turnToward(S.pitch, clamp(pitch, -.55, .45), dt, { maxRate: 1.6, stiffness: 6 }).angle;
     } else updateCannonAim(dt);
     S.stats.maxRate = Math.max(S.stats.maxRate, Math.abs(S.rate));
     S.yaw = angleDelta(0, S.yaw);
@@ -495,9 +519,21 @@ export function installCompanionDrone(game) {
   }
 
   // Late sync after the camera moves, so a same-frame officer turn never twists the companion.
+  const traversalDelta = new Vector3();
   function lateSync() {
     const player = game.player;
     if (!player?.machine || !S.has || !S.measure || S.mountBlend > .02 || !profileOf().managed) return;
+    // The officer applies jumps and swept bursts after animateMachine.
+    // Carry the companion through that accepted displacement exactly once.
+    if(game.traversal?.mask && !cannon.active){
+      traversalDelta.subVectors(player.group.position,S.lastPlayerPos);
+      if(traversalDelta.lengthSq()<36){
+        S.world.add(traversalDelta);
+        S.anchor.x+=traversalDelta.x;
+        S.anchor.z+=traversalDelta.z;
+        S.lastPlayerPos.copy(player.group.position);
+      }
+    }
     writeLocal(player, S.measure);
   }
 
@@ -767,7 +803,16 @@ export function installCompanionDrone(game) {
   // ---------- installs ----------
   proto.animateMachine = function (dt) {
     if (disposed || this !== game.player) return nativeAnimate.call(this, dt);
-    return update(this, Number.isFinite(dt) ? Math.min(.1, Math.max(0, dt)) : 0);
+    const step = Number.isFinite(dt) ? Math.min(.1, Math.max(0, dt)) : 0;
+    const previous=display.state.kind;
+    display.state.advance(step, game, cannon.active);
+    const result=update(this, step);
+    if (rankOf() === 'lieutenant') placeLieutenantWalker(this, step);
+    if(display.state.kind && display.state.kind!==previous && this.machine?.visible){
+      const point=profileOf().managed && S.has ? S.world : this.machine.getWorldPosition(new Vector3());
+      game.sound?.scout?.(display.state.kind,point);
+    }
+    return result;
   };
   game.specialAttack = function (...args) {
     const rank = rankOf();
@@ -804,7 +849,7 @@ export function installCompanionDrone(game) {
     }
     return result;
   };
-  if (typeof nativeCamera === 'function') game.updateExploreCamera = function (...args) { const r = nativeCamera.apply(this, args); lateSync(); return r; };
+  if (typeof nativeCamera === 'function') game.updateExploreCamera = function (...args) { const r = nativeCamera.apply(this, args); lateSync(); display.sync(S, profileOf().managed); return r; };
 
   function dispose() {
     if (disposed) return; disposed = true;
@@ -816,6 +861,7 @@ export function installCompanionDrone(game) {
     if (hadCamera) game.updateExploreCamera = nativeCamera; else delete game.updateExploreCamera;
     restoreFade(); S.muzzle.removeFromParent(); S.lens?.removeFromParent();
     const machine = game.player?.machine; if (machine) { machine.scale.setScalar(1); machine.rotation.set(0, 0, 0); machine.visible = true; }
+    display.dispose();
     vfx.removeFromParent();
     for (const g of Object.values(geo)) g.dispose();
     for (const m of Object.values(mat)) m.dispose();
@@ -828,6 +874,7 @@ export function installCompanionDrone(game) {
     version: 'zge30-1',
     get state() {
       return {
+        traversal: game.traversal?.support??null, reaction: display.state.kind,
         rank: rankOf(), profile: profileOf(), mode: S.mode, yaw: S.yaw, pitch: S.pitch, rate: S.rate, scale: S.scale, alpha: S.alpha,
         world: S.world.toArray(), slot: S.slot ?? null, measured: S.measure && { size: S.measure.size.toArray(), scale: S.measure.scale }, mountBlend: S.mountBlend,
         stowed: !!S.stowed, mirror: S.mirror ?? 1, guard: +(S.guard ?? 0).toFixed(2), slotIndex: S.slotIndex ?? null, offsetError: S.offsetError ?? 0,

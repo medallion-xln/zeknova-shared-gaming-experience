@@ -1,18 +1,22 @@
 # Picasso Visual Diffuser Expert
 
-Picasso is Sentinel Grid's R0 appearance-only expert. It converts a requested visual style into a deterministic, immutable runtime profile; `VisualThemeManager` applies that profile to renderer exposure/tone mapping/fog, render materials, grading metadata, and VFX metadata. It has no gameplay dispatch surface.
+Open **Pause → Picasso** to preview ZekNova Default, Anime, Cartoon, Cinematic, Ultra Realistic, or Alien Dream. **Palette strength** blends the generated colors into the selected style. At 0% the style retains its lighting and materials. At 100% the blend reaches the style's designed maximum so some original surface color remains visible. **ZekNova Default** bypasses diffusion. **Resume game** returns to play.
+
+The browser saves the style and strength locally as `zeknova.visualTheme.v1` and `zeknova.picasso.paletteMix.v1`. Campaign resets preserve both preferences.
 
 ## Runtime architecture
 
-```text
-visual request
-  -> SentinelExpertRouter (visual capability allowlist)
-  -> Picasso (cached style profile / optional async style-target adapter)
-  -> VisualThemeManager
-  -> Three.js renderer (WebGPU when present, WebGL2 fallback)
-```
+The Sentinel visual router passes a style request to Picasso. The manager immediately applies its immutable profile to Three.js materials, fog, exposure, shading and post-processing. A separate local model generates a seven-stop RGB palette for the style and biome. An SVG filter on the world canvas maps luminance through that ramp on both WebGPU and WebGL2. The HTML interface stays outside the filter.
 
-Diffusion is an asset-preparation operation. `Picasso.prepareTheme()` may call an optional adapter once per theme/context cache key. A missing, rejected, or over-budget adapter produces the deterministic shader fallback. Neither Picasso nor the manager performs diffusion inference in a render loop.
+The local model uses a 12-step deterministic DDIM sampler. It generates palettes only. It does not synthesize frames or textures, read back pixels, or send player data to a server. The manager checks the region every 1.2 seconds during play. A region change requests a palette without traversing the scene again. Repeated requests share cached results. A generation counter discards stale completions after a switch or disposal.
+
+### Model and adapters
+
+- `scripts/train-picasso.py` contains the authored color ramps and synthetic lighting variations for five styles and five biomes. Run `python3 scripts/train-picasso.py` with CPU PyTorch installed to regenerate `src/game/PicassoWeights.js`. The browser loads the bundled quantized weights directly.
+- `Picasso.configureDiffusion(adapter)` accepts an object with `generateStyleTarget({profile, sceneContext, signal})`. Return an array, or a promise for one, containing `{kind: "palette", colors: [[r,g,b], ...]}` with exactly seven RGB triples of integers from 0 to 255, ordered darkest to lightest.
+- `Picasso.configureDiffusion(null)` disables the model. `Picasso.configureDiffusion()` restores it. Adapter changes clear the palette cache. Reapply a style to request a fresh palette.
+- Missing, invalid, rejected, cancelled or timed-out responses leave the base profile in place. The default asynchronous deadline is 1.8 seconds. Pass `signal` or `timeoutMs` to `Picasso.prepareTheme(theme, context, options)` for an independent request.
+- `ZekNovaVisualThemeManager.paletteReport()` exposes the current source, region, colors and mix. The panel listens for `zeknova:picasso-palette` updates.
 
 ## Authority contract
 
@@ -28,8 +32,6 @@ All `can*` fields in `PICASSO_AUTHORITY` are permanently `false` at R0, includin
 Combat strategy, mission progression, NPC control, world mutation, physics, collision, economy, saves, and multiplayer synchronization return no route. A future authority increase requires a separate gate and must not modify this R0 expert in place.
 
 ## Themes and vertical slice
-
-The selector exposes ZekNova Default, Anime, Cartoon preview, Cinematic / Ultra Realistic, Ultra Realistic preview, and Alien Dream preview. The validated first slice is ZekNova Default, Anime, and Cinematic / Ultra Realistic.
 
 Scene traversal identifies and styles player meshes, settlement meshes, the Drowned Tremor arena, Spore Cantor projectiles, and Sentinel Prime electrical effects. Dynamic content can request a non-frame-based refresh by dispatching `zeknova:visual-refresh`. Theme changes emit `zeknova:visual-theme-changed` with immutable material, VFX, and environment profiles for renderer subsystems.
 
@@ -47,8 +49,8 @@ Scene traversal identifies and styles player meshes, settlement meshes, the Drow
 - WebGPU is detected when present and WebGL2 remains the fallback.
 - `measureFrameBudget()` measures browser FPS, JS heap when exposed, and renderer geometry/texture counts.
 
-Observed automated stress runs traversing 250 materials for 300 switches averaged 0.148–0.162 ms per switch on the implementation machine. Heap deltas ranged from -89 KB to +3.31 MB because garbage collection is nondeterministic; the automated smoke budget rejects average switches above 5 ms or heap growth above 32 MB. Use `ZekNovaVisualThemeManager.measureFrameBudget({ durationMs: 3000 })` in an authenticated browser session for device-specific FPS and renderer memory.
+## Verification
 
-Run `npm run test:picasso` and `npm test` for verification.
+Run `npm run test:picasso` for the model, cache, cancellation, fallback, switch ordering, visual authority, readability and 300-switch stress checks. The headless stress test measures synchronous profile application over 250 materials. Its limits are 5 ms average switch time and 32 MB heap growth. It does not measure browser FPS.
 
-The next visual milestone is to tune Cartoon and Alien Dream against the same five targets, add approved reusable outline/iridescence shader passes, and validate representative splat assets at low/medium/high LOD before removing their preview labels.
+Run `npm run test:picasso:browser` and `npm run test:picasso:browser -- --webgl` with PHP and Playwright Chromium available. Each launch uses isolated campaign data, reports the actual backend and writes screenshots under the printed temporary directory. For device-specific measurements use `ZekNovaVisualThemeManager.measureFrameBudget({durationMs:3000})` during gameplay.

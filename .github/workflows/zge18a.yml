@@ -29,6 +29,9 @@ jobs:
       - name: Source, artifact, graphics and behavior integrity
         run: |
           npm run check
+          npm run lint
+          npm run typecheck
+          npm run verify:runtime:modular
           npm run runtime:reconstruct:verify
           node tests/runtime-graphics-context.test.mjs
           node tests/renderer-ownership-certification.test.mjs
@@ -45,6 +48,10 @@ jobs:
           npm test
           npm run test:improvements
           npm run test:studio:game
+          npm run test:features
+          npm run test:security
+      - name: Production dist package
+        run: npm run build:dist
       - name: SDK release and public consumer
         run: |
           npm run build:sdk

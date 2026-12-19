@@ -1,3 +1,4 @@
+import { AdaptiveScore } from './AdaptiveScore.js';
 import { RoomSounds } from './RoomSounds.js';
 import { roadDistance } from '../../world/PlanetLayout.js';
 import { BOSS_CONFIGS } from '../BossSystem.js';
@@ -58,6 +59,7 @@ function mountControls(engine) {
 export class GameSound {
   constructor(game,engine,world,authority=null) {
     this.authority=authority;
+    this.score=new AdaptiveScore(engine);
     this.game=game; this.engine=engine; this.world=(world||'zeknova').replace(/^zeknova-/,'');
     this.controller=new AbortController(); this.restore=[]; this.buildings=new WeakMap(); this.enemies=new WeakMap();
     this.rockets=new Map(); this.falling=new Set(); this.contacts={}; this.cooldowns=new Map(); this.lastRound=-Infinity;
@@ -100,7 +102,7 @@ export class GameSound {
       if (button && !button.disabled && !button.closest('#viewport') && !button.matches('[data-build]'))
         this.once('ui.select',75);
     },{signal});
-    document.addEventListener('visibilitychange',()=>{if(document.hidden)this.engine.silence();},{signal});
+    document.addEventListener('visibilitychange',()=>{if(document.hidden){this.score.hush();this.engine.silence();}},{signal});
     this.wrap(g.ui,'showToast',(call,args)=>{
       const result=call(...args), title=String(args[0]);
       if (/rank up|promot/i.test(title)) this.play('ui.rank');
@@ -111,29 +113,38 @@ export class GameSound {
       else if (args[2]==='success') this.once('ui.confirm',1000,{gain:.62});
       return result;
     });
+    // Automatic work uses the same reward path. Keep the officer's hands
+    // free while the companion is harvesting a distant target.
+    this.wrap(g,'updateMechAssist',(call,args)=>{
+      this.assisting=true;
+      try{return call(...args);}finally{this.assisting=false;}
+    });
     this.wrap(g,'chopTree',(call,[tree])=>{
       const hp=tree?.userData.health??3,falling=tree?.userData.falling;
       const result=call(tree);
-      if (!falling && tree?.userData.health<hp) {
-        const point=tree.position;
-        this.play('resource.swing',{gain:.58}); this.play('resource.wood',{point});
-        if(!tree.userData.falling && tree.userData.health===1)this.play('impact.wood',{point,gain:.50});
-        if(tree.userData.falling) {
-          this.play('resource.split',{point}); this.play('resource.fall',{point});
-          this.falling.add(tree); this.play('resource.collect',{gain:.75});
-        }
+      if(!falling&&tree?.userData.health<hp){
+        const final=!!tree.userData.falling,cracked=tree.userData.health===1;
+        this.work('chop',tree,'wood',final,options=>{
+          if(cracked)this.play('impact.wood',{...options,gain:.46});
+          if(final){
+            this.falling.add(tree);
+            this.play('resource.split',options);this.play('resource.fall',options);
+            this.play('resource.collect',{gain:.75});
+          }
+        });
       }
       return result;
     });
     this.wrap(g,'mineRock',(call,[rock])=>{
       const before=g.lastMineAt,visible=rock?.visible;
       const result=call(rock);
-      if (visible && g.lastMineAt!==before) {
-        const point=rock.position;
-        const stony=rock.userData.rockTier==='small' || /stone/i.test(rock.userData.rockKind??'');
-        this.play(stony?'resource.stone':'resource.ore',{point});
-        if (rock.visible)this.play('impact.stone',{point,gain:.34});
-        if (!rock.visible) {this.play('resource.fragments',{point});this.play('resource.collect');}
+      if(visible&&g.lastMineAt!==before){
+        const final=!rock.visible;
+        const stony=rock.userData.rockTier==='small'||/stone/i.test(rock.userData.rockKind??'');
+        this.work('mine',rock,stony?'stone':'ore',final,options=>{
+          if(final){this.play('resource.fragments',options);this.play('resource.collect');}
+          else this.play('impact.stone',{...options,gain:.34});
+        });
       }
       return result;
     });
@@ -156,7 +167,11 @@ export class GameSound {
       return result;
     });
     this.wrap(g,'reloadWeapon',(call,args)=>{const before=g.weaponReloadUntil,result=call(...args);
-      if(g.weaponReloadUntil>performance.now()&&g.weaponReloadUntil!==before)this.play('weapon.reload');return result;});
+      if(g.weaponReloadUntil>performance.now()&&g.weaponReloadUntil!==before){
+        this.play('weapon.reload');
+        this.loadingWeapon={id:g.weaponState?.equipped,until:g.weaponReloadUntil};
+      }
+      return result;});
     this.wrap(g,'spawnWeaponExplosion',(call,args)=>{const result=call(...args);this.play('weapon.explosion',{point:args[0]});return result;});
     this.wrap(g,'craftWeaponAmmo',(call,args)=>{
       const ammo=g.weaponState?.ammo?.[g.weaponState.equipped];
@@ -193,6 +208,8 @@ export class GameSound {
     this.wrap(m,'finish',(call,args)=>{
       const active=m.active,id=m.config?.id,point=m.boss?.position,result=call(...args);
       if(active && !m.active && id){
+        this.score.victory(id);
+        this.lastCombatAt=-Infinity;
         this.play('boss.'+id+'.defeat',{point});
         this.once('ui.complete',900,{gain:.72});
       }
@@ -202,6 +219,8 @@ export class GameSound {
       const started=call(...args);
       if(started && m.active){
         const base='boss.'+m.config.id+'.';
+        this.score.prepare(m.config.id);
+        this.play('foley.reveal',{slot:'reveal'});
         this.engine.preload(['1','strike','2','3','defeat'].map(suffix=>base+suffix));
         this.once('ui.mission',500);
       }
@@ -216,22 +235,73 @@ export class GameSound {
     const first=Object.values(BOSS_CONFIGS).find(b=>!g.missionStats?.bossDefeats?.[b.missionId]);
     const guardians=Object.keys(BOSS_CONFIGS);
     if(first){guardians.splice(guardians.indexOf(first.id),1);guardians.unshift(first.id);}
-    this.engine.preload(guardians.map(id=>'boss.'+id+'.1'));
+    this.engine.preload(['resource.stone','resource.ore','resource.wood','resource.fall','resource.ground',
+      'resource.split','resource.fragments',...guardians.map(id=>'boss.'+id+'.1')]);
     this.timer=setInterval(()=>this.tick(),100);
     return this;
   }
 
+  work(kind,object,material,final,after){
+    const point=object.position.clone(),field=this.game.officerPresentation?.field;
+    const play=()=>{
+      if(this.disposed||this.game.paused||document.hidden)return;
+      const options={point,clip:this.clipTo(point)};
+      this.play('resource.'+material,{...options,pitch:final?.89:1});
+      after(options);
+    };
+    if(!this.assisting)this.play(kind==='chop'?'resource.swing':'foley.survey',{gain:kind==='chop'?.58:1});
+    if(field)field.begin(kind,object,material,final,!!this.assisting,play);
+    else play();
+  }
+
   bindMusic() {
-    if (!this.engine.context) return;
-    const elements=globalThis.ZekNovaMusic?.director?.elements;
-    if (!elements?.exploration || this.musicElement===elements.exploration) return;
-    for(const node of this.tracks??[])node.disconnect();
-    this.musicElement=elements.exploration;
-    this.tracks=[];
-    for (const el of Object.values(elements)) {
-      const node=this.engine.context.createMediaElementSource(el);
-      node.connect(this.engine.bus.music); this.tracks.push(node);
+    if(this.engine.context)this.score.bind(globalThis.ZekNovaMusic?.director?.elements);
+  }
+
+  scout(kind,point) {
+    if(this.game.paused||this.game.player.health<=0)return;
+    this.once('scout.'+kind,kind==='assist'?2600:950,{point,clip:this.clipTo(point),slot:'scout'});
+  }
+
+  traversal(id) {
+    if(this.game.paused)return;
+    this.once('ability.'+id,120,{slot:'ability.'+id});
+  }
+
+  outdoors(p,region,now) {
+    if(this.interior){
+      this.weather=null;
+      this.engine.stop('weather',.48);
+      this.engine.stop('wildlife',.4);
+      return;
     }
+    const {terrain,planetArt}=this.game;
+    // Anchor gusts to the ground. A passing officer can walk through them.
+    const old=this.weather, changed=old?.region!==region;
+    if(changed||Math.hypot(old.x-p.x,old.z-p.z)>17){
+      this.weather={region,x:p.x+6,y:p.y+3,z:p.z-4};
+      this.engine.stop('weather',.55);
+    }
+    const point=this.weather;
+    const rain=region==='highlands'||region==='wetlands';
+    const strength=planetArt?.strength??.45;
+    const gain=rain?Math.max(0,(strength-.33)*1.65):.29+.76*strength;
+    this.play('climate.'+region,{slot:'weather',point,clip:this.clipTo(point),loop:true,gain});
+    this.engine.level('weather',gain,.52);
+    if(changed){
+      this.engine.stop('wildlife',.32);
+      this.nextCall=now+850+Math.random()*1700;
+    }
+    if(now<this.nextCall || this.game.bossManager?.active)return;
+    this.nextCall=now+5800+Math.random()*8100;
+    const angle=Math.random()*Math.PI*2,d=7+Math.random()*12;
+    const x=p.x+Math.sin(angle)*d;
+    let z=p.z+Math.cos(angle)*d;
+    const river=terrain.riverCenterAt?.(x);
+    if(region==='wetlands'&&Math.abs(river-p.z)<20)z=river;
+    const altitude={forest:5,highlands:9,wetlands:.25,desert:.18,arctic:1}[region];
+    const perch={x,y:(terrain.heightAt?.(x,z)??p.y)+altitude,z};
+    this.play('wild.'+region,{slot:'wildlife',point:perch,clip:this.clipTo(perch),gain:1-.52*strength});
   }
 
   guardianCue() {
@@ -269,6 +339,7 @@ export class GameSound {
     const ranked=rank==='captain'||rank==='lieutenant';
     const key='weapon.'+(ranked && style!=='rocket'?rank+'.':'')+style;
     this.play(key);this.room?.record(key);
+    this.once('foley.tail',180,{gain:style==='minigun'?.38:.74,pitch:style==='pulse'?1.26:.88});
   }
 
   movement(action,previous,speed) {
@@ -284,24 +355,31 @@ export class GameSound {
       const previous=this.contacts[foot.side];
       if(!foot.planted)continue;
       this.contacts[foot.side]=foot.contact;
-      if(moving && previous!==undefined && previous!==foot.contact) {
-        this.footstep(sprint);
+      if(moving && previous!==foot.contact) {
+        this.footstep(sprint,this.surface,foot);
       }
     }
   }
 
-  footstep(sprint,surface=this.surface??'dirt') {
+  footstep(sprint,surface=this.surface??'dirt',foot) {
     const key='step.'+surface;
-    if((this.cooldowns.get('foot')??0)<=performance.now())this.room?.record(key);
-    this.once(key,sprint?110:195,{gain:sprint?1.17:.78,pitch:sprint?.91:1},'foot');
+    if((this.cooldowns.get('foot')??0)>performance.now())return;
+    this.room?.record(key);
+    if(sprint)this.once('foley.gear',250,{gain:.76});
+    const at=foot?.target;
+    const point=at?{x:at[0],y:at[1]-.08,z:at[2]}:undefined;
+    this.game.officerPresentation?.field?.step(point,surface,sprint);
+    const pitch=(sprint ? .93 : 1)*(foot?.side==='Left' ? .974 : 1.022);
+    this.once(key,sprint?110:170,{point,gain:sprint?1.17:.81,pitch},'foot');
   }
 
   impact(event) {
     const r=event.combatResult;
-    this.lastCombatAt=performance.now();
     if(!event.confirmed || (r && (!r.connected || !r.damageApplied)))return;
+    this.lastCombatAt=performance.now();
     if(event.target==='player') {
       const point=r?.sourcePoint;
+      if(event.damage>=20)this.once('foley.fracture',540);
       this.once(event.killed?'suit.death':event.damage>=20?'suit.heavy':'suit.light',event.killed?0:350,
         {pitch:({captain:.82,lieutenant:1.08}[this.game.user?.officerClass]??1)},event.killed?'death':'pain');
       if(point)this.play('impact.armor',{point,gain:.6});
@@ -320,7 +398,8 @@ export class GameSound {
     this.bindMusic();
     const g=this.game,p=g.player?.group?.position;
     if(!p || g.disposed || document.hidden || g.paused) {
-      if(!this.quiet)this.engine.silence();
+      if(!this.quiet){this.score.hush();this.engine.silence();}
+      this.loadingWeapon=null;
       this.room?.reset(); this.quiet=true; this.lastRound=-Infinity; return;
     }
     this.quiet=false;
@@ -338,6 +417,14 @@ export class GameSound {
     const health=authority?authority.client.predicted.hp:g.player.health;
     const maxHealth=Math.max(1,Number(g.player?.maxHealth)||100);
     const now=performance.now();
+    this.score.tick(g,(health??maxHealth)/maxHealth,this.lastCombatAt??-Infinity,now);
+    if(this.loadingWeapon){
+      if(g.weaponState?.equipped!==this.loadingWeapon.id||health<=0)this.loadingWeapon=null;
+      else if(now>=this.loadingWeapon.until){
+        this.play('foley.lock');
+        this.loadingWeapon=null;
+      }else if(!g.weaponReloadUntil)this.loadingWeapon=null;
+    }
     const special=specialCue(this.specialGauge,g.specialAttackGauge,
       {paused:g.paused,mode:g.mode,officerClass:g.user?.officerClass});
     this.specialGauge=Number(g.specialAttackGauge);
@@ -363,6 +450,7 @@ export class GameSound {
     const head={x:p.x,y:p.y+1.3,z:p.z};
     const interior=(g.interiorCollision?.clipCamera(head,{...head,y:head.y+4})??1)<.99;
     this.head=head; this.region=region; this.interior=interior;
+    this.outdoors(p,region,now);
     const wet=g.terrain.isWaterAt(p.x,p.z,.15);
     const crossing=wet && g.buildings?.waterTraversalModeAt?.(p.x,p.z,g.waterTraversalUnlocked);
     this.surface=interior?'floor':crossing==='bridge'?'metal':wet?'water':g.planetArt?.ready && roadDistance(p.x,p.z,g.terrain)<1.20?'dirt':surfaces[region];
@@ -435,8 +523,8 @@ export class GameSound {
     for(const restore of this.restore.reverse())restore();
     this.room?.reset();
     this.restore.length=0;this.rockets.clear();this.falling.clear();this.cooldowns.clear();this.panel?.remove();
-    for(const node of this.tracks??[])node.disconnect();
-    this.tracks=null;this.musicElement=null;this.head=null;this.region=null;this.interior=false;
+    this.score.dispose();
+    this.head=null;this.region=null;this.interior=false;
     if(this.game.sound===this)delete this.game.sound;
     this.engine.dispose();
   }

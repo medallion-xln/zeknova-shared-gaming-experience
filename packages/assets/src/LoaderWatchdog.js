@@ -4,8 +4,20 @@
  * loader has a KTX2 loader attached, and how many transcoder workers are alive. It never changes outcomes.
  */
 export class LoaderWatchdog {
+  /**
+   * @param {object} [options]
+   * @param {() => number} [options.now]
+   * @param {number} [options.stallMs]
+   * @param {((type: string, detail: any) => void) | null} [options.onEvent]
+   * @param {any} [options.workerObserver]
+   * @param {number} [options.history]
+   */
   constructor({ now = () => (globalThis.performance?.now?.() ?? Date.now()), stallMs = 15000, onEvent = null, workerObserver = null, history = 400 } = {}) {
-    Object.assign(this, { now, stallMs, onEvent, workerObserver, historyLimit: history });
+    this.now = now;
+    this.stallMs = stallMs;
+    this.onEvent = onEvent;
+    this.workerObserver = workerObserver;
+    this.historyLimit = history;
     this.pending = new Map(); this.completed = []; this.nextId = 1; this.stalls = 0; this.failures = 0; this.patched = null; this.timer = null;
   }
   patch(GLTFLoaderClass, { setIntervalImpl = (fn, ms) => setInterval(fn, ms), clearIntervalImpl = (h) => clearInterval(h) } = {}) {

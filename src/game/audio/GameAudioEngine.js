@@ -32,6 +32,8 @@
 
 import { SPACE_PROFILES, SPACE_IDS, DEFAULT_SPACE, spaceFor, profileFor, renderImpulse, voiceTone, sendFor, duckFor, Ducker, mixTone, limiterFor, MAX_TONE } from './AcousticSpace.js';
 
+import { PERFORMANCE_CUES } from './PerformanceLibrary.js';
+
 const LIBRARY = new URL('../../../assets/audio/v1/', import.meta.url);
 const SETTINGS = 'zeknova.audio.v1';
 export const BUS_NAMES = ['master', 'music', 'effects', 'ambience', 'voice', 'ui'];
@@ -90,7 +92,7 @@ export class GameAudioEngine {
     const { signal } = this.controller;
     this.manifest = fetch(new URL('manifest.json', LIBRARY), { signal }).then(async response => {
       if (!response.ok) throw Error('Audio manifest '+response.status);
-      this.assets = (await response.json()).assets;
+      this.assets = {...(await response.json()).assets, ...PERFORMANCE_CUES};
     }).catch(() => { if (!signal.aborted) this.failures.add('manifest'); });
     const unlock = () => this.unlock();
     for (const type of ['pointerdown', 'keydown', 'click']) document.addEventListener(type, unlock, { capture: true, signal });
@@ -124,7 +126,7 @@ export class GameAudioEngine {
       this.warmRooms();
       this.preload(['weapon.pulse','weapon.rifle','weapon.minigun','weapon.spinup','weapon.rocket',
         'weapon.explosion','step.rock','step.grass','step.dirt','step.sand','move.takeoff','move.land',
-        'resource.wood','resource.stone','suit.light','ui.select']);
+        'resource.wood','resource.stone','suit.light','ui.select','foley.survey','foley.gear','foley.reveal','scout.victory']);
     }
     if (this.context.state === 'suspended') this.context.resume().catch(()=>{});
   }
@@ -307,7 +309,7 @@ export class GameAudioEngine {
         let buffer;
         try { buffer = await decode(new URL(asset.file, LIBRARY)); }
         catch (error) {
-          if (signal.aborted) throw error;
+          if (signal.aborted || !asset.master) throw error;
           buffer = await decode(new URL('../../source-art/audio/v1/'+asset.master, LIBRARY));
         }
         if (signal.aborted) return null;
@@ -411,11 +413,14 @@ export class GameAudioEngine {
       this.takes.set(key,index);
       const [start,length] = meta.regions[index], now=c.currentTime;
       source.buffer=buffer;
-      source.playbackRate.value=(options.pitch??1)*(.974+Math.random()*.052);
+      const musical=meta.bus==='music';
+      const at=Math.max(now,options.at??now);
+      voice.startedAt=at;
+      source.playbackRate.value=musical?1:(options.pitch??1)*(.974+Math.random()*.052);
       const gentle = this.mix.gentle && meta.priority>=5 ? .62 : 1;
-      const gain=meta.gain*(options.gain??1)*gentle*(.92+.08*Math.random());
+      const gain=meta.gain*(options.gain??1)*gentle*(musical?1:.92+.08*Math.random());
       level.gain.setValueAtTime(0,now);
-      level.gain.linearRampToValueAtTime(gain,now+(loop ? .22 : .002));
+      level.gain.linearRampToValueAtTime(gain,at+(loop ? .22 : .002));
       source.connect(level);
       let tail=level;
       if (point) {
@@ -449,13 +454,29 @@ export class GameAudioEngine {
       ticket.voice=voice;
       source.onended=()=>this.release(voice);
       if (loop) {
-        source.loop=true; source.loopStart=start; source.loopEnd=start+length; source.start(now,start);
-      } else source.start(now,start,length);
+        voice.offset=(options.offset??0)%length;
+        source.loop=true; source.loopStart=start; source.loopEnd=start+length;
+        source.start(at,start+voice.offset);
+      } else source.start(at,start,length);
       if (!loop) this.ducked(key, meta);
       this.events.push({key,t:Math.round(performance.now()),take:index,slot});
       if (this.events.length>96) this.events.shift();
       return voice;
     } finally { if (slot && !ticket.voice && this.slots.get(slot)===ticket) this.slots.delete(slot); }
+  }
+
+  // Retarget existing loops without restarting the sample or re-rolling a take.
+  level(slot, scale, transition=.15) {
+    const voice=this.slots.get(slot)?.voice;
+    if(!voice)return;
+    const gentle=this.mix.gentle && voice.priority>=5 ? .62 : 1;
+    const target=voice.meta.gain*scale*gentle;
+    if(Math.abs((voice.target??-1)-target)<.001)return;
+    voice.target=target;
+    const now=this.context.currentTime;
+    const param=voice.level.gain;
+    param.cancelScheduledValues(now);
+    param.setTargetAtTime(target,now,transition);
   }
 
   stop(slot, fade=.09) {

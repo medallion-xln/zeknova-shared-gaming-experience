@@ -53,6 +53,8 @@ export class LifecycleManager {
   /**
    * Run `work` for a transition. Guarantees: state changes only after `work`
    * resolves; a throwing `work` leaves the state unchanged and re-throws.
+   * @param {string} transition
+   * @param {(from: string, to: string) => Promise<void> | void} [work]
    * @returns {Promise<boolean>} true if work ran, false if already satisfied
    */
   async transition(transition, work = async () => {}) {

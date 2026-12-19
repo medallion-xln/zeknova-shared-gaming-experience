@@ -2,24 +2,10 @@
 declare(strict_types=1);
 require __DIR__ . '/bootstrap.php';
 require_once __DIR__ . '/team-summary.php';
+require_once __DIR__ . '/index-store.php';
 
-/**
- * ZekNova — full world reset.
- *
- * This repository had no reset endpoint at all, so "Restart Game" could only
- * ever clear the browser: the team save file and the shared multiplayer room
- * kept every building and every completed mission, and the next load synced
- * them straight back. Clearing the client alone cannot produce a new game
- * while the room world still holds the old buildings.
- *
- * Two files are rewritten under lock:
- *   the team save   — the player's own persisted world
- *   the room world  — the shared world other clients sync from
- *
- * The previous run is archived first, as team-{hash}-run-{gameId}.json, so a
- * restart does not silently delete a completed campaign from the leaderboard.
- */
-
+/** Archive the completed team score, then advance the shared campaign.
+ * Personal snapshots from the previous run are ignored by save.php. */
 $user = zeknova_require_user();
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
     zeknova_error('Method not allowed.', 405);
@@ -39,18 +25,15 @@ if ($sharedLock === false || !flock($sharedLock, LOCK_EX)) {
     if (is_resource($sharedLock)) fclose($sharedLock);
     zeknova_error('Unable to lock shared team world data.', 503);
 }
-$decodeSave = static function (string $path): array {
-    $raw = is_file($path) ? file_get_contents($path) : false;
-    $value = $raw === false ? null : json_decode($raw, true);
-    return is_array($value) ? $value : [];
-};
-$shared = $decodeSave($sharedSavePath);
-$archive = $decodeSave($savePath);
+$shared = campaign_read($sharedSavePath);
+$previous = campaign_check($shared, zeknova_json_input(), $user);
+$archive = campaign_read($savePath);
+if (($archive['campaignId'] ?? 'initial') !== $previous) $archive = [];
 if (is_array($shared['summary'] ?? null)) $archive['summary'] = $shared['summary'];
 if ($archive) {
     $archivePath = ZEKNOVA_DATA_DIR . '/team-' . hash('sha256', $teamCode) . '-run-' . $newGameId . '.json';
     $archive['archivedAt'] = $nowIso;
-    $archive['archivedGameId'] = $shared['gameId'] ?? $archive['gameId'] ?? $archive['runId'] ?? null;
+    $archive['archivedGameId'] = $previous;
     $archived = json_encode($archive, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     $archiveTmp = $archivePath . '.tmp-' . bin2hex(random_bytes(4));
     if ($archived === false || file_put_contents($archiveTmp, $archived, LOCK_EX) === false || !rename($archiveTmp, $archivePath)) {
@@ -58,76 +41,27 @@ if ($archive) {
         zeknova_error('Unable to archive the previous team run.', 500);
     }
     @chmod($archivePath, 0640);
+    zeknova_index_upsert_leaderboard(basename($archivePath), zeknova_leaderboard_row($archive));
 }
 
-// ── Fresh save ───────────────────────────────────────────────────────────
-$lockPath = $savePath . '.lock';
-$lock = fopen($lockPath, 'c+');
-if ($lock === false || !flock($lock, LOCK_EX)) {
-    if (is_resource($lock)) fclose($lock);
-    zeknova_error('Unable to lock team world data.', 503);
-}
-
-/* The pristine world. Mission progress, boss defeats and buildings are all
-   absent rather than zeroed-out-but-present, so nothing can be read back as
-   "completed" through a stale key. */
-$freshSave = [
-    'version'           => 4,
-    'gameId'            => $newGameId,
-    'runId'             => $newGameId,
-    'user'              => $user,
-    'buildings'         => [],
-    'civilizationScore' => 0,
-    'phase'             => 1,
-    'missionStats'      => [],
-    'worldProgress'     => [
-        'harvestedTreeIds'   => [],
-        'treeHarvestedAt'    => (object)[],
-        'collectedPowerUpIds'=> [],
-        'minedRockIds'       => [],
-        'rockMinedAt'        => (object)[],
-    ],
-    'simulation'     => null,
-    'indicators'     => null,
-    'updatedAt'      => $nowIso,
-    'createdAt'      => $nowIso,
-    'resetAt'        => $nowIso,
-    'previousGameId' => null,
-];
-
-$encoded = json_encode($freshSave, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-if ($encoded === false) {
-    flock($lock, LOCK_UN);
-    fclose($lock);
-    zeknova_error('Unable to encode fresh save.', 500);
-}
-// Write to a temp file and rename: a crash mid-write must not leave a
-// half-written save that neither loads nor resets.
-$tmp = $savePath . '.tmp-' . bin2hex(random_bytes(4));
-if (file_put_contents($tmp, $encoded, LOCK_EX) === false || !rename($tmp, $savePath)) {
-    @unlink($tmp);
-    flock($lock, LOCK_UN);
-    fclose($lock);
-    zeknova_error('Unable to persist fresh world.', 500);
-}
-@chmod($savePath, 0640);
-flock($lock, LOCK_UN);
-fclose($lock);
-
+// Commit the generation first. Old personal snapshots become invisible
+// without rewriting any officer files, even if the process stops here.
 // Reset the authoritative shared save projection as well; other officers keep
 // their private campaign files, but a deliberate team-world reset removes the
 // installations and interactions that are shared by design.
-$sharedFresh = json_encode(['version'=>1,'revision'=>1,'buildings'=>[],'worldProgress'=>[
+$verifiedFresh = zeknova_verify_campaign_state([], []);
+$nextShared = ['campaignId'=>$newGameId,'version'=>1,'revision'=>(int)($shared['revision']??0)+1,'buildings'=>[],'worldProgress'=>[
     'harvestedTreeIds'=>[],'treeHarvestedAt'=>(object)[],
     'collectedPowerUpIds'=>[],'minedRockIds'=>[]
-],'summary'=>zeknova_team_summary($user, ['civilizationScore'=>0, 'phase'=>1]),'updatedAt'=>$nowIso], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+],'summary'=>zeknova_team_summary($user, ['civilizationScore'=>0, 'phase'=>1], [], $verifiedFresh),'updatedAt'=>$nowIso];
+$sharedFresh = json_encode($nextShared, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 $sharedTmp = $sharedSavePath . '.tmp-' . bin2hex(random_bytes(4));
 if ($sharedFresh === false || file_put_contents($sharedTmp, $sharedFresh, LOCK_EX) === false || !rename($sharedTmp, $sharedSavePath)) {
     @unlink($sharedTmp);
     zeknova_error('Unable to persist the shared team reset.', 500);
 }
-flock($sharedLock, LOCK_UN);
-fclose($sharedLock);
+zeknova_index_upsert_leaderboard(basename($sharedSavePath), zeknova_leaderboard_row($nextShared));
+
 
 // ── Clear the shared room world so old buildings cannot re-sync ──────────
 $roomHandle = fopen($roomPath, 'c+');
@@ -137,6 +71,8 @@ if ($roomHandle !== false && flock($roomHandle, LOCK_EX)) {
     if (!is_array($room)) {
         $room = ['version' => 1, 'revision' => 0, 'players' => [], 'world' => []];
     }
+    unset($room['saveRevision'], $room['fieldSignals']);
+    $room['players'] = [];
     $room['world'] = [
         'buildings'                => [],
         'harvestedTreeIds'         => [],
@@ -181,6 +117,8 @@ if ($profileLock !== false && flock($profileLock, LOCK_EX)) {
     if (!is_array($profile)) {
         $profile = ['version' => 1, 'biome' => 'highlands', 'personalObjectives' => [], 'deployed' => false];
     }
+    $profile['campaignId'] = $newGameId;
+    $profile['deployed'] = false;
     $profile['rank'] = 'ensign';
     $profile['teamCompleted'] = 0;
     $profile['completedProjects'] = 0;

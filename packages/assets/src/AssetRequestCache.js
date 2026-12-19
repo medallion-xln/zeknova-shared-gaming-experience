@@ -8,9 +8,21 @@ const DEFAULT_PATTERN = /\.(?:glb|gltf|ktx2|basis|wasm)(?:[?#]|$)/i;
 export class AssetRequestCache {
   // Default budget: 64 MB. ZGE-02 measured a 160 MB budget holding 115 MB of ArrayBuffers after a long session (heap 483 MB vs ~380 MB);
   // the hot set (enemy/officer models re-requested per spawn) is a few MB, so LRU at 64 MB keeps the hits and bounds the cost.
+  /**
+   * @param {object} [options]
+   * @param {typeof globalThis.fetch} [options.fetchImpl]
+   * @param {number} [options.budgetBytes]
+   * @param {RegExp} [options.pattern]
+   * @param {() => number} [options.now]
+   * @param {((type: string, detail: any) => void) | null} [options.onEvent]
+   */
   constructor({ fetchImpl, budgetBytes = 64 * 1024 * 1024, pattern = DEFAULT_PATTERN, now = () => Date.now(), onEvent = null } = {}) {
     if (typeof fetchImpl !== "function") throw new TypeError("AssetRequestCache needs fetch");
-    Object.assign(this, { fetchImpl, budgetBytes, pattern, now, onEvent });
+    this.fetchImpl = fetchImpl;
+    this.budgetBytes = budgetBytes;
+    this.pattern = pattern;
+    this.now = now;
+    this.onEvent = onEvent;
     /** @type {Map<string, { bytes: ArrayBuffer, type: string, size: number, at: number, hits: number }>} */ this.entries = new Map();
     /** @type {Map<string, Promise<any>>} */ this.inFlight = new Map();
     this.bytes = 0; this.stats = { requests: 0, matched: 0, hits: 0, joined: 0, misses: 0, bytesDownloaded: 0, bytesServedFromCache: 0, evictions: 0, bypassed: 0, errors: 0 };

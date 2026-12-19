@@ -1,4 +1,6 @@
 /** Compact, deterministic scene description for Picasso's visual compiler. */
+import { biomeAt } from "../world/Biomes.js";
+
 const MATERIAL_HINTS = Object.freeze({
   forest: ["organic", "wood", "water"],
   desert: ["sand", "stone", "metal"],
@@ -12,8 +14,13 @@ function finite(value, fallback = 0) {
   return Number.isFinite(number) ? number : fallback;
 }
 
+export function visualBiome(game) {
+  const x = game?.player?.group?.position?.x;
+  return Number.isFinite(x) ? biomeAt(x).id : String(game?.currentAO?.id || game?.currentBiome || game?.biome || "forest");
+}
+
 export function createVisualSceneContext(game, theme = "zeknova") {
-  const biome = String(game?.currentAO?.id || game?.currentBiome || game?.biome || "forest");
+  const biome = visualBiome(game);
   const mission = game?.getMissionContext?.()?.missionIndex ?? game?.ui?.lastState?.missionIndex ?? 0;
   const boss = String(game?.bossManager?.config?.id || game?.bossManager?.active?.config?.id || "");
   const hostileCount = Array.isArray(game?.enemies)

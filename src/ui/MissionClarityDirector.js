@@ -1,8 +1,9 @@
+import { placementGuide } from '../game/PlacementGuide.js';
 import { BIOMES, biomeAt } from "../world/Biomes.js";
 import { HUMAN_BUILDINGS } from "../game/Buildings.js";
 import { BOSS_CONFIGS } from "../game/BossSystem.js";
 import { UTILITY_RULES } from "../game/construction/policy.js";
-import { MISSION_OBJECTIVES, bossReadiness } from "../game/Missions.js";
+import { MISSION_OBJECTIVES, bossReadiness, objectiveComplete } from "../game/Missions.js";
 import { markerAllowed, normalizeGameMode, orderObjectivesForMode } from "../game/GameMode.js";
 import { utilityStatus } from "../../packages/gameplay-construction/src/UtilityGraph.js";
 
@@ -126,18 +127,42 @@ export class MissionClarityDirector {
     this.setupRankBuildouts();
     this.observer = new MutationObserver(() => this.refreshObjectives());
     this.observer.observe(source, { childList: true, subtree: true, characterData: true, attributes: true });
-    window.addEventListener("zeknova:hud-tab", (event) => {
+    this._onHudTab = (event) => {
       if (event.detail?.id === "map") this.paintMap(this.worldMap);
       if (event.detail?.id === "missions") this.paintMissionArchive();
-    });
-    window.addEventListener("keydown", (event) => {
+    };
+    this._onKeyDown = (event) => {
       if (event.key.toLowerCase() === "m" && !event.repeat && !/input|textarea|select/i.test(event.target?.tagName || "")) this.openWorldMap();
-    });
+    };
+    window.addEventListener("zeknova:hud-tab", this._onHudTab);
+    window.addEventListener("keydown", this._onKeyDown);
     this.refreshObjectives();
     this.refreshRecovery();
     this.timer = window.setInterval(() => this.tick(), 350);
     globalThis.ZekNovaMissionClarity = this;
     return true;
+  }
+
+  dispose() {
+    this.observer?.disconnect();
+    this.observer = null;
+    if (this._onHudTab) {
+      window.removeEventListener("zeknova:hud-tab", this._onHudTab);
+      this._onHudTab = null;
+    }
+    if (this._onKeyDown) {
+      window.removeEventListener("keydown", this._onKeyDown);
+      this._onKeyDown = null;
+    }
+    if (this.timer != null) {
+      window.clearInterval(this.timer);
+      this.timer = null;
+    }
+    this.card?.remove();
+    this.waypoint?.remove();
+    this.constructionPanel?.remove();
+    document.documentElement?.classList?.remove("zk-clarity", "zk-objectives-expanded");
+    if (globalThis.ZekNovaMissionClarity === this) delete globalThis.ZekNovaMissionClarity;
   }
 
   mountMissionCard() {
@@ -282,7 +307,14 @@ export class MissionClarityDirector {
       });
       host.append(row);
     }
-    if (!active.length) host.innerHTML = `<p class="zk-actions-complete">All visible requirements complete. Complete the mission trigger to advance.</p>`;
+    if (!active.length) {
+      const context = this.game.getMissionContext?.();
+      const outstanding = context && Object.values(MISSION_OBJECTIVES).flat().find(item => !objectiveComplete(item,context));
+      const message = document.createElement("p");
+      message.className = "zk-actions-complete";
+      message.textContent = outstanding ? "Still needed · " + normalizeObjectiveLabel(outstanding.label) : "All objectives complete. Preparing the campaign summary.";
+      host.append(message);
+    }
   }
 
   nextObjectives() {
@@ -457,7 +489,7 @@ export class MissionClarityDirector {
     this.refreshRecovery();
     const player = playerPosition(this.game);
     const biome = biomeAt(player.x);
-    const label = document.querySelector(".zk-minimap [data-biome]");
+    const label = document.querySelector(".zk-minimap > [data-biome]");
     if (label) label.textContent = biome.name;
     if (this.guide) {
       const distance = this.distance(player, this.guide.position);
@@ -487,7 +519,8 @@ export class MissionClarityDirector {
     const resources = this.game?.simulation?.resources || {};
     const rank = this.game?.user?.officerClass;
     const cost = Object.fromEntries(Object.entries(config.cost).map(([key, value]) => [key, rank === 'lieutenant' && key === 'minerals' ? Math.ceil(value * .85) : value]));
-    const signature = JSON.stringify({ type, rank, mode: this.game?.mode, counts, resources: Object.fromEntries(Object.entries(cost).map(([key]) => [key, Math.floor(Number(resources[key] || 0))])) });
+    const site = placementGuide(this.game);
+    const signature = JSON.stringify({ type, rank, site:site.text, mode: this.game?.mode, counts, resources: Object.fromEntries(Object.entries(cost).map(([key]) => [key, Math.floor(Number(resources[key] || 0))])) });
     if (signature === this.lastConstructionSignature) return;
     this.lastConstructionSignature = signature;
     panel.querySelector("[data-requirements]").innerHTML = Object.entries(cost).map(([key, amount]) => {
@@ -499,7 +532,7 @@ export class MissionClarityDirector {
     panel.querySelector("[data-placement]").textContent = missing.length
       ? `BLOCKED · Build ${missing.map((item) => utilityLabel[item]).join(" + ")} first. Utility links must be within the connected service radius.`
       : deficits.length ? `GATHER · ${deficits.join(' + ')} more needed.`
-      : "SITE CHECK · Supplies available. A green preview confirms terrain and direct utility connections.";
+      : site.text;
   }
 
   mapMarkers() {
@@ -554,6 +587,7 @@ export class MissionClarityDirector {
   paintMap(host) {
     if (!host) return;
     const markers = this.mapMarkers();
+    if(this.game.amberMarker)markers.push(this.game.amberMarker);
     const signature = markers.map((marker) => `${marker.kind}:${Math.round(marker.position.x)}:${Math.round(marker.position.z)}:${marker.label}`).join("|");
     if (this.mapSignatures.get(host) === signature) return;
     this.mapSignatures.set(host, signature);
@@ -577,7 +611,14 @@ export class MissionClarityDirector {
       node.style.top = `${point.y}%`;
       node.title = marker.label;
       node.setAttribute("aria-label", marker.label);
-      node.textContent = { player: "▲", mission: "◆", boss: "⬡", arena: "⬡", building: "▣", transit: "⇄", patrol: "⚠", resource: "◉" }[marker.kind] || "•";
+      node.textContent = { ford: "♒", player: "▲", mission: "◆", boss: "⬡", arena: "⬡", building: "▣", transit: "⇄", patrol: "⚠", resource: "◉" }[marker.kind] || "•";
+      if(marker.kind==="ford")node.onclick=()=>{
+        if(!this.game.paused)this.game.togglePause();
+        requestAnimationFrame(()=>{
+          document.querySelector('[data-tab="forest"]')?.click();
+          document.querySelector('[data-ford]')?.click();
+        });
+      };
       host.append(node);
     }
   }
