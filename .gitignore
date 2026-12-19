@@ -17,3 +17,12 @@ rust/**/target/
 # Local session data and tool captures (kept out of commits)
 /.local/
 .playwright-mcp/
+
+# Generated builds, outputs, external tooling, and local SQLite indexes
+/dist/
+/output/
+/stable-fast-3d/
+*.blend1
+data/*.sqlite
+data/*.sqlite-wal
+data/*.sqlite-shm
