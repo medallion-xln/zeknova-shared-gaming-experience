@@ -13,7 +13,13 @@ const bossProfile = (id = "") => id === "forest_ancient_thornwarden" ? { stagger
     : id === "forest_serephina" ? { stagger: null, phase: "Resonance" } : { stagger: null, phase: null };
 
 export class CombatReactionDirector {
-  constructor({ windowRef = globalThis, now = () => globalThis.performance?.now?.() ?? Date.now() } = {}) { this.window = windowRef; this.now = now; this.active = new WeakMap(); this.requests = []; }
+  constructor({ windowRef = globalThis, now = () => globalThis.performance?.now?.() ?? Date.now() } = {}) {
+    this.window = windowRef;
+    this.now = now;
+    this.active = new WeakMap();
+    this.bossPulses = new WeakMap();
+    this.requests = [];
+  }
   request(result, target, event) {
     if (!result?.damageApplied || !target) return false;
     const model = target?.userData?.bossHqModel || target?.userData?.hqModel;
@@ -48,8 +54,17 @@ export class CombatReactionDirector {
   pulseBoss(target, duration) {
     const node = target?.userData?.bossHqModel?.root || target;
     if (!node?.scale?.setScalar) return;
-    const base = finite(node.scale.x, 1); node.scale.setScalar(base * 1.018);
-    this.window?.setTimeout?.(() => { if (Math.abs(finite(node.scale.x) - base * 1.018) < .001) node.scale.setScalar(base); }, duration);
+    const prior = this.bossPulses.get(node);
+    if (prior) this.window?.clearTimeout?.(prior.timer);
+    const base = prior?.base ?? finite(node.scale.x, 1);
+    node.scale.setScalar(base * 1.018);
+    const token = { base, timer: null };
+    token.timer = this.window?.setTimeout?.(() => {
+      if (this.bossPulses.get(node) !== token) return;
+      node.scale.setScalar(base);
+      this.bossPulses.delete(node);
+    }, duration);
+    this.bossPulses.set(node, token);
   }
   record(kind, result) { this.requests.push(Object.freeze({ kind, resultId: result?.id })); if (this.requests.length > 64) this.requests.shift(); return true; }
   snapshot() { return Object.freeze({ requests: this.requests.length, last: this.requests.at(-1) || null, allocatesMixers: false, authority: REACTION_AUTHORITY, capabilities: ANIMATION_CAPABILITIES }); }

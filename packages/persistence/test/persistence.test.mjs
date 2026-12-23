@@ -104,3 +104,48 @@ test("legacy interceptor: keepalive POST becomes an acknowledged save with XP at
   const g2 = await (await win.fetch("./api/save.php?team=TEAM-1")).json(); assert.equal(g2.save.resources.iron, 99); assert.ok(events.includes("persistence:restored-from-pending"));
   handle.dispose(); assert.equal(win.fetch, server.fetch);
 });
+
+test("AuthRecoveryUI allows dismissing conflict notification and re-appears only on a new state", async () => {
+  const { installAuthRecoveryUI } = await import("../src/AuthRecoveryUI.js");
+  const mkEl = (tag) => {
+    const el = {
+      tagName: tag.toUpperCase(),
+      children: [],
+      parentNode: null,
+      style: {},
+      hidden: false,
+      attrs: {},
+      setAttribute(k, v) { this.attrs[k] = v; },
+      append(...nodes) {
+        for (const n of nodes) { n.parentNode = this; this.children.push(n); }
+      },
+      remove() {
+        if (!this.parentNode) return;
+        this.parentNode.children = this.parentNode.children.filter((c) => c !== this);
+        this.parentNode = null;
+      },
+    };
+    return el;
+  };
+  const body = mkEl("body");
+  const win = { document: { body, createElement: mkEl } };
+  const transport = { state: "conflict", lastError: null };
+  const ui = installAuthRecoveryUI({ window: win, transport, nativeFetch: async () => ({}), teamCode: "T1", userId: "u1" });
+  const panel = body.children[0];
+  assert.equal(panel.hidden, false);
+  const actions = panel.children[1];
+  const dismiss = actions.children[1];
+  assert.equal(dismiss.textContent, "Dismiss");
+  dismiss.onclick();
+  assert.equal(panel.hidden, true);
+  // Refreshing in the same conflict state keeps it dismissed.
+  ui.refresh();
+  assert.equal(panel.hidden, true);
+  // Transitioning to a new state surfaces the banner again (with dismiss removed for auth-expired).
+  transport.state = "auth-expired";
+  ui.refresh();
+  assert.equal(panel.hidden, false);
+  assert.equal(actions.children.length, 1);
+  ui.dispose();
+  assert.equal(body.children.length, 0);
+});

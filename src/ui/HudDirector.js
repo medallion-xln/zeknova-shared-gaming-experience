@@ -1,3 +1,15 @@
+import { PlayerCameraPip } from "./PlayerCameraPip.js";
+
+const IMMERSIVE_HUD_KEY = "zeknova.immersiveHud.v1";
+
+function readImmersivePreference() {
+  try {
+    return globalThis.localStorage?.getItem?.(IMMERSIVE_HUD_KEY) !== "0";
+  } catch {
+    return true;
+  }
+}
+
 // Re-tiers the legacy bundle's HUD around three attention levels: active
 // gameplay, context-sensitive panels, and a tabbed pause interface. All
 // styling lives in assets/hud-focus.css behind html.zk-hud; this module only
@@ -49,6 +61,16 @@ export class HudDirector {
     this.shell = shell;
     const html = document.documentElement;
     html.classList.add("zk-hud", "zk-obj-collapsed", "zk-controls-off");
+    html.classList.toggle("zk-immersive", readImmersivePreference());
+
+    this.playerCam = new PlayerCameraPip();
+    this.playerCam.mount(this.shell);
+    globalThis.ZekNovaHud = Object.freeze({
+      director: this,
+      playerCam: this.playerCam,
+      isImmersive: () => html.classList.contains("zk-immersive"),
+      setImmersive: (enabled) => this.setImmersive(enabled),
+    });
 
     objective.addEventListener("click", () => {
       if (html.classList.contains("zk-paused")) return;
@@ -237,5 +259,14 @@ export class HudDirector {
     this.chat?.toggle(id === "comms");
     if (id === "picasso") this.paintPicassoPanel();
     window.dispatchEvent(new CustomEvent("zeknova:hud-tab", { detail: { id } }));
+  }
+
+  setImmersive(enabled) {
+    const on = Boolean(enabled);
+    document.documentElement.classList.toggle("zk-immersive", on);
+    try {
+      globalThis.localStorage?.setItem?.(IMMERSIVE_HUD_KEY, on ? "1" : "0");
+    } catch {}
+    return on;
   }
 }

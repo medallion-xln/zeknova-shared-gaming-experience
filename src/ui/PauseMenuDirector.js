@@ -191,6 +191,89 @@ export function buildMusicControl({ music = globalThis.ZekNovaMusic, doc = globa
   return wrap;
 }
 
+export function buildPlayerCameraControl({ hud = globalThis.ZekNovaHud, doc = globalThis.document } = {}) {
+  const cam = hud?.playerCam;
+  if (!cam || !doc) return null;
+
+  const wrap = doc.createElement("div");
+  wrap.id = "zk-player-cam-control";
+  wrap.className = "pause-option zk-toggle-card";
+
+  const title = doc.createElement("strong");
+  title.textContent = "PLAYER CAMERA";
+
+  const button = doc.createElement("button");
+  button.type = "button";
+  button.id = "zk-player-cam-toggle";
+  button.className = "zk-toggle-btn";
+
+  const hint = doc.createElement("small");
+
+  const render = () => {
+    const snap = cam.snapshot?.() ?? {};
+    const on = snap.enabled === true;
+    button.setAttribute("aria-pressed", String(on));
+    button.textContent = on ? "On" : "Off";
+    if (!on) {
+      hint.textContent = "Show a circular camera thumbnail in the bottom-right corner.";
+    } else if (snap.status === "live") {
+      hint.textContent = "Camera preview active in the bottom-right corner.";
+    } else if (snap.status === "starting") {
+      hint.textContent = "Starting camera preview…";
+    } else {
+      hint.textContent = snap.lastError || "Camera unavailable or permission denied.";
+    }
+  };
+
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    try { await cam.toggle?.(); }
+    finally { button.disabled = false; render(); }
+  });
+
+  const unsub = cam.onChange?.(render) ?? (() => {});
+  wrap.addEventListener("zk-dispose", () => unsub());
+  wrap.append(title, button, hint);
+  render();
+  return wrap;
+}
+
+export function buildImmersiveHudControl({ hud = globalThis.ZekNovaHud, doc = globalThis.document } = {}) {
+  if (!hud || !doc) return null;
+
+  const wrap = doc.createElement("div");
+  wrap.id = "zk-immersive-hud-control";
+  wrap.className = "pause-option zk-toggle-card";
+
+  const title = doc.createElement("strong");
+  title.textContent = "IMMERSIVE HUD";
+
+  const button = doc.createElement("button");
+  button.type = "button";
+  button.id = "zk-immersive-hud-toggle";
+  button.className = "zk-toggle-btn";
+
+  const hint = doc.createElement("small");
+
+  const render = () => {
+    const on = hud.isImmersive?.() === true;
+    button.setAttribute("aria-pressed", String(on));
+    button.textContent = on ? "Minimal" : "Full";
+    hint.textContent = on
+      ? "Showing only HP, Stamina, EXP, mission marker, and log."
+      : "Showing all tactical panels during exploration.";
+  };
+
+  button.addEventListener("click", () => {
+    hud.setImmersive?.(!(hud.isImmersive?.() === true));
+    render();
+  });
+
+  wrap.append(title, button, hint);
+  render();
+  return wrap;
+}
+
 export class PauseMenuDirector {
   constructor({ game } = {}) {
     this.game = game || null;
@@ -217,6 +300,22 @@ export class PauseMenuDirector {
       if (music) {
         actions.prepend(music);
         this._createdNodes.push(music);
+      }
+    }
+
+    if (!document.getElementById("zk-player-cam-control")) {
+      const cam = buildPlayerCameraControl();
+      if (cam) {
+        actions.prepend(cam);
+        this._createdNodes.push(cam);
+      }
+    }
+
+    if (!document.getElementById("zk-immersive-hud-control")) {
+      const immersive = buildImmersiveHudControl();
+      if (immersive) {
+        actions.prepend(immersive);
+        this._createdNodes.push(immersive);
       }
     }
     let button = document.getElementById("restart-game-button");

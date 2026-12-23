@@ -508,3 +508,105 @@ html:is(.zk-paused,.zk-introducing,.zk-boss-active) .zk-ford-guide {visibility:h
 .zk-ford-body button:not([data-route]) {background:transparent;color:#c6d8db;border-color:#456268}
 html.zk-hud .zk-ford-guide:not([hidden]) {top:clamp(163px,21vh,208px)}
 @media (max-height:680px){html.zk-hud .zk-ford-guide:not([hidden]){top:26%;font-size:11px;padding:7px 10px}}
+
+/* Optional circular player camera PIP anchored at the bottom-right */
+.zk-player-cam {
+  position: fixed;
+  right: var(--edge, 16px);
+  bottom: var(--edge, 16px);
+  width: 144px;
+  height: 144px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid var(--mint, #75efc7);
+  background: #04131d;
+  box-shadow: 0 10px 28px #000a1499, 0 0 0 3px #09202bb3;
+  z-index: 25;
+  pointer-events: none;
+}
+.zk-player-cam[hidden] { display: none; }
+.zk-player-cam video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+  display: block;
+}
+.zk-player-cam-badge {
+  position: absolute;
+  left: 50%;
+  bottom: 5px;
+  transform: translateX(-50%);
+  padding: 1px 6px;
+  border-radius: 8px;
+  background: #04131dd9;
+  border: 1px solid #75efc755;
+  color: var(--mint, #75efc7);
+  font: 700 8px/1.2 "Chakra Petch", system-ui, sans-serif;
+  letter-spacing: 0.14em;
+}
+html.zk-command:not(.zk-paused) .zk-player-cam {
+  bottom: 132px;
+}
+html.zk-paused .zk-player-cam {
+  opacity: 0.45;
+}
+
+/* Immersive HUD: keep only HP/Stamina/EXP (.status-card), mission marker & card, and log */
+html.zk-hud.zk-immersive:not(.zk-paused):not(.zk-command) .top-hud,
+html.zk-hud.zk-immersive:not(.zk-paused):not(.zk-command) .crew-card,
+html.zk-hud.zk-immersive:not(.zk-paused):not(.zk-command) .resources-card,
+html.zk-hud.zk-immersive:not(.zk-paused):not(.zk-command) .readiness-card,
+html.zk-hud.zk-immersive:not(.zk-paused):not(.zk-command) #zeknova-first-fifteen,
+html.zk-hud.zk-immersive:not(.zk-paused):not(.zk-command) .zk-cooperation,
+html.zk-hud.zk-immersive:not(.zk-paused):not(.zk-command) #ao-operation-status,
+html.zk-hud.zk-immersive:not(.zk-paused):not(.zk-command) #utility-network-status,
+html.zk-hud.zk-immersive:not(.zk-paused):not(.zk-command) .zk-minimap,
+html.zk-hud.zk-immersive:not(.zk-paused):not(.zk-command) #special-attack-status,
+html.zk-hud.zk-immersive:not(.zk-paused):not(.zk-command) .zk-game-mode-badge,
+html.zk-hud.zk-immersive:not(.zk-paused):not(.zk-command) .zk-travel-status,
+html.zk-hud.zk-immersive:not(.zk-paused):not(.zk-command) .action-pad,
+html.zk-hud.zk-immersive:not(.zk-paused):not(.zk-command) .movement-pad,
+html.zk-hud.zk-immersive:not(.zk-paused):not(.zk-command) .mode-switcher,
+html.zk-hud.zk-immersive:not(.zk-paused):not(.zk-command) .advisor-orb,
+html.zk-hud.zk-immersive:not(.zk-paused):not(.zk-command) .team-chat,
+html.zk-hud.zk-immersive:not(.zk-paused):not(.zk-command) .zk-controls-toggle,
+html.zk-hud.zk-immersive:not(.zk-paused):not(.zk-command) .zk-next-actions,
+html.zk-hud.zk-immersive:not(.zk-paused):not(.zk-command) .zk-civilian-hud {
+  display: none !important;
+}
+html.zk-hud.zk-immersive:not(.zk-paused):not(.zk-command) .status-card {
+  margin-top: 0;
+  border-radius: 9px;
+}
+
+/* Pause menu toggles for Player Camera and Immersive HUD */
+.zk-toggle-card {
+  display: grid;
+  gap: 6px;
+  text-align: left;
+}
+.zk-toggle-card strong {
+  font-family: "Chakra Petch", system-ui, sans-serif;
+  letter-spacing: 0.08em;
+}
+.zk-toggle-card small {
+  color: #a9c4cd;
+  line-height: 1.35;
+}
+.zk-toggle-btn {
+  justify-self: start;
+  padding: 6px 12px;
+  border-radius: 5px;
+  border: 1px solid #4d7b85;
+  background: #08202b;
+  color: #d8f4f8;
+  font: 700 11px/1.2 "Chakra Petch", system-ui, sans-serif;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+.zk-toggle-btn[aria-pressed="true"] {
+  background: #175c55;
+  border-color: var(--mint, #75efc7);
+  color: #ffffff;
+}

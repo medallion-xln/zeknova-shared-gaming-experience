@@ -11,7 +11,7 @@
     "typecheck": "tsc --noEmit",
     "audit:assets": "node scripts/audit-assets.mjs",
     "test:php": "php -l index.php && php -l version.php && find api -name '*.php' -exec php -l {} +",
-    "test:features": "node --test tests/sentinel-grid.test.mjs tests/sentinel-v3.test.mjs tests/forest-world.test.mjs tests/guardian-counters.test.mjs tests/traversal.test.mjs tests/campaign-animation.test.mjs tests/performance-audio.test.mjs tests/field-presentation.test.mjs",
+    "test:features": "node --test tests/sentinel-grid.test.mjs tests/sentinel-v3.test.mjs tests/forest-world.test.mjs tests/guardian-counters.test.mjs tests/traversal.test.mjs tests/campaign-animation.test.mjs tests/performance-audio.test.mjs tests/field-presentation.test.mjs tests/player-camera-hud.test.mjs tests/world-graphics.test.mjs tests/weight-physics.test.mjs tests/intro-briefing.test.mjs",
     "test:security": "node --test tests/api-security.test.mjs tests/sqlite-index.test.mjs tests/build-dist.test.mjs tests/runtime-extensions.test.mjs tests/multiplayer-stream.test.mjs tests/multiplayer-room-bridge.test.mjs tests/campaign-authority.test.mjs",
     "verify:runtime:modular": "node scripts/verify-modular-runtime.mjs",
     "test:all": "npm run lint && npm run typecheck && npm run verify:runtime:modular && npm test && npm run test:sdk && npm run test:improvements && npm run test:studio:game && npm run test:authority && npm run test:features && npm run test:security",

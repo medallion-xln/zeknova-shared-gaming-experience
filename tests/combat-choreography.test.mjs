@@ -43,4 +43,13 @@ for (const voice of [...audio.voices]) voice.onended();
 assert.equal(audio.snapshot().activeVoices, 0, "audio voices release without leaks");
 assert.ok(audio.snapshot().events <= 64);
 
+const rapidBossRoot = { scale: { x: 1, setScalar(v) { this.x = v; } } };
+const stormback = { userData: { bossId: "highlands_stormback", bossHqModel: { root: rapidBossRoot } } };
+for (let hit = 0; hit < 60; hit += 1) {
+  reactions.request({ id: `sb-${hit}`, damageApplied: true, targetType: "boss", killed: false }, stormback, {});
+  assert.ok(Math.abs(rapidBossRoot.scale.x - 1.018) < 1e-6, "rapid boss hits must never compound scale");
+}
+timers.get(timerId)();
+assert.equal(rapidBossRoot.scale.x, 1, "boss scale restores cleanly after rapid hits");
+
 console.log("ZEK-22 animation/audio choreography: PASS");

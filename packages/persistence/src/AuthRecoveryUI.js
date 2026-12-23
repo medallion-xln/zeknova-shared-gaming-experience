@@ -7,11 +7,24 @@ export function installAuthRecoveryUI({window:win, transport, nativeFetch, teamC
   panel.setAttribute('role','status');
   panel.style.cssText = 'position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:100000;max-width:min(90vw,410px);padding:12px 16px;background:#071c26;color:#edfafa;border:1px solid #e4b773;border-radius:8px;font:14px/1.4 system-ui';
   const message = doc.createElement('p'), button = doc.createElement('button');
+  const actions = doc.createElement('div');
+  const dismiss = doc.createElement('button');
   message.style.margin = '0 0 8px';
+  actions.style.cssText = 'display:flex;gap:8px;align-items:center;flex-wrap:wrap';
   button.type = 'button';
   button.style.cssText = 'background:#68edda;color:#052129;padding:6px 12px;border:0;border-radius:4px;cursor:pointer';
-  panel.append(message,button);
+  dismiss.type = 'button';
+  dismiss.textContent = 'Dismiss';
+  dismiss.setAttribute('aria-label', 'Dismiss notification');
+  dismiss.style.cssText = 'background:transparent;color:#9fc5ce;padding:6px 10px;border:1px solid #355863;border-radius:4px;cursor:pointer';
+  actions.append(button, dismiss);
+  panel.append(message, actions);
   doc.body.append(panel);
+  let dismissedForState = null;
+  dismiss.onclick = () => {
+    dismissedForState = transport.state;
+    panel.hidden = true;
+  };
   function refresh() {
     const options = {
       'auth-expired':['Save paused. Sign in as the same officer in another tab, then retry here.', 'Check sign-in and retry save'],
@@ -23,8 +36,20 @@ export function installAuthRecoveryUI({window:win, transport, nativeFetch, teamC
       degraded:['Still waiting for the server. Keep this tab open until your save is confirmed.', 'Retry now'],
     };
     const state = options[transport.state];
-    panel.hidden = !state;
-    if (!state) return;
+    if (!state) {
+      dismissedForState = null;
+      panel.hidden = true;
+      return;
+    }
+    if (dismissedForState !== transport.state) {
+      dismissedForState = null;
+    }
+    panel.hidden = dismissedForState === transport.state;
+    if (transport.state === 'auth-expired') {
+      dismiss.remove();
+    } else if (dismiss.parentNode !== actions) {
+      actions.append(dismiss);
+    }
     message.textContent = state[0] + (transport.storageFailed ? ' Device storage unavailable. Keep this tab open.' : '');
     button.textContent = state[1];
   }

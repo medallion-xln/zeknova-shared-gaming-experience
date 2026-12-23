@@ -151,6 +151,27 @@ export async function installGameplayExtensions({
       track("safe-respawn", installSafeRespawn(game));
     }
 
+    if (!authority && projectSession?.mode !== "edit" && params.get("graphics") !== "basic") {
+      const worldGraphicsMod = await importModule("./WorldGraphicsDirector.js");
+      if (worldGraphicsMod?.WorldGraphicsDirector) {
+        track("world-graphics", new worldGraphicsMod.WorldGraphicsDirector({ game }).install());
+      }
+    }
+
+    if (!authority && projectSession?.mode !== "edit" && params.get("weight") !== "0" && params.get("physics") !== "legacy") {
+      const weightMod = await importModule("./physics/WeightPhysicsDirector.js");
+      if (weightMod?.WeightPhysicsDirector) {
+        track("weight-physics", new weightMod.WeightPhysicsDirector({ game }).install());
+      }
+    }
+
+    if (!authority && projectSession?.mode !== "edit" && params.get("introBriefing") !== "0") {
+      const introMod = await importModule("./IntroBriefing.js");
+      if (introMod?.installIntroBriefing) {
+        track("intro-briefing", introMod.installIntroBriefing({ game, projectSession, params }));
+      }
+    }
+
     if (!authority && projectSession?.mode !== "edit" && game?.multiplayerRoom && user?.teamCode && params.get("sse") !== "0") {
       const { installLiveMultiplayerStream } = await importModule("../multiplayer/MultiplayerRoomBridge.js");
       track("multiplayer-stream", installLiveMultiplayerStream(game, user, { params }));

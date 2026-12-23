@@ -1,6 +1,7 @@
 import { Box3, CylinderGeometry, LOD, Mesh, MeshStandardMaterial } from '../../../assets/vendor/three.module.min.js';
 import { getThreeAssetService } from '../../../packages/assets/src/threeAssetService.js';
 import { OFFICER_HEIGHT, OFFICER_RADIUS } from '../OfficerScale.js';
+import { createInteriorWindowTexture, createWornMetalTexture } from '../ProceduralTextures.js';
 import { WATER_BUILDING_TYPES, biomeAt, clipSegment, overlappingRecord, worldBoxes } from './buildingGeometry.js';
 
 /**
@@ -90,6 +91,8 @@ export function installBuildingModels(game, { basePath = 'assets/models/building
   // One material per palette entry and biome, shared by every healthy building. A
   // building receives private clones only while damaged or destroyed; see applyState.
   const shared = new Map();
+  let wornTexture = null;
+  let interiorTexture = null;
   const paletteName = material => String(material?.name ?? '').replace(/^ZK_/, '') || material.uuid;
   function canonical(source, biome) {
     const name = paletteName(source), key = biome + '|' + name;
@@ -98,6 +101,19 @@ export function installBuildingModels(game, { basePath = 'assets/models/building
       material = source.clone();
       const tint = WEATHERING[biome]?.[name];
       if (tint) material.color.setRGB(material.color.r * tint[0], material.color.g * tint[1], material.color.b * tint[2]);
+      if (/^(?:Foundation|HullLight|HullWhite|Frame)$/i.test(name) && !material.roughnessMap) {
+        wornTexture ??= createWornMetalTexture(128, 2026);
+        material.roughnessMap = wornTexture;
+        material.needsUpdate = true;
+      } else if (/glass|window|viewport/i.test(name)) {
+        interiorTexture ??= createInteriorWindowTexture(128, 4048);
+        material.emissiveMap = interiorTexture;
+        material.emissive?.setHex?.(0x98e6d8);
+        material.emissiveIntensity = Math.max(Number(material.emissiveIntensity ?? 0), 0.38);
+        material.roughness = Math.min(Number(material.roughness ?? 0.4), 0.16);
+        material.metalness = Math.max(Number(material.metalness ?? 0.2), 0.45);
+        material.needsUpdate = true;
+      }
       material.userData.zkName = name; material.userData.zkShared = true;
       shared.set(key, material);
     }
@@ -370,6 +386,10 @@ export function installBuildingModels(game, { basePath = 'assets/models/building
     game.interiorCollision = baseCollision;
     for (const lease of leases.values()) lease.release();
     for (const material of shared.values()) material.dispose();
+    wornTexture?.dispose?.();
+    interiorTexture?.dispose?.();
+    wornTexture = null;
+    interiorTexture = null;
     shared.clear();
     leases.clear(); prototypes.clear();
     delete manager.zkBuildingModels;
