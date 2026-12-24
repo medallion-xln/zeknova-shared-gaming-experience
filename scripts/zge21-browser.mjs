@@ -3,6 +3,7 @@ import { mkdir, writeFile, readdir, readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { authorityServer } from '../tests/helpers/authority-server.mjs';
+import { showFullHud } from '../tests/helpers/hud-preferences.mjs';
 const output=resolve('docs/engine/evidence/zge21/browser');await mkdir(output,{recursive:true});
 process.env.TMPDIR=resolve('.local/zge21/browser-profiles');await mkdir(process.env.TMPDIR,{recursive:true,mode:0o700});
 const browser=await chromium.launch({headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
@@ -18,7 +19,7 @@ const converge=async()=>{
 };
 try {
   for(const name of ['alice','bob']) {
-    const context=await browser.newContext({viewport:{width:1280,height:900},serviceWorkers:'block'});contexts.push(context);
+    const context=await browser.newContext({viewport:{width:1280,height:900},serviceWorkers:'block'});await showFullHud(context);contexts.push(context);
     const response=await context.request.post(server.base+'api/session.php',{data:{displayName:name,email:name+'@example.invalid',teamName:'Browser Calibration',teamCode:'ZGE21-BROWSER'}});assert.equal(response.status(),201);
     const page=await context.newPage();pages.push(page);page.on('pageerror',error=>errors.push({name,message:error.message}));
     await page.goto(server.base+'?game=zeknova&webgl=1&safe=1&authority=1');

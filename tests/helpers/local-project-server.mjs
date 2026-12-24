@@ -57,3 +57,17 @@ export function localClient(base) {
     return { status: response.status, body: await response.json() };
   };
 }
+
+// Mirrors src/multiplayer/WorldGeneration.js: the game reads the shared world
+// generation once and sends it with every fenced write. Bind after enrollment.
+const FENCED = /^api\/(save|reset|multiplayer|progression|ai-advisor)\.php(?:$|\?)/;
+export function localGameClient(base) {
+  const client = localClient(base);
+  let generation = null;
+  return async (path, options = {}) => {
+    const { body, method = body ? 'POST' : 'GET', headers = {} } = options;
+    if (method === 'GET' || !FENCED.test(path)) return client(path, options);
+    generation ??= (await client('api/save.php')).body.generation;
+    return client(path, { ...options, headers: { ...headers, 'X-ZekNova-Generation': generation } });
+  };
+}

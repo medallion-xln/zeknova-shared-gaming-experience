@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZGE-25 Gameplay Evidence</title>
+<style>
+:root{font:16px/1.5 system-ui;color-scheme:dark;background:#111a21;color:#ebf0f2}body{max-width:1420px;margin:0 auto;padding:3vw}a{color:#a6d5e4}header{display:flex;justify-content:space-between;align-items:end;gap:1em;flex-wrap:wrap}h1,h2,h3{margin:.3em 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:1rem}figure{margin:0}figure img{width:100%;height:auto;border-radius:6px;background:#223541}figcaption{font-size:.87rem;margin:.3rem 0 1rem}select{font:inherit;padding:.4em}video{max-width:min(100%,900px)}
+</style>
+</head>
+<body>
+<header><div><h1>ZGE-25 gameplay evidence</h1><a href="../../../../#worlds">World Library</a></div>
+<label>Officer action <select id="action"></select></label></header>
+<h2>Playable ranks</h2><div class="grid" id="officers"></div>
+<h2>Canonical officer comparison</h2><div class="grid" id="baseline"></div>
+<h2>Interior collision</h2><div class="grid" id="interior"></div>
+<h2>Authored patrols</h2><label>Biome <select id="biome"></select></label>
+<label>Moment <select id="moment"><option value="contact">Contact</option><option value="fire">Combat</option><option value="after">After defeat</option></select></label>
+<div class="grid" id="patrols"></div>
+<h2>Native enemy attacks</h2><div class="grid" id="enemy-attacks"></div>
+<h2>Guardian sequence</h2>
+<video controls preload="none" src="guardian-motion.webm"></video>
+<script>
+const officers=document.querySelector('#officers'),actions=document.querySelector('#action');
+const b=document.querySelector('#biome'),moment=document.querySelector('#moment'),patrols=document.querySelector('#patrols');
+function picture(host,filename,title){const f=document.createElement('figure'),a=document.createElement('a'),img=document.createElement('img'),label=document.createElement('figcaption');a.href=filename;img.src=filename;img.alt=title;img.loading='lazy';label.textContent=title;a.append(img);f.append(a,label);host.append(f);}
+for(const [label,id] of [['Rest','rest'],['Walk','walk'],['Sprint','sprint'],['Takeoff','takeoff'],['Landing','grounded'],['Voidsting','voidsting'],['Singularity','singularity'],['Thunderclaw','thunderclaw'],['Airborne fire','airborne-fire'],['Thunderclaw rocket','rocket-fire']])actions.add(new Option(label,id));
+for(const k of ['forest','desert','highlands','arctic','wetlands'])b.add(new Option(k,k));
+function officer(){officers.replaceChildren();for(const rank of ['ensign','lieutenant','captain'])picture(officers,rank+'/'+actions.value+'.jpg',rank+' · '+actions.value);}
+function patrol(){patrols.replaceChildren();for(const world of ['verdant-reclamation','shattered-frontier','ashfall-meridian','ancient-convergence','eclipse-basin'])picture(patrols,'zeknova-'+world+'/'+b.value+'-'+moment.value+'.jpg',world.replaceAll('-',' ')+' · '+b.value);}
+const baseline=document.querySelector('#baseline');
+picture(baseline,'../zge24/zeknova/officer-follow.jpg','ZGE-24 canonical follow view');
+picture(baseline,'zeknova/officer-follow.jpg','ZGE-25 canonical shoulder follow view');
+const interior=document.querySelector('#interior');for(const k of ['approach','contraction','recovery'])picture(interior,'interior-'+k+'.jpg',k);
+const enemyAttacks=document.querySelector('#enemy-attacks');
+for(const [region,role] of [['forest','Stalker'],['desert','Spitter'],['highlands','Saboteur']])picture(enemyAttacks,'native-'+region+'-action.jpg',role);
+actions.onchange=officer;b.onchange=patrol;moment.onchange=patrol;officer();patrol();
+</script>
+</body>
+</html>

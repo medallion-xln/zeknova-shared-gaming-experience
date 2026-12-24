@@ -88,6 +88,14 @@ export class GameModeDirector {
       return director.originalShowDiplomacy.apply(this, args);
     };
     ui.showDiplomacy = this.diplomacyGate;
+    // The campaign's first-contact timer starts when the world initialises,
+    // before directors install. On a slow load it can fire first and open the
+    // dialogue in the middle of protected training: hold it back for later.
+    const modal = globalThis.document?.getElementById?.('diplomacy-modal');
+    if (modal && !modal.classList.contains('hidden') && this.game.openingExperience?.isProtected() && !this.game.diplomacyOutcome) {
+      modal.classList.add('hidden');
+      this.game.trainingDiplomacyPending = true;
+    }
     this.onTrainingComplete = () => {
       const pending = this.game.trainingDiplomacyPending;
       this.game.trainingDiplomacyPending = false;

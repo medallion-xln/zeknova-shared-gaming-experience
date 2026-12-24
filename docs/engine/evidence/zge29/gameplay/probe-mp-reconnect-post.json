@@ -1,0 +1,161 @@
+{
+ "phases": [
+  {
+   "label": "A sprinting online",
+   "aliceStates": [
+    "online"
+   ],
+   "aliceSprinting": [
+    false,
+    true
+   ],
+   "bobPeakSpeed": 6.2,
+   "bobFinalSpeed": 6.2,
+   "bobRemoteStates": [
+    "walk",
+    "sprint"
+   ],
+   "bobSawMoveM": 7.76,
+   "maxPending": 1,
+   "lastError": null
+  },
+  {
+   "label": "B offline, keys still held",
+   "aliceStates": [
+    "recovering"
+   ],
+   "aliceSprinting": [
+    true
+   ],
+   "bobPeakSpeed": 6.2,
+   "bobFinalSpeed": 6.2,
+   "bobRemoteStates": [
+    "sprint",
+    "idle"
+   ],
+   "bobSawMoveM": 0,
+   "maxPending": 2,
+   "lastError": "Failed to fetch"
+  },
+  {
+   "label": "C offline, keys released",
+   "aliceStates": [
+    "recovering"
+   ],
+   "aliceSprinting": [
+    false
+   ],
+   "bobPeakSpeed": 6.2,
+   "bobFinalSpeed": 6.2,
+   "bobRemoteStates": [
+    "idle"
+   ],
+   "bobSawMoveM": 0,
+   "maxPending": 2,
+   "lastError": "Failed to fetch"
+  },
+  {
+   "label": "D reconnected after release",
+   "aliceStates": [
+    "online"
+   ],
+   "aliceSprinting": [
+    false
+   ],
+   "bobPeakSpeed": 5,
+   "bobFinalSpeed": 0,
+   "bobRemoteStates": [
+    "sprint",
+    "walk",
+    "idle"
+   ],
+   "bobSawMoveM": 0.92,
+   "maxPending": 1,
+   "lastError": null
+  },
+  {
+   "label": "E reconnected while holding sprint",
+   "aliceStates": [
+    "online"
+   ],
+   "aliceSprinting": [
+    true
+   ],
+   "bobPeakSpeed": 6.2,
+   "bobFinalSpeed": 6.2,
+   "bobRemoteStates": [
+    "sprint"
+   ],
+   "bobSawMoveM": 5.22,
+   "maxPending": 1,
+   "lastError": null
+  },
+  {
+   "label": "F released after reconnect",
+   "aliceStates": [
+    "online"
+   ],
+   "aliceSprinting": [
+    false
+   ],
+   "bobPeakSpeed": 5.6,
+   "bobFinalSpeed": 0,
+   "bobRemoteStates": [
+    "sprint",
+    "walk",
+    "idle"
+   ],
+   "bobSawMoveM": 1.17,
+   "maxPending": 2,
+   "lastError": null
+  }
+ ],
+ "beforeSecondDrop": {
+  "active": "CANVAS/",
+  "controls": {
+   "forward": false,
+   "backward": false,
+   "left": false,
+   "right": true,
+   "sprint": true
+  },
+  "paused": false,
+  "mode": "explore",
+  "state": "online"
+ },
+ "staleReplay": {
+  "status": 409,
+  "error": "replay-conflict",
+  "positionUnchanged": true
+ },
+ "unauthorizedSprint": {
+  "status": 422,
+  "error": "invalid-sprint"
+ },
+ "oversizedDirection": {
+  "status": 422,
+  "error": "invalid-direction"
+ },
+ "afterProbe": {
+  "alice": {
+   "state": "online",
+   "pending": 2,
+   "sprinting": false,
+   "controls": {
+    "forward": false,
+    "backward": false,
+    "left": false,
+    "right": false,
+    "sprint": false
+   },
+   "lastError": null
+  },
+  "bob": {
+   "x": 8.37,
+   "z": -10.54,
+   "speed": 0,
+   "remote": "idle"
+  }
+ },
+ "errors": []
+}

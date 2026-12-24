@@ -1,0 +1,234 @@
+{
+  "world": "zeknova-ashfall-meridian",
+  "revision": 5,
+  "run": "field-team",
+  "phases": [
+    1,
+    2,
+    3
+  ],
+  "errors": [],
+  "checks": [
+    {
+      "name": "Two separately authenticated officers joined the pinned world release",
+      "before": {
+        "stage": "waiting",
+        "hp": 180,
+        "phase": 1,
+        "tick": 0,
+        "version": 222,
+        "officers": [
+          {
+            "hp": 100,
+            "hits": 0,
+            "credits": 0,
+            "seq": 438
+          },
+          {
+            "hp": 100,
+            "hits": 0,
+            "credits": 0,
+            "seq": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "Independent disconnect and reconnect retained the live fight",
+      "before": {
+        "stage": "intro",
+        "hp": 180,
+        "phase": 1,
+        "tick": 25,
+        "version": 264,
+        "officers": [
+          {
+            "hp": 100,
+            "hits": 0,
+            "credits": 0,
+            "seq": 475
+          },
+          {
+            "hp": 100,
+            "hits": 0,
+            "credits": 0,
+            "seq": 32
+          }
+        ]
+      },
+      "after": {
+        "stage": "warning",
+        "hp": 177,
+        "phase": 1,
+        "tick": 39,
+        "version": 279,
+        "officers": [
+          {
+            "hp": 100,
+            "hits": 0,
+            "credits": 0,
+            "seq": 486
+          },
+          {
+            "hp": 100,
+            "hits": 1,
+            "credits": 0,
+            "seq": 37
+          }
+        ]
+      }
+    },
+    {
+      "name": "PHP restarted during combat with the same authority epoch",
+      "before": {
+        "stage": "flight",
+        "hp": 153,
+        "phase": 1,
+        "tick": 73,
+        "version": 334,
+        "officers": [
+          {
+            "hp": 100,
+            "hits": 4,
+            "credits": 0,
+            "seq": 523
+          },
+          {
+            "hp": 100,
+            "hits": 5,
+            "credits": 0,
+            "seq": 75
+          }
+        ]
+      },
+      "after": {
+        "stage": "flight",
+        "hp": 153,
+        "phase": 1,
+        "tick": 75,
+        "version": 339,
+        "officers": [
+          {
+            "hp": 100,
+            "hits": 4,
+            "credits": 0,
+            "seq": 528
+          },
+          {
+            "hp": 100,
+            "hits": 5,
+            "credits": 0,
+            "seq": 79
+          }
+        ]
+      }
+    },
+    {
+      "name": "Both officers earned the same server-owned outcome and settlement",
+      "result": {
+        "stage": "complete",
+        "hp": 0,
+        "phase": 3,
+        "tick": 328,
+        "version": 835,
+        "resolution": {
+          "mission": "forest-expedition",
+          "guardian": "forest_serephina",
+          "round": 1,
+          "completedTick": 328,
+          "rewardedOfficers": 2
+        },
+        "officers": [
+          {
+            "hp": 100,
+            "hits": 27,
+            "credits": 100,
+            "timber": 25,
+            "iron": 15,
+            "seq": 807
+          },
+          {
+            "hp": 100,
+            "hits": 30,
+            "credits": 100,
+            "timber": 25,
+            "iron": 15,
+            "seq": 350
+          }
+        ]
+      }
+    },
+    {
+      "name": "Concurrent retry intents preserved completed state and credits",
+      "result": {
+        "stage": "complete",
+        "hp": 0,
+        "phase": 3,
+        "tick": 328,
+        "version": 839,
+        "resolution": {
+          "mission": "forest-expedition",
+          "guardian": "forest_serephina",
+          "round": 1,
+          "completedTick": 328,
+          "rewardedOfficers": 2
+        },
+        "officers": [
+          {
+            "hp": 100,
+            "hits": 27,
+            "credits": 100,
+            "timber": 25,
+            "iron": 15,
+            "seq": 812
+          },
+          {
+            "hp": 100,
+            "hits": 30,
+            "credits": 100,
+            "timber": 25,
+            "iron": 15,
+            "seq": 353
+          }
+        ]
+      }
+    },
+    {
+      "name": "Fresh authentication restored the same officer and original reward receipt",
+      "result": {
+        "stage": "complete",
+        "hp": 0,
+        "phase": 3,
+        "tick": 328,
+        "version": 844,
+        "resolution": {
+          "mission": "forest-expedition",
+          "guardian": "forest_serephina",
+          "round": 1,
+          "completedTick": 328,
+          "rewardedOfficers": 2
+        },
+        "officers": [
+          {
+            "hp": 100,
+            "hits": 27,
+            "credits": 100,
+            "timber": 25,
+            "iron": 15,
+            "seq": 817
+          },
+          {
+            "hp": 100,
+            "hits": 30,
+            "credits": 100,
+            "timber": 25,
+            "iron": 15,
+            "seq": 356
+          }
+        ]
+      }
+    }
+  ],
+  "status": "PASS",
+  "legacyWrites": []
+}

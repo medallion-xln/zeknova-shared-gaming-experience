@@ -5,10 +5,17 @@ import { createCollectorRuntime } from './collector-core.mjs';
 
 const configPath = path.resolve(process.argv[2] ?? process.env.SENTINEL_GRID_COLLECTOR_CONFIG ?? './config.json');
 const config = JSON.parse(await readFile(configPath, 'utf8'));
+const deploymentOrigin = config.deploymentOrigin;
+if (deploymentOrigin !== undefined) {
+  const url = new URL(deploymentOrigin);
+  if (url.protocol !== 'https:' || url.origin !== deploymentOrigin)
+    throw new Error('deploymentOrigin must be one exact HTTPS origin');
+}
 const runtime = await createCollectorRuntime(config);
 let queue = Promise.resolve();
 
 function originAllowed(origin) {
+  if (deploymentOrigin !== undefined) return origin === deploymentOrigin;
   if (!origin || origin === 'null') return true;
   try {
     const url = new URL(origin);
@@ -43,12 +50,20 @@ async function readBody(request) {
 
 const server = http.createServer(async (request, response) => {
   const origin = request.headers.origin ?? null;
-  if (!originAllowed(origin)) return send(response, 403, { pass: false, error: 'Origin is not allowed' });
+  if (deploymentOrigin !== undefined) {
+    const expectedHost = config.host === '::1' ? '[::1]' : config.host;
+    if (request.headers.host !== `${expectedHost}:${config.port}`)
+      return send(response, 403, { pass: false, error: 'Host is not allowed' });
+  }
+  const localStatus = origin === null && request.method === 'GET' && request.url === '/v1/status';
+  if (!localStatus && !originAllowed(origin)) return send(response, 403, { pass: false, error: 'Origin is not allowed' });
   if (request.method === 'OPTIONS') {
     response.writeHead(204, {
       'Access-Control-Allow-Origin': origin ?? 'null',
       'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
       'Access-Control-Allow-Headers': 'Content-Type, X-Sentinel-Grid-Collector-Token',
+      ...(deploymentOrigin && request.headers['access-control-request-private-network'] === 'true'
+        ? { 'Access-Control-Allow-Private-Network': 'true' } : {}),
       'Access-Control-Max-Age': '600',
       Vary: 'Origin',
     });

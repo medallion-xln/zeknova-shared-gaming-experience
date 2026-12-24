@@ -1,0 +1,62 @@
+
+> zeknova-shared-gaming-experience@0.1.0 test:authority
+> node --test tests/authority.test.mjs
+
+TAP version 13
+# Subtest: authority gate is disabled by default and production refuses an enabled flag
+ok 1 - authority gate is disabled by default and production refuses an enabled flag
+  ---
+  duration_ms: 190.473334
+  type: 'test'
+  ...
+# Subtest: three real HTTP clients, session isolation, atomic abuse rejection, concurrent contributions, replay and restart recovery
+ok 2 - three real HTTP clients, session isolation, atomic abuse rejection, concurrent contributions, replay and restart recovery
+  ---
+  duration_ms: 3245.018333
+  type: 'test'
+  ...
+# Subtest: deterministic PHP simulation enforces time, collision, bounds, retention and replay floors
+ok 3 - deterministic PHP simulation enforces time, collision, bounds, retention and replay floors
+  ---
+  duration_ms: 64.705208
+  type: 'test'
+  ...
+# Subtest: prediction stays numerically aligned with the PHP integrator across reversals and collisions
+ok 4 - prediction stays numerically aligned with the PHP integrator across reversals and collisions
+  ---
+  duration_ms: 62.714958
+  type: 'test'
+  ...
+# Subtest: replica ignores duplicate/stale packets, detects gaps, and recovers atomically
+ok 5 - replica ignores duplicate/stale packets, detects gaps, and recovers atomically
+  ---
+  duration_ms: 0.5205
+  type: 'test'
+  ...
+# Subtest: client retries lost acknowledgments without reissuing sequences and stops after disposal
+ok 6 - client retries lost acknowledgments without reissuing sequences and stops after disposal
+  ---
+  duration_ms: 156.71225
+  type: 'test'
+  ...
+# Subtest: anonymous/malformed requests, lock backpressure, corrupt checkpoints and orphan writes fail closed
+ok 7 - anonymous/malformed requests, lock backpressure, corrupt checkpoints and orphan writes fail closed
+  ---
+  duration_ms: 366.615792
+  type: 'test'
+  ...
+# Subtest: candidate batches are atomic, idle credit is capped, and world capacity is bounded
+ok 8 - candidate batches are atomic, idle credit is capped, and world capacity is bounded
+  ---
+  duration_ms: 62.560208
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4210.077541

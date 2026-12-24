@@ -1,0 +1,34 @@
+{
+  "schema": "zeknova.browser-smoke.v1",
+  "renderer": "metal-webgl",
+  "runs": [
+    {
+      "deployment": "root",
+      "status": "FAIL",
+      "error": "TimeoutError: locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#build-dock') to be visible\u001b[22m\n\u001b[2m    58 × locator resolved to hidden <section id=\"build-dock\" data-build-filter=\"colony\" data-officer-rank=\"ensign\" class=\"build-dock glass-panel hidden\">…</section>\u001b[22m\n",
+      "missing": [],
+      "failures": []
+    },
+    {
+      "deployment": "zeknova",
+      "status": "PASS",
+      "initialHealth": "100",
+      "geometry": {
+        "top": 0,
+        "height": 1000
+      },
+      "studioSourceRevision": 2,
+      "editedGamePlaytest": true,
+      "missions": {
+        "objectives": 3,
+        "rewardCredits": 35,
+        "rewardIron": 10,
+        "sourceRevision": 2,
+        "isolated": true,
+        "restart": "fresh"
+      },
+      "missing": [],
+      "failures": []
+    }
+  ]
+}

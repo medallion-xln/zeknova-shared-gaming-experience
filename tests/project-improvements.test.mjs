@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { localProjectServer, localClient } from './helpers/local-project-server.mjs';
+import { localProjectServer, localGameClient as localClient } from './helpers/local-project-server.mjs';
 import { applicationPath } from '../platform/paths.js';
 import { openingFacts, openingStepComplete, openingStorageKey } from '../src/game/OpeningExperience.js';
 import { normalizeObjectiveLabel } from '../src/ui/MissionClarityDirector.js';
@@ -137,6 +137,32 @@ test('first contact waits until the player leaves training and the UI wrapper is
     director.dispose(); assert.equal(game.ui.showDiplomacy, show); assert.equal(listeners.size, 0);
   } finally {
     if (originalWindow === undefined) delete globalThis.window; else globalThis.window = originalWindow;
+  }
+});
+
+test('first contact that opened before the training gate installed waits for training too', () => {
+  const originalWindow = globalThis.window, originalDocument = globalThis.document;
+  const listeners = new Map(), classes = new Set();
+  const modal = { classList: { contains: c => classes.has(c), add: c => classes.add(c), remove: c => classes.delete(c) } };
+  globalThis.window = { addEventListener: (type, fn) => listeners.set(type, fn), removeEventListener: type => listeners.delete(type) };
+  globalThis.document = { getElementById: id => id === 'diplomacy-modal' ? modal : null };
+  let protectedState = true;
+  const show = () => classes.delete('hidden');
+  // The campaign timer already opened the dialogue and marked it shown.
+  const game = { diplomacyShown: true, openingExperience: { isProtected: () => protectedState }, ui: { showDiplomacy: show } };
+  const director = Object.create(GameModeDirector.prototype);
+  Object.assign(director, { game, installed: true });
+  try {
+    director.installTrainingDiplomacyGate();
+    assert.equal(modal.classList.contains('hidden'), true, 'the dialogue closes while training is protected');
+    assert.equal(game.trainingDiplomacyPending, true);
+    protectedState = false;
+    listeners.get('zeknova:training-complete')();
+    assert.equal(modal.classList.contains('hidden'), false, 'the dialogue returns once training ends');
+    director.dispose();
+  } finally {
+    if (originalWindow === undefined) delete globalThis.window; else globalThis.window = originalWindow;
+    if (originalDocument === undefined) delete globalThis.document; else globalThis.document = originalDocument;
   }
 });
 

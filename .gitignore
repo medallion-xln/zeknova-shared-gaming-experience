@@ -1,5 +1,6 @@
 .DS_Store
 /node_modules/
+/artifacts/browser-smoke/
 *.zip
 data/*.json
 data/*.lock
@@ -9,4 +10,11 @@ rust/**/target/
 .env.*
 !.env.example
 
+
+# Private, repository-local ZGE-21 fixtures and session/checkpoint data
+/.local/zge21/
+
+# Local session data and tool captures (kept out of commits)
+/.local/
+.playwright-mcp/
 /dist/

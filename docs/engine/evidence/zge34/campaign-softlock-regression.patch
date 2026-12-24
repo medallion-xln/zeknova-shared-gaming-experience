@@ -1,0 +1,29 @@
+--- a/tests/campaign-lifecycle-certification.test.mjs
++++ b/tests/campaign-lifecycle-certification.test.mjs
+@@ -1,5 +1,6 @@
+ import assert from "node:assert/strict";
+ import {
++  bossReadiness,
+   createCampaignTiers,
+   missionReadyForBoss,
+   objectiveComplete,
+@@ -278,6 +279,19 @@
+ check(bossEncounterDecision(regressed).mission.id, MISSIONS[3].id, "the decision moves on rather than reporting a defeated Guardian");
+ check(bossEncounterDecision(regressed).state, "PREREQUISITES_COMPLETE", "the next Guardian is still reachable after a building is destroyed");
+ 
++const eightRemaining = blankContext();
++for (const mission of MISSIONS.slice(0, 4)) for (const objective of mission.subObjectives) satisfy(objective, eightRemaining);
++satisfyPrerequisites(MISSIONS[4], eightRemaining);
++// A lost Communications Hub removes the installation objective but preserves its Guardian defeat.
++const forestHub = MISSIONS[2].subObjectives.find(({ kind, key, biome }) => kind === "biomeBuilding" && key === "communications" && biome === "forest");
++eightRemaining.biomes[forestHub.biome].buildings[forestHub.key] = 0;
++const historicalCursor = MISSIONS.find((mission) => !mission.subObjectives.every((objective) => objectiveComplete(objective, eightRemaining)));
++check(historicalCursor.id, "tower-one", "the historical cursor would return to the settled Tower One encounter");
++check(bossReadiness(historicalCursor.id, eightRemaining).defeated, true, "the old cursor would stop on an already defeated Guardian");
++check(MISSIONS.filter((mission) => !bossReadiness(mission.id, eightRemaining).defeated).length, 8, "eight encounters remain when the historical cursor stalls");
++check(bossEncounterDecision(eightRemaining).mission.id, MISSIONS[4].id, "the current cursor advances to the first of the eight remaining encounters");
++check(bossEncounterDecision(eightRemaining).state, "PREREQUISITES_COMPLETE", "the next encounter remains eligible while the hub is offline");
++
+ const everyGuardianDown = blankContext();
+ for (const mission of MISSIONS) for (const objective of mission.subObjectives) satisfy(objective, everyGuardianDown);
+ const lastLost = MISSIONS[11].subObjectives.find((objective) => objective.kind === "biomeBuilding");

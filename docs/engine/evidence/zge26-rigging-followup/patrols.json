@@ -1,0 +1,1404 @@
+[
+  {
+    "world": "zeknova-verdant-reclamation",
+    "revision": 5,
+    "errors": [],
+    "writes": [],
+    "contacts": [
+      {
+        "region": "forest",
+        "slot": "forest-patrol",
+        "id": "5857297d-24d1-44ff-8d5e-49d366f65427",
+        "start": {
+          "enemy": {
+            "hp": 77.5,
+            "role": "stalker",
+            "position": [
+              -73.06368062064304,
+              12.585660744785937,
+              34.492839336543824
+            ],
+            "ai": "patrol",
+            "roleState": "patrol",
+            "rig": true
+          },
+          "playerHp": 100,
+          "player": [
+            -69,
+            9.822870661417644,
+            29
+          ],
+          "defeats": 0,
+          "mode": "explore",
+          "paused": false
+        },
+        "beforeFire": {
+          "enemy": {
+            "hp": 49.5,
+            "role": "stalker",
+            "position": [
+              -73.06688197369272,
+              12.588774606517527,
+              34.49438890635033
+            ],
+            "ai": "engaged",
+            "roleState": "patrol",
+            "rig": true
+          },
+          "playerHp": 100,
+          "player": [
+            -69,
+            9.886724517953265,
+            31.812510231229247
+          ],
+          "defeats": 0,
+          "mode": "explore",
+          "paused": false
+        },
+        "end": {
+          "enemy": null,
+          "playerHp": 100,
+          "player": [
+            -69,
+            9.886731685338253,
+            31.812561544473574
+          ],
+          "defeats": 1,
+          "mode": "explore",
+          "paused": false
+        },
+        "pass": true,
+        "trace": {
+          "ai": [
+            {
+              "id": "forest-patrol",
+              "role": "stalker",
+              "state": "spawned",
+              "t": 2126.9000000059605
+            },
+            {
+              "id": "forest-patrol",
+              "role": "stalker",
+              "state": "patrol",
+              "t": 2158.7999999970198
+            },
+            {
+              "id": "forest-patrol",
+              "role": "stalker",
+              "state": "detected",
+              "t": 3774.1000000089407
+            },
+            {
+              "id": "forest-patrol",
+              "role": "stalker",
+              "state": "defeated",
+              "t": 6057.600000008941
+            },
+            {
+              "id": "forest-patrol",
+              "role": "stalker",
+              "state": "cleaned",
+              "t": 6407.70000000298
+            }
+          ],
+          "animation": [
+            {
+              "id": "forest-patrol",
+              "role": "stalker",
+              "state": "patrol",
+              "rigBones": 0,
+              "t": 2158.7999999970198
+            },
+            {
+              "id": "forest-patrol",
+              "role": "stalker",
+              "state": "idle",
+              "rigBones": 24,
+              "t": 3774.5
+            },
+            {
+              "id": "forest-patrol",
+              "role": "stalker",
+              "state": "hit",
+              "rigBones": 24,
+              "t": 4224.29999999702
+            },
+            {
+              "id": "forest-patrol",
+              "role": "stalker",
+              "state": "idle",
+              "rigBones": 24,
+              "t": 4424.79999999702
+            },
+            {
+              "id": "forest-patrol",
+              "role": "stalker",
+              "state": "hit",
+              "rigBones": 24,
+              "t": 5407.4000000059605
+            },
+            {
+              "id": "forest-patrol",
+              "role": "stalker",
+              "state": "death",
+              "rigBones": 24,
+              "t": 5990.29999999702
+            }
+          ],
+          "shots": [
+            {
+              "weapon": "thunderclaw",
+              "rank": "lieutenant",
+              "origin": [
+                -69.23384545724849,
+                11.462883473538765,
+                30.489097929855287
+              ],
+              "endpoint": [
+                -71.31484348784859,
+                10.078173263276787,
+                14.796497668464157
+              ],
+              "barrelErrorDegrees": 0,
+              "supportGap": 1.7763568394002505e-15,
+              "gripBone": "RightHand",
+              "inputMs": null,
+              "t": 6144.79999999702,
+              "recoilFrameMs": 13
+            },
+            {
+              "weapon": "thunderclaw",
+              "rank": "lieutenant",
+              "origin": [
+                -69.22453254933735,
+                11.455808241710786,
+                30.489679818305184
+              ],
+              "endpoint": [
+                -71.25462870116628,
+                10.110762069845618,
+                14.786776217438819
+              ],
+              "barrelErrorDegrees": 0,
+              "supportGap": 0,
+              "gripBone": "RightHand",
+              "inputMs": null,
+              "t": 6221.5,
+              "recoilFrameMs": 2.4000000059604645
+            },
+            {
+              "weapon": "thunderclaw",
+              "rank": "lieutenant",
+              "origin": [
+                -69.21869967194338,
+                11.461347655871458,
+                30.485832607215798
+              ],
+              "endpoint": [
+                -71.19440302458831,
+                10.143247005434185,
+                14.77705300828075
+              ],
+              "barrelErrorDegrees": 0,
+              "supportGap": 3.972054645195637e-15,
+              "gripBone": "RightHand",
+              "inputMs": null,
+              "t": 6300.79999999702,
+              "recoilFrameMs": 6.200000002980232
+            },
+            {
+              "weapon": "thunderclaw",
+              "rank": "lieutenant",
+              "origin": [
+                -69.2104502980193,
+                11.460292812648067,
+                30.484089761748535
+              ],
+              "endpoint": [
+                -71.13062283810542,
+                10.17443241169506,
+                14.757893782739819
+              ],
+              "barrelErrorDegrees": 8.537736462515939e-7,
+              "supportGap": 1.7763568394002505e-15,
+              "gripBone": "RightHand",
+              "inputMs": null,
+              "t": 6381.20000000298,
+              "recoilFrameMs": 9.700000002980232
+            },
+            {
+              "weapon": "thunderclaw",
+              "rank": "lieutenant",
+              "origin": [
+                -69.20410717585408,
+                11.45518818937044,
+                30.493237807076987
+              ],
+              "endpoint": [
+                -71.10938183142596,
+                10.167394894328291,
+                14.701812522007845
+              ],
+              "barrelErrorDegrees": 0,
+              "supportGap": 3.552713678800501e-15,
+              "gripBone": "RightHand",
+              "inputMs": null,
+              "t": 6460.79999999702,
+              "recoilFrameMs": 12.600000008940697
+            },
+            {
+              "weapon": "thunderclaw",
+              "rank": "lieutenant",
+              "origin": [
+                -69.20188341088428,
+                11.453631956565626,
+                30.48482746060905
+              ],
+              "endpoint": [
+                -71.08697298581482,
+                10.160270426270817,
+                14.644195942722693
+              ],
+              "barrelErrorDegrees": 0,
+              "supportGap": 1.7763568394002505e-15,
+              "gripBone": "RightHand",
+              "inputMs": null,
+              "t": 6544.4000000059605,
+              "recoilFrameMs": 12.200000002980232
+            }
+          ]
+        }
+      },
+      {
+        "region": "desert",
+        "slot": "desert-patrol",
+        "id": "3a343f63-abcc-481c-ade1-9bf46be7ca2b",
+        "start": {
+          "enemy": {
+            "hp": 71.5,
+            "role": "spitter",
+            "position": [
+              -21.93881431454747,
+              6.28541479891311,
+              -62.27292987884334
+            ],
+            "ai": "engaged",
+            "roleState": "patrol",
+            "rig": true
+          },
+          "playerHp": 100,
+          "player": [
+            -38,
+            7.868531854185759,
+            -52.99999999978993
+          ],
+          "defeats": 1,
+          "mode": "explore",
+          "paused": false
+        },
+        "beforeFire": {
+          "enemy": {
+            "hp": 0,
+            "role": "spitter",
+            "position": [
+              -19.14405825061556,
+              6.9721585219598765,
+              -63.88648304468419
+            ],
+            "ai": "engaged",
+            "roleState": "patrol",
+            "rig": true
+          },
+          "playerHp": 100,
+          "player": [
+            -38,
+            7.868531854185864,
+            -52.999999999783874
+          ],
+          "defeats": 1,
+          "mode": "explore",
+          "paused": false
+        },
+        "end": {
+          "enemy": null,
+          "playerHp": 100,
+          "player": [
+            -38,
+            7.868531854185864,
+            -52.999999999783874
+          ],
+          "defeats": 2,
+          "mode": "explore",
+          "paused": false
+        },
+        "pass": true,
+        "trace": {
+          "ai": [
+            {
+              "id": "desert-patrol",
+              "role": "spitter",
+              "state": "spawned",
+              "t": 6775
+            },
+            {
+              "id": "desert-patrol",
+              "role": "spitter",
+              "state": "detected",
+              "t": 6824.20000000298
+            },
+            {
+              "id": "desert-patrol",
+              "role": "spitter",
+              "state": "defeated",
+              "t": 7840.79999999702
+            },
+            {
+              "id": "desert-patrol",
+              "role": "spitter",
+              "state": "cleaned",
+              "t": 8191
+            }
+          ],
+          "animation": [
+            {
+              "id": "desert-patrol",
+              "role": "spitter",
+              "state": "hit",
+              "rigBones": 0,
+              "t": 6891.29999999702
+            },
+            {
+              "id": "desert-patrol",
+              "role": "spitter",
+              "state": "death",
+              "rigBones": 24,
+              "t": 7674.29999999702
+            }
+          ],
+          "shots": [
+            {
+              "weapon": "thunderclaw",
+              "rank": "lieutenant",
+              "origin": [
+                -36.85667092199746,
+                9.543329135651643,
+                -53.724271792380584
+              ],
+              "endpoint": [
+                -22.75076315050397,
+                7.52699531781791,
+                -61.804150999832814
+              ],
+              "barrelErrorDegrees": 0,
+              "supportGap": 1.7763568394002505e-15,
+              "gripBone": "RightHand",
+              "inputMs": null,
+              "t": 7351.70000000298,
+              "recoilFrameMs": 1.9000000059604645
+            },
+            {
+              "weapon": "thunderclaw",
+              "rank": "lieutenant",
+              "origin": [
+                -36.86001630134521,
+                9.53962372495899,
+                -53.725631484808325
+              ],
+              "endpoint": [
+                -22.914865103668504,
+                7.5153985364956455,
+                -61.70940669299813
+              ],
+              "barrelErrorDegrees": 0,
+              "supportGap": 5.329070518200751e-15,
+              "gripBone": "RightHand",
+              "inputMs": null,
+              "t": 7421.600000008941,
+              "recoilFrameMs": 2.3999999910593033
+            },
+            {
+              "weapon": "thunderclaw",
+              "rank": "lieutenant",
+              "origin": [
+                -36.86018633801537,
+                9.536538690838015,
+                -53.725259084948675
+              ],
+              "endpoint": [
+                -23.101787495347686,
+                7.502148216805079,
+                -61.6014869998439
+              ],
+              "barrelErrorDegrees": 0,
+              "supportGap": 1.7763568394002505e-15,
+              "gripBone": "RightHand",
+              "inputMs": null,
+              "t": 7500.70000000298,
+              "recoilFrameMs": 7
+            },
+            {
+              "weapon": "thunderclaw",
+              "rank": "lieutenant",
+              "origin": [
+                -36.86180727617198,
+                9.53340339653427,
+                -53.72571682458076
+              ],
+              "endpoint": [
+                -23.25746119084977,
+                7.491079376934879,
+                -61.51160874983945
+              ],
+              "barrelErrorDegrees": 8.537736462515939e-7,
+              "supportGap": 0,
+              "gripBone": "RightHand",
+              "inputMs": null,
+              "t": 7581.5,
+              "recoilFrameMs": 9.299999997019768
+            },
+            {
+              "weapon": "thunderclaw",
+              "rank": "lieutenant",
+              "origin": [
+                -36.86740019017076,
+                9.530335370737046,
+                -53.723270870231744
+              ],
+              "endpoint": [
+                -23.474185269530864,
+                7.4756169617894095,
+                -61.386483044672254
+              ],
+              "barrelErrorDegrees": 0,
+              "supportGap": 0,
+              "gripBone": "RightHand",
+              "inputMs": null,
+              "t": 7661.4000000059605,
+              "recoilFrameMs": 12.799999997019768
+            },
+            {
+              "weapon": "thunderclaw",
+              "rank": "lieutenant",
+              "origin": [
+                -37.86671872001238,
+                9.550564043656726,
+                -51.648412279432854
+              ],
+              "endpoint": [
+                -37.300190990419814,
+                8.990531883890036,
+                -9.257687283695276
+              ],
+              "barrelErrorDegrees": 0,
+              "supportGap": 7.32410687763558e-15,
+              "gripBone": "RightHand",
+              "inputMs": null,
+              "t": 7745.5,
+              "recoilFrameMs": 11.900000005960464
+            }
+          ]
+        }
+      },
+      {
+        "region": "highlands",
+        "slot": "highlands-patrol",
+        "id": "ed12ec1b-de77-41ac-9bf7-def938c2535d",
+        "start": {
+          "enemy": {
+            "hp": 46,
+            "role": "saboteur",
+            "position": [
+              -0.8059888432339175,
+              16.94041632735083,
+              -52.43664002881838
+            ],
+            "ai": "engaged",
+            "roleState": "patrol",
+            "rig": true
+          },
+          "playerHp": 100,
+          "player": [
+            -4.296100594190539,
+            15.505156545605004,
+            -39.456722804932284
+          ],
+          "defeats": 2,
+          "mode": "explore",
+          "paused": false
+        },
+        "beforeFire": {
+          "enemy": {
+            "hp": 32,
+            "role": "saboteur",
+            "position": [
+              0.33320233931060395,
+              16.883936207830697,
+              -49.09265940188803
+            ],
+            "ai": "engaged",
+            "roleState": "patrol",
+            "rig": true
+          },
+          "playerHp": 100,
+          "player": [
+            -4.296100594190539,
+            15.505156545605004,
+            -39.456722804932284
+          ],
+          "defeats": 2,
+          "mode": "explore",
+          "paused": false
+        },
+        "end": {
+          "enemy": null,
+          "playerHp": 100,
+          "player": [
+            -4.296100594190539,
+            15.505156545605004,
+            -39.456722804932284
+          ],
+          "defeats": 3,
+          "mode": "explore",
+          "paused": false
+        },
+        "pass": true,
+        "trace": {
+          "ai": [
+            {
+              "id": "highlands-patrol",
+              "role": "saboteur",
+              "state": "spawned",
+              "t": 8924.60000000894
+            },
+            {
+              "id": "highlands-patrol",
+              "role": "saboteur",
+              "state": "detected",
+              "t": 8973.20000000298
+            },
+            {
+              "id": "highlands-patrol",
+              "role": "saboteur",
+              "state": "defeated",
+              "t": 12842.10000000894
+            },
+            {
+              "id": "highlands-patrol",
+              "role": "saboteur",
+              "state": "cleaned",
+              "t": 13207.60000000894
+            }
+          ],
+          "animation": [
+            {
+              "id": "highlands-patrol",
+              "role": "saboteur",
+              "state": "pursuit",
+              "rigBones": 0,
+              "t": 8973.29999999702
+            },
+            {
+              "id": "highlands-patrol",
+              "role": "saboteur",
+              "state": "hit",
+              "rigBones": 24,
+              "t": 10257
+            },
+            {
+              "id": "highlands-patrol",
+              "role": "saboteur",
+              "state": "pursuit",
+              "rigBones": 24,
+              "t": 10407.29999999702
+            },
+            {
+              "id": "highlands-patrol",
+              "role": "saboteur",
+              "state": "hit",
+              "rigBones": 24,
+              "t": 11407.29999999702
+            },
+            {
+              "id": "highlands-patrol",
+              "role": "saboteur",
+              "state": "pursuit",
+              "rigBones": 24,
+              "t": 11590.70000000298
+            },
+            {
+              "id": "highlands-patrol",
+              "role": "saboteur",
+              "state": "hit",
+              "rigBones": 24,
+              "t": 12574
+            },
+            {
+              "id": "highlands-patrol",
+              "role": "saboteur",
+              "state": "death",
+              "rigBones": 24,
+              "t": 12739.90000000596
+            }
+          ],
+          "shots": [
+            {
+              "weapon": "singularity",
+              "rank": "lieutenant",
+              "origin": [
+                -4.032951996098045,
+                16.952382909040406,
+                -38.34650521711041
+              ],
+              "endpoint": [
+                0.020506285502612704,
+                9.973609390635417,
+                -11.2040953775975
+              ],
+              "barrelErrorDegrees": 0,
+              "supportGap": 1.7763568394002505e-15,
+              "gripBone": "RightHand",
+              "inputMs": null,
+              "t": 13079.70000000298,
+              "recoilFrameMs": 10.900000005960464
+            },
+            {
+              "weapon": "singularity",
+              "rank": "lieutenant",
+              "origin": [
+                -4.031072855687413,
+                16.949577886657824,
+                -38.348069841697374
+              ],
+              "endpoint": [
+                0.1105665400261969,
+                9.940671526938718,
+                -11.22052020308887
+              ],
+              "barrelErrorDegrees": 0,
+              "supportGap": 8.881784197001252e-16,
+              "gripBone": "RightHand",
+              "inputMs": null,
+              "t": 13198.29999999702,
+              "recoilFrameMs": 9
+            },
+            {
+              "weapon": "singularity",
+              "rank": "lieutenant",
+              "origin": [
+                -4.0107161678603545,
+                16.959993475619402,
+                -38.354675927006056
+              ],
+              "endpoint": [
+                0.22110881175469324,
+                9.897675426908696,
+                -11.240680456156829
+              ],
+              "barrelErrorDegrees": 0,
+              "supportGap": 0,
+              "gripBone": "RightHand",
+              "inputMs": null,
+              "t": 13319,
+              "recoilFrameMs": 4.9000000059604645
+            },
+            {
+              "weapon": "singularity",
+              "rank": "lieutenant",
+              "origin": [
+                -4.006736941524759,
+                16.95880109551659,
+                -38.35708541044927
+              ],
+              "endpoint": [
+                0.3003134146652571,
+                9.866903842919468,
+                -11.255125471750013
+              ],
+              "barrelErrorDegrees": 8.537736462515939e-7,
+              "supportGap": 1.7763568394002505e-15,
+              "gripBone": "RightHand",
+              "inputMs": null,
+              "t": 13438.60000000894,
+              "recoilFrameMs": 2.0999999940395355
+            },
+            {
+              "weapon": "singularity",
+              "rank": "lieutenant",
+              "origin": [
+                -4.001230632231417,
+                16.95774566066812,
+                -38.35904845337103
+              ],
+              "endpoint": [
+                0.410617363130254,
+                9.824092634557454,
+                -11.275242260383695
+              ],
+              "barrelErrorDegrees": 8.537736462515939e-7,
+              "supportGap": 0,
+              "gripBone": "RightHand",
+              "inputMs": null,
+              "t": 13562.10000000894,
+              "recoilFrameMs": 11.299999997019768
+            },
+            {
+              "weapon": "singularity",
+              "rank": "lieutenant",
+              "origin": [
+                -3.9962884674270787,
+                16.955032743326772,
+                -38.36384249653682
+              ],
+              "endpoint": [
+                0.5144221205456782,
+                9.784078303329398,
+                -11.294173752802205
+              ],
+              "barrelErrorDegrees": 0,
+              "supportGap": 1.3322676295501878e-15,
+              "gripBone": "RightHand",
+              "inputMs": null,
+              "t": 13679,
+              "recoilFrameMs": 11.799999997019768
+            }
+          ]
+        }
+      },
+      {
+        "region": "arctic",
+        "slot": "arctic-patrol",
+        "id": "39f38d5c-b7a5-414d-99c1-d195f3c3f9ac",
+        "start": {
+          "enemy": {
+            "hp": 56,
+            "role": "skyray",
+            "position": [
+              24.663272465361253,
+              15.399548600741996,
+              -55.40209018773347
+            ],
+            "ai": "engaged",
+            "roleState": "patrol",
+            "rig": true
+          },
+          "playerHp": 100,
+          "player": [
+            36,
+            7.191601912180584,
+            -48
+          ],
+          "defeats": 3,
+          "mode": "explore",
+          "paused": false
+        },
+        "beforeFire": {
+          "enemy": {
+            "hp": 42,
+            "role": "skyray",
+            "position": [
+              27.843372021700485,
+              15.84282567870535,
+              -56.43819974675807
+            ],
+            "ai": "engaged",
+            "roleState": "patrol",
+            "rig": true
+          },
+          "playerHp": 100,
+          "player": [
+            36,
+            7.191601912180584,
+            -48
+          ],
+          "defeats": 3,
+          "mode": "explore",
+          "paused": false
+        },
+        "end": {
+          "enemy": null,
+          "playerHp": 91,
+          "player": [
+            36,
+            7.191601912180584,
+            -48
+          ],
+          "defeats": 4,
+          "mode": "explore",
+          "paused": false
+        },
+        "pass": true,
+        "trace": {
+          "ai": [
+            {
+              "id": "arctic-patrol",
+              "role": "skyray",
+              "state": "spawned",
+              "t": 13925.40000000596
+            },
+            {
+              "id": "arctic-patrol",
+              "role": "skyray",
+              "state": "detected",
+              "t": 13956.60000000894
+            },
+            {
+              "id": "arctic-patrol",
+              "role": "skyray",
+              "state": "defeated",
+              "t": 17907.20000000298
+            },
+            {
+              "id": "arctic-patrol",
+              "role": "skyray",
+              "state": "cleaned",
+              "t": 18257.29999999702
+            }
+          ],
+          "animation": [
+            {
+              "id": "arctic-patrol",
+              "role": "skyray",
+              "state": "pursuit",
+              "rigBones": 0,
+              "t": 14023.60000000894
+            },
+            {
+              "id": "arctic-patrol",
+              "role": "skyray",
+              "state": "hit",
+              "rigBones": 24,
+              "t": 15107.10000000894
+            },
+            {
+              "id": "arctic-patrol",
+              "role": "skyray",
+              "state": "pursuit",
+              "rigBones": 24,
+              "t": 15490.40000000596
+            },
+            {
+              "id": "arctic-patrol",
+              "role": "skyray",
+              "state": "hit",
+              "rigBones": 24,
+              "t": 16357.10000000894
+            },
+            {
+              "id": "arctic-patrol",
+              "role": "skyray",
+              "state": "pursuit",
+              "rigBones": 24,
+              "t": 16506.70000000298
+            },
+            {
+              "id": "arctic-patrol",
+              "role": "skyray",
+              "state": "hit",
+              "rigBones": 24,
+              "t": 17473.40000000596
+            },
+            {
+              "id": "arctic-patrol",
+              "role": "skyray",
+              "state": "death",
+              "rigBones": 24,
+              "t": 17823.10000000894
+            }
+          ],
+          "shots": [
+            {
+              "weapon": "singularity",
+              "rank": "lieutenant",
+              "origin": [
+                36.44330853929818,
+                8.767303736473893,
+                -46.91760255281393
+              ],
+              "endpoint": [
+                47.85997418277573,
+                4.888432816923595,
+                -10.641423811263586
+              ],
+              "barrelErrorDegrees": 0,
+              "supportGap": 7.944109290391274e-15,
+              "gripBone": "RightHand",
+              "inputMs": null,
+              "t": 17912.10000000894,
+              "recoilFrameMs": 11.299999997019768
+            },
+            {
+              "weapon": "singularity",
+              "rank": "lieutenant",
+              "origin": [
+                36.44608132177376,
+                8.768100660136534,
+                -46.91877556385424
+              ],
+              "endpoint": [
+                47.829377762690406,
+                4.8899529699192055,
+                -10.73416191609248
+              ],
+              "barrelErrorDegrees": 0.0000012074182697257333,
+              "supportGap": 7.32410687763558e-15,
+              "gripBone": "RightHand",
+              "inputMs": null,
+              "t": 18031.79999999702,
+              "recoilFrameMs": 8.600000008940697
+            },
+            {
+              "weapon": "singularity",
+              "rank": "lieutenant",
+              "origin": [
+                36.444582100669535,
+                8.765610957035591,
+                -46.91970849858608
+              ],
+              "endpoint": [
+                47.803609054995675,
+                4.8913665477130825,
+                -10.81940038257683
+              ],
+              "barrelErrorDegrees": 0,
+              "supportGap": 7.32410687763558e-15,
+              "gripBone": "RightHand",
+              "inputMs": null,
+              "t": 18152,
+              "recoilFrameMs": 4.600000008940697
+            },
+            {
+              "weapon": "singularity",
+              "rank": "lieutenant",
+              "origin": [
+                36.44613975049555,
+                8.76669840196346,
+                -46.92067572173958
+              ],
+              "endpoint": [
+                47.76325149783844,
+                4.892545831097499,
+                -10.899118244927262
+              ],
+              "barrelErrorDegrees": 0.0000012074182697257333,
+              "supportGap": 3.552713678800501e-15,
+              "gripBone": "RightHand",
+              "inputMs": null,
+              "t": 18272.79999999702,
+              "recoilFrameMs": 2.1000000089406967
+            },
+            {
+              "weapon": "singularity",
+              "rank": "lieutenant",
+              "origin": [
+                36.469382806874634,
+                8.810060164785817,
+                -46.92729506528152
+              ],
+              "endpoint": [
+                47.72261034132983,
+                4.893701469451299,
+                -10.977826546299081
+              ],
+              "barrelErrorDegrees": 0,
+              "supportGap": 7.32410687763558e-15,
+              "gripBone": "RightHand",
+              "inputMs": null,
+              "t": 18394.29999999702,
+              "recoilFrameMs": 11.900000005960464
+            },
+            {
+              "weapon": "singularity",
+              "rank": "lieutenant",
+              "origin": [
+                36.46874006691704,
+                8.808695245309652,
+                -46.927968704224625
+              ],
+              "endpoint": [
+                47.68145455378465,
+                4.894853625628468,
+                -11.056696910823957
+              ],
+              "barrelErrorDegrees": 0.0000012074182697257333,
+              "supportGap": 7.32410687763558e-15,
+              "gripBone": "RightHand",
+              "inputMs": null,
+              "t": 18512,
+              "recoilFrameMs": 11
+            }
+          ]
+        }
+      },
+      {
+        "region": "wetlands",
+        "slot": "wetlands-patrol",
+        "id": "daea77b4-cf93-4ac8-a170-b6b6a0566fd8",
+        "start": {
+          "enemy": {
+            "hp": 192.25,
+            "role": "burrower",
+            "position": [
+              79.7737173536511,
+              3.676927803047448,
+              -41.763581924076846
+            ],
+            "ai": "engaged",
+            "roleState": "submerged",
+            "rig": true
+          },
+          "playerHp": 91,
+          "player": [
+            70,
+            1.766892605357698,
+            -35
+          ],
+          "defeats": 4,
+          "mode": "explore",
+          "paused": false
+        },
+        "beforeFire": {
+          "enemy": {
+            "hp": 178.25,
+            "role": "burrower",
+            "position": [
+              77.91394292148165,
+              2.700081139739453,
+              -40.47658576108848
+            ],
+            "ai": "engaged",
+            "roleState": "submerged",
+            "rig": true
+          },
+          "playerHp": 91,
+          "player": [
+            70,
+            1.766892605357698,
+            -35
+          ],
+          "defeats": 4,
+          "mode": "explore",
+          "paused": false
+        },
+        "end": {
+          "enemy": null,
+          "playerHp": 69,
+          "player": [
+            67.12193630473904,
+            0.604929318566062,
+            -33.008330005743716
+          ],
+          "defeats": 5,
+          "mode": "explore",
+          "paused": false
+        },
+        "pass": true,
+        "trace": {
+          "ai": [
+            {
+              "id": "wetlands-patrol",
+              "role": "burrower",
+              "state": "spawned",
+              "t": 18625.5
+            },
+            {
+              "id": "wetlands-patrol",
+              "role": "burrower",
+              "state": "detected",
+              "t": 18673.29999999702
+            },
+            {
+              "id": "wetlands-patrol",
+              "role": "burrower",
+              "state": "defeated",
+              "t": 31605.79999999702
+            },
+            {
+              "id": "wetlands-patrol",
+              "role": "burrower",
+              "state": "cleaned",
+              "t": 31973.20000000298
+            }
+          ],
+          "animation": [
+            {
+              "id": "wetlands-patrol",
+              "role": "burrower",
+              "state": "pursuit",
+              "rigBones": 0,
+              "t": 18757.29999999702
+            },
+            {
+              "id": "wetlands-patrol",
+              "role": "burrower",
+              "state": "hit",
+              "rigBones": 13,
+              "t": 19873.90000000596
+            },
+            {
+              "id": "wetlands-patrol",
+              "role": "burrower",
+              "state": "pursuit",
+              "rigBones": 13,
+              "t": 20175.60000000894
+            },
+            {
+              "id": "wetlands-patrol",
+              "role": "burrower",
+              "state": "hit",
+              "rigBones": 13,
+              "t": 21007
+            },
+            {
+              "id": "wetlands-patrol",
+              "role": "burrower",
+              "state": "pursuit",
+              "rigBones": 13,
+              "t": 21390.90000000596
+            },
+            {
+              "id": "wetlands-patrol",
+              "role": "burrower",
+              "state": "hit",
+              "rigBones": 13,
+              "t": 22174.5
+            },
+            {
+              "id": "wetlands-patrol",
+              "role": "burrower",
+              "state": "pursuit",
+              "rigBones": 13,
+              "t": 22473.90000000596
+            },
+            {
+              "id": "wetlands-patrol",
+              "role": "burrower",
+              "state": "idle",
+              "rigBones": 13,
+              "t": 23123.20000000298
+            },
+            {
+              "id": "wetlands-patrol",
+              "role": "burrower",
+              "state": "hit",
+              "rigBones": 13,
+              "t": 23423.5
+            },
+            {
+              "id": "wetlands-patrol",
+              "role": "burrower",
+              "state": "idle",
+              "rigBones": 13,
+              "t": 23723.40000000596
+            },
+            {
+              "id": "wetlands-patrol",
+              "role": "burrower",
+              "state": "emerge",
+              "rigBones": 13,
+              "t": 24492
+            },
+            {
+              "id": "wetlands-patrol",
+              "role": "burrower",
+              "state": "hit",
+              "rigBones": 13,
+              "t": 24492
+            },
+            {
+              "id": "wetlands-patrol",
+              "role": "burrower",
+              "state": "pursuit",
+              "rigBones": 13,
+              "t": 25840.29999999702
+            },
+            {
+              "id": "wetlands-patrol",
+              "role": "burrower",
+              "state": "hit",
+              "rigBones": 13,
+              "t": 26956.79999999702
+            },
+            {
+              "id": "wetlands-patrol",
+              "role": "burrower",
+              "state": "pursuit",
+              "rigBones": 13,
+              "t": 27106.70000000298
+            },
+            {
+              "id": "wetlands-patrol",
+              "role": "burrower",
+              "state": "hit",
+              "rigBones": 13,
+              "t": 28023.5
+            },
+            {
+              "id": "wetlands-patrol",
+              "role": "burrower",
+              "state": "pursuit",
+              "rigBones": 13,
+              "t": 28173.5
+            },
+            {
+              "id": "wetlands-patrol",
+              "role": "burrower",
+              "state": "hit",
+              "rigBones": 13,
+              "t": 29123.40000000596
+            },
+            {
+              "id": "wetlands-patrol",
+              "role": "burrower",
+              "state": "pursuit",
+              "rigBones": 13,
+              "t": 29490.5
+            },
+            {
+              "id": "wetlands-patrol",
+              "role": "burrower",
+              "state": "hit",
+              "rigBones": 13,
+              "t": 30289.5
+            },
+            {
+              "id": "wetlands-patrol",
+              "role": "burrower",
+              "state": "pursuit",
+              "rigBones": 13,
+              "t": 30588.90000000596
+            },
+            {
+              "id": "wetlands-patrol",
+              "role": "burrower",
+              "state": "death",
+              "rigBones": 13,
+              "t": 31389.29999999702
+            }
+          ],
+          "shots": [
+            {
+              "weapon": "singularity",
+              "rank": "lieutenant",
+              "origin": [
+                67.1073165781815,
+                2.4465382492167267,
+                -31.82988672102455
+              ],
+              "endpoint": [
+                64.91768256045928,
+                5.309886696518599,
+                -2.9130665932087174
+              ],
+              "barrelErrorDegrees": 0,
+              "supportGap": 1.7763568394002505e-15,
+              "gripBone": "RightHand",
+              "inputMs": 47.29999999701977,
+              "t": 29415.20000000298,
+              "recoilFrameMs": 7.9000000059604645
+            },
+            {
+              "weapon": "singularity",
+              "rank": "lieutenant",
+              "origin": [
+                67.10860242665909,
+                2.4475752717365844,
+                -31.828376361115275
+              ],
+              "endpoint": [
+                64.97580890732314,
+                5.307898269537793,
+                -2.98296007195129
+              ],
+              "barrelErrorDegrees": 0,
+              "supportGap": 8.881784197001252e-16,
+              "gripBone": "RightHand",
+              "inputMs": null,
+              "t": 29535.20000000298,
+              "recoilFrameMs": 4.5999999940395355
+            },
+            {
+              "weapon": "singularity",
+              "rank": "lieutenant",
+              "origin": [
+                67.11019279974377,
+                2.448450666462125,
+                -31.827187214768863
+              ],
+              "endpoint": [
+                65.03469568043487,
+                5.305880017316811,
+                -3.053767918079016
+              ],
+              "barrelErrorDegrees": 0,
+              "supportGap": 0,
+              "gripBone": "RightHand",
+              "inputMs": null,
+              "t": 29656.10000000894,
+              "recoilFrameMs": 2.3999999910593033
+            },
+            {
+              "weapon": "singularity",
+              "rank": "lieutenant",
+              "origin": [
+                67.11247939644203,
+                2.449881601951383,
+                -31.825045327891264
+              ],
+              "endpoint": [
+                65.09352418925094,
+                5.303858979167402,
+                -3.124505704852771
+              ],
+              "barrelErrorDegrees": 0,
+              "supportGap": 1.432144669219779e-14,
+              "gripBone": "RightHand",
+              "inputMs": null,
+              "t": 29778.5,
+              "recoilFrameMs": 11
+            },
+            {
+              "weapon": "singularity",
+              "rank": "lieutenant",
+              "origin": [
+                67.11463468414271,
+                2.4494992578046415,
+                -31.82634826159843
+              ],
+              "endpoint": [
+                65.15170830416712,
+                5.301856312493376,
+                -3.194468646246175
+              ],
+              "barrelErrorDegrees": 0,
+              "supportGap": 7.444291678311382e-15,
+              "gripBone": "RightHand",
+              "inputMs": 94.69999998807907,
+              "t": 29895.29999999702,
+              "recoilFrameMs": 11.400000005960464
+            },
+            {
+              "weapon": "singularity",
+              "rank": "lieutenant",
+              "origin": [
+                67.11710579410322,
+                2.4495717695926866,
+                -31.826847091080804
+              ],
+              "endpoint": [
+                65.19637501503927,
+                5.300315749537139,
+                -3.2481777123630433
+              ],
+              "barrelErrorDegrees": 8.537736462515939e-7,
+              "supportGap": 4.440892098500626e-16,
+              "gripBone": "RightHand",
+              "inputMs": null,
+              "t": 30015.70000000298,
+              "recoilFrameMs": 7.0999999940395355
+            }
+          ]
+        }
+      }
+    ]
+  }
+]

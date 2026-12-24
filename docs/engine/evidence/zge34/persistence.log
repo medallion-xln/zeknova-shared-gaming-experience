@@ -1,0 +1,44 @@
+
+> zeknova-shared-gaming-experience@0.1.0 test:persistence-certification
+> node tests/persistence-session-certification.test.mjs
+
+ZEK-15 persistence/session certification: PASS (auth, checkpoints 1/4/8/12, restart, exactly-once, stale rejection, isolation, multiplayer identity, reset)
+
+> zeknova-shared-gaming-experience@0.1.0 test:network-recovery-certification
+> node tests/network-recovery-certification.test.mjs
+
+ZEK-15 network recovery certification: PASS
+TAP version 13
+# Subtest: teammates exchange authenticated, bounded signals through the existing room
+ok 1 - teammates exchange authenticated, bounded signals through the existing room
+  ---
+  duration_ms: 302.825
+  type: 'test'
+  ...
+# Subtest: expired team signals are discarded using server time and the room stays bounded
+ok 2 - expired team signals are discarded using server time and the room stays bounded
+  ---
+  duration_ms: 577.192916
+  type: 'test'
+  ...
+# Subtest: the outpost requires living structures with direct utility connections
+ok 3 - the outpost requires living structures with direct utility connections
+  ---
+  duration_ms: 451.90275
+  type: 'test'
+  ...
+# Subtest: Forest checkpoint survives PHP restart and accepts only authenticated sequenced intents
+ok 4 - Forest checkpoint survives PHP restart and accepts only authenticated sequenced intents
+  ---
+  duration_ms: 839.955583
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1487.834417

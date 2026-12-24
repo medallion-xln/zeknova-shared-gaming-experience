@@ -1,0 +1,764 @@
+{
+ "renderer": "webgl",
+ "guardians": [
+  {
+   "n": 1,
+   "startMs": 87,
+   "bossId": "desert_sunscar_colossus",
+   "name": "The Sunscar Colossus",
+   "missionId": "grid",
+   "maxHealth": 818,
+   "phases": [
+    "phase_1",
+    "phase_2",
+    "phase_3"
+   ],
+   "hqModel": false,
+   "inScene": true,
+   "hud": false,
+   "phase1": {
+    "patterns": [
+     "awakening",
+     "score22_radial",
+     "shield_solar_aegis"
+    ],
+    "peakProjectiles": 13,
+    "officerDamaged": true,
+    "movedM": 11.9,
+    "telegraphs": 2,
+    "hqModel": true,
+    "hqName": "sunscarColossusHighQualityModel",
+    "hudVisible": true,
+    "hudText": "BOSS Warden of the Exposed SeamThe Sunscar ColossusPHASE 1 / 3GUARDIAN HP725 / 8"
+   },
+   "transitions": {
+    "seen": [
+     "phase_1",
+     "phase_2",
+     "phase_3"
+    ],
+    "log": [
+     {
+      "phase": "phase_2",
+      "atHealthPct": 64.6,
+      "pattern": "score22_radial"
+     },
+     {
+      "phase": "phase_3",
+      "atHealthPct": 29.1,
+      "pattern": "score22_curtain"
+     }
+    ],
+    "active": false
+   },
+   "after": {
+    "active": false,
+    "bossRef": false,
+    "leftoverBossObjects": 0,
+    "poolActive": 0,
+    "telegraphs": 0,
+    "hudVisible": false,
+    "bossActiveClass": false,
+    "defeats": 0,
+    "lastDefeat": null,
+    "officerHealth": 92
+   },
+   "pass": true
+  },
+  {
+   "n": 2,
+   "startMs": 45,
+   "bossId": "wetlands_mire_siren",
+   "name": "The Mire Siren",
+   "missionId": "water",
+   "maxHealth": 669,
+   "phases": [
+    "phase_1",
+    "phase_2",
+    "phase_3"
+   ],
+   "hqModel": false,
+   "inScene": true,
+   "hud": false,
+   "phase1": {
+    "patterns": [
+     "awakening",
+     "score22_wall"
+    ],
+    "peakProjectiles": 16,
+    "officerDamaged": false,
+    "movedM": 7,
+    "telegraphs": 2,
+    "hqModel": true,
+    "hqName": "mireSirenBossHighQualityModel",
+    "hudVisible": true,
+    "hudText": "BOSS Voice of the Living WatershedThe Mire SirenPHASE 1 / 3GUARDIAN HP644 / 669P"
+   },
+   "transitions": {
+    "seen": [
+     "phase_1",
+     "phase_2",
+     "phase_3"
+    ],
+    "log": [
+     {
+      "phase": "phase_2",
+      "atHealthPct": 63.9,
+      "pattern": "score22_wall"
+     },
+     {
+      "phase": "phase_3",
+      "atHealthPct": 33.2,
+      "pattern": "score22_wall"
+     }
+    ],
+    "active": false
+   },
+   "after": {
+    "active": false,
+    "bossRef": false,
+    "leftoverBossObjects": 0,
+    "poolActive": 0,
+    "telegraphs": 0,
+    "hudVisible": false,
+    "bossActiveClass": false,
+    "defeats": 0,
+    "lastDefeat": null,
+    "officerHealth": 100
+   },
+   "pass": true
+  },
+  {
+   "n": 3,
+   "startMs": 81,
+   "bossId": "highlands_stormback",
+   "name": "The Stormback",
+   "missionId": "tower-one",
+   "maxHealth": 945,
+   "phases": [
+    "phase_1",
+    "phase_2",
+    "phase_3"
+   ],
+   "hqModel": false,
+   "inScene": true,
+   "hud": false,
+   "phase1": {
+    "patterns": [
+     "awakening",
+     "score22_shock"
+    ],
+    "peakProjectiles": 13,
+    "officerDamaged": false,
+    "movedM": 8.1,
+    "telegraphs": 2,
+    "hqModel": true,
+    "hqName": "stormbackBossHighQualityModel",
+    "hudVisible": true,
+    "hudText": "BOSS Breaker of the RidgelineThe StormbackPHASE 1 / 3GUARDIAN HP920 / 945PHASE I"
+   },
+   "transitions": {
+    "seen": [
+     "phase_1",
+     "phase_2",
+     "phase_3"
+    ],
+    "log": [
+     {
+      "phase": "phase_2",
+      "atHealthPct": 65.7,
+      "pattern": "score22_shock"
+     },
+     {
+      "phase": "phase_3",
+      "atHealthPct": 31,
+      "pattern": "score22_cluster"
+     }
+    ],
+    "active": false
+   },
+   "after": {
+    "active": false,
+    "bossRef": false,
+    "leftoverBossObjects": 0,
+    "poolActive": 0,
+    "telegraphs": 0,
+    "hudVisible": false,
+    "bossActiveClass": false,
+    "defeats": 0,
+    "lastDefeat": null,
+    "officerHealth": 100
+   },
+   "pass": true
+  },
+  {
+   "n": 4,
+   "startMs": 76,
+   "bossId": "forest_ancient_thornwarden",
+   "name": "The Ancient Thornwarden",
+   "missionId": "habitat",
+   "maxHealth": 938,
+   "phases": [
+    "phase_1",
+    "phase_2",
+    "phase_3"
+   ],
+   "hqModel": false,
+   "inScene": true,
+   "hud": false,
+   "phase1": {
+    "patterns": [
+     "awakening",
+     "score22_radial"
+    ],
+    "peakProjectiles": 13,
+    "officerDamaged": true,
+    "movedM": 12.1,
+    "telegraphs": 2,
+    "hqModel": true,
+    "hqName": "ancientThornwardenBossHighQualityModel",
+    "hudVisible": true,
+    "hudText": "BOSS Guardian of the Living CanopyThe Ancient ThornwardenPHASE 1 / 3GUARDIAN HP9"
+   },
+   "transitions": {
+    "seen": [
+     "phase_1",
+     "phase_2",
+     "phase_3"
+    ],
+    "log": [
+     {
+      "phase": "phase_2",
+      "atHealthPct": 65.7,
+      "pattern": "score22_radial"
+     },
+     {
+      "phase": "phase_3",
+      "atHealthPct": 30.9,
+      "pattern": "score22_cross"
+     }
+    ],
+    "active": false
+   },
+   "after": {
+    "active": false,
+    "bossRef": false,
+    "leftoverBossObjects": 0,
+    "poolActive": 0,
+    "telegraphs": 0,
+    "hudVisible": false,
+    "bossActiveClass": false,
+    "defeats": 0,
+    "lastDefeat": null,
+    "officerHealth": 92
+   },
+   "pass": true
+  },
+  {
+   "n": 5,
+   "startMs": 79,
+   "bossId": "desert_cinder_scrapper",
+   "name": "The Obsidian Demon Knight",
+   "missionId": "governance",
+   "maxHealth": 1072,
+   "phases": [
+    "phase_1",
+    "phase_2",
+    "phase_3"
+   ],
+   "hqModel": false,
+   "inScene": true,
+   "hud": false,
+   "phase1": {
+    "patterns": [
+     "awakening",
+     "score22_fan"
+    ],
+    "peakProjectiles": 5,
+    "officerDamaged": true,
+    "movedM": 11.4,
+    "telegraphs": 2,
+    "hqModel": true,
+    "hqName": "obsidianKnightBossHighQualityModel",
+    "hudVisible": true,
+    "hudText": "BOSS Ashen Marshal of the Glass FlatsThe Obsidian Demon KnightPHASE 1 / 3GUARDIA"
+   },
+   "transitions": {
+    "seen": [
+     "phase_1",
+     "phase_2",
+     "phase_3"
+    ],
+    "log": [
+     {
+      "phase": "phase_2",
+      "atHealthPct": 65,
+      "pattern": "score22_fan"
+     },
+     {
+      "phase": "phase_3",
+      "atHealthPct": 30.8,
+      "pattern": "score22_wall"
+     }
+    ],
+    "active": false
+   },
+   "after": {
+    "active": false,
+    "bossRef": false,
+    "leftoverBossObjects": 0,
+    "poolActive": 0,
+    "telegraphs": 0,
+    "hudVisible": false,
+    "bossActiveClass": false,
+    "defeats": 0,
+    "lastDefeat": null,
+    "officerHealth": 60
+   },
+   "pass": true
+  },
+  {
+   "n": 6,
+   "startMs": 70,
+   "bossId": "wetlands_broodwarden",
+   "name": "The Insect King",
+   "missionId": "population",
+   "maxHealth": 1207,
+   "phases": [
+    "phase_1",
+    "phase_2",
+    "phase_3"
+   ],
+   "hqModel": false,
+   "inScene": true,
+   "hud": false,
+   "phase1": {
+    "patterns": [
+     "awakening",
+     "score22_seek"
+    ],
+    "peakProjectiles": 0,
+    "officerDamaged": true,
+    "movedM": 8.1,
+    "telegraphs": 2,
+    "hqModel": true,
+    "hqName": "insectKingBossHighQualityModel",
+    "hudVisible": true,
+    "hudText": "BOSS Hive Emperor of the Reed CitiesThe Insect KingPHASE 1 / 3GUARDIAN HP1183 / "
+   },
+   "transitions": {
+    "seen": [
+     "phase_1",
+     "phase_2",
+     "phase_3"
+    ],
+    "log": [
+     {
+      "phase": "phase_2",
+      "atHealthPct": 66.8,
+      "pattern": "score22_seek"
+     },
+     {
+      "phase": "phase_3",
+      "atHealthPct": 33,
+      "pattern": "score22_cluster"
+     }
+    ],
+    "active": false
+   },
+   "after": {
+    "active": false,
+    "bossRef": false,
+    "leftoverBossObjects": 0,
+    "poolActive": 0,
+    "telegraphs": 0,
+    "hudVisible": false,
+    "bossActiveClass": false,
+    "defeats": 0,
+    "lastDefeat": null,
+    "officerHealth": 92
+   },
+   "pass": true
+  },
+  {
+   "n": 7,
+   "startMs": 82,
+   "bossId": "arctic_archive_shade",
+   "name": "The Archive Shade",
+   "missionId": "research",
+   "maxHealth": 1341,
+   "phases": [
+    "phase_1",
+    "phase_2",
+    "phase_3"
+   ],
+   "hqModel": false,
+   "inScene": true,
+   "hud": false,
+   "phase1": {
+    "patterns": [
+     "awakening",
+     "score22_fan"
+    ],
+    "peakProjectiles": 5,
+    "officerDamaged": true,
+    "movedM": 3.5,
+    "telegraphs": 2,
+    "hqModel": true,
+    "hqName": "archiveShadeBossHighQualityModel",
+    "hudVisible": true,
+    "hudText": "BOSS Keeper of the Climate VaultThe Archive ShadePHASE 1 / 3GUARDIAN HP1316 / 13"
+   },
+   "transitions": {
+    "seen": [
+     "phase_1",
+     "phase_2",
+     "phase_3"
+    ],
+    "log": [
+     {
+      "phase": "phase_2",
+      "atHealthPct": 67,
+      "pattern": "score22_fan"
+     },
+     {
+      "phase": "phase_3",
+      "atHealthPct": 33.6,
+      "pattern": "score22_curtain"
+     }
+    ],
+    "active": false
+   },
+   "after": {
+    "active": false,
+    "bossRef": false,
+    "leftoverBossObjects": 0,
+    "poolActive": 0,
+    "telegraphs": 0,
+    "hudVisible": false,
+    "bossActiveClass": false,
+    "defeats": 0,
+    "lastDefeat": null,
+    "officerHealth": 92
+   },
+   "pass": true
+  },
+  {
+   "n": 8,
+   "startMs": 78,
+   "bossId": "forest_serephina",
+   "name": "Serephina",
+   "missionId": "culture",
+   "maxHealth": 1736,
+   "phases": [
+    "phase_1",
+    "phase_2",
+    "phase_3"
+   ],
+   "hqModel": false,
+   "inScene": true,
+   "hud": false,
+   "phase1": {
+    "patterns": [
+     "awakening",
+     "score22_rings"
+    ],
+    "peakProjectiles": 26,
+    "officerDamaged": false,
+    "movedM": 1.7,
+    "telegraphs": 2,
+    "hqModel": true,
+    "hqName": "SerephinaHarmonyGoddess",
+    "hudVisible": true,
+    "hudText": "BOSS The Harmony GoddessSerephinaPHASE 1 / 3GUARDIAN HP1711 / 1736PHASE I · FIRS"
+   },
+   "transitions": {
+    "seen": [
+     "phase_1",
+     "phase_2",
+     "phase_3"
+    ],
+    "log": [
+     {
+      "phase": "phase_2",
+      "atHealthPct": 61.7,
+      "pattern": "score22_rings"
+     },
+     {
+      "phase": "phase_3",
+      "atHealthPct": 29.1,
+      "pattern": "score22_wall"
+     }
+    ],
+    "active": false
+   },
+   "after": {
+    "active": false,
+    "bossRef": false,
+    "leftoverBossObjects": 0,
+    "poolActive": 0,
+    "telegraphs": 0,
+    "hudVisible": false,
+    "bossActiveClass": false,
+    "defeats": 0,
+    "lastDefeat": null,
+    "officerHealth": 100
+   },
+   "pass": true
+  },
+  {
+   "n": 9,
+   "startMs": 174,
+   "bossId": "wetlands_drowned_tremor",
+   "name": "The Drowned Tremor",
+   "missionId": "supply-route",
+   "maxHealth": 2462,
+   "phases": [
+    "phase_1",
+    "phase_2",
+    "phase_3"
+   ],
+   "hqModel": false,
+   "inScene": true,
+   "hud": false,
+   "phase1": {
+    "patterns": [
+     "awakening",
+     "score22_cluster"
+    ],
+    "peakProjectiles": 20,
+    "officerDamaged": true,
+    "movedM": 6.9,
+    "telegraphs": 3,
+    "hqModel": true,
+    "hqName": "drownedTremorBossHighQualityModel",
+    "hudVisible": true,
+    "hudText": "BOSS Beneath the Supply LineThe Drowned TremorPHASE 1 / 3GUARDIAN HP2437 / 2462P"
+   },
+   "transitions": {
+    "seen": [
+     "phase_1",
+     "phase_2",
+     "phase_3"
+    ],
+    "log": [
+     {
+      "phase": "phase_2",
+      "atHealthPct": 61.7,
+      "pattern": "score22_cluster"
+     },
+     {
+      "phase": "phase_3",
+      "atHealthPct": 29.9,
+      "pattern": "score22_shock"
+     }
+    ],
+    "active": false
+   },
+   "after": {
+    "active": false,
+    "bossRef": false,
+    "leftoverBossObjects": 0,
+    "poolActive": 0,
+    "telegraphs": 0,
+    "hudVisible": false,
+    "bossActiveClass": false,
+    "defeats": 0,
+    "lastDefeat": null,
+    "officerHealth": 84
+   },
+   "pass": true
+  },
+  {
+   "n": 10,
+   "startMs": 139,
+   "bossId": "forest_max_orphanage",
+   "name": "Max",
+   "missionId": "stronghold",
+   "maxHealth": 2667,
+   "phases": [
+    "phase_1",
+    "phase_2",
+    "phase_3"
+   ],
+   "hqModel": false,
+   "inScene": true,
+   "hud": false,
+   "phase1": {
+    "patterns": [
+     "awakening",
+     "score22_shock"
+    ],
+    "peakProjectiles": 13,
+    "officerDamaged": false,
+    "movedM": 3.5,
+    "telegraphs": 2,
+    "hqModel": true,
+    "hqName": "MaxOrphanageGuardian",
+    "hudVisible": true,
+    "hudText": "BOSS The Guardian of The OrphanageMaxPHASE 1 / 3GUARDIAN HP2643 / 2667PHASE I · "
+   },
+   "transitions": {
+    "seen": [
+     "phase_1",
+     "phase_2",
+     "phase_3"
+    ],
+    "log": [
+     {
+      "phase": "phase_2",
+      "atHealthPct": 62,
+      "pattern": "score22_shock"
+     },
+     {
+      "phase": "phase_3",
+      "atHealthPct": 30.3,
+      "pattern": "score22_wall"
+     }
+    ],
+    "active": false
+   },
+   "after": {
+    "active": false,
+    "bossRef": false,
+    "leftoverBossObjects": 0,
+    "poolActive": 0,
+    "telegraphs": 0,
+    "hudVisible": false,
+    "bossActiveClass": false,
+    "defeats": 0,
+    "lastDefeat": null,
+    "officerHealth": 100
+   },
+   "pass": true
+  },
+  {
+   "n": 11,
+   "startMs": 79,
+   "bossId": "highlands_sentinel_prime",
+   "name": "Sentinel Prime",
+   "missionId": "advanced-research",
+   "maxHealth": 2210,
+   "phases": [
+    "phase_1",
+    "phase_2",
+    "phase_3"
+   ],
+   "hqModel": false,
+   "inScene": true,
+   "hud": false,
+   "phase1": {
+    "patterns": [
+     "awakening",
+     "score22_spiral"
+    ],
+    "peakProjectiles": 23,
+    "officerDamaged": false,
+    "movedM": 3.1,
+    "telegraphs": 3,
+    "hqModel": true,
+    "hqName": "SentinelPrimeCombatMech",
+    "hudVisible": true,
+    "hudText": "BOSS The Final SimulationSentinel PrimePHASE 1 / 3GUARDIAN HP2171 / 2210PHASE I "
+   },
+   "transitions": {
+    "seen": [
+     "phase_1",
+     "phase_2",
+     "phase_3"
+    ],
+    "log": [
+     {
+      "phase": "phase_2",
+      "atHealthPct": 61.6,
+      "pattern": "score22_spiral"
+     },
+     {
+      "phase": "phase_3",
+      "atHealthPct": 29.5,
+      "pattern": "score22_cross"
+     }
+    ],
+    "active": false
+   },
+   "after": {
+    "active": false,
+    "bossRef": false,
+    "leftoverBossObjects": 0,
+    "poolActive": 0,
+    "telegraphs": 0,
+    "hudVisible": false,
+    "bossActiveClass": false,
+    "defeats": 0,
+    "lastDefeat": null,
+    "officerHealth": 100
+   },
+   "pass": true
+  },
+  {
+   "n": 12,
+   "startMs": 101,
+   "bossId": "arctic_white_screecher",
+   "name": "The White Screecher",
+   "missionId": "tower-ring",
+   "maxHealth": 3078,
+   "phases": [
+    "phase_1",
+    "phase_2",
+    "phase_3"
+   ],
+   "hqModel": false,
+   "inScene": true,
+   "hud": false,
+   "phase1": {
+    "patterns": [
+     "awakening",
+     "score22_fan"
+    ],
+    "peakProjectiles": 5,
+    "officerDamaged": true,
+    "movedM": 11.3,
+    "telegraphs": 2,
+    "hqModel": true,
+    "hqName": "whiteScreecherBossHighQualityModel",
+    "hudVisible": true,
+    "hudText": "BOSS Cry of the Frozen ReachThe White ScreecherPHASE 1 / 3GUARDIAN HP3039 / 3078"
+   },
+   "transitions": {
+    "seen": [
+     "phase_1",
+     "phase_2",
+     "phase_3"
+    ],
+    "log": [
+     {
+      "phase": "phase_2",
+      "atHealthPct": 62.2,
+      "pattern": "score22_fan"
+     },
+     {
+      "phase": "phase_3",
+      "atHealthPct": 30.8,
+      "pattern": "score22_curtain"
+     }
+    ],
+    "active": false
+   },
+   "after": {
+    "active": false,
+    "bossRef": false,
+    "leftoverBossObjects": 0,
+    "poolActive": 0,
+    "telegraphs": 0,
+    "hudVisible": false,
+    "bossActiveClass": false,
+    "defeats": 0,
+    "lastDefeat": null,
+    "officerHealth": 92
+   },
+   "pass": true
+  }
+ ],
+ "pageErrors": [],
+ "consoleErrors": []
+}

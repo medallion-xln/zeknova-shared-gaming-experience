@@ -1,0 +1,1658 @@
+diff --git a/assets/source-art/buildings/export-report.json b/assets/source-art/buildings/export-report.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..ddbe884b520bfe9bf4f8402cea829b62897b3616
+--- /dev/null
++++ b/assets/source-art/buildings/export-report.json
+@@ -0,0 +1,184 @@
++[
++ {
++  "type": "power",
++  "radius": 2.907,
++  "height": 3.91,
++  "tris": 3084,
++  "bytes": 211904
++ },
++ {
++  "type": "water",
++  "radius": 2.907,
++  "height": 4.715,
++  "tris": 5212,
++  "bytes": 271376
++ },
++ {
++  "type": "communications",
++  "radius": 2.711,
++  "height": 8.82,
++  "tris": 4840,
++  "bytes": 332916
++ },
++ {
++  "type": "habitat",
++  "radius": 2.907,
++  "height": 3.905,
++  "tris": 2108,
++  "bytes": 188016
++ },
++ {
++  "type": "defense",
++  "radius": 2.711,
++  "height": 7.4,
++  "tris": 1576,
++  "bytes": 131640
++ },
++ {
++  "type": "bridge",
++  "radius": 7.272,
++  "height": 3.17,
++  "tris": 6636,
++  "bytes": 457404
++ },
++ {
++  "type": "boat",
++  "radius": 3.409,
++  "height": 3.256,
++  "tris": 1124,
++  "bytes": 97756
++ },
++ {
++  "type": "capitol",
++  "radius": 3.579,
++  "height": 6.92,
++  "tris": 3924,
++  "bytes": 270540
++ },
++ {
++  "type": "hospital",
++  "radius": 3.494,
++  "height": 4.22,
++  "tris": 2900,
++  "bytes": 213032
++ },
++ {
++  "type": "university",
++  "radius": 3.494,
++  "height": 5.325,
++  "tris": 2728,
++  "bytes": 198324
++ },
++ {
++  "type": "transit",
++  "radius": 3.494,
++  "height": 3.28,
++  "tris": 3500,
++  "bytes": 208704
++ },
++ {
++  "type": "commerce",
++  "radius": 3.396,
++  "height": 5.62,
++  "tris": 2108,
++  "bytes": 170352
++ },
++ {
++  "type": "planetary_capitol",
++  "radius": 3.835,
++  "height": 8.74,
++  "tris": 3964,
++  "bytes": 261012
++ },
++ {
++  "type": "war_economy",
++  "radius": 3.69,
++  "height": 5.305,
++  "tris": 2324,
++  "bytes": 168960
++ },
++ {
++  "type": "defense_contractor",
++  "radius": 3.69,
++  "height": 5.51,
++  "tris": 3170,
++  "bytes": 204316
++ },
++ {
++  "type": "corporate_hq",
++  "radius": 3.494,
++  "height": 12.72,
++  "tris": 2644,
++  "bytes": 187036
++ },
++ {
++  "type": "stock_exchange",
++  "radius": 3.69,
++  "height": 6.67,
++  "tris": 3942,
++  "bytes": 266184
++ },
++ {
++  "type": "zek_clinic",
++  "radius": 2.845,
++  "height": 2.46,
++  "tris": 4206,
++  "bytes": 169416
++ },
++ {
++  "type": "zek_watershed",
++  "radius": 2.729,
++  "height": 5.35,
++  "tris": 2102,
++  "bytes": 115812
++ },
++ {
++  "type": "zek_beacon",
++  "radius": 2.729,
++  "height": 6.47,
++  "tris": 2536,
++  "bytes": 121668
++ },
++ {
++  "type": "zek_grove",
++  "radius": 2.729,
++  "height": 6.35,
++  "tris": 1290,
++  "bytes": 97608
++ },
++ {
++  "type": "zek_habitat",
++  "radius": 3.475,
++  "height": 2.779,
++  "tris": 3418,
++  "bytes": 182772
++ },
++ {
++  "type": "zek_archive",
++  "radius": 2.729,
++  "height": 4.565,
++  "tris": 1380,
++  "bytes": 85736
++ },
++ {
++  "type": "zek_market",
++  "radius": 2.729,
++  "height": 4.9,
++  "tris": 1914,
++  "bytes": 119268
++ },
++ {
++  "type": "zek_watch",
++  "radius": 2.729,
++  "height": 6.37,
++  "tris": 1522,
++  "bytes": 86184
++ },
++ {
++  "type": "zek_transit",
++  "radius": 2.925,
++  "height": 5.35,
++  "tris": 1934,
++  "bytes": 103048
++ }
++]
+\ No newline at end of file
+diff --git a/assets/source-art/buildings/export_all.py b/assets/source-art/buildings/export_all.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..5aef29ae162f9c7a4297c763e0ff16a91cb44c6a
+--- /dev/null
++++ b/assets/source-art/buildings/export_all.py
+@@ -0,0 +1,39 @@
++"""Headless regeneration of every construction building.
++
++  /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup \\
++      --python assets/source-art/buildings/export_all.py -- <glb-out-dir> [--blend <file.blend>]
++
++Rebuilds all 26 designs from zge27_kit.py + zge27_designs.py into an empty scene,
++exports one GLB per building and optionally saves the source .blend. The same
++functions are what Blender MCP drove interactively. Vertex data and materials
++are reproducible; the glTF exporter may pick a different diagonal for a few
++quads between runs, so outputs are geometry-equivalent rather than byte-equal.
++"""
++import bpy, json, os, sys
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++sys.path.insert(0, HERE)
++import zge27_kit as K  # noqa: E402
++import zge27_designs as D  # noqa: E402
++
++args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
++out = os.path.abspath(args[0]) if args else os.path.join(HERE, '..', '..', 'models', 'buildings')
++blend = args[args.index('--blend') + 1] if '--blend' in args else None
++os.makedirs(out, exist_ok=True)
++for obj in list(bpy.data.objects):
++    bpy.data.objects.remove(obj, do_unlink=True)
++report = []
++for index, (btype, design) in enumerate(D.DESIGNS.items()):
++    K.assemble(btype, design, D.UPGRADES.get(btype), offset=((index % 7) * 10.0, (index // 7) * 12.0, 0))
++    info = K.export(btype, os.path.join(out, btype + '.glb'))
++    info['bytes'] = os.path.getsize(os.path.join(out, btype + '.glb'))
++    report.append(info)
++for obj in bpy.data.objects:
++    if obj.name.endswith('_LOD1') or '_COL_' in obj.name:
++        obj.hide_set(True)
++# The committed report sits beside the sources; ad-hoc exports keep theirs with the output.
++report_path = os.path.join(out, 'export-report.json') if args else os.path.join(HERE, 'export-report.json')
++json.dump(report, open(report_path, 'w'), indent=1)
++if blend:
++    bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(blend))
++print('ZGE27_EXPORT_DONE', len(report), K.KIT_VERSION)
+diff --git a/assets/source-art/buildings/zge27_designs.py b/assets/source-art/buildings/zge27_designs.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..8c54793bcabe2194016d12ee91c7978b08515107
+--- /dev/null
++++ b/assets/source-art/buildings/zge27_designs.py
+@@ -0,0 +1,502 @@
++"""ZGE-27 building designs. One function per construction type.
++
++Footprints stay inside the radius the game reserves for each building (see
++docs/engine/ZGE_27_SCC_BUILDING_MANIFEST.json); bridge and skiff keep the native
++deck and hull dimensions because traversal depends on them.
++"""
++import math
++
++TAU = math.tau
++cos, sin, pi = math.cos, math.sin, math.pi
++
++
++def ring(n, r, phase=0.0):
++    return [(cos(phase + i / n * TAU) * r, sin(phase + i / n * TAU) * r, phase + i / n * TAU) for i in range(n)]
++
++
++# =============================================================== ENSIGN COLONY
++def power(b):
++    """Solar Grid: inverter core with a fusion stack and four tracking arrays."""
++    top = b.foundation(2.8)
++    b.box((1.9, 1.5, 1.4), (0, 0.35, top + 0.7), "HullLight", solid=True, bevel=0.07)
++    b.box((1.95, 1.55, 0.12), (0, 0.35, top + 1.46), "Frame", bevel=0.03)
++    b.door(0, 0.35 - 0.76, top, w=0.85, h=1.15, glow="GlowAmber")
++    b.vents(0.98, 0.35, top + 0.75, count=6, w=0.7, face=1, axis="z")
++    # fusion stack
++    b.cyl(0.42, 1.5, (0, 0.55, top + 2.2), "HullDark", r2=0.34, n=16, bevel=0.0, solid=True)
++    for k in range(3):
++        b.torus(0.45 - k * 0.03, 0.06, (0, 0.55, top + 1.7 + k * 0.45), "GlowAmber", n=24, m=6)
++    b.sphere(0.28, (0, 0.55, top + 3.1), "GlowAmber", n=16)
++    b.antenna(0.6, 0.9, top + 1.52, h=1.4)
++    for x, y, a in ring(4, 1.95, pi / 4):
++        b.solar_array(x, y, top + 1.25, w=1.9, d=1.15, tilt=0.45, yaw=a + pi / 2)
++        b.pipe((x * 0.55, y * 0.55, top + 0.15), (x * 0.28, y * 0.28 + 0.3, top + 0.15), 0.06, "Copper", detail=True)
++
++
++def water(b):
++    """Water Works: twin purification towers, pump house, filter dome."""
++    top = b.foundation(2.8)
++    for side in (-1, 1):
++        x = side * 1.15
++        b.cyl(0.78, 3.2, (x, 0.55, top + 1.6), "HullLight", n=24, solid=True)
++        b.dome(0.78, (x, 0.55, top + 3.2), "HullLight", n=24, scale=(1, 1, 0.45))
++        for k in range(4):
++            b.torus(0.8, 0.045, (x, 0.55, top + 0.4 + k * 0.85), "Frame", n=28, m=6)
++        b.box((0.08, 0.04, 2.4), (x, 0.55 - 0.79, top + 1.6), "GlowCyan", bevel=0)
++        b.railing([(x - 0.6, 0.55 - 0.6), (x + 0.6, 0.55 - 0.6)], top + 3.15)
++    b.box((1.5, 1.1, 1.3), (0, -0.85, top + 0.65), "HullDark", solid=True, bevel=0.06)
++    b.door(0, -1.4, top, w=0.8, h=1.1)
++    b.dome(0.62, (0, 0.55, top + 0.9), "Glass", n=20)
++    b.cyl(0.66, 0.9, (0, 0.55, top + 0.45), "Frame", n=20)
++    b.pipe((-0.4, 0.55, top + 2.6), (0.4, 0.55, top + 2.6), 0.12, "Copper")
++    b.pipe((-1.15, -0.2, top + 0.5), (-0.6, -0.85, top + 0.5), 0.1, "Copper", detail=True)
++    b.pipe((1.15, -0.2, top + 0.5), (0.6, -0.85, top + 0.5), 0.1, "Copper", detail=True)
++    for x, y, a in ring(6, 2.25, pi / 6):
++        b.cyl(0.12, 0.4, (x, y, top + 0.2), "GlowCyan", n=8, detail=True)
++
++
++def communications(b):
++    """Quantum Communications Hub: lattice mast, uplink dish, entanglement ring."""
++    top = b.foundation(2.6)
++    b.box((1.6, 1.2, 1.25), (0, -0.9, top + 0.62), "HullLight", solid=True, bevel=0.06)
++    b.door(0, -1.5, top, w=0.8, h=1.1)
++    b.box((1.62, 1.22, 0.1), (0, -0.9, top + 1.3), "Frame")
++    b.lattice_tower(0.75, 0.25, 6.6, z0=top, bays=6)
++    b.box((0.6, 0.6, 6.0), (0, 0, top + 3.0), "HullDark", bevel=0.0, solid=True, detail=True)
++    b.torus(0.85, 0.08, (0, 0, top + 6.2), "GlowCyan", n=36, m=8)
++    b.torus(0.62, 0.05, (0, 0, top + 6.2), "GlowCyan", rot=(pi / 2, 0, 0), n=32, m=6)
++    b.sphere(0.24, (0, 0, top + 6.2), "GlowWhite", n=14)
++    b.antenna(0, 0, top + 6.6, h=1.6)
++    b.dish(1.0, (0.85, 0.65, top + 3.9), tilt=0.7, yaw=-0.6)
++    b.dish(0.55, (-0.7, 0.55, top + 2.4), tilt=0.9, yaw=2.4)
++    b.pipe((0, -0.4, top + 1.25), (0, -0.05, top + 2.2), 0.07, "Copper", detail=True)
++
++
++def habitat(b):
++    """Habitat: two stacked residence modules with balcony, airlock and roof plant."""
++    top = b.foundation(2.8)
++    b.box((3.6, 2.6, 1.55), (0, 0.2, top + 0.78), "HullWhite", solid=True, bevel=0.22)
++    b.box((2.8, 2.2, 1.35), (0.25, 0.4, top + 2.25), "HullWhite", solid=True, bevel=0.2)
++    b.window_band(3.0, 0.45, 0, 0.2 - 1.3, top + 0.95, mullions=6)
++    b.window_band(2.2, 0.45, 0.25, 0.4 - 1.1, top + 2.35, mullions=4)
++    b.box((3.62, 2.62, 0.12), (0, 0.2, top + 1.6), "Frame")
++    b.door(-1.1, 0.2 - 1.3, top, w=0.85, h=1.25)
++    # balcony on upper module
++    b.box((1.2, 0.7, 0.08), (-0.75, 0.4 - 1.35, top + 1.62), "Frame", bevel=0.02)
++    b.railing([(-1.35, -1.3), (-0.15, -1.3)], top + 1.62)
++    # roof plant
++    b.box((0.9, 0.7, 0.45), (0.8, 0.8, top + 3.15), "HullDark", bevel=0.04)
++    b.vents(0.8, 0.8 - 0.36, top + 3.15, count=5, w=0.35)
++    b.solar_array(-0.55, 0.55, top + 3.05, w=1.2, d=0.8, tilt=0.35, yaw=0)
++    b.box((0.12, 2.6, 0.08), (1.83, 0.2, top + 0.9), "GlowCyan", bevel=0, detail=True)
++    b.box((3.0, 0.06, 0.06), (0.25, 0.4 - 1.12, top + 2.95), "GlowCyan", bevel=0)
++
++
++def habitat_upgrade(b):
++    b.box((1.4, 1.2, 1.0), (-0.6, 0.6, 3.85 + 0.53), "HullWhite", bevel=0.15)
++    b.window_band(1.0, 0.35, -0.6, 0.0, 4.45, mullions=3)
++
++
++def defense(b):
++    """Defense Tower: hex bunker, armoured tower, twin-barrel turret, sensor dome."""
++    top = b.foundation(2.6, sides=6, glow="GlowRed")
++    b.cyl(1.7, 1.2, (0, 0, top + 0.6), "HullDark", r2=1.45, n=6, bevel=0.08, solid=True)
++    b.door(0, -1.42, top, w=0.8, h=1.0, glow="GlowRed")
++    for x, y, a in ring(6, 1.62, pi / 6):
++        b.box((0.5, 0.08, 0.14), (x, y, top + 0.9), "GlowRed", rot=(0, 0, a + pi / 2), bevel=0, detail=True)
++    b.cyl(0.85, 3.6, (0, 0, top + 3.0), "HullLight", r2=0.6, n=8, bevel=0.05, solid=True)
++    for k in range(3):
++        b.cyl(0.92 - k * 0.08, 0.14, (0, 0, top + 1.6 + k * 1.1), "Frame", r2=0.9 - k * 0.08, n=8)
++    # turret
++    b.box((1.5, 1.3, 0.75), (0, 0, top + 5.2), "HullDark", bevel=0.12, solid=True)
++    for side in (-0.28, 0.28):
++        b.cyl(0.09, 1.6, (side, -1.35, top + 5.2), "Frame", n=10, rot=(pi / 2, 0, 0))
++        b.cyl(0.13, 0.25, (side, -2.1, top + 5.2), "HullDark", n=10, rot=(pi / 2, 0, 0))
++    b.box((0.9, 0.06, 0.12), (0, -0.66, top + 5.45), "GlowRed", bevel=0)
++    b.dome(0.38, (0, 0.2, top + 5.58), "Glass", n=16)
++    b.antenna(0.55, 0.45, top + 5.58, h=1.2)
++
++
++def bridge(b):
++    """Canopy Bridge: arched deck, truss railings and lit guide posts (14 m span)."""
++    for k in range(-6, 7):
++        y = k * 1.08
++        z = 0.5 + cos(k * 0.2) * 0.28
++        b.box((4.1, 1.0, 0.18), (0, y, z), "Frame" if k % 2 else "HullLight", rot=(sin(k * 0.2) * 0.05, 0, 0), bevel=0.02)
++    for side in (-1.95, 1.95):
++        pts = [(side, k * 1.08, 0.5 + cos(k * 0.2) * 0.28) for k in range(-6, 7)]
++        for (ax, ay, az), (bx, by, bz) in zip(pts, pts[1:]):
++            b.pipe((ax, ay, az + 1.0), (bx, by, bz + 1.0), 0.06, "Frame")
++            b.pipe((ax, ay, az + 0.2), (bx, by, bz + 0.2), 0.08, "HullDark")
++            b.pipe((ax, ay, az + 0.2), (bx, by, bz + 1.0), 0.03, "Frame", detail=True)
++        for x, y, z in pts[::2]:
++            b.cyl(0.07, 1.05, (x, y, z + 0.6), "Frame", n=8)
++            b.sphere(0.09, (x, y, z + 1.15), "GlowCyan", n=8)
++    for y in (-6.6, 6.6):
++        for x in (-1.6, 1.6):
++            b.cyl(0.26, 2.4, (x, y, -0.65), "Foundation", r2=0.2, n=10)
++        b.box((4.3, 0.5, 0.3), (0, y, 0.25), "Foundation", bevel=0.03)
++    # canopy arches
++    for y in (-3.3, 0.0, 3.3):
++        b.torus(2.0, 0.07, (0, y, 1.1), "HullLight", rot=(pi / 2, 0, 0), arc=pi, n=24, m=6)
++        b.torus(1.92, 0.03, (0, y, 1.1), "GlowCyan", rot=(pi / 2, 0, 0), arc=pi, n=24, m=4, detail=True)
++
++
++def boat(b):
++    """Survey Skiff: catamaran hull, pilot cabin, sensor mast, twin thrusters (bow at -Y)."""
++    for side in (-0.85, 0.85):
++        b.cyl(0.42, 5.2, (side, 0.2, 0.18), "HullLight", r2=0.3, n=12, rot=(pi / 2, 0, 0), bevel=0)
++        b.sphere(0.42, (side, -2.4, 0.18), "HullLight", n=12, scale=(1, 2.0, 1))
++        b.box((0.06, 4.6, 0.08), (side * 1.47, 0.2, 0.32), "GlowCyan", bevel=0)
++        b.cyl(0.24, 0.5, (side, 2.95, 0.3), "HullDark", n=12, rot=(pi / 2, 0, 0))
++        b.cyl(0.18, 0.06, (side, 3.22, 0.3), "GlowCyan", n=12, rot=(pi / 2, 0, 0))
++    b.box((2.3, 4.2, 0.22), (0, 0.4, 0.62), "Frame", bevel=0.05, solid=True)
++    b.box((1.5, 1.6, 0.85), (0, 0.6, 1.15), "HullWhite", bevel=0.14, solid=True)
++    b.box((1.38, 0.08, 0.38), (0, -0.22, 1.32), "Glass", rot=(-0.35, 0, 0), bevel=0)
++    b.box((0.08, 1.2, 0.3), (0.76, 0.6, 1.3), "Glass", bevel=0)
++    b.box((0.08, 1.2, 0.3), (-0.76, 0.6, 1.3), "Glass", bevel=0)
++    b.cyl(0.06, 1.6, (0, 1.1, 2.3), "Frame", n=8)
++    b.dish(0.35, (0, 1.1, 2.9), tilt=0.5, yaw=pi)
++    b.sphere(0.1, (0, 1.1, 3.15), "GlowRed", n=8)
++    b.railing([(-1.1, -1.6), (1.1, -1.6)], 0.72)
++
++
++# =============================================================== LIEUTENANT
++def capitol(b):
++    """Regional Capitol: stepped podium, colonnade and glazed rotunda."""
++    top = b.foundation(3.4, sides=12)
++    for k, (w, d) in enumerate(((5.2, 4.6), (4.6, 4.0), (4.0, 3.4))):
++        b.box((w, d, 0.28), (0, 0.2, top + 0.14 + k * 0.28), "HullWhite", bevel=0.04, solid=k == 0)
++    deck = top + 0.84
++    b.box((3.6, 2.6, 2.0), (0, 0.5, deck + 1.0), "HullLight", solid=True, bevel=0.06)
++    for i in range(6):
++        b.column(-1.5 + i * 0.6, -1.15, deck, 2.3, r=0.14)
++    b.box((3.9, 0.9, 0.22), (0, -1.0, deck + 2.42), "HullWhite", bevel=0.05)
++    b.door(0, 0.5 - 1.3, deck, w=1.0, h=1.6)
++    b.cyl(1.25, 0.9, (0, 0.5, deck + 2.45), "Frame", n=24, solid=True)
++    b.cyl(1.18, 0.6, (0, 0.5, deck + 3.2), "Glass", n=24)
++    b.dome(1.25, (0, 0.5, deck + 3.5), "HullLight", n=28, scale=(1, 1, 0.75))
++    b.torus(1.28, 0.05, (0, 0.5, deck + 3.5), "GlowCyan", n=36, m=6)
++    b.cyl(0.05, 1.3, (0, 0.5, deck + 4.9), "Frame", n=8)
++    b.box((0.6, 0.02, 0.35), (0.3, 0.5, deck + 5.35), "GlowCyan", bevel=0)
++    for x in (-2.3, 2.3):
++        b.cyl(0.18, 1.3, (x, -2.0, top + 0.65), "Frame", n=10, detail=True)
++        b.sphere(0.2, (x, -2.0, top + 1.4), "GlowWhite", n=10, detail=True)
++
++
++def hospital(b):
++    """Planetary Hospital: T-plan wards, glazed atrium, ambulance bay, roof helipad."""
++    top = b.foundation(3.4, sides=10, glow="GlowGreen")
++    b.box((5.0, 2.0, 2.6), (0, 0.9, top + 1.3), "HullWhite", solid=True, bevel=0.12)
++    b.box((2.2, 2.4, 2.0), (0, -0.9, top + 1.0), "HullWhite", solid=True, bevel=0.12)
++    b.window_band(4.6, 0.5, 0, 0.9 - 1.0, top + 1.95, mullions=10)
++    b.window_band(1.8, 1.2, 0, -0.9 - 1.2, top + 1.0, mullions=4)
++    b.door(0, -2.1, top, w=1.3, h=1.2, glow="GlowGreen")
++    b.box((1.6, 0.9, 0.12), (0, -2.55, top + 1.55), "Frame", bevel=0.02)
++    # emblem
++    b.box((0.7, 0.06, 0.22), (1.6, 0.9 - 1.04, top + 2.35), "GlowGreen", bevel=0)
++    b.box((0.22, 0.06, 0.7), (1.6, 0.9 - 1.04, top + 2.35), "GlowGreen", bevel=0)
++    # helipad
++    b.cyl(1.0, 0.12, (-1.1, 0.9, top + 2.68), "HullDark", n=24)
++    b.torus(0.9, 0.04, (-1.1, 0.9, top + 2.76), "GlowWhite", n=32, m=4)
++    for dx in (-0.25, 0.25):
++        b.box((0.08, 0.06, 0.7), (-1.1 + dx, 0.9, top + 2.76), "Hazard", rot=(pi / 2, 0, 0), bevel=0)
++    b.box((0.5, 0.06, 0.08), (-1.1, 0.9, top + 2.77), "Hazard", bevel=0)
++    b.box((1.0, 0.8, 0.5), (1.5, 1.2, top + 2.85), "HullDark", bevel=0.04)
++    b.vents(1.5, 1.2 - 0.41, top + 2.85, count=6, w=0.35)
++    b.antenna(2.1, 1.6, top + 2.6, h=1.0)
++
++
++def university(b):
++    """University Campus: two lecture wings, glass atrium and observatory dome."""
++    top = b.foundation(3.4, sides=10)
++    for side in (-1, 1):
++        b.box((1.7, 3.2, 1.9), (side * 1.75, 0.3, top + 0.95), "HullLight", solid=True, bevel=0.08)
++        b.box((0.06, 2.8, 0.5), (side * 2.61, 0.3, top + 1.2), "Glass", bevel=0)
++        b.box((1.5, 0.06, 0.5), (side * 1.75, 0.3 - 1.61, top + 1.2), "Glass", bevel=0)
++        b.box((1.72, 3.22, 0.1), (side * 1.75, 0.3, top + 1.95), "Frame")
++        b.solar_array(side * 1.75, 0.6, top + 2.2, w=1.3, d=1.0, tilt=0.3, yaw=0)
++    b.box((1.8, 2.0, 2.4), (0, 0.4, top + 1.2), "Glass", bevel=0.02, solid=True)
++    for i in range(5):
++        b.box((0.06, 2.02, 2.42), (-0.9 + i * 0.45, 0.4, top + 1.2), "Frame", bevel=0, detail=True)
++    b.door(0, 0.4 - 1.0, top, w=0.9, h=1.4)
++    b.cyl(0.85, 1.4, (0, 0.6, top + 3.1), "HullWhite", n=24, solid=True)
++    b.dome(0.88, (0, 0.6, top + 3.8), "HullWhite", n=28)
++    b.box((0.25, 1.2, 0.08), (0, 0.6 - 0.1, top + 4.3), "HullDark", rot=(-0.9, 0, 0), bevel=0)
++    b.cyl(0.08, 0.9, (0, 0.2, top + 4.2), "Copper", n=10, rot=(-0.9, 0, 0))
++    b.torus(0.9, 0.04, (0, 0.6, top + 3.8), "GlowCyan", n=32, m=4)
++
++
++def transit(b):
++    """Planetary Transit Hub: maglev platform, arched canopy and docked pod."""
++    top = b.foundation(3.4, sides=12)
++    b.box((5.6, 1.6, 0.45), (0, 0.9, top + 0.22), "HullDark", bevel=0.05, solid=True)
++    b.box((5.8, 0.25, 0.25), (0, 0.9, top + 0.55), "Frame", bevel=0.02)
++    b.box((5.8, 0.05, 0.05), (0, 0.9, top + 0.7), "GlowCyan", bevel=0)
++    # pod
++    b.cyl(0.55, 3.0, (0, 0.9, top + 1.2), "HullWhite", n=20, rot=(0, pi / 2, 0), solid=True)
++    for side in (-1, 1):
++        b.sphere(0.55, (side * 1.5, 0.9, top + 1.2), "HullWhite", n=20, scale=(1.4, 1, 1))
++    b.box((2.4, 0.04, 0.3), (0, 0.9 - 0.56, top + 1.35), "Glass", bevel=0)
++    b.box((2.6, 0.03, 0.05), (0, 0.9 - 0.56, top + 1.05), "GlowCyan", bevel=0)
++    # platform and canopy
++    b.box((5.0, 1.8, 0.3), (0, -0.9, top + 0.15), "HullLight", bevel=0.04, solid=True)
++    for x in (-2.2, -0.75, 0.75, 2.2):
++        b.cyl(0.09, 2.6, (x, -1.6, top + 1.45), "Frame", n=10)
++    for x in (-2.0, 0.0, 2.0):
++        b.torus(1.7, 0.08, (x, 0.0, top + 0.9), "HullLight", rot=(0, pi / 2, 0), arc=pi, n=24, m=6)
++    b.box((5.2, 3.6, 0.06), (0, 0.0, top + 2.65), "Glass", bevel=0)
++    b.box((5.3, 0.12, 0.12), (0, -1.75, top + 2.62), "Frame", bevel=0)
++    b.box((0.7, 0.5, 1.1), (-1.9, -1.25, top + 0.85), "HullDark", bevel=0.04)
++    b.box((0.5, 0.04, 0.5), (-1.9, -1.51, top + 1.0), "GlowCyan", bevel=0)
++    b.railing([(-2.4, -1.75), (2.4, -1.75)], top + 0.3)
++
++
++def commerce(b):
++    """Trade and Civic Center: cantilevered blocks, storefronts, holo sign, plaza canopy."""
++    top = b.foundation(3.3, sides=8, glow="GlowAmber")
++    b.box((3.8, 2.6, 1.6), (0, 0.5, top + 0.8), "HullLight", solid=True, bevel=0.06)
++    b.window_band(3.4, 1.0, 0, 0.5 - 1.3, top + 0.75, mullions=7)
++    b.box((3.0, 2.2, 1.4), (0.5, 0.2, top + 2.3), "HullDark", solid=True, bevel=0.06)
++    b.window_band(2.6, 0.4, 0.5, 0.2 - 1.1, top + 2.4, mullions=5)
++    b.box((2.0, 1.6, 1.0), (-0.6, 0.8, top + 3.5), "HullLight", solid=True, bevel=0.06)
++    b.door(-1.2, 0.5 - 1.3, top, w=0.9, h=1.2, glow="GlowAmber")
++    b.box((4.2, 1.4, 0.08), (0, -1.45, top + 1.65), "Frame", bevel=0.02)
++    for x in (-1.9, 1.9):
++        b.cyl(0.06, 1.6, (x, -2.1, top + 0.82), "Frame", n=8)
++    # holo sign
++    b.box((0.08, 1.6, 1.2), (2.12, 0.2, top + 3.0), "Frame", bevel=0.02)
++    b.box((0.04, 1.4, 1.0), (2.18, 0.2, top + 3.0), "GlowAmber", bevel=0)
++    b.box((2.4, 0.05, 0.08), (0.5, 0.2 - 1.12, top + 3.05), "GlowAmber", bevel=0)
++    b.antenna(-0.9, 1.2, top + 4.0, h=1.0)
++
++
++def planetary_capitol(b):
++    """Planetary Capitol: grand stair, four corner towers, central spire with halo."""
++    top = b.foundation(3.6, sides=12)
++    b.box((5.4, 5.0, 0.6), (0, 0.3, top + 0.3), "HullWhite", bevel=0.08, solid=True)
++    for k in range(4):
++        b.box((2.0, 0.35, 0.15), (0, -2.35 - k * 0.0 + k * 0.35 - 0.7, top + 0.07 + k * 0.15), "HullWhite", bevel=0.02)
++    deck = top + 0.6
++    b.box((3.4, 3.0, 2.4), (0, 0.5, deck + 1.2), "HullLight", solid=True, bevel=0.08)
++    b.window_band(2.8, 1.4, 0, 0.5 - 1.5, deck + 1.4, mullions=7)
++    b.door(0, 0.5 - 1.5, deck, w=1.1, h=1.5)
++    for x, y in ((-2.2, -1.6), (2.2, -1.6), (-2.2, 2.2), (2.2, 2.2)):
++        b.cyl(0.42, 3.4, (x, y, deck + 1.7), "HullWhite", r2=0.3, n=8, solid=True)
++        b.cyl(0.48, 0.12, (x, y, deck + 3.4), "Frame", n=8)
++        b.sphere(0.18, (x, y, deck + 3.6), "GlowCyan", n=10)
++    b.cyl(0.9, 1.6, (0, 0.5, deck + 3.2), "Frame", r2=0.6, n=12, solid=True)
++    b.cyl(0.45, 3.4, (0, 0.5, deck + 5.7), "HullWhite", r2=0.12, n=12)
++    b.torus(1.2, 0.07, (0, 0.5, deck + 5.0), "GlowCyan", n=40, m=8)
++    b.torus(0.9, 0.04, (0, 0.5, deck + 5.9), "GlowCyan", rot=(0.4, 0, 0), n=32, m=6)
++    b.sphere(0.16, (0, 0.5, deck + 7.45), "GlowWhite", n=10)
++
++
++# =============================================================== CAPTAIN
++def war_economy(b):
++    """War Economy Complex: sawtooth factory hall, twin stacks, silos, conveyor."""
++    top = b.foundation(3.6, sides=8, glow="GlowRed")
++    b.box((4.4, 2.6, 1.8), (0, 0.6, top + 0.9), "HullDark", solid=True, bevel=0.06)
++    for i in range(4):
++        x = -1.65 + i * 1.1
++        b.box((1.1, 2.6, 0.08), (x, 0.6, top + 2.15), "Frame", rot=(0, 0.55, 0), bevel=0)
++        b.box((0.05, 2.5, 0.5), (x + 0.48, 0.6, top + 2.05), "GlowAmber", bevel=0, detail=True)
++    b.box((1.8, 0.08, 1.4), (0.8, 0.6 - 1.32, top + 0.7), "Hazard", bevel=0)
++    b.box((1.6, 0.06, 1.2), (0.8, 0.6 - 1.37, top + 0.65), "HullDark", bevel=0)
++    b.door(-1.3, 0.6 - 1.3, top, w=0.8, h=1.1, glow="GlowRed")
++    for x in (-1.5, -0.7):
++        b.cyl(0.32, 4.6, (x, 1.4, top + 2.3), "Frame", r2=0.26, n=14, solid=True)
++        b.torus(0.3, 0.05, (x, 1.4, top + 4.2), "GlowRed", n=20, m=6)
++        b.cyl(0.36, 0.25, (x, 1.4, top + 4.65), "HullDark", n=14)
++    for x in (1.4, 2.3):
++        b.cyl(0.42, 2.6, (x, -1.6, top + 1.3), "HullLight", n=16, solid=True)
++        b.dome(0.42, (x, -1.6, top + 2.6), "HullLight", n=16, scale=(1, 1, 0.5))
++        b.box((0.06, 0.04, 2.0), (x, -2.03, top + 1.3), "GlowRed", bevel=0)
++    b.box((0.5, 3.0, 0.18), (1.85, 0.1, top + 2.2), "Frame", rot=(0.35, 0, 0), bevel=0.02)
++
++
++def defense_contractor(b):
++    """Defense Contractor Campus: arched hangar, radar, angular office, missile rack."""
++    top = b.foundation(3.6, sides=8, glow="GlowRed")
++    b.box((3.4, 3.6, 0.3), (-0.6, 0.4, top + 0.15), "HullDark", bevel=0.03, solid=True)
++    for y in (-1.2, -0.4, 0.4, 1.2, 2.0):
++        b.torus(1.6, 0.12, (-0.6, y, top + 0.3), "HullLight", rot=(pi / 2, 0, 0), arc=pi, n=24, m=6)
++    b.box((3.2, 3.4, 0.1), (-0.6, 0.4, top + 1.95), "Frame", bevel=0, detail=True)
++    b.box((2.6, 0.12, 1.5), (-0.6, -1.3, top + 1.05), "Hazard", bevel=0)
++    b.box((2.3, 0.1, 1.3), (-0.6, -1.36, top + 0.95), "HullDark", bevel=0)
++    b.box((2.6, 0.06, 0.06), (-0.6, -1.4, top + 1.85), "GlowRed", bevel=0)
++    b.box((1.6, 1.8, 2.8), (2.0, 0.8, top + 1.4), "HullLight", rot=(0, 0, 0.2), solid=True, bevel=0.06)
++    b.box((1.5, 0.06, 0.5), (1.85, 0.8 - 0.92, top + 2.0), "Glass", rot=(0, 0, 0.2), bevel=0)
++    b.box((1.5, 0.06, 0.5), (1.85, 0.8 - 0.92, top + 1.2), "Glass", rot=(0, 0, 0.2), bevel=0)
++    b.door(1.9, 0.8 - 0.95, top, w=0.7, h=1.0, glow="GlowRed")
++    b.cyl(0.12, 1.6, (2.1, 1.2, top + 3.6), "Frame", n=10)
++    b.dish(0.8, (2.1, 1.2, top + 4.3), tilt=1.0, yaw=0.8)
++    for i in range(3):
++        b.cyl(0.12, 1.4, (2.6, -1.6 + i * 0.35, top + 0.9), "HullWhite", n=10, rot=(0.6, 0, 0))
++        b.cyl(0.12, 0.3, (2.6, -2.0 + i * 0.35, top + 1.55), "GlowRed", r2=0.0, n=10, rot=(0.6, 0, 0))
++    b.box((0.6, 1.4, 0.3), (2.6, -1.3, top + 0.4), "Frame", bevel=0.03)
++
++
++def corporate_hq(b):
++    """Fortune 500 Headquarters: tapering glass tower, crown ring and lobby canopy."""
++    top = b.foundation(3.4, sides=8)
++    b.box((3.6, 3.2, 1.0), (0, 0.4, top + 0.5), "HullLight", solid=True, bevel=0.06)
++    b.box((3.0, 1.0, 0.1), (0, -1.6, top + 1.15), "Frame", bevel=0.02)
++    b.door(0, 0.4 - 1.6, top, w=1.2, h=0.95)
++    z = top + 1.0
++    for k, (w, h) in enumerate(((2.6, 2.6), (2.3, 2.4), (2.0, 2.2), (1.6, 1.6))):
++        b.box((w, w * 0.9, h), (0, 0.4, z + h / 2), "Glass", solid=True, bevel=0.0)
++        for i in range(5):
++            off = -w / 2 + w * i / 4
++            b.box((0.05, w * 0.9 + 0.04, h), (off, 0.4, z + h / 2), "Frame", bevel=0, detail=True)
++            b.box((w + 0.04, 0.05, h), (0, 0.4 + (-w * 0.45 + w * 0.9 * i / 4), z + h / 2), "Frame", bevel=0, detail=True)
++        b.box((w + 0.12, w * 0.9 + 0.12, 0.14), (0, 0.4, z + h), "HullLight", bevel=0.03)
++        z += h
++    b.torus(1.0, 0.09, (0, 0.4, z + 0.5), "GlowCyan", n=40, m=8)
++    b.cyl(0.5, 0.9, (0, 0.4, z + 0.45), "Frame", r2=0.3, n=12)
++    b.antenna(0, 0.4, z + 0.9, h=1.4)
++
++
++def stock_exchange(b):
++    """ZekNova Stock Exchange: colonnaded facade, pediment, ticker ring, glass trading cube."""
++    top = b.foundation(3.6, sides=12, glow="GlowAmber")
++    for k in range(3):
++        b.box((5.2 - k * 0.3, 1.0, 0.18), (0, -2.0 + k * 0.3, top + 0.09 + k * 0.18), "HullWhite", bevel=0.02)
++    deck = top + 0.54
++    b.box((4.6, 3.2, 2.6), (0, 0.6, deck + 1.3), "HullWhite", solid=True, bevel=0.06)
++    for i in range(6):
++        b.column(-2.0 + i * 0.8, -1.45, deck, 2.6, r=0.17)
++    b.box((4.9, 0.9, 0.3), (0, -1.3, deck + 2.75), "HullWhite", bevel=0.04)
++    # pediment
++    b.cyl(2.5, 0.8, (0, -1.3, deck + 3.1), "HullWhite", r2=0.0, n=3, rot=(pi / 2, 0, 0))
++    b.box((1.6, 0.05, 0.22), (0, -1.72, deck + 3.1), "GlowAmber", bevel=0)
++    b.door(0, 0.6 - 1.6, deck, w=1.2, h=1.8, glow="GlowAmber")
++    b.box((1.8, 1.8, 1.4), (0, 1.0, deck + 3.3), "Glass", solid=True, bevel=0.0)
++    for i in range(4):
++        b.box((1.82, 0.05, 1.42), (0, 0.1 + i * 0.6, deck + 3.3), "Frame", bevel=0, detail=True)
++    b.torus(1.45, 0.16, (0, 1.0, deck + 4.25), "GlowAmber", n=40, m=8)
++    b.torus(1.45, 0.05, (0, 1.0, deck + 4.47), "Frame", n=40, m=6)
++    b.antenna(0.7, 1.6, deck + 4.0, h=1.2)
++
++
++# =============================================================== ZEKNOVAN AID
++def zek_base(b, radius=2.6):
++    b.cyl(radius * 0.97, 2.4, (0, 0, -1.2), "ZekResin", n=9, caps=False)
++    b.cyl(radius, 0.5, (0, 0, 0.25), "ZekResin", r2=radius * 0.9, n=9, bevel=0.05)
++    b.torus(radius * 0.92, 0.07, (0, 0, 0.5), "ZekGreen", n=40, m=6)
++    for x, y, a in ring(7, radius * 0.98, 0.3):
++        b.cyl(0.18, 0.7, (x, y, 0.25), "ZekBark", r2=0.06, n=6, rot=(0.3 * cos(a), 0.3 * sin(a), 0), detail=True)
++    return 0.5
++
++
++def zek_clinic(b):
++    top = zek_base(b)
++    b.dome(1.9, (0, 0.2, top), "ZekShell", n=28, scale=(1, 1, 1.0), solid=True)
++    for k in range(6):
++        b.torus(1.92, 0.04, (0, 0.2, top), "ZekResin", rot=(pi / 2, 0, k * pi / 6), arc=pi, n=24, m=4, detail=True)
++    b.sphere(0.5, (0, -1.55, top + 1.0), "ZekViolet", n=16)
++    b.torus(0.62, 0.08, (0, -1.6, top + 1.0), "ZekResin", rot=(pi / 2, 0, 0), n=24, m=6)
++    b.door(0, -1.75, top, w=0.9, h=0.85, frame="ZekResin", glow="ZekGreen")
++    for x, y, a in ring(4, 2.0, pi / 4):
++        b.sphere(0.5, (x, y + 0.2, top + 0.55), "ZekGreen", n=14, scale=(1.2, 1.0, 0.75))
++
++
++def zek_watershed(b):
++    top = zek_base(b)
++    b.cyl(1.7, 0.8, (0, 0, top + 0.4), "ZekShell", r2=2.0, n=18, solid=True)
++    b.cyl(1.55, 0.1, (0, 0, top + 0.82), "WaterSurf", n=24)
++    b.cyl(0.24, 3.8, (0, 0, top + 2.6), "ZekResin", r2=0.12, n=10)
++    for k in range(3):
++        b.torus(0.7 - k * 0.15, 0.09, (0, 0, top + 2.6 + k * 0.9), "ZekViolet", n=24, m=6)
++    b.sphere(0.25, (0, 0, top + 4.6), "ZekViolet", n=12)
++    for x, y, a in ring(5, 1.9, 0):
++        b.pipe((x, y, top + 0.6), (x * 0.4, y * 0.4, top + 1.4), 0.08, "ZekResin", detail=True)
++
++
++def zek_beacon(b):
++    top = zek_base(b)
++    b.cyl(0.85, 4.6, (0, 0, top + 2.3), "ZekShell", r2=0.35, n=10, solid=True)
++    for k in range(3):
++        b.torus(1.15 - k * 0.2, 0.09, (0, 0, top + 1.6 + k * 1.15), "ZekGreen", n=30, m=6)
++    for x, y, a in ring(3, 0.85, 0):
++        b.cyl(0.45, 2.4, (x, y, top + 1.3), "ZekResin", r2=0.0, n=4, rot=(0.25 * -sin(a), 0.25 * cos(a), a))
++    b.sphere(0.72, (0, 0, top + 5.25), "ZekViolet", n=18)
++    b.torus(0.95, 0.05, (0, 0, top + 5.25), "ZekResin", rot=(0.5, 0, 0), n=30, m=4)
++
++
++def zek_grove(b):
++    top = zek_base(b)
++    b.cyl(0.55, 3.4, (0, 0, top + 1.7), "ZekBark", r2=0.32, n=9, solid=True)
++    for k, (r, z) in enumerate(((1.9, 3.2), (1.5, 3.95), (1.0, 4.6))):
++        b.cyl(r, 1.2, (0, 0, top + z), "ZekLeaf", r2=0.15, n=9)
++    b.sphere(0.4, (0, 0, top + 5.45), "ZekViolet", n=12)
++    for x, y, a in ring(5, 1.8, 0.4):
++        b.cyl(0.42, 0.4, (x, y, top + 0.2), "ZekResin", r2=0.48, n=10)
++        b.cyl(0.32, 1.3, (x, y, top + 1.05), "ZekLeaf", r2=0.02, n=7)
++
++
++def zek_habitat(b):
++    top = zek_base(b, 2.7)
++    for x, y, s in ((0, 0.4, 1.55), (-1.45, -0.5, 1.05), (1.45, -0.5, 1.05)):
++        b.dome(1.35 * s, (x, y, top), "ZekShell", n=24, solid=True)
++        b.torus(1.35 * s, 0.06, (x, y, top + 0.05), "ZekGreen", n=30, m=4)
++        b.door(x, y - 1.3 * s, top, w=0.45 * s, h=0.8 * s, frame="ZekResin", glow="ZekGreen")
++        b.sphere(0.12 * s, (x, y, top + 1.35 * s), "ZekViolet", n=8)
++
++
++def zek_archive(b):
++    top = zek_base(b)
++    for i in range(5):
++        a = i / 5 * TAU
++        h = 2.4 + i * 0.42
++        b.cyl(0.5, h, (cos(a) * 1.3, sin(a) * 1.3, top + h / 2), "ZekViolet" if i % 2 else "ZekGreen",
++              r2=0.0, n=6, rot=(0.12 * sin(a), -0.12 * cos(a), 0), solid=True)
++    b.torus(1.55, 0.12, (0, 0, top + 2.1), "ZekShell", n=36, m=6)
++    b.cyl(0.6, 1.2, (0, 0, top + 0.6), "ZekResin", r2=0.4, n=10)
++    b.sphere(0.35, (0, 0, top + 1.5), "ZekViolet", n=12)
++
++
++def zek_market(b):
++    top = zek_base(b)
++    b.cyl(2.6, 1.6, (0, 0, top + 3.6), "ZekShell", r2=0.25, n=8, rot=(0, 0, pi / 8))
++    b.torus(1.45, 0.28, (0, 0, top + 0.9), "ZekResin", n=30, m=8, )
++    for x, y, a in ring(4, 1.65, 0):
++        b.cyl(0.14, 2.9, (x, y, top + 1.45), "ZekBark", r2=0.2, n=7, solid=True)
++        b.sphere(0.24, (x, y, top + 2.75), "ZekViolet", n=10)
++    for x, y, a in ring(3, 0.9, 0.5):
++        b.box((0.7, 0.45, 0.6), (x, y, top + 0.3), "ZekShell", rot=(0, 0, a), bevel=0.08)
++        b.box((0.5, 0.3, 0.06), (x, y, top + 0.64), "ZekGreen", rot=(0, 0, a), bevel=0)
++
++
++def zek_watch(b):
++    top = zek_base(b)
++    for side in (-1, 1):
++        b.cyl(0.55, 4.25, (side * 1.05, 0, top + 2.12), "ZekShell", r2=0.32, n=9, solid=True)
++        b.sphere(0.48, (side * 1.05, 0, top + 4.45), "ZekViolet", n=14)
++    b.box((2.6, 0.5, 0.3), (0, 0, top + 3.2), "ZekResin", bevel=0.08)
++    b.torus(0.8, 0.12, (0, 0, top + 4.95), "ZekGreen", rot=(pi / 2, 0, 0), n=28, m=6)
++
++
++def zek_transit(b):
++    top = zek_base(b, 2.8)
++    b.torus(2.0, 0.25, (0, 0, top + 2.6), "ZekShell", rot=(pi / 2, 0, 0), n=36, m=8)
++    b.torus(1.55, 0.08, (0, 0, top + 2.6), "ZekViolet", rot=(pi / 2, 0, 0), n=36, m=6)
++    b.cyl(1.5, 0.02, (0, 0, top + 2.6), "ZekViolet", n=28, rot=(pi / 2, 0, 0))
++    for side in (-1, 1):
++        b.cyl(0.5, 3.0, (side * 2.0, 0, top + 1.5), "ZekResin", r2=0.35, n=8, solid=True)
++        b.cyl(0.4, 1.0, (side * 2.0, 0, top + 3.6), "ZekGreen", r2=0.0, n=6)
++
++
++DESIGNS = {
++    "power": power, "water": water, "communications": communications, "habitat": habitat,
++    "defense": defense, "bridge": bridge, "boat": boat,
++    "capitol": capitol, "hospital": hospital, "university": university, "transit": transit,
++    "commerce": commerce, "planetary_capitol": planetary_capitol,
++    "war_economy": war_economy, "defense_contractor": defense_contractor,
++    "corporate_hq": corporate_hq, "stock_exchange": stock_exchange,
++    "zek_clinic": zek_clinic, "zek_watershed": zek_watershed, "zek_beacon": zek_beacon,
++    "zek_grove": zek_grove, "zek_habitat": zek_habitat, "zek_archive": zek_archive,
++    "zek_market": zek_market, "zek_watch": zek_watch, "zek_transit": zek_transit,
++}
++
++UPGRADES = {"habitat": habitat_upgrade}
+diff --git a/assets/source-art/buildings/zge27_kit.py b/assets/source-art/buildings/zge27_kit.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..418a73bc4a1e47c24b00902a834092417ca92814
+--- /dev/null
++++ b/assets/source-art/buildings/zge27_kit.py
+@@ -0,0 +1,386 @@
++"""ZGE-27 construction building kit (Blender 5.2, run through Blender MCP).
++
++Geometry is written straight into one bmesh per LOD so each building exports
++as a handful of draw calls: one mesh per LOD with a material slot per PBR
++material. Units are metres, Z up, the main entrance faces -Y (which becomes
+++Z, the game's "front", after glTF export).
++
++Every building root carries:
++  LOD0       full detail, bevelled
++  LOD1       reduced segments, no bevels or fine detail (used beyond ~45 m)
++  UPGRADE    optional level-2 module, hidden by the game unless level >= 2
++  COL_n      axis-aligned collision boxes (no material, hidden in game)
++and custom properties zk_type, zk_radius, zk_height, zk_kit exported as glTF extras.
++"""
++import bpy, bmesh, math, json
++from mathutils import Matrix, Vector, Euler
++
++KIT_VERSION = "zge27-3"
++SKIRT = 2.4
++
++# ---------------------------------------------------------------- materials
++PALETTE = {
++    # name: (base rgb, metallic, roughness, emission rgb or None, emission strength)
++    "HullLight":  ((0.60, 0.64, 0.68), 0.70, 0.36, None, 0),
++    "HullWhite":  ((0.82, 0.84, 0.86), 0.35, 0.30, None, 0),
++    "HullDark":   ((0.085, 0.10, 0.12), 0.65, 0.48, None, 0),
++    "Frame":      ((0.20, 0.22, 0.25), 0.88, 0.30, None, 0),
++    "Foundation": ((0.27, 0.28, 0.29), 0.05, 0.86, None, 0),
++    "Glass":      ((0.035, 0.09, 0.12), 0.20, 0.06, None, 0),
++    "Solar":      ((0.025, 0.05, 0.16), 0.55, 0.18, (0.02, 0.06, 0.2), 0.6),
++    "Copper":     ((0.72, 0.42, 0.24), 0.95, 0.34, None, 0),
++    "Hazard":     ((0.85, 0.62, 0.08), 0.20, 0.55, None, 0),
++    "GlowCyan":   ((0.10, 0.55, 0.70), 0.0, 0.30, (0.25, 0.85, 1.0), 6.0),
++    "GlowAmber":  ((0.70, 0.40, 0.08), 0.0, 0.30, (1.0, 0.58, 0.16), 6.0),
++    "GlowRed":    ((0.60, 0.08, 0.06), 0.0, 0.30, (1.0, 0.16, 0.10), 6.0),
++    "GlowGreen":  ((0.20, 0.65, 0.30), 0.0, 0.30, (0.41, 0.98, 0.44), 5.0),
++    "GlowWhite":  ((0.80, 0.85, 0.90), 0.0, 0.30, (0.85, 0.95, 1.0), 4.0),
++    "WaterSurf":  ((0.08, 0.32, 0.55), 0.10, 0.04, (0.05, 0.25, 0.45), 1.2),
++    # ZekNovan aid language: living shell, deep resin, violet and green light
++    "ZekShell":   ((0.17, 0.48, 0.64), 0.35, 0.34, None, 0),
++    "ZekResin":   ((0.07, 0.21, 0.18), 0.25, 0.55, None, 0),
++    "ZekBark":    ((0.20, 0.13, 0.09), 0.05, 0.80, None, 0),
++    "ZekLeaf":    ((0.16, 0.52, 0.30), 0.05, 0.55, (0.10, 0.45, 0.20), 0.8),
++    "ZekViolet":  ((0.45, 0.28, 0.80), 0.0, 0.25, (0.70, 0.47, 1.0), 6.0),
++    "ZekGreen":   ((0.25, 0.75, 0.35), 0.0, 0.25, (0.41, 0.98, 0.44), 5.0),
++}
++
++
++def material(name):
++    mat = bpy.data.materials.get("ZK_" + name)
++    if mat:
++        return mat
++    base, metal, rough, emit, strength = PALETTE[name]
++    mat = bpy.data.materials.new("ZK_" + name)
++    mat.use_nodes = True
++    bsdf = next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
++    bsdf.inputs["Base Color"].default_value = (*base, 1)
++    bsdf.inputs["Metallic"].default_value = metal
++    bsdf.inputs["Roughness"].default_value = rough
++    if emit:
++        bsdf.inputs["Emission Color"].default_value = (*emit, 1)
++        bsdf.inputs["Emission Strength"].default_value = strength
++    mat.diffuse_color = (*base, 1)
++    return mat
++
++
++# ---------------------------------------------------------------- builder
++class Builder:
++    """Accumulates one LOD of one building."""
++
++    def __init__(self, lod):
++        self.lod = lod
++        self.bm = bmesh.new()
++        self.uv = self.bm.loops.layers.uv.new("UVMap")
++        self.slots = []
++        self.colliders = []
++
++    # -- helpers
++    def seg(self, n):
++        return max(6, n if self.lod == 0 else n // 2)
++
++    def slot(self, mat):
++        if mat not in self.slots:
++            self.slots.append(mat)
++        return self.slots.index(mat)
++
++    def _finish(self, verts, mat, bevel=0.0, solid=False):
++        faces = {f for v in verts for f in v.link_faces}
++        index = self.slot(mat)
++        for f in faces:
++            f.material_index = index
++            f.smooth = False
++        if solid:
++            co = [v.co for v in verts]
++            lo = Vector((min(c.x for c in co), min(c.y for c in co), min(c.z for c in co)))
++            hi = Vector((max(c.x for c in co), max(c.y for c in co), max(c.z for c in co)))
++            self.colliders.append((lo, hi))
++        if bevel and self.lod == 0:
++            # Sorted by index: a set's order follows memory addresses, which made
++            # exports differ run to run in vertex order (geometry was identical).
++            self.bm.edges.index_update()
++            edges = sorted({e for v in verts for e in v.link_edges}, key=lambda e: e.index)
++            try:
++                result = bmesh.ops.bevel(self.bm, geom=edges, offset=bevel, offset_type="OFFSET",
++                                         segments=1, profile=0.5, affect="EDGES", clamp_overlap=True)
++                for f in result.get("faces", []):
++                    f.material_index = index
++            except Exception:
++                pass
++            verts = [v for v in verts if v.is_valid]
++        return verts
++
++    @staticmethod
++    def _matrix(loc, rot=(0, 0, 0), scale=(1, 1, 1)):
++        return (Matrix.Translation(Vector(loc)) @ Euler(rot).to_matrix().to_4x4()
++                @ Matrix.Diagonal((*scale, 1)))
++
++    # -- primitives (loc is the centre; z up)
++    def box(self, size, loc, mat, rot=(0, 0, 0), bevel=0.03, solid=False, detail=False):
++        if detail and self.lod:
++            return []
++        r = bmesh.ops.create_cube(self.bm, size=1.0, matrix=self._matrix(loc, rot, size), calc_uvs=True)
++        return self._finish(r["verts"], mat, bevel, solid)
++
++    def cyl(self, r1, depth, loc, mat, r2=None, n=24, rot=(0, 0, 0), bevel=0.0, solid=False, detail=False, caps=True):
++        if detail and self.lod:
++            return []
++        r = bmesh.ops.create_cone(self.bm, cap_ends=caps, cap_tris=False, segments=self.seg(n),
++                                  radius1=r1, radius2=r1 if r2 is None else r2, depth=depth,
++                                  matrix=self._matrix(loc, rot), calc_uvs=True)
++        return self._finish(r["verts"], mat, bevel, solid)
++
++    def sphere(self, radius, loc, mat, n=24, scale=(1, 1, 1), rot=(0, 0, 0), solid=False, detail=False):
++        if detail and self.lod:
++            return []
++        r = bmesh.ops.create_uvsphere(self.bm, u_segments=self.seg(n), v_segments=self.seg(n // 2),
++                                      radius=radius, matrix=self._matrix(loc, rot, scale), calc_uvs=True)
++        for f in {f for v in r["verts"] for f in v.link_faces}:
++            f.smooth = True
++        verts = r["verts"]
++        self._finish(verts, mat, 0, solid)
++        for f in {f for v in verts for f in v.link_faces}:
++            f.smooth = True
++        return verts
++
++    def dome(self, radius, loc, mat, n=28, scale=(1, 1, 1), solid=False):
++        """Upper hemisphere; base sits at loc."""
++        r = bmesh.ops.create_uvsphere(self.bm, u_segments=self.seg(n), v_segments=self.seg(n // 2),
++                                      radius=radius, matrix=Matrix.Identity(4), calc_uvs=True)
++        lower = [v for v in r["verts"] if v.co.z < -1e-4]
++        bmesh.ops.delete(self.bm, geom=lower, context="VERTS")
++        verts = [v for v in r["verts"] if v.is_valid]
++        bmesh.ops.transform(self.bm, matrix=self._matrix(loc, (0, 0, 0), scale), verts=verts)
++        self._finish(verts, mat, 0, solid)
++        for f in {f for v in verts for f in v.link_faces}:
++            f.smooth = True
++        return verts
++
++    def torus(self, major, minor, loc, mat, rot=(0, 0, 0), n=32, m=8, arc=math.tau, detail=False):
++        if detail and self.lod:
++            return []
++        n, m = self.seg(n), max(4, self.seg(m))
++        closed = abs(arc - math.tau) < 1e-6
++        rings = n if closed else n + 1
++        M = self._matrix(loc, rot)
++        grid = []
++        for i in range(rings):
++            u = arc * i / n
++            row = []
++            for j in range(m):
++                v = math.tau * j / m
++                p = Vector(((major + minor * math.cos(v)) * math.cos(u),
++                            (major + minor * math.cos(v)) * math.sin(u),
++                            minor * math.sin(v)))
++                row.append(self.bm.verts.new(M @ p))
++            grid.append(row)
++        for i in range(n):
++            a, b = grid[i], grid[(i + 1) % rings]
++            for j in range(m):
++                k = (j + 1) % m
++                f = self.bm.faces.new((a[j], b[j], b[k], a[k]))
++                for loop, uv in zip(f.loops, ((i / n, j / m), ((i + 1) / n, j / m), ((i + 1) / n, (j + 1) / m), (i / n, (j + 1) / m))):
++                    loop[self.uv].uv = uv
++        verts = [v for row in grid for v in row]
++        self._finish(verts, mat)
++        for f in {f for v in verts for f in v.link_faces}:
++            f.smooth = True
++        return verts
++
++    def pipe(self, a, b, radius, mat, n=10, detail=False):
++        if detail and self.lod:
++            return []
++        a, b = Vector(a), Vector(b)
++        d = b - a
++        rot = d.to_track_quat("Z", "Y").to_euler()
++        return self.cyl(radius, d.length, (a + b) / 2, mat, n=n, rot=rot)
++
++    # -- architectural kit
++    def foundation(self, radius, height=0.45, sides=8, mat="Foundation", trim="Frame", glow="GlowCyan"):
++        # skirt continues 2.4 m into the ground so the pad never hovers on a slope
++        self.cyl(radius * 0.97, SKIRT, (0, 0, -SKIRT / 2), mat, n=sides, caps=False)
++        self.cyl(radius, height, (0, 0, height / 2), mat, r2=radius * 0.94, n=sides, bevel=0.05, solid=False)
++        self.cyl(radius * 0.9, 0.08, (0, 0, height + 0.04), trim, n=sides)
++        self.torus(radius * 0.97, 0.035, (0, 0, height * 0.72), glow, n=sides * 4, m=6, detail=False)
++        # anchor feet
++        for i in range(sides):
++            a = (i + 0.5) / sides * math.tau
++            self.box((0.32, 0.32, 0.5), (math.cos(a) * radius * 0.98, math.sin(a) * radius * 0.98, 0.18),
++                     trim, rot=(0, 0, a), detail=True)
++        return height + 0.08
++
++    def door(self, x, y, z, w=1.1, h=2.1, face=-1, frame="Frame", glow="GlowCyan"):
++        """Entry on a wall whose outer face is at y (face=-1 means facing -Y)."""
++        d = 0.18 * face
++        self.box((w + 0.3, 0.22, h + 0.25), (x, y + d * 0.2, z + (h + 0.25) / 2), frame, bevel=0.03)
++        self.box((w, 0.08, h), (x, y + d * 0.75, z + h / 2), "HullDark", bevel=0.0)
++        self.box((w * 0.04, 0.05, h * 0.9), (x, y + d * 1.0, z + h * 0.47), "Frame", detail=True)
++        self.box((w + 0.1, 0.06, 0.07), (x, y + d * 1.05, z + h + 0.12), glow)
++        self.box((w + 0.6, 0.9, 0.12), (x, y + face * 0.55, z - 0.04), "Frame", bevel=0.02, detail=True)
++
++    def window_band(self, w, h, x, y, z, face=-1, mullions=6):
++        self.box((w, 0.06, h), (x, y + face * 0.03, z), "Glass", bevel=0.0)
++        for i in range(mullions + 1):
++            mx = x - w / 2 + w * i / mullions
++            self.box((0.06, 0.09, h + 0.04), (mx, y + face * 0.05, z), "Frame", detail=True)
++
++    def vents(self, x, y, z, count=5, w=0.9, face=-1, axis="x"):
++        for i in range(count):
++            off = (i - (count - 1) / 2) * 0.12
++            loc = (x + off, y + face * 0.04, z) if axis == "x" else (x, y + face * 0.04, z + off)
++            size = (0.06, 0.06, w) if axis == "x" else (w, 0.06, 0.05)
++            self.box(size, loc, "HullDark", detail=True, bevel=0)
++
++    def railing(self, points, z, mat="Frame", post=1.0):
++        for (ax, ay), (bx, by) in zip(points, points[1:]):
++            self.pipe((ax, ay, z + 1.0), (bx, by, z + 1.0), 0.035, mat, detail=True)
++            length = math.dist((ax, ay), (bx, by))
++            for k in range(int(length / post) + 1):
++                t = k / max(1, int(length / post))
++                px, py = ax + (bx - ax) * t, ay + (by - ay) * t
++                self.cyl(0.03, 1.0, (px, py, z + 0.5), mat, n=6, detail=True)
++
++    def antenna(self, x, y, z, h=2.2, glow="GlowRed"):
++        self.cyl(0.05, h, (x, y, z + h / 2), "Frame", n=8)
++        self.sphere(0.09, (x, y, z + h), glow, n=8)
++
++    def dish(self, radius, loc, tilt=0.6, yaw=0.0, mat="HullWhite"):
++        rot = (tilt, 0, yaw)
++        M = self._matrix(loc, rot)
++        r = bmesh.ops.create_uvsphere(self.bm, u_segments=self.seg(24), v_segments=self.seg(12), radius=1, matrix=Matrix.Identity(4), calc_uvs=True)
++        upper = [v for v in r["verts"] if v.co.z > -0.35]
++        bmesh.ops.delete(self.bm, geom=upper, context="VERTS")
++        verts = [v for v in r["verts"] if v.is_valid]
++        bmesh.ops.transform(self.bm, matrix=M @ Matrix.Diagonal((radius, radius, radius * 0.45, 1)) @ Matrix.Translation((0, 0, 1)), verts=verts)
++        self._finish(verts, mat)
++        self.cyl(0.04, radius * 0.9, M @ Vector((0, 0, radius * 0.45)), "Frame", n=6, rot=rot, detail=True)
++        self.sphere(0.08, M @ Vector((0, 0, radius * 0.9)), "GlowCyan", n=8, detail=True)
++
++    def solar_array(self, cx, cy, z, w=2.2, d=1.3, tilt=0.42, yaw=0.0):
++        rot = (tilt, 0, yaw)
++        self.box((w, d, 0.06), (cx, cy, z), "Solar", rot=rot, bevel=0.0)
++        self.box((w + 0.08, d + 0.08, 0.04), (cx, cy, z - 0.04), "Frame", rot=rot, bevel=0.0)
++        for i in (-1, 1):
++            self.cyl(0.05, z, (cx + i * w * 0.35, cy, z / 2), "Frame", n=8)
++        # cell grid lines
++        for k in range(1, 4):
++            off = Euler(rot).to_matrix() @ Vector((-w / 2 + w * k / 4, 0, 0.035))
++            self.box((0.02, d, 0.01), (cx + off.x, cy + off.y, z + off.z), "Frame", rot=rot, detail=True, bevel=0)
++
++    def column(self, x, y, z, h, r=0.18, mat="HullWhite"):
++        self.cyl(r * 1.35, 0.18, (x, y, z + 0.09), "Frame", n=12)
++        self.cyl(r, h - 0.36, (x, y, z + h / 2), mat, n=14, bevel=0)
++        self.cyl(r * 1.35, 0.18, (x, y, z + h - 0.09), "Frame", n=12)
++        self.box((0.04, 0.04, h - 0.6), (x, y - r, z + h / 2), "GlowCyan", detail=True, bevel=0)
++
++    def lattice_tower(self, base, top, h, z0=0.0, mat="Frame", bays=5):
++        corners = [(-1, -1), (1, -1), (1, 1), (-1, 1)]
++        for cx, cy in corners:
++            self.pipe((cx * base, cy * base, z0), (cx * top, cy * top, z0 + h), 0.07, mat)
++        for k in range(bays):
++            t0, t1 = k / bays, (k + 1) / bays
++            s0, s1 = base + (top - base) * t0, base + (top - base) * t1
++            za, zb = z0 + h * t0, z0 + h * t1
++            for i in range(4):
++                (ax, ay), (bx, by) = corners[i], corners[(i + 1) % 4]
++                self.pipe((ax * s1, ay * s1, zb), (bx * s1, by * s1, zb), 0.04, mat, detail=False)
++                self.pipe((ax * s0, ay * s0, za), (bx * s1, by * s1, zb), 0.03, mat, detail=True)
++
++    # -- output
++    def to_object(self, name, collection):
++        mesh = bpy.data.meshes.new(name)
++        bmesh.ops.recalc_face_normals(self.bm, faces=self.bm.faces)
++        self.bm.to_mesh(mesh)
++        self.bm.free()
++        for mat in self.slots:
++            mesh.materials.append(material(mat))
++        obj = bpy.data.objects.new(name, mesh)
++        collection.objects.link(obj)
++        return obj
++
++
++# ---------------------------------------------------------------- assembly
++def collection(name, parent=None):
++    col = bpy.data.collections.get(name)
++    if col is None:
++        col = bpy.data.collections.new(name)
++        (parent or bpy.context.scene.collection).children.link(col)
++    return col
++
++
++def remove_building(btype):
++    root = bpy.data.objects.get("ZK_" + btype)
++    if root:
++        for child in list(root.children_recursive) + [root]:
++            data = child.data
++            bpy.data.objects.remove(child, do_unlink=True)
++            if data is not None and getattr(data, "users", 1) == 0:
++                bpy.data.meshes.remove(data)
++
++
++def assemble(btype, design, upgrade=None, offset=(0, 0, 0)):
++    """design(builder) writes geometry. Returns the root object."""
++    remove_building(btype)
++    col = collection("ZK_Buildings")
++    root = bpy.data.objects.new("ZK_" + btype, None)
++    col.objects.link(root)
++    lods = []
++    colliders = []
++    for lod in (0, 1):
++        b = Builder(lod)
++        design(b)
++        if lod == 0:
++            colliders = b.colliders
++        obj = b.to_object(f"{btype}_LOD{lod}", col)
++        obj.parent = root
++        lods.append(obj)
++    if upgrade:
++        b = Builder(0)
++        upgrade(b)
++        obj = b.to_object(f"{btype}_UPGRADE", col)
++        obj.name = f"{btype}_UPGRADE"
++        obj.parent = root
++    for i, (lo, hi) in enumerate(colliders):
++        mesh = bpy.data.meshes.new(f"{btype}_COL_{i}")
++        bm = bmesh.new()
++        bmesh.ops.create_cube(bm, size=1.0, matrix=Matrix.Translation((lo + hi) / 2) @ Matrix.Diagonal((*(hi - lo), 1)))
++        bm.to_mesh(mesh)
++        bm.free()
++        obj = bpy.data.objects.new(f"{btype}_COL_{i}", mesh)
++        obj.display_type = "WIRE"
++        col.objects.link(obj)
++        obj.parent = root
++    co = [v.co for v in lods[0].data.vertices]
++    radius = max(math.hypot(c.x, c.y) for c in co)
++    height = max(c.z for c in co)
++    root["zk_type"] = btype
++    root["zk_kit"] = KIT_VERSION
++    root["zk_radius"] = round(radius, 3)
++    root["zk_height"] = round(height, 3)
++    root["zk_tris"] = sum(len(p.vertices) - 2 for p in lods[0].data.polygons)
++    root.location = offset
++    return root
++
++
++def export(btype, path):
++    root = bpy.data.objects["ZK_" + btype]
++    saved = root.location.copy()
++    root.location = (0, 0, 0)
++    bpy.ops.object.select_all(action="DESELECT")
++    for obj in [root] + list(root.children_recursive):
++        obj.hide_set(False)
++        obj.select_set(True)
++    bpy.context.view_layer.objects.active = root
++    # Keep tool state (e.g. the Blender MCP addon's scene properties) out of shipped assets.
++    scene = bpy.context.scene
++    stashed = {key: scene[key] for key in list(scene.keys()) if not key.startswith('_')}
++    for key in stashed:
++        del scene[key]
++    bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True, export_apply=True,
++                              export_extras=True, export_yup=True, export_animations=False,
++                              export_texcoords=True, export_normals=True, export_materials="EXPORT",
++                              export_cameras=False, export_lights=False)
++    for key, value in stashed.items():
++        scene[key] = value
++    root.location = saved
++    return {"type": btype, "radius": root["zk_radius"], "height": root["zk_height"], "tris": root["zk_tris"]}
+diff --git a/src/game/construction/BuildingModels.js b/src/game/construction/BuildingModels.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..7ad4937432ace8ac9be63d3b0c5e1c5a5f719948
+--- /dev/null
++++ b/src/game/construction/BuildingModels.js
+@@ -0,0 +1,398 @@
++import { Box3, CylinderGeometry, LOD, Mesh, MeshStandardMaterial } from '../../../assets/vendor/three.module.min.js';
++import { getThreeAssetService } from '../../../packages/assets/src/threeAssetService.js';
++import { OFFICER_HEIGHT, OFFICER_RADIUS } from '../OfficerScale.js';
++import { WATER_BUILDING_TYPES, biomeAt, clipSegment, overlappingRecord, worldBoxes } from './buildingGeometry.js';
++
++/**
++ * ZGE-27: Blender-built construction models (assets/models/buildings/*.glb).
++ *
++ * The game's own building manager stays authoritative: records, costs,
++ * placement rules, persistence and damage are unchanged. This layer only
++ * replaces the visual contents of each building group, adds footprint overlap
++ * checks, and feeds building colliders to the officer/camera collision chain.
++ * A type whose model fails to load keeps its procedural fallback.
++ */
++export const BUILDING_MODEL_TYPES = Object.freeze([
++  'power', 'water', 'communications', 'habitat', 'defense', 'bridge', 'boat',
++  'capitol', 'hospital', 'university', 'transit', 'commerce', 'planetary_capitol',
++  'war_economy', 'defense_contractor', 'corporate_hq', 'stock_exchange',
++  'zek_clinic', 'zek_watershed', 'zek_beacon', 'zek_grove', 'zek_habitat',
++  'zek_archive', 'zek_market', 'zek_watch', 'zek_transit',
++]);
++export const BUILDING_MODEL_VERSION = 'zge27-2';
++
++const LOD_DISTANCE = 55;
++const FOUNDATION_SINK = .12; // seats the pad into uneven ground
++const FOUNDATION_SKIRT = 2.4; // modelled skirt depth below the pad (zge27_kit.foundation)
++const VALID_HOLO = 0x68f4c1, INVALID_HOLO = 0xff5c74;
++const MAX_HEALTH = 1000;
++// Small biome-appropriate weathering on structural materials (multiplied in).
++const WEATHERING = {
++  forest: { Foundation: [0.82, 0.95, 0.80], HullLight: [0.94, 0.98, 0.93] },
++  desert: { Foundation: [1.18, 1.0, 0.80], HullLight: [1.06, 1.0, 0.90], HullWhite: [1.0, 0.95, 0.86] },
++  highlands: {},
++  arctic: { Foundation: [1.25, 1.3, 1.38], HullLight: [1.08, 1.1, 1.14], Frame: [1.1, 1.12, 1.18] },
++  wetlands: { Foundation: [0.78, 0.92, 0.86], HullLight: [0.92, 0.97, 0.95], Frame: [0.9, 0.95, 0.92] },
++};
++const officerPadding = { min: { x: OFFICER_RADIUS, y: OFFICER_HEIGHT - .016, z: OFFICER_RADIUS }, max: { x: OFFICER_RADIUS, y: 0, z: OFFICER_RADIUS } };
++const cameraPadding = { min: { x: .2, y: .2, z: .2 }, max: { x: .2, y: .2, z: .2 } };
++
++function disposeTree(object) {
++  object.traverse(node => {
++    node.geometry?.dispose?.();
++    for (const material of [node.material].flat()) material?.dispose?.();
++  });
++}
++
++function parsePrototype(type, gltf) {
++  const scene = gltf.scene;
++  scene.updateMatrixWorld(true);
++  const root = scene.getObjectByName('ZK_' + type) ?? scene.children[0];
++  const lod0 = root?.getObjectByName(type + '_LOD0');
++  if (!lod0) throw new Error('Missing LOD0 in building model ' + type);
++  const colliders = [];
++  root.traverse(node => {
++    if (!/_COL_\d+$/.test(node.name)) return;
++    const box = new Box3().setFromObject(node);
++    colliders.push({ min: { ...box.min }, max: { ...box.max } });
++  });
++  // Radius of the modelled skirt (vertices well below the pad) for steep-site extensions.
++  let skirtRadius = 0;
++  lod0.updateMatrixWorld(true);
++  lod0.traverse(node => {
++    const position = node.geometry?.attributes?.position;
++    if (!position) return;
++    for (let i = 0; i < position.count; i++) if (position.getY(i) < -.5) skirtRadius = Math.max(skirtRadius, Math.hypot(position.getX(i), position.getZ(i)));
++  });
++  return {
++    type, lod0, skirtRadius,
++    lod1: root.getObjectByName(type + '_LOD1') ?? null,
++    upgrade: root.getObjectByName(type + '_UPGRADE') ?? null,
++    colliders,
++    radius: Number(root.userData.zk_radius) || new Box3().setFromObject(lod0).getSize({}).x / 2 || 2.8,
++    height: Number(root.userData.zk_height) || 4,
++    kit: root.userData.zk_kit ?? null,
++  };
++}
++
++export function installBuildingModels(game, { basePath = 'assets/models/buildings/' } = {}) {
++  const manager = game?.buildings;
++  if (!manager) return null;
++  if (manager.zkBuildingModels) return manager.zkBuildingModels;
++  const service = getThreeAssetService().service;
++  const prototypes = new Map(), leases = new Map(), failures = new Map(), loadMs = {};
++  const native = {
++    createModel: manager.createModel, isValidSite: manager.isValidSite, updatePreview: manager.updatePreview,
++  };
++  let disposed = false, collisionBoxes = [], collisionSignature = '', lastBlock = null;
++  const managed = new Set(); // building and hologram groups this layer dressed
++  let disposedMaterials = 0;
++  // One material per palette entry and biome, shared by every healthy building. A
++  // building receives private clones only while damaged or destroyed; see applyState.
++  const shared = new Map();
++  const paletteName = material => String(material?.name ?? '').replace(/^ZK_/, '') || material.uuid;
++  function canonical(source, biome) {
++    const name = paletteName(source), key = biome + '|' + name;
++    let material = shared.get(key);
++    if (!material) {
++      material = source.clone();
++      const tint = WEATHERING[biome]?.[name];
++      if (tint) material.color.setRGB(material.color.r * tint[0], material.color.g * tint[1], material.color.b * tint[2]);
++      material.userData.zkName = name; material.userData.zkShared = true;
++      shared.set(key, material);
++    }
++    return material;
++  }
++  const NEUTRAL_BIOME = 'highlands';
++
++  const footprint = type => {
++    const proto = prototypes.get(type);
++    // Placement footprint is the foundation, not antennae or barrels.
++    return proto ? Math.min(proto.radius, 3.9) * .92 : 2.6;
++  };
++
++  function hologram() {
++    return new MeshStandardMaterial({
++      color: VALID_HOLO, emissive: VALID_HOLO, emissiveIntensity: .45, roughness: .4, metalness: .1,
++      transparent: true, opacity: .5, depthWrite: false,
++    });
++  }
++
++  function instantiate(proto, preview) {
++    const holo = preview ? hologram() : null;
++    const prepare = node => {
++      const copy = node.clone(true);
++      copy.traverse(o => {
++        if (!o.isMesh) return;
++        o.userData.zkSource = o.material; // prototype material: the key for shared/private swaps
++        o.material = holo ?? canonical(o.material, NEUTRAL_BIOME);
++        o.castShadow = !preview; o.receiveShadow = !preview;
++      });
++      return copy;
++    };
++    const parts = [];
++    if (preview || !proto.lod1) parts.push(prepare(proto.lod0));
++    else {
++      const lod = new LOD();
++      lod.addLevel(prepare(proto.lod0), 0);
++      lod.addLevel(prepare(proto.lod1), LOD_DISTANCE);
++      lod.name = 'zk-building-lod';
++      parts.push(lod);
++    }
++    if (proto.upgrade && !preview) {
++      const upgrade = prepare(proto.upgrade);
++      upgrade.name = 'zk-building-upgrade';
++      upgrade.visible = false;
++      parts.push(upgrade);
++    }
++    const sink = WATER_BUILDING_TYPES.has(proto.type) ? 0 : -FOUNDATION_SINK;
++    for (const part of parts) part.position.y = sink;
++    return { parts, materials: holo ? [holo] : [] };
++  }
++
++  /** Swap a building group's procedural children for the Blender model. */
++  function applyModel(group, type, preview) {
++    const proto = prototypes.get(type);
++    if (!proto || group.userData.zkBuildingModel === BUILDING_MODEL_VERSION) return false;
++    for (const child of [...group.children]) { group.remove(child); disposeTree(child); }
++    const { parts, materials } = instantiate(proto, preview);
++    group.add(...parts);
++    group.scale.set(1, 1, 1);
++    group.userData.baseScale = { x: 1, y: 1, z: 1 };
++    group.userData.zkBuildingModel = BUILDING_MODEL_VERSION;
++    group.userData.zkBuildingType = type;
++    group.userData.zkMaterials = materials;
++    delete group.userData.zkBuildingPending;
++    managed.add(group);
++    return true;
++  }
++
++  manager.createModel = function (type, preview) {
++    const group = native.createModel.call(this, type, preview);
++    if (prototypes.has(type)) applyModel(group, type, preview);
++    else if (BUILDING_MODEL_TYPES.includes(type)) { group.userData.zkBuildingPending = type; ensure(type); }
++    return group;
++  };
++
++  manager.updatePreview = function (...args) {
++    const valid = native.updatePreview.apply(this, args);
++    const tint = valid ? VALID_HOLO : INVALID_HOLO;
++    for (const material of this.preview.children[0]?.userData?.zkMaterials ?? []) {
++      material.color.setHex(tint); material.emissive.setHex(tint);
++    }
++    return valid;
++  };
++
++  manager.isValidSite = function (type, x, z, terrain) {
++    const valid = native.isValidSite.call(this, type, x, z, terrain);
++    if (!valid) return valid;
++    const blocker = overlappingRecord(type, x, z, this.records, footprint);
++    lastBlock = blocker ? { type, x, z, blocker: blocker.id, blockerType: blocker.type } : null;
++    return !blocker;
++  };
++
++  // ---- collision: building colliders join whatever interior collision exists
++  let baseCollision = game.interiorCollision ?? null, guard = false;
++  const composite = {
++    clipOfficer(from, to) {
++      const own = clipSegment(collisionBoxes, from, to, officerPadding);
++      if (guard) return own;
++      guard = true;
++      try { return Math.min(own, baseCollision?.clipOfficer?.(from, to) ?? 1); } finally { guard = false; }
++    },
++    clipCamera(from, to) {
++      const own = clipSegment(collisionBoxes, from, to, cameraPadding);
++      if (guard) return own;
++      guard = true;
++      try { return Math.min(own, baseCollision?.clipCamera?.(from, to) ?? 1); } finally { guard = false; }
++    },
++  };
++  Object.defineProperty(game, 'interiorCollision', {
++    configurable: true, enumerable: true,
++    get: () => composite,
++    set: value => { baseCollision = value === composite ? null : value; },
++  });
++
++  function rebuildCollision() {
++    const boxes = [];
++    for (const record of manager.records) {
++      if (WATER_BUILDING_TYPES.has(record.type) || Number(record.health ?? MAX_HEALTH) <= 0) continue;
++      const proto = prototypes.get(record.type);
++      if (!proto?.colliders.length) continue;
++      // Walls only: podium steps and plinths under a metre stay walkable. The
++      // native circular footprint (src/world/Collision.js) remains the gameplay
++      // authority; these boxes cover walls that extend beyond it and keep the
++      // camera out of geometry.
++      // Walls continue into the foundation skirt so they still meet downhill ground.
++      const walls = proto.colliders.filter(box => box.max.y - box.min.y >= 1)
++        .map(box => ({ min: { ...box.min, y: box.min.y - FOUNDATION_SKIRT }, max: box.max }));
++      boxes.push(...worldBoxes(walls, Number(record.x), Number(record.y) - FOUNDATION_SINK, Number(record.z), Number(record.rotation) || 0));
++    }
++    collisionBoxes = boxes;
++  }
++
++  // ---- per-building visual state (damage, upgrade, biome weathering)
++  /** Native placement allows edge drops up to ~2.9 m; extend the skirt where terrain falls away further. */
++  function extendSkirt(group, record) {
++    const proto = prototypes.get(record.type), terrain = game.terrain;
++    if (!proto?.skirtRadius || WATER_BUILDING_TYPES.has(record.type) || !terrain?.heightAt) return;
++    let lowest = Infinity;
++    for (let k = 0; k < 16; k++) lowest = Math.min(lowest, terrain.heightAt(Number(record.x) + Math.cos(k / 16 * Math.PI * 2) * proto.skirtRadius, Number(record.z) + Math.sin(k / 16 * Math.PI * 2) * proto.skirtRadius));
++    const skirtBottom = Number(record.y) - FOUNDATION_SINK - FOUNDATION_SKIRT, depth = skirtBottom - lowest + .3;
++    group.userData.zkSkirtExtension = depth > 0 ? +depth.toFixed(2) : 0;
++    if (depth <= 0) return;
++    let source = null;
++    group.traverse(o => { if (!source && o.isMesh && ['Foundation', 'ZekResin'].includes(paletteName(o.userData.zkSource))) source = o.userData.zkSource; });
++    if (!source) return;
++    const sides = record.type.startsWith('zek_') ? 9 : 8;
++    const extension = new Mesh(new CylinderGeometry(proto.skirtRadius, proto.skirtRadius, depth, sides, 1, true), canonical(source, NEUTRAL_BIOME));
++    extension.userData.zkSource = source;
++    extension.name = 'zk-skirt-extension';
++    extension.position.y = -FOUNDATION_SINK - FOUNDATION_SKIRT - depth / 2 + .05;
++    extension.receiveShadow = true;
++    group.add(extension);
++  }
++
++  /** Point every mesh of a group at the shared biome set. */
++  function useShared(group) {
++    const biome = group.userData.zkBiome ?? NEUTRAL_BIOME;
++    group.traverse(o => { if (o.isMesh && o.userData.zkSource) o.material = canonical(o.userData.zkSource, biome); });
++  }
++  function releasePrivate(group) {
++    for (const material of group.userData.zkPrivate ?? []) { material.dispose(); disposedMaterials++; }
++    delete group.userData.zkPrivate;
++  }
++
++  function weather(group, record) {
++    extendSkirt(group, record);
++    group.userData.zkBiome = biomeAt(record.x, game.terrain?.worldSize ?? 180);
++    useShared(group);
++  }
++
++  function applyState(group, record, now) {
++    if (group.userData.zkWeathered !== record.id) { weather(group, record); group.userData.zkWeathered = record.id; }
++    const health = Number(record.health ?? MAX_HEALTH), ratio = health / Number(record.maxHealth ?? MAX_HEALTH);
++    const destroyed = health <= 0, damaged = !destroyed && ratio < .5;
++    if (damaged || destroyed) {
++      // Private clones so this building's state never leaks into the shared set.
++      if (!group.userData.zkPrivate) {
++        const clones = new Map();
++        group.traverse(o => {
++          if (!o.isMesh || !o.userData.zkSource) return;
++          if (!clones.has(o.material)) { const copy = o.material.clone(); copy.userData.zkShared = false; copy.userData.zkBase = { color: o.material.color.clone(), emissive: o.material.emissiveIntensity ?? 1 }; clones.set(o.material, copy); }
++          o.material = clones.get(o.material);
++        });
++        group.userData.zkPrivate = [...clones.values()];
++      }
++      const flicker = damaged ? .35 + .65 * Math.abs(Math.sin(now * .011 + record.x)) : 1;
++      for (const material of group.userData.zkPrivate) {
++        const base = material.userData.zkBase;
++        material.transparent = destroyed; material.opacity = destroyed ? .48 : 1;
++        material.emissiveIntensity = destroyed ? 0 : base.emissive * flicker;
++        material.color.copy(base.color).multiplyScalar(destroyed ? .45 : .72);
++      }
++    } else if (group.userData.zkPrivate) { useShared(group); releasePrivate(group); }
++    group.scale.y = destroyed ? .18 : 1;
++    group.rotation.z = destroyed ? .08 : 0;
++    const upgrade = group.getObjectByName('zk-building-upgrade');
++    if (upgrade) upgrade.visible = !destroyed && Number(record.level ?? 1) >= 2;
++    group.userData.zkState = destroyed ? 'destroyed' : damaged ? 'damaged' : Number(record.level ?? 1) >= 2 ? 'upgraded' : 'complete';
++  }
++
++  /** Building or hologram groups removed by the game release their cloned materials. */
++  function releaseDetached() {
++    for (const group of managed) {
++      if (group.parent === manager.group || group.parent === manager.preview) continue;
++      for (const material of group.userData.zkMaterials ?? []) { material.dispose(); disposedMaterials++; } // hologram
++      releasePrivate(group);
++      group.getObjectByName('zk-skirt-extension')?.geometry.dispose();
++      group.userData.zkMaterials = [];
++      managed.delete(group);
++    }
++  }
++
++  function sync() {
++    if (disposed) return;
++    releaseDetached();
++    const now = performance.now();
++    const records = new Map(manager.records.map(record => [String(record.id), record]));
++    for (const group of manager.group.children) {
++      const id = group.userData?.buildingId;
++      if (id === undefined) continue;
++      const record = records.get(String(id));
++      if (!record) continue;
++      // Includes buildings restored from a save before this layer was installed.
++      if (group.userData.zkBuildingModel !== BUILDING_MODEL_VERSION && prototypes.has(record.type)) applyModel(group, record.type, false);
++      if (group.userData.zkBuildingModel === BUILDING_MODEL_VERSION) applyState(group, record, now);
++    }
++    const preview = manager.preview.children[0];
++    if (preview?.userData?.zkBuildingPending && manager.selectedType && prototypes.has(manager.selectedType)) manager.select(manager.selectedType);
++    const signature = manager.records.map(r => `${r.id}:${Number(r.health ?? 1) > 0 ? 1 : 0}:${r.x}:${r.z}`).join('|') + '#' + prototypes.size;
++    if (signature !== collisionSignature) { collisionSignature = signature; rebuildCollision(); }
++  }
++  const timer = setInterval(sync, 200);
++
++  const loading = new Map();
++  async function load(type) {
++    const began = performance.now();
++    try {
++      const lease = await service.acquire(basePath + type + '.glb', { type: 'gltf', owner: 'zge27-construction-buildings', retries: 1 });
++      if (disposed) { lease.release(); return; }
++      leases.set(type, lease);
++      prototypes.set(type, parsePrototype(type, lease.value));
++      loadMs[type] = Math.round(performance.now() - began);
++      sync();
++    } catch (error) {
++      failures.set(type, String(error?.message ?? error));
++      console.warn(`ZekNova building model ${type} unavailable; procedural fallback retained.`, error);
++    }
++  }
++  /** Loads a type once; memory grows only with the types a session actually uses. */
++  function ensure(type) {
++    if (disposed || prototypes.has(type) || failures.has(type) || !BUILDING_MODEL_TYPES.includes(type)) return Promise.resolve();
++    if (!loading.has(type)) loading.set(type, load(type));
++    return loading.get(type);
++  }
++  // Placed types load at boot so restored outposts upgrade immediately; every other
++  // type loads the first time it is selected or created.
++  const placed = [...new Set(manager.records.map(r => r.type))].filter(t => BUILDING_MODEL_TYPES.includes(t));
++  const loadStarted = performance.now();
++  const ready = Promise.all(placed.map(ensure)).then(() => { sync(); return api.status(); });
++  const preloadAll = () => Promise.all(BUILDING_MODEL_TYPES.map(ensure)).then(() => api.status());
++
++  const nativeDispose = game.dispose;
++  function dispose() {
++    if (disposed) return;
++    disposed = true;
++    clearInterval(timer);
++    Object.assign(manager, native);
++    delete game.interiorCollision;
++    game.interiorCollision = baseCollision;
++    for (const lease of leases.values()) lease.release();
++    for (const material of shared.values()) material.dispose();
++    shared.clear();
++    leases.clear(); prototypes.clear();
++    delete manager.zkBuildingModels;
++  }
++  game.dispose = function (...args) { dispose(); game.dispose = nativeDispose; return nativeDispose.apply(this, args); };
++
++  const api = {
++    ready, preloadAll, ensure, dispose, sync,
++    get collisionBoxes() { return collisionBoxes; },
++    get lastPlacementBlock() { return lastBlock; },
++    footprint,
++    prototype: type => prototypes.get(type) ?? null,
++    status() {
++      const groups = manager.group.children.filter(g => g.userData?.buildingId !== undefined);
++      return {
++        version: BUILDING_MODEL_VERSION, loaded: [...prototypes.keys()], failed: Object.fromEntries(failures), loadMs,
++        totalLoadMs: Math.round(performance.now() - loadStarted),
++        placed: groups.length, upgraded: groups.filter(g => g.userData.zkBuildingModel === BUILDING_MODEL_VERSION).length,
++        collisionBoxes: collisionBoxes.length, managedGroups: managed.size, disposedMaterials, sharedMaterials: shared.size,
++        privateMaterialGroups: [...managed].filter(g => g.userData.zkPrivate).length,
++      };
++    },
++  };
++  manager.zkBuildingModels = api;
++  return api;
++}
+diff --git a/src/game/construction/buildingGeometry.js b/src/game/construction/buildingGeometry.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..b0e28ae5058ac40b91b096ae9f63a83a83c9d654
+--- /dev/null
++++ b/src/game/construction/buildingGeometry.js
+@@ -0,0 +1,96 @@
++/**
++ * Pure geometry for construction buildings: footprints, collision boxes and
++ * biome lookup. Plain {x,y,z} objects so node tests run without Three.
++ */
++
++/** Building types that occupy water rather than land; they never block or overlap. */
++export const WATER_BUILDING_TYPES = new Set(['bridge', 'boat']);
++
++// Mirrors zkAOAt in the runtime: five equal x-bands across a 180 m world.
++const AREA_BANDS = ['forest', 'desert', 'highlands', 'arctic', 'wetlands'];
++export function biomeAt(x, worldSize = 180) {
++  const band = worldSize / AREA_BANDS.length;
++  const index = Math.max(0, Math.min(AREA_BANDS.length - 1, Math.floor((Number(x) + worldSize / 2) / band)));
++  return AREA_BANDS[index] ?? 'highlands';
++}
++
++/**
++ * Nearest existing building whose footprint a new placement would intrude on.
++ * A record at the identical position is treated as the candidate itself
++ * (re-validation of a placed building), not as an overlap.
++ */
++export function overlappingRecord(type, x, z, records, radiusOf, slack = .35) {
++  if (WATER_BUILDING_TYPES.has(type)) return null;
++  const own = radiusOf(type);
++  for (const record of records ?? []) {
++    if (!record || WATER_BUILDING_TYPES.has(record.type)) continue;
++    const distance = Math.hypot(Number(record.x) - x, Number(record.z) - z);
++    if (distance < .01) continue;
++    if (distance < own + radiusOf(record.type) - slack) return record;
++  }
++  return null;
++}
++
++/**
++ * Local (Y-up, metres) collider boxes to world AABBs for a building placed at
++ * (x, y, z) and turned by rotationY, the same convention as Object3D.rotation.y.
++ */
++export function worldBoxes(localBoxes, x, y, z, rotationY = 0, scale = 1) {
++  const c = Math.cos(rotationY), s = Math.sin(rotationY);
++  return localBoxes.map(({ min, max }) => {
++    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
++    for (const lx of [min.x, max.x]) for (const lz of [min.z, max.z]) {
++      const wx = (lx * c + lz * s) * scale, wz = (-lx * s + lz * c) * scale;
++      minX = Math.min(minX, wx); maxX = Math.max(maxX, wx);
++      minZ = Math.min(minZ, wz); maxZ = Math.max(maxZ, wz);
++    }
++    return {
++      min: { x: x + minX, y: y + min.y * scale, z: z + minZ },
++      max: { x: x + maxX, y: y + max.y * scale, z: z + maxZ },
++    };
++  });
++}
++
++function expanded(box, padding) {
++  return {
++    min: { x: box.min.x - padding.min.x, y: box.min.y - padding.min.y, z: box.min.z - padding.min.z },
++    max: { x: box.max.x + padding.max.x, y: box.max.y + padding.max.y, z: box.max.z + padding.max.z },
++  };
++}
++
++function inside(p, b) {
++  return p.x > b.min.x && p.x < b.max.x && p.y > b.min.y && p.y < b.max.y && p.z > b.min.z && p.z < b.max.z;
++}
++
++function entryTime(from, to, b) {
++  let enter = 0, leave = 1;
++  for (const axis of ['x', 'y', 'z']) {
++    const travel = to[axis] - from[axis];
++    if (Math.abs(travel) < 1e-8) {
++      if (from[axis] <= b.min[axis] || from[axis] >= b.max[axis]) return 1;
++      continue;
++    }
++    const a = (b.min[axis] - from[axis]) / travel, c = (b.max[axis] - from[axis]) / travel;
++    enter = Math.max(enter, Math.min(a, c));
++    leave = Math.min(leave, Math.max(a, c));
++    if (enter >= leave) return 1;
++  }
++  return enter;
++}
++
++/**
++ * Fraction of the from->to segment that is free. Boxes that already contain
++ * `from` are ignored so an actor placed inside a footprint (a building built on
++ * top of the officer, or an old overlapping save) can always walk out.
++ */
++export function clipSegment(boxes, from, to, padding, reach = 14) {
++  let time = 1;
++  for (const box of boxes) {
++    if (Math.abs(box.min.x + box.max.x - 2 * from.x) > (box.max.x - box.min.x) + 2 * reach) continue;
++    if (Math.abs(box.min.z + box.max.z - 2 * from.z) > (box.max.z - box.min.z) + 2 * reach) continue;
++    const b = expanded(box, padding);
++    if (inside(from, b)) continue;
++    time = Math.min(time, entryTime(from, to, b));
++  }
++  return time < 1 ? Math.max(0, time - .008) : 1;
++}
+diff --git a/src/main.js b/src/main.js
+index 14dcdedde1459d8b0a44dc7d33d0d0a24d3d0849..2e2ac97033de2a4d2d445566d53974b5897033ba 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -103,6 +103,11 @@ async function launch() {
+       const { installOfficerPresentation } = await import('./game/OfficerPresentation.js');
+       installOfficerPresentation(globalThis.ZekNovaGame);
+     }
++    if (globalThis.ZekNovaGame?.buildings && new URLSearchParams(location.search).get('buildingModels') !== '0') {
++      // Blender-built construction models; the procedural set remains the fallback (?buildingModels=0).
++      const { installBuildingModels } = await import('./game/construction/BuildingModels.js');
++      installBuildingModels(globalThis.ZekNovaGame);
++    }
+     compat.runtime.instance.completeStartup();
+   } catch (error) {
+     restorePractice?.();

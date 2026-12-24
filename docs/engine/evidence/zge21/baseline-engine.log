@@ -1,0 +1,2096 @@
+
+> zeknova-shared-gaming-experience@0.1.0 test:engine
+> node --test --test-concurrency=1 packages/*/test/*.test.mjs
+
+TAP version 13
+# Subtest: request cache coalesces concurrent requests and serves repeats from cache within the byte budget
+ok 1 - request cache coalesces concurrent requests and serves repeats from cache within the byte budget
+  ---
+  duration_ms: 44.131125
+  type: 'test'
+  ...
+# Subtest: request cache passes real errors through and does not cache them
+ok 2 - request cache passes real errors through and does not cache them
+  ---
+  duration_ms: 0.326959
+  type: 'test'
+  ...
+# Subtest: loader watchdog tracks loads, settles both paths, and reports stalls with loader diagnostics
+ok 3 - loader watchdog tracks loads, settles both paths, and reports stalls with loader diagnostics
+  ---
+  duration_ms: 5.123292
+  type: 'test'
+  ...
+# Subtest: worker observer counts live workers and records error events
+ok 4 - worker observer counts live workers and records error events
+  ---
+  duration_ms: 0.326208
+  type: 'test'
+  ...
+# Subtest: index.html import map covers every ?v= variant the bundle imports and maps it to the canonical module
+ok 5 - index.html import map covers every ?v= variant the bundle imports and maps it to the canonical module
+  ---
+  duration_ms: 4.075416
+  type: 'test'
+  ...
+# Subtest: canonical parsed cache coalesces, leases pin resources, clones isolate and budget evicts
+ok 6 - canonical parsed cache coalesces, leases pin resources, clones isolate and budget evicts
+  ---
+  duration_ms: 6.128333
+  type: 'test'
+  ...
+# Subtest: failed loads invalidate and retry; cancellation is per consumer; late success is disposed
+ok 7 - failed loads invalidate and retry; cancellation is per consumer; late success is disposed
+  ---
+  duration_ms: 43.262791
+  type: 'test'
+  ...
+# Subtest: dependencies pin parsed resources until dependents are invalidated
+ok 8 - dependencies pin parsed resources until dependents are invalidated
+  ---
+  duration_ms: 0.704958
+  type: 'test'
+  ...
+# Subtest: real Three skinned clones have independent bones, materials, geometry, clips and transforms
+ok 9 - real Three skinned clones have independent bones, materials, geometry, clips and transforms
+  ---
+  duration_ms: 2.453416
+  type: 'test'
+  ...
+# Subtest: worker limits 1/2/4/8 settle concurrent work, reset on death, restart and release timers
+ok 10 - worker limits 1/2/4/8 settle concurrent work, reset on death, restart and release timers
+  ---
+  duration_ms: 57.559792
+  type: 'test'
+  ...
+# Subtest: timeouts, worker errors, unsupported payload and initialization exceptions are bounded
+ok 11 - timeouts, worker errors, unsupported payload and initialization exceptions are bounded
+  ---
+  duration_ms: 5.289875
+  type: 'test'
+  ...
+# Subtest: loader types cannot collide; aborting a joined consumer preserves other leases
+ok 12 - loader types cannot collide; aborting a joined consumer preserves other leases
+  ---
+  duration_ms: 5.424041
+  type: 'test'
+  ...
+# Subtest: disposing pending assets promptly rejects even when the loader ignores cancellation
+ok 13 - disposing pending assets promptly rejects even when the loader ignores cancellation
+  ---
+  duration_ms: 0.192792
+  type: 'test'
+  ...
+# Subtest: new engine rendering dependencies use only the canonical vendored Three instance
+ok 14 - new engine rendering dependencies use only the canonical vendored Three instance
+  ---
+  duration_ms: 28.955416
+  type: 'test'
+  ...
+# Subtest: engine starts without any game content and initialises an empty world
+ok 15 - engine starts without any game content and initialises an empty world
+  ---
+  duration_ms: 2.72525
+  type: 'test'
+  ...
+# Subtest: fixed-step clock: 60 Hz vs 30 Hz cadence yields identical simulation state (test clock)
+ok 16 - fixed-step clock: 60 Hz vs 30 Hz cadence yields identical simulation state (test clock)
+  ---
+  duration_ms: 0.809625
+  type: 'test'
+  ...
+# Subtest: test clocks produce reproducible results and max catch-up is bounded
+ok 17 - test clocks produce reproducible results and max catch-up is bounded
+  ---
+  duration_ms: 0.452
+  type: 'test'
+  ...
+# Subtest: delegated clock mode never steps systems (no second simulation authority)
+ok 18 - delegated clock mode never steps systems (no second simulation authority)
+  ---
+  duration_ms: 0.27825
+  type: 'test'
+  ...
+# Subtest: plugins run in dependency order, optional deps order only when present
+ok 19 - plugins run in dependency order, optional deps order only when present
+  ---
+  duration_ms: 0.396875
+  type: 'test'
+  ...
+# Subtest: invalid plugin dependencies are rejected with actionable errors
+ok 20 - invalid plugin dependencies are rejected with actionable errors
+  ---
+  duration_ms: 1.054709
+  type: 'test'
+  ...
+# Subtest: plugin failure is isolated: dependents skipped, others continue, fatal policy rethrows
+ok 21 - plugin failure is isolated: dependents skipped, others continue, fatal policy rethrows
+  ---
+  duration_ms: 0.830042
+  type: 'test'
+  ...
+# Subtest: duplicate initialization and start do not duplicate work
+ok 22 - duplicate initialization and start do not duplicate work
+  ---
+  duration_ms: 0.313416
+  type: 'test'
+  ...
+# Subtest: shutdown disposes owned resources: subscriptions, systems, guards, plugin handles
+ok 23 - shutdown disposes owned resources: subscriptions, systems, guards, plugin handles
+  ---
+  duration_ms: 6.23475
+  type: 'test'
+  ...
+# Subtest: restart works for kernel-owned systems: stop -> start re-runs start hooks, counts stay balanced
+ok 24 - restart works for kernel-owned systems: stop -> start re-runs start hooks, counts stay balanced
+  ---
+  duration_ms: 0.800875
+  type: 'test'
+  ...
+# Subtest: guard: timeout and failure degrade with fallback; required failure throws
+ok 25 - guard: timeout and failure degrade with fallback; required failure throws
+  ---
+  duration_ms: 5.428708
+  type: 'test'
+  ...
+# Subtest: event handler errors are isolated and recorded; subscriptions by owner can be released
+ok 26 - event handler errors are isolated and recorded; subscriptions by owner can be released
+  ---
+  duration_ms: 0.258625
+  type: 'test'
+  ...
+# Subtest: world snapshot/restore round-trips entities, components and resources
+ok 27 - world snapshot/restore round-trips entities, components and resources
+  ---
+  duration_ms: 0.426042
+  type: 'test'
+  ...
+# Subtest: metrics expose per-system timings, frame percentiles and lifecycle transitions
+ok 28 - metrics expose per-system timings, frame percentiles and lifecycle transitions
+  ---
+  duration_ms: 0.636167
+  type: 'test'
+  ...
+# Subtest: system dependencies schedule deterministically and invalid graphs are rejected
+ok 29 - system dependencies schedule deterministically and invalid graphs are rejected
+  ---
+  duration_ms: 2.88175
+  type: 'test'
+  ...
+# Subtest: command IDs, ordering and pending state survive restoration without replaying deductions
+ok 30 - command IDs, ordering and pending state survive restoration without replaying deductions
+  ---
+  duration_ms: 0.59425
+  type: 'test'
+  ...
+# Subtest: registered component validation and snapshot restore do not alias caller state
+ok 31 - registered component validation and snapshot restore do not alias caller state
+  ---
+  duration_ms: 0.239084
+  type: 'test'
+  ...
+# Subtest: restore preserves fixed-step remainder and rejects incompatible clock configurations
+ok 32 - restore preserves fixed-step remainder and rejects incompatible clock configurations
+  ---
+  duration_ms: 0.622917
+  type: 'test'
+  ...
+# Subtest: minimal combat result matches legacy publisher numeric damage and defeat semantics
+ok 33 - minimal combat result matches legacy publisher numeric damage and defeat semantics
+  ---
+  duration_ms: 2.27175
+  type: 'test'
+  ...
+# Subtest: illegal targets, hit masks, projectile owners, malformed damage and duplicate conflicts do not write health
+ok 34 - illegal targets, hit masks, projectile owners, malformed damage and duplicate conflicts do not write health
+  ---
+  duration_ms: 0.290541
+  type: 'test'
+  ...
+# Subtest: actual aid cooldown is 3–10 minutes from tension magnitude; valid records retain global maximum
+ok 35 - actual aid cooldown is 3–10 minutes from tension magnitude; valid records retain global maximum
+  ---
+  duration_ms: 2.439541
+  type: 'test'
+  ...
+# Subtest: actual aid place tags already-created record before missing callback fails after cooldown
+ok 36 - actual aid place tags already-created record before missing callback fails after cooldown
+  ---
+  duration_ms: 1.55675
+  type: 'test'
+  ...
+# Subtest: actual aid early return and cooldown gate do not invoke placement or reward effects
+ok 37 - actual aid early return and cooldown gate do not invoke placement or reward effects
+  ---
+  duration_ms: 2.001708
+  type: 'test'
+  ...
+# Subtest: atomic placement, idempotency, occupancy, terrain and resource rejection
+ok 38 - atomic placement, idempotency, occupancy, terrain and resource rejection
+  ---
+  duration_ms: 9.9905
+  type: 'test'
+  ...
+# Subtest: remove, reverse rollback, serialization and deterministic replay
+ok 39 - remove, reverse rollback, serialization and deterministic replay
+  ---
+  duration_ms: 1.42925
+  type: 'test'
+  ...
+# Subtest: throwing validation cannot deduct inventory or modify collision occupancy
+ok 40 - throwing validation cannot deduct inventory or modify collision occupancy
+  ---
+  duration_ms: 0.136209
+  type: 'test'
+  ...
+# Subtest: authority switching invokes exactly one mutator; shadow is immutable
+ok 41 - authority switching invokes exactly one mutator; shadow is immutable
+  ---
+  duration_ms: 0.229209
+  type: 'test'
+  ...
+# Subtest: actual legacy construction methods agree for costs, water sites, discounts and placement outcomes
+ok 42 - actual legacy construction methods agree for costs, water sites, discounts and placement outcomes
+  ---
+  duration_ms: 6.723625
+  type: 'test'
+  ...
+# Subtest: kernel commands execute only at fixed steps; ownership blocks writes and disposal releases handlers
+ok 43 - kernel commands execute only at fixed steps; ownership blocks writes and disposal releases handlers
+  ---
+  duration_ms: 1.97
+  type: 'test'
+  ...
+# Subtest: standalone demo saves, restores and replays without game or rendering dependencies
+ok 44 - standalone demo saves, restores and replays without game or rendering dependencies
+  ---
+  duration_ms: 1.535583
+  type: 'test'
+  ...
+# Subtest: combat proposal has hit/projectile guards, overkill clamp, effects and one death transition
+ok 45 - combat proposal has hit/projectile guards, overkill clamp, effects and one death transition
+  ---
+  duration_ms: 0.190667
+  type: 'test'
+  ...
+# Subtest: mission progress and rewards are pure and completion is idempotent; twelve legacy missions retained
+ok 46 - mission progress and rewards are pure and completion is idempotent; twelve legacy missions retained
+  ---
+  duration_ms: 1.0365
+  type: 'test'
+  ...
+# Subtest: standalone production module graph imports only independent engine packages
+ok 47 - standalone production module graph imports only independent engine packages
+  ---
+  duration_ms: 1.40725
+  type: 'test'
+  ...
+# Subtest: independent interactive session places, rejects, saves, restores, removes, rolls back and replays
+ok 48 - independent interactive session places, rejects, saves, restores, removes, rolls back and replays
+  ---
+  duration_ms: 15.095417
+  type: 'test'
+  ...
+# Subtest: actual canvas handler orders deduction/add/progression before campaign, XP, HUD and save
+ok 49 - actual canvas handler orders deduction/add/progression before campaign, XP, HUD and save
+  ---
+  duration_ms: 2.924958
+  type: 'test'
+  ...
+# Subtest: actual protected shared territory precheck blocks place; ordinary protected build reduces trust/ecology
+ok 50 - actual protected shared territory precheck blocks place; ordinary protected build reduces trust/ecology
+  ---
+  duration_ms: 1.955083
+  type: 'test'
+  ...
+# Subtest: actual rejected placement has denial UI and no cost, XP, progress or save
+ok 51 - actual rejected placement has denial UI and no cost, XP, progress or save
+  ---
+  duration_ms: 0.866291
+  type: 'test'
+  ...
+# Subtest: actual legacy model failure occurs after spending, with no transaction rollback
+ok 52 - actual legacy model failure occurs after spending, with no transaction rollback
+  ---
+  duration_ms: 1.287125
+  type: 'test'
+  ...
+# Subtest: actual legacy toast failure can interrupt post-placement XP/save; source runtime must isolate presentation
+ok 53 - actual legacy toast failure can interrupt post-placement XP/save; source runtime must isolate presentation
+  ---
+  duration_ms: 0.823792
+  type: 'test'
+  ...
+# Subtest: actual personal construction achievement is a persisted set, not repeat XP application
+ok 54 - actual personal construction achievement is a persisted set, not repeat XP application
+  ---
+  duration_ms: 0.740833
+  type: 'test'
+  ...
+# Subtest: actual relocation mutates record and visual position then invalidates utility index
+ok 55 - actual relocation mutates record and visual position then invalidates utility index
+  ---
+  duration_ms: 0.692667
+  type: 'test'
+  ...
+# Subtest: legacy aid effect wrapper has no earlier implementation in this artifact; exposes partial-failure gate
+ok 56 - legacy aid effect wrapper has no earlier implementation in this artifact; exposes partial-failure gate
+  ---
+  duration_ms: 1.5765
+  type: 'test'
+  ...
+# Subtest: actual patched LR catalog, costs, utilities, terrain and callbacks match detached policy across 702 cases
+ok 57 - actual patched LR catalog, costs, utilities, terrain and callbacks match detached policy across 702 cases
+  ---
+  duration_ms: 107.17325
+  type: 'test'
+  ...
+# Subtest: cooperating migration port uses actual legacy placement then engine transaction and rolls back with shared idempotency
+ok 58 - cooperating migration port uses actual legacy placement then engine transaction and rolls back with shared idempotency
+  ---
+  duration_ms: 10.778834
+  type: 'test'
+  ...
+# Subtest: network timeout and save conflict retries transport a snapshot without reapplying the placement
+ok 59 - network timeout and save conflict retries transport a snapshot without reapplying the placement
+  ---
+  duration_ms: 77.923541
+  type: 'test'
+  ...
+# Subtest: remote snapshot update fences stale local construction commands without claiming distributed authority
+ok 60 - remote snapshot update fences stale local construction commands without claiming distributed authority
+  ---
+  duration_ms: 0.344208
+  type: 'test'
+  ...
+# Subtest: source port has one private writer; conflicting flags and live activation are denied
+ok 61 - source port has one private writer; conflicting flags and live activation are denied
+  ---
+  duration_ms: 15.64525
+  type: 'test'
+  ...
+# Subtest: shadow observes immutable candidates without mutating or publishing presentation effects
+ok 62 - shadow observes immutable candidates without mutating or publishing presentation effects
+  ---
+  duration_ms: 2.219333
+  type: 'test'
+  ...
+# Subtest: aid, unsupported repair and relocation are quarantined before spending or event publication
+ok 63 - aid, unsupported repair and relocation are quarantined before spending or event publication
+  ---
+  duration_ms: 0.314208
+  type: 'test'
+  ...
+# Subtest: source-only lifecycle selection/place/mission/reward/remove/checkpoint/restore emits immutable committed effects
+ok 64 - source-only lifecycle selection/place/mission/reward/remove/checkpoint/restore emits immutable committed effects
+  ---
+  duration_ms: 8.672125
+  type: 'test'
+  ...
+# Subtest: source-owned lifecycle atomically commits cost, building, progress, reward and revision
+ok 65 - source-owned lifecycle atomically commits cost, building, progress, reward and revision
+  ---
+  duration_ms: 16.025042
+  type: 'test'
+  ...
+# Subtest: rejected terrain, occupied site and resources have no gameplay effects
+ok 66 - rejected terrain, occupied site and resources have no gameplay effects
+  ---
+  duration_ms: 2.338541
+  type: 'test'
+  ...
+# Subtest: duplicate/conflicting commands and stale revisions never charge or reward twice
+ok 67 - duplicate/conflicting commands and stale revisions never charge or reward twice
+  ---
+  duration_ms: 1.326458
+  type: 'test'
+  ...
+# Subtest: validation throw rolls back entire candidate including mission/rewards and events
+ok 68 - validation throw rolls back entire candidate including mission/rewards and events
+  ---
+  duration_ms: 0.678417
+  type: 'test'
+  ...
+# Subtest: presentation failures, frozen inputs and reentry cannot retry authoritative mutations
+ok 69 - presentation failures, frozen inputs and reentry cannot retry authoritative mutations
+  ---
+  duration_ms: 0.716334
+  type: 'test'
+  ...
+# Subtest: movement and building collision consume one plain authoritative state; removal clears collision
+ok 70 - movement and building collision consume one plain authoritative state; removal clears collision
+  ---
+  duration_ms: 3.109875
+  type: 'test'
+  ...
+# Subtest: grant and selection travel through same boundary; invalid grant stays atomic
+ok 71 - grant and selection travel through same boundary; invalid grant stays atomic
+  ---
+  duration_ms: 1.426583
+  type: 'test'
+  ...
+# Subtest: snapshot restore retains IDs, ledger, mission and reward; deterministic branch replay
+ok 72 - snapshot restore retains IDs, ledger, mission and reward; deterministic branch replay
+  ---
+  duration_ms: 6.477833
+  type: 'test'
+  ...
+# Subtest: malformed restore is rejected before replacing current state
+ok 73 - malformed restore is rejected before replacing current state
+  ---
+  duration_ms: 1.1865
+  type: 'test'
+  ...
+# Subtest: event replay is read-only, stable and idempotent; changed IDs and order reject
+ok 74 - event replay is read-only, stable and idempotent; changed IDs and order reject
+  ---
+  duration_ms: 1.13575
+  type: 'test'
+  ...
+# Subtest: checkpoint acknowledges CAS storage; rejected conflict preserves confirmed snapshot
+ok 75 - checkpoint acknowledges CAS storage; rejected conflict preserves confirmed snapshot
+  ---
+  duration_ms: 2.030667
+  type: 'test'
+  ...
+# Subtest: checkpoint adapter failure has no false durable acknowledgment
+ok 76 - checkpoint adapter failure has no false durable acknowledgment
+  ---
+  duration_ms: 0.2415
+  type: 'test'
+  ...
+# Subtest: two simultaneous clients: first arrival wins, stale client reconciles then overlap rejects
+ok 77 - two simultaneous clients: first arrival wins, stale client reconciles then overlap rejects
+  ---
+  duration_ms: 6.043916
+  type: 'test'
+  ...
+# Subtest: shared funds are not overspent by independent clients
+ok 78 - shared funds are not overspent by independent clients
+  ---
+  duration_ms: 2.651541
+  type: 'test'
+  ...
+# Subtest: duplicate server request and server restart retain accepted receipt and exact charge
+ok 79 - duplicate server request and server restart retain accepted receipt and exact charge
+  ---
+  duration_ms: 2.713167
+  type: 'test'
+  ...
+# Subtest: disconnect after server commit preserves exact outbox request; reconnect cannot double-spend
+ok 80 - disconnect after server commit preserves exact outbox request; reconnect cannot double-spend
+  ---
+  duration_ms: 2.172291
+  type: 'test'
+  ...
+# Subtest: disconnect before receipt, delayed/out-of-order responses and stale rejects reconcile
+ok 81 - disconnect before receipt, delayed/out-of-order responses and stale rejects reconcile
+  ---
+  duration_ms: 2.588917
+  type: 'test'
+  ...
+# Subtest: unauthorized clients and client-side grants never mutate server; persisted rejections are explicit
+ok 82 - unauthorized clients and client-side grants never mutate server; persisted rejections are explicit
+  ---
+  duration_ms: 0.160833
+  type: 'test'
+  ...
+# Subtest: interrupted server storage operation is retryable with original transaction ID
+ok 83 - interrupted server storage operation is retryable with original transaction ID
+  ---
+  duration_ms: 2.9375
+  type: 'test'
+  ...
+# Subtest: disconnect before server receipt persists intention and commits once on reconnect
+ok 84 - disconnect before server receipt persists intention and commits once on reconnect
+  ---
+  duration_ms: 1.716292
+  type: 'test'
+  ...
+# Subtest: server CAS conflict refreshes confirmed state instead of merging stale resources
+ok 85 - server CAS conflict refreshes confirmed state instead of merging stale resources
+  ---
+  duration_ms: 2.690459
+  type: 'test'
+  ...
+# Subtest: checkpoint cannot overwrite another world; malformed envelopes reject
+ok 86 - checkpoint cannot overwrite another world; malformed envelopes reject
+  ---
+  duration_ms: 0.376416
+  type: 'test'
+  ...
+# Subtest: restore rejects inconsistent world receipt, revision, or reordered events atomically
+ok 87 - restore rejects inconsistent world receipt, revision, or reordered events atomically
+  ---
+  duration_ms: 1.975417
+  type: 'test'
+  ...
+# Subtest: asynchronous storage adapters cannot issue an early durable acknowledgment
+ok 88 - asynchronous storage adapters cannot issue an early durable acknowledgment
+  ---
+  duration_ms: 1.462
+  type: 'test'
+  ...
+# Subtest: storage commits but loses acknowledgment; retry recovers durable receipt without a second charge
+ok 89 - storage commits but loses acknowledgment; retry recovers durable receipt without a second charge
+  ---
+  duration_ms: 2.714792
+  type: 'test'
+  ...
+# Subtest: overflowing grants cannot publish invalid inventory in the reusable Construction boundary
+ok 90 - overflowing grants cannot publish invalid inventory in the reusable Construction boundary
+  ---
+  duration_ms: 0.177125
+  type: 'test'
+  ...
+# Subtest: world and inventory revisions reject concurrent stale balances; duplicate commands charge once
+ok 91 - world and inventory revisions reject concurrent stale balances; duplicate commands charge once
+  ---
+  duration_ms: 10.345083
+  type: 'test'
+  ...
+# Subtest: prepare/commit failure and reentrant writes cannot partially publish state
+ok 92 - prepare/commit failure and reentrant writes cannot partially publish state
+  ---
+  duration_ms: 0.504292
+  type: 'test'
+  ...
+# Subtest: pending operation survives reload, aborts safely by default and opt-in recovery is idempotent
+ok 93 - pending operation survives reload, aborts safely by default and opt-in recovery is idempotent
+  ---
+  duration_ms: 0.455625
+  type: 'test'
+  ...
+# Subtest: transaction failure classifications are deterministic and rejections cannot create occupancy
+ok 94 - transaction failure classifications are deterministic and rejections cannot create occupancy
+  ---
+  duration_ms: 1.211417
+  type: 'test'
+  ...
+# Subtest: version-1 snapshots migrate, rollback/replay roundtrip and world schema remain independent
+ok 95 - version-1 snapshots migrate, rollback/replay roundtrip and world schema remain independent
+  ---
+  duration_ms: 1.83375
+  type: 'test'
+  ...
+# Subtest: single writer registration, activation, migration, stale epochs, conflict and rollback
+ok 96 - single writer registration, activation, migration, stale epochs, conflict and rollback
+  ---
+  duration_ms: 0.648083
+  type: 'test'
+  ...
+# Subtest: pure utility graph requires operational chained sources and rejects broken/cyclic supply
+ok 97 - pure utility graph requires operational chained sources and rejects broken/cyclic supply
+  ---
+  duration_ms: 0.262417
+  type: 'test'
+  ...
+# Subtest: parity classes expose mismatches and unobservable fields without erasing semantics
+ok 98 - parity classes expose mismatches and unobservable fields without erasing semantics
+  ---
+  duration_ms: 0.761458
+  type: 'test'
+  ...
+# Subtest: canonical command key order deduplicates; recovery retains intent when commit fails
+ok 99 - canonical command key order deduplicates; recovery retains intent when commit fails
+  ---
+  duration_ms: 0.603541
+  type: 'test'
+  ...
+# Subtest: authority constructor and public diagnostics cannot bypass the activation gate
+ok 100 - authority constructor and public diagnostics cannot bypass the activation gate
+  ---
+  duration_ms: 0.4095
+  type: 'test'
+  ...
+# Subtest: different transport command IDs cannot republish one construction placement event
+ok 101 - different transport command IDs cannot republish one construction placement event
+  ---
+  duration_ms: 2.035375
+  type: 'test'
+  ...
+# Subtest: world state rejects entity/occupancy disagreement and malformed events
+ok 102 - world state rejects entity/occupancy disagreement and malformed events
+  ---
+  duration_ms: 0.463708
+  type: 'test'
+  ...
+# Subtest: parity never normalizes acceptance, missing records or duplicate world identities
+ok 103 - parity never normalizes acceptance, missing records or duplicate world identities
+  ---
+  duration_ms: 0.480709
+  type: 'test'
+  ...
+# Subtest: explicit join creates independent deterministic actors and unrelated movement does not invalidate actor revision
+ok 104 - explicit join creates independent deterministic actors and unrelated movement does not invalidate actor revision
+  ---
+  duration_ms: 17.416
+  type: 'test'
+  ...
+# Subtest: personal XP and achievements belong to authenticated builder; collective mission XP stays team-only
+ok 105 - personal XP and achievements belong to authenticated builder; collective mission XP stays team-only
+  ---
+  duration_ms: 11.296208
+  type: 'test'
+  ...
+# Subtest: public and own projections exclude peer private state, historical command IDs and provenance
+ok 106 - public and own projections exclude peer private state, historical command IDs and provenance
+  ---
+  duration_ms: 2.656834
+  type: 'test'
+  ...
+# Subtest: old avatar, collective XP and receipts remain exact unassigned provenance, never awarded to joiner
+ok 107 - old avatar, collective XP and receipts remain exact unassigned provenance, never awarded to joiner
+  ---
+  duration_ms: 9.486583
+  type: 'test'
+  ...
+# Subtest: rollback, compact/replay and roster revocation preserve independent player state
+ok 108 - rollback, compact/replay and roster revocation preserve independent player state
+  ---
+  duration_ms: 8.44525
+  type: 'test'
+  ...
+# Subtest: actual standing-infrastructure rank policy promotes and demotes each attributed actor independently
+ok 109 - actual standing-infrastructure rank policy promotes and demotes each attributed actor independently
+  ---
+  duration_ms: 579.589583
+  type: 'test'
+  ...
+# Subtest: representative legacy objective transitions, prerequisites, ordered eligibility and idempotency
+ok 110 - representative legacy objective transitions, prerequisites, ordered eligibility and idempotency
+  ---
+  duration_ms: 1.250625
+  type: 'test'
+  ...
+# Subtest: validateReferenceFrame accepts a clean 1280x720 rgba8 frame with camera
+ok 111 - validateReferenceFrame accepts a clean 1280x720 rgba8 frame with camera
+  ---
+  duration_ms: 8.944875
+  type: 'test'
+  ...
+# Subtest: validateReferenceFrame rejects wrong pixel format
+ok 112 - validateReferenceFrame rejects wrong pixel format
+  ---
+  duration_ms: 4.288458
+  type: 'test'
+  ...
+# Subtest: validateReferenceFrame rejects wrong dimensions
+ok 113 - validateReferenceFrame rejects wrong dimensions
+  ---
+  duration_ms: 0.458708
+  type: 'test'
+  ...
+# Subtest: validateReferenceFrame rejects corrupt payload length
+ok 114 - validateReferenceFrame rejects corrupt payload length
+  ---
+  duration_ms: 4.633167
+  type: 'test'
+  ...
+# Subtest: validateReferenceFrame rejects missing camera id (unsupported camera)
+ok 115 - validateReferenceFrame rejects missing camera id (unsupported camera)
+  ---
+  duration_ms: 4.374125
+  type: 'test'
+  ...
+# Subtest: validateReferenceFrame rejects non-finite camera position
+ok 116 - validateReferenceFrame rejects non-finite camera position
+  ---
+  duration_ms: 4.51525
+  type: 'test'
+  ...
+# Subtest: bridge accepts ordered frames and advances the expected index
+ok 117 - bridge accepts ordered frames and advances the expected index
+  ---
+  duration_ms: 12.123667
+  type: 'test'
+  ...
+# Subtest: bridge rejects non-monotonic frame order
+ok 118 - bridge rejects non-monotonic frame order
+  ---
+  duration_ms: 9.430792
+  type: 'test'
+  ...
+# Subtest: bridge rejects session mismatch
+ok 119 - bridge rejects session mismatch
+  ---
+  duration_ms: 6.505917
+  type: 'test'
+  ...
+# Subtest: bridge rejects stale generation
+ok 120 - bridge rejects stale generation
+  ---
+  duration_ms: 5.368167
+  type: 'test'
+  ...
+# Subtest: bridge applies backpressure: reject-newest on a full queue
+ok 121 - bridge applies backpressure: reject-newest on a full queue
+  ---
+  duration_ms: 8.970708
+  type: 'test'
+  ...
+# Subtest: bridge drop-oldest policy evicts the oldest accepted frame
+ok 122 - bridge drop-oldest policy evicts the oldest accepted frame
+  ---
+  duration_ms: 8.7445
+  type: 'test'
+  ...
+# Subtest: chunk framing matches Matrix-Game 4: first chunk 1, then 4-frame chunks
+ok 123 - chunk framing matches Matrix-Game 4: first chunk 1, then 4-frame chunks
+  ---
+  duration_ms: 0.099958
+  type: 'test'
+  ...
+# Subtest: bridge labels itself as a transport test, never neural inference
+ok 124 - bridge labels itself as a transport test, never neural inference
+  ---
+  duration_ms: 0.053833
+  type: 'test'
+  ...
+# Subtest: loopback transport echoes real frame bytes with the transport label and no neural claim
+ok 125 - loopback transport echoes real frame bytes with the transport label and no neural claim
+  ---
+  duration_ms: 35.787542
+  type: 'test'
+  ...
+# Subtest: loopback transport enforces loopback-only and rejects remote hosts
+ok 126 - loopback transport enforces loopback-only and rejects remote hosts
+  ---
+  duration_ms: 4020.714792
+  type: 'test'
+  ...
+# Subtest: loopback transport health reports ready, transport-test, not neural
+ok 127 - loopback transport health reports ready, transport-test, not neural
+  ---
+  duration_ms: 3.184208
+  type: 'test'
+  ...
+# Subtest: loopback transport rejects corrupt envelopes with a stable error code
+ok 128 - loopback transport rejects corrupt envelopes with a stable error code
+  ---
+  duration_ms: 2.331542
+  type: 'test'
+  ...
+# Subtest: bridge rejections are counted by code
+ok 129 - bridge rejections are counted by code
+  ---
+  duration_ms: 9.845416
+  type: 'test'
+  ...
+# Subtest: parseIceServers extracts rel=ice-server entries
+ok 130 - parseIceServers extracts rel=ice-server entries
+  ---
+  duration_ms: 0.980542
+  type: 'test'
+  ...
+# Subtest: parseIceServers returns [] for empty link
+ok 131 - parseIceServers returns [] for empty link
+  ---
+  duration_ms: 0.067
+  type: 'test'
+  ...
+# Subtest: trickleFragment emits candidates grouped by mid
+ok 132 - trickleFragment emits candidates grouped by mid
+  ---
+  duration_ms: 0.128958
+  type: 'test'
+  ...
+# Subtest: WHEPReceiver drives OPTIONS → POST offer → PATCH candidates against a real stub
+ok 133 - WHEPReceiver drives OPTIONS → POST offer → PATCH candidates against a real stub
+  ---
+  duration_ms: 22.411209
+  type: 'test'
+  ...
+# Subtest: bounded queue: drop-oldest and reject-newest policies with stats
+ok 134 - bounded queue: drop-oldest and reject-newest policies with stats
+  ---
+  duration_ms: 1.194333
+  type: 'test'
+  ...
+# Subtest: sequencer: consecutive indices, association latency, stale rejection, discontinuity detection
+ok 135 - sequencer: consecutive indices, association latency, stale rejection, discontinuity detection
+  ---
+  duration_ms: 0.536375
+  type: 'test'
+  ...
+# Subtest: render session: legal transitions, finite frame budget, illegal transition names allowed states
+ok 136 - render session: legal transitions, finite frame budget, illegal transition names allowed states
+  ---
+  duration_ms: 0.188083
+  type: 'test'
+  ...
+# Subtest: presentation controller: NEURAL needs a declared backend; mock is labelled; fallback records reason
+ok 137 - presentation controller: NEURAL needs a declared backend; mock is labelled; fallback records reason
+  ---
+  duration_ms: 0.205542
+  type: 'test'
+  ...
+# Subtest: mock backend is functional: ordered output derived from real input with temporal state cleared by reset
+ok 138 - mock backend is functional: ordered output derived from real input with temporal state cleared by reset
+  ---
+  duration_ms: 75.681417
+  type: 'test'
+  ...
+# Subtest: neural renderer: capture→submit→display with ordered presentation, stale drops, HUD-sync event on presented frame
+ok 139 - neural renderer: capture→submit→display with ordered presentation, stale drops, HUD-sync event on presented frame
+  ---
+  duration_ms: 202.661958
+  type: 'test'
+  ...
+# Subtest: backpressure: when the backend cannot keep up, capture stops and presentation falls back to native, then recovers
+ok 140 - backpressure: when the backend cannot keep up, capture stops and presentation falls back to native, then recovers
+  ---
+  duration_ms: 262.828791
+  type: 'test'
+  ...
+# Subtest: stall detection and backend failure both trigger native fallback without throwing into the frame loop
+ok 141 - stall detection and backend failure both trigger native fallback without throwing into the frame loop
+  ---
+  duration_ms: 135.711041
+  type: 'test'
+  ...
+# Subtest: camera discontinuity (teleport) resets the model session and restarts the capture sequence
+ok 142 - camera discontinuity (teleport) resets the model session and restarts the capture sequence
+  ---
+  duration_ms: 27.96175
+  type: 'test'
+  ...
+# Subtest: Matrix-Game 4 adapter: loopback enforcement, upstream control contract and proposed bridge against the loopback test service (TRANSPORT_READY)
+ok 143 - Matrix-Game 4 adapter: loopback enforcement, upstream control contract and proposed bridge against the loopback test service (TRANSPORT_READY)
+  ---
+  duration_ms: 36.669166
+  type: 'test'
+  ...
+# Subtest: adapter surfaces service failure as an error the renderer turns into native fallback
+ok 144 - adapter surfaces service failure as an error the renderer turns into native fallback
+  ---
+  duration_ms: 101.535625
+  type: 'test'
+  ...
+# Subtest: mock backend skips CPU crop/resize for pre-processed (model-input) captures and produces identical dimensions
+ok 145 - mock backend skips CPU crop/resize for pre-processed (model-input) captures and produces identical dimensions
+  ---
+  duration_ms: 21.228083
+  type: 'test'
+  ...
+# Subtest: a save is reported saved only after server acknowledgement, with the revision
+ok 146 - a save is reported saved only after server acknowledgement, with the revision
+  ---
+  duration_ms: 17.467791
+  type: 'test'
+  ...
+# Subtest: rapid saves coalesce: only the newest snapshot is posted and older requests never overwrite newer state
+ok 147 - rapid saves coalesce: only the newest snapshot is posted and older requests never overwrite newer state
+  ---
+  duration_ms: 63.945333
+  type: 'test'
+  ...
+# Subtest: transient failures retry with bounded backoff and preserve the dirty snapshot; success after recovery
+ok 148 - transient failures retry with bounded backoff and preserve the dirty snapshot; success after recovery
+  ---
+  duration_ms: 42.012584
+  type: 'test'
+  ...
+# Subtest: degraded after maxRetries but keeps trying and keeps the pending snapshot in the store
+ok 149 - degraded after maxRetries but keeps trying and keeps the pending snapshot in the store
+  ---
+  duration_ms: 57.492375
+  type: 'test'
+  ...
+# Subtest: auth expiry is terminal and surfaced; resume() re-sends the preserved snapshot
+ok 150 - auth expiry is terminal and surfaced; resume() re-sends the preserved snapshot
+  ---
+  duration_ms: 53.859375
+  type: 'test'
+  ...
+# Subtest: permanent rejections (422/413) are surfaced, not retried, and do not block later saves
+ok 151 - permanent rejections (422/413) are surfaced, not retried, and do not block later saves
+  ---
+  duration_ms: 3.597083
+  type: 'test'
+  ...
+# Subtest: 409 conflict refreshes the server revision and retries once with the newer base
+ok 152 - 409 conflict refreshes the server revision and retries once with the newer base
+  ---
+  duration_ms: 9.084458
+  type: 'test'
+  ...
+# Subtest: request timeout is a transient failure that retries
+ok 153 - request timeout is a transient failure that retries
+  ---
+  duration_ms: 36.714083
+  type: 'test'
+  ...
+# Subtest: reload recovery: an unacknowledged snapshot survives in the store and a new transport re-sends it
+ok 154 - reload recovery: an unacknowledged snapshot survives in the store and a new transport re-sends it
+  ---
+  duration_ms: 46.960542
+  type: 'test'
+  ...
+# Subtest: unload: best-effort beacon carries the pending snapshot and is never reported as saved
+ok 155 - unload: best-effort beacon carries the pending snapshot and is never reported as saved
+  ---
+  duration_ms: 0.777917
+  type: 'test'
+  ...
+# Subtest: schema: v1–v4 migrate to the v4 shape with defaults; unsupported versions are rejected; extension round-trips XP
+ok 156 - schema: v1–v4 migrate to the v4 shape with defaults; unsupported versions are rejected; extension round-trips XP
+  ---
+  duration_ms: 0.446792
+  type: 'test'
+  ...
+# Subtest: legacy interceptor: keepalive POST becomes an acknowledged save with XP attached; GET restores pending-newer state and XP after ready
+ok 157 - legacy interceptor: keepalive POST becomes an acknowledged save with XP attached; GET restores pending-newer state and XP after ready
+  ---
+  duration_ms: 26.964167
+  type: 'test'
+  ...
+# Subtest: HTTP client retains original command across lost ack and reconciles pending intent once
+ok 158 - HTTP client retains original command across lost ack and reconciles pending intent once
+  ---
+  duration_ms: 13.182667
+  type: 'test'
+  ...
+# Subtest: HTTP client ignores old snapshot and bounds read-only event window
+ok 159 - HTTP client ignores old snapshot and bounds read-only event window
+  ---
+  duration_ms: 263.029667
+  type: 'test'
+  ...
+# Subtest: HTTP client rejects cross-world snapshots rather than publishing them
+ok 160 - HTTP client rejects cross-world snapshots rather than publishing them
+  ---
+  duration_ms: 0.314458
+  type: 'test'
+  ...
+# Subtest: V4 migration losslessly round trips early
+ok 161 - V4 migration losslessly round trips early
+  ---
+  duration_ms: 10.674125
+  type: 'test'
+  ...
+# Subtest: V4 migration losslessly round trips late
+ok 162 - V4 migration losslessly round trips late
+  ---
+  duration_ms: 1.085833
+  type: 'test'
+  ...
+# Subtest: V4 migration losslessly round trips optional
+ok 163 - V4 migration losslessly round trips optional
+  ---
+  duration_ms: 1.282708
+  type: 'test'
+  ...
+# Subtest: V4 migration losslessly round trips unknown-extension
+ok 164 - V4 migration losslessly round trips unknown-extension
+  ---
+  duration_ms: 0.906042
+  type: 'test'
+  ...
+# Subtest: migration failure cannot call write or overwrite source; unsupported versions are not invented
+ok 165 - migration failure cannot call write or overwrite source; unsupported versions are not invented
+  ---
+  duration_ms: 0.297125
+  type: 'test'
+  ...
+# Subtest: known V4 extension preserves exact XP/rank/boss claims and unknown top-level fields
+ok 166 - known V4 extension preserves exact XP/rank/boss claims and unknown top-level fields
+  ---
+  duration_ms: 0.239292
+  type: 'test'
+  ...
+# Subtest: checkpoint replay reconstructs exact gameplay projection and requires durable receipt archive
+ok 167 - checkpoint replay reconstructs exact gameplay projection and requires durable receipt archive
+  ---
+  duration_ms: 6.931958
+  type: 'test'
+  ...
+# Subtest: history cursor, authority and duplicate reward corruption reject
+ok 168 - history cursor, authority and duplicate reward corruption reject
+  ---
+  duration_ms: 0.678166
+  type: 'test'
+  ...
+# Subtest: altered migrated balances cannot pass provenance validation or overwrite a source save
+ok 169 - altered migrated balances cannot pass provenance validation or overwrite a source save
+  ---
+  duration_ms: 0.752375
+  type: 'test'
+  ...
+# Subtest: history uses owned building IDs without changing object prototypes
+ok 170 - history uses owned building IDs without changing object prototypes
+  ---
+  duration_ms: 1.416083
+  type: 'test'
+  ...
+# Subtest: 1000 actual runtime commands keep bounded checkpoint tails and exact archived replay
+ok 171 - 1000 actual runtime commands keep bounded checkpoint tails and exact archived replay
+  ---
+  duration_ms: 951.994542
+  type: 'test'
+  ...
+# Subtest: isolated V4 forward export, repeat import and rollback known
+ok 172 - isolated V4 forward export, repeat import and rollback known
+  ---
+  duration_ms: 14.229791
+  type: 'test'
+  ...
+# Subtest: isolated V4 forward export, repeat import and rollback missing
+ok 173 - isolated V4 forward export, repeat import and rollback missing
+  ---
+  duration_ms: 2.791625
+  type: 'test'
+  ...
+# Subtest: isolated V4 forward export, repeat import and rollback old-extension
+ok 174 - isolated V4 forward export, repeat import and rollback old-extension
+  ---
+  duration_ms: 1.894792
+  type: 'test'
+  ...
+# Subtest: V4 branch rejects identity substitution, schema/revision mismatch and interrupted atomic export
+ok 175 - V4 branch rejects identity substitution, schema/revision mismatch and interrupted atomic export
+  ---
+  duration_ms: 3.041875
+  type: 'test'
+  ...
+# Subtest: replica publishes no state from a malformed event page or mismatched snapshot
+ok 176 - replica publishes no state from a malformed event page or mismatched snapshot
+  ---
+  duration_ms: 2.064417
+  type: 'test'
+  ...
+# Subtest: replica rejects a newer cursor carrying an older revision without changing view
+ok 177 - replica rejects a newer cursor carrying an older revision without changing view
+  ---
+  duration_ms: 0.604084
+  type: 'test'
+  ...
+# Subtest: disconnect invalidates an in-flight acknowledgment and preserves outbox intent
+ok 178 - disconnect invalidates an in-flight acknowledgment and preserves outbox intent
+  ---
+  duration_ms: 0.421625
+  type: 'test'
+  ...
+# Subtest: V4 export preserves changed rank, all reward receipts and rejects stale edit revisions
+ok 179 - V4 export preserves changed rank, all reward receipts and rejects stale edit revisions
+  ---
+  duration_ms: 2.149542
+  type: 'test'
+  ...
+# Subtest: rapid connections resolving out of order retain only the newest connection
+ok 180 - rapid connections resolving out of order retain only the newest connection
+  ---
+  duration_ms: 0.630083
+  type: 'test'
+  ...
+# Subtest: a delayed old-worker reply cannot publish or acknowledge intent after a newer generation
+ok 181 - a delayed old-worker reply cannot publish or acknowledge intent after a newer generation
+  ---
+  duration_ms: 12.001166
+  type: 'test'
+  ...
+# Subtest: backpressure admits no new outbox intent while a failed command awaits reconciliation
+ok 182 - backpressure admits no new outbox intent while a failed command awaits reconciliation
+  ---
+  duration_ms: 0.409375
+  type: 'test'
+  ...
+# Subtest: client metrics separate transport acknowledgment and validated replica reconciliation and hooks cannot alter success
+ok 183 - client metrics separate transport acknowledgment and validated replica reconciliation and hooks cannot alter success
+  ---
+  duration_ms: 2.282459
+  type: 'test'
+  ...
+# Subtest: movement sampler bounds issued commands, normalizes diagonals and never replaces an in-flight receipt
+ok 184 - movement sampler bounds issued commands, normalizes diagonals and never replaces an in-flight receipt
+  ---
+  duration_ms: 0.578
+  type: 'test'
+  ...
+# Subtest: lost reply, beacon and restored outbox share one persisted save intent ID
+ok 185 - lost reply, beacon and restored outbox share one persisted save intent ID
+  ---
+  duration_ms: 2.278625
+  type: 'test'
+  ...
+# Subtest: geometry matches upstream crop_and_resize for the shooter path (1280x720 -> 480x864)
+ok 186 - geometry matches upstream crop_and_resize for the shooter path (1280x720 -> 480x864)
+  ---
+  duration_ms: 0.731292
+  type: 'test'
+  ...
+# Subtest: rgba→rgb drops alpha, crop/resize yields exact model dimensions, pipeline is deterministic
+ok 187 - rgba→rgb drops alpha, crop/resize yields exact model dimensions, pipeline is deterministic
+  ---
+  duration_ms: 49.465209
+  type: 'test'
+  ...
+# Subtest: tensor normalisation matches x*2/255-1 in CHW layout and round-trips
+ok 188 - tensor normalisation matches x*2/255-1 in CHW layout and round-trips
+  ---
+  duration_ms: 0.349
+  type: 'test'
+  ...
+# Subtest: pixel-format validation rejects malformed frames with exact messages
+ok 189 - pixel-format validation rejects malformed frames with exact messages
+  ---
+  duration_ms: 0.339
+  type: 'test'
+  ...
+# Subtest: length-prefixed envelope round-trips and enforces upstream-style bounds
+ok 190 - length-prefixed envelope round-trips and enforces upstream-style bounds
+  ---
+  duration_ms: 0.369958
+  type: 'test'
+  ...
+# Subtest: capture metadata requires identity fields and versions extensions
+ok 191 - capture metadata requires identity fields and versions extensions
+  ---
+  duration_ms: 0.212791
+  type: 'test'
+  ...
+# Subtest: capture filter hides overlays and restores exactly what it hid
+ok 192 - capture filter hides overlays and restores exactly what it hid
+  ---
+  duration_ms: 0.325208
+  type: 'test'
+  ...
+# Subtest: gpuCropRect: cropping the source then resizing equals upstream resize-then-crop geometry
+ok 193 - gpuCropRect: cropping the source then resizing equals upstream resize-then-crop geometry
+  ---
+  duration_ms: 0.329417
+  type: 'test'
+  ...
+# Subtest: capture provenance accepts only public identity and counters, excluding arbitrary private input
+ok 194 - capture provenance accepts only public identity and counters, excluding arbitrary private input
+  ---
+  duration_ms: 1.007791
+  type: 'test'
+  ...
+# Subtest: async reference readback retains the revision and camera that produced its image
+ok 195 - async reference readback retains the revision and camera that produced its image
+  ---
+  duration_ms: 0.936917
+  type: 'test'
+  ...
+# Subtest: public SDK project, detached entities and versioned roundtrip
+ok 196 - public SDK project, detached entities and versioned roundtrip
+  ---
+  duration_ms: 5.368708
+  type: 'test'
+  ...
+# Subtest: transactions are atomic, finite, revision/existence/component checked
+ok 197 - transactions are atomic, finite, revision/existence/component checked
+  ---
+  duration_ms: 8.58225
+  type: 'test'
+  ...
+# Subtest: all authoring operations roundtrip, repeated undo/redo, ID allocator never reuses undone IDs
+ok 198 - all authoring operations roundtrip, repeated undo/redo, ID allocator never reuses undone IDs
+  ---
+  duration_ms: 5.530792
+  type: 'test'
+  ...
+# Subtest: invalid restored scenes never clear current data or history
+ok 199 - invalid restored scenes never clear current data or history
+  ---
+  duration_ms: 0.341916
+  type: 'test'
+  ...
+# Subtest: components, systems, plugin lifecycle, permission-aware private inspection
+ok 200 - components, systems, plugin lifecycle, permission-aware private inspection
+  ---
+  duration_ms: 1.338584
+  type: 'test'
+  ...
+# Subtest: AI mock is detached preview only, reject/approve/undo and immutable provenance
+ok 201 - AI mock is detached preview only, reject/approve/undo and immutable provenance
+  ---
+  duration_ms: 2.586
+  type: 'test'
+  ...
+# Subtest: independent game collision, collectible, build objective and isolated simulation
+ok 202 - independent game collision, collectible, build objective and isolated simulation
+  ---
+  duration_ms: 3.830125
+  type: 'test'
+  ...
+# Subtest: asset lease coalescing, detached mutable instances, bounded eviction/disposal
+ok 203 - asset lease coalescing, detached mutable instances, bounded eviction/disposal
+  ---
+  duration_ms: 0.834917
+  type: 'test'
+  ...
+# Subtest: plain schema rejects unsafe keys, non-JSON, cycles and unsupported renderer
+ok 204 - plain schema rejects unsafe keys, non-JSON, cycles and unsupported renderer
+  ---
+  duration_ms: 0.38825
+  type: 'test'
+  ...
+# Subtest: public asset identities resolve through registered loader and unknown scene references fail atomically
+ok 205 - public asset identities resolve through registered loader and unknown scene references fail atomically
+  ---
+  duration_ms: 1.55525
+  type: 'test'
+  ...
+# Subtest: renderer preference and owned backend lifecycle are explicit
+ok 206 - renderer preference and owned backend lifecycle are explicit
+  ---
+  duration_ms: 0.606833
+  type: 'test'
+  ...
+# Subtest: v1 project migration is detached and v2 roundtrips, future versions reject with typed codes
+ok 207 - v1 project migration is detached and v2 roundtrips, future versions reject with typed codes
+  ---
+  duration_ms: 3.561333
+  type: 'test'
+  ...
+# Subtest: declarative component reflection, typed validation and permission/read-only edits
+ok 208 - declarative component reflection, typed validation and permission/read-only edits
+  ---
+  duration_ms: 10.6355
+  type: 'test'
+  ...
+# Subtest: hierarchy cycles/dangling references fail atomically, rename/duplicate/no-op history remains bounded
+ok 209 - hierarchy cycles/dangling references fail atomically, rename/duplicate/no-op history remains bounded
+  ---
+  duration_ms: 13.932917
+  type: 'test'
+  ...
+# Subtest: portable JSON assets, exact reflected references, prefab overrides and independent instance transforms
+ok 210 - portable JSON assets, exact reflected references, prefab overrides and independent instance transforms
+  ---
+  duration_ms: 7.237167
+  type: 'test'
+  ...
+# Subtest: malicious project rules/assets stay data-only and are rejected before any source execution
+ok 211 - malicious project rules/assets stay data-only and are rejected before any source execution
+  ---
+  duration_ms: 0.927167
+  type: 'test'
+  ...
+# Subtest: plugin cleanup runs before shared asset disposal and repeated dispose is idempotent
+ok 212 - plugin cleanup runs before shared asset disposal and repeated dispose is idempotent
+  ---
+  duration_ms: 1.686166
+  type: 'test'
+  ...
+# Subtest: batch offsets have one history record, all selected move and exact undo/redo
+ok 213 - batch offsets have one history record, all selected move and exact undo/redo
+  ---
+  duration_ms: 12.872459
+  type: 'test'
+  ...
+# Subtest: batch locked, missing, duplicate, nonfinite, stale and out-of-range reject without partial updates
+ok 214 - batch locked, missing, duplicate, nonfinite, stale and out-of-range reject without partial updates
+  ---
+  duration_ms: 1.146583
+  type: 'test'
+  ...
+# Subtest: static GLB import, canonical custody, shared leases and portable prefab references
+ok 215 - static GLB import, canonical custody, shared leases and portable prefab references
+  ---
+  duration_ms: 8.690958
+  type: 'test'
+  ...
+# Subtest: GLB corrupt headers, lengths, bounds, external buffers, extensions, textures and rigs fail closed
+ok 216 - GLB corrupt headers, lengths, bounds, external buffers, extensions, textures and rigs fail closed
+  ---
+  duration_ms: 0.658875
+  type: 'test'
+  ...
+# Subtest: model failure and malicious embedded portable geometry cannot mutate project
+ok 217 - model failure and malicious embedded portable geometry cannot mutate project
+  ---
+  duration_ms: 1.75025
+  type: 'test'
+  ...
+# Subtest: multi-entity mock approval is atomic, cancel and stale conflicts preserve provenance
+ok 218 - multi-entity mock approval is atomic, cancel and stale conflicts preserve provenance
+  ---
+  duration_ms: 1.687084
+  type: 'test'
+  ...
+# Subtest: multi-operation unknown asset/component errors prevent partial AI mutation
+ok 219 - multi-operation unknown asset/component errors prevent partial AI mutation
+  ---
+  duration_ms: 0.690667
+  type: 'test'
+  ...
+# Subtest: optional reflected fields and v1/preview11 schemas still work; future version fails
+ok 220 - optional reflected fields and v1/preview11 schemas still work; future version fails
+  ---
+  duration_ms: 0.928917
+  type: 'test'
+  ...
+# Subtest: missing prefab identity fails before replacing a working scene
+ok 221 - missing prefab identity fails before replacing a working scene
+  ---
+  duration_ms: 0.624292
+  type: 'test'
+  ...
+# Subtest: asset path aliases and concurrent duplicate IDs are rejected without ambiguous cache ownership
+ok 222 - asset path aliases and concurrent duplicate IDs are rejected without ambiguous cache ownership
+  ---
+  duration_ms: 1.850792
+  type: 'test'
+  ...
+# Subtest: hierarchical multi-mesh GLB opt-in preserves old strict API, bakes transforms and bounds
+ok 223 - hierarchical multi-mesh GLB opt-in preserves old strict API, bakes transforms and bounds
+  ---
+  duration_ms: 1.903208
+  type: 'test'
+  ...
+# Subtest: rule document is atomic, versioned in export, undoable and rejects stale/missing references
+ok 224 - rule document is atomic, versioned in export, undoable and rejects stale/missing references
+  ---
+  duration_ms: 27.351084
+  type: 'test'
+  ...
+# Subtest: Haven collection, build cost, one-shot interaction and objective execute through data rules
+ok 225 - Haven collection, build cost, one-shot interaction and objective execute through data rules
+  ---
+  duration_ms: 60.83125
+  type: 'test'
+  ...
+# Subtest: bounded embedded base-color texture opt-in parses to a portable static model
+ok 226 - bounded embedded base-color texture opt-in parses to a portable static model
+  ---
+  duration_ms: 1.863333
+  type: 'test'
+  ...
+# Subtest: embedded image outside hierarchy opt-in is rejected
+ok 227 - embedded image outside hierarchy opt-in is rejected
+  ---
+  duration_ms: 0.209792
+  type: 'test'
+  ...
+# Subtest: hostile/corrupt textured-GLB corpus fails closed
+ok 228 - hostile/corrupt textured-GLB corpus fails closed
+  ---
+  duration_ms: 0.522708
+  type: 'test'
+  ...
+# Subtest: camera director registers presentation-only and defaults to isometric
+ok 229 - camera director registers presentation-only and defaults to isometric
+  ---
+  duration_ms: 11.247666
+  type: 'test'
+  ...
+# Subtest: following a target yields an orthographic pose without mutating the entity
+ok 230 - following a target yields an orthographic pose without mutating the entity
+  ---
+  duration_ms: 1.9155
+  type: 'test'
+  ...
+# Subtest: three modes resolve to their respective projections
+ok 231 - three modes resolve to their respective projections
+  ---
+  duration_ms: 0.640958
+  type: 'test'
+  ...
+# Subtest: mode transitions interpolate and resolve to the target projection after completion
+ok 232 - mode transitions interpolate and resolve to the target projection after completion
+  ---
+  duration_ms: 0.66475
+  type: 'test'
+  ...
+# Subtest: invalid modes and transition durations are rejected
+ok 233 - invalid modes and transition durations are rejected
+  ---
+  duration_ms: 0.681792
+  type: 'test'
+  ...
+# Subtest: pointer look and follow never mutate authoritative scene state
+ok 234 - pointer look and follow never mutate authoritative scene state
+  ---
+  duration_ms: 0.4695
+  type: 'test'
+  ...
+# Subtest: getMovementBasis returns a unit camera-relative ground basis
+ok 235 - getMovementBasis returns a unit camera-relative ground basis
+  ---
+  duration_ms: 0.81175
+  type: 'test'
+  ...
+# Subtest: installProjectRules moves a controlled entity camera-relative
+ok 236 - installProjectRules moves a controlled entity camera-relative
+  ---
+  duration_ms: 2.565375
+  type: 'test'
+  ...
+# Subtest: resolveOcclusion slides the camera in front of a blocking collider without mutating
+ok 237 - resolveOcclusion slides the camera in front of a blocking collider without mutating
+  ---
+  duration_ms: 0.435209
+  type: 'test'
+  ...
+# Subtest: camera director occludes presentation-only and never mutates authority
+ok 238 - camera director occludes presentation-only and never mutates authority
+  ---
+  duration_ms: 1.58975
+  type: 'test'
+  ...
+# Subtest: camera presets are versioned, validated, and applied data-only
+ok 239 - camera presets are versioned, validated, and applied data-only
+  ---
+  duration_ms: 0.711125
+  type: 'test'
+  ...
+# Subtest: resolveRig is pure and MODES exposes the three modes
+ok 240 - resolveRig is pure and MODES exposes the three modes
+  ---
+  duration_ms: 0.071125
+  type: 'test'
+  ...
+# Subtest: AC9: double jump — a second jump in the air, and no third
+ok 241 - AC9: double jump — a second jump in the air, and no third
+  ---
+  duration_ms: 1.885541
+  type: 'test'
+  ...
+# Subtest: AC9: dash commits to a direction, overrides steering, and respects its cooldown
+ok 242 - AC9: dash commits to a direction, overrides steering, and respects its cooldown
+  ---
+  duration_ms: 0.326209
+  type: 'test'
+  ...
+# Subtest: AC9: air dashes are limited and refill on landing
+ok 243 - AC9: air dashes are limited and refill on landing
+  ---
+  duration_ms: 0.507125
+  type: 'test'
+  ...
+# Subtest: AC10: motion begins within two frames of input
+ok 244 - AC10: motion begins within two frames of input
+  ---
+  duration_ms: 0.188458
+  type: 'test'
+  ...
+# Subtest: AC10: zero drift after release — exactly zero, not an asymptote
+ok 245 - AC10: zero drift after release — exactly zero, not an asymptote
+  ---
+  duration_ms: 1.139375
+  type: 'test'
+  ...
+# Subtest: AC10: dash cooldown, i-frames and air control are data, not constants
+ok 246 - AC10: dash cooldown, i-frames and air control are data, not constants
+  ---
+  duration_ms: 0.278
+  type: 'test'
+  ...
+# Subtest: AC10: configuration is validated rather than trusted
+ok 247 - AC10: configuration is validated rather than trusted
+  ---
+  duration_ms: 0.468416
+  type: 'test'
+  ...
+# Subtest: AC10: the step is deterministic and the simulation is frame-rate independent
+ok 248 - AC10: the step is deterministic and the simulation is frame-rate independent
+  ---
+  duration_ms: 1.079708
+  type: 'test'
+  ...
+# Subtest: AC11: a dash emits a timestamped window, and never asserts the damage outcome
+ok 249 - AC11: a dash emits a timestamped window, and never asserts the damage outcome
+  ---
+  duration_ms: 0.385958
+  type: 'test'
+  ...
+# Subtest: AC11: a server accepts an honest window and rejects every forged one
+ok 250 - AC11: a server accepts an honest window and rejects every forged one
+  ---
+  duration_ms: 0.710792
+  type: 'test'
+  ...
+# Subtest: AC11: coverage is decided by timestamp, so a hit outside the window still lands
+ok 251 - AC11: coverage is decided by timestamp, so a hit outside the window still lands
+  ---
+  duration_ms: 0.131917
+  type: 'test'
+  ...
+# Subtest: AC12: identical trajectories match, with nothing unobservable
+ok 252 - AC12: identical trajectories match, with nothing unobservable
+  ---
+  duration_ms: 1.178
+  type: 'test'
+  ...
+# Subtest: AC12: each divergence class is detected
+ok 253 - AC12: each divergence class is detected
+  ---
+  duration_ms: 0.9475
+  type: 'test'
+  ...
+# Subtest: AC12: a missing side is reported as unobservable, never as a match
+ok 254 - AC12: a missing side is reported as unobservable, never as a match
+  ---
+  duration_ms: 0.122166
+  type: 'test'
+  ...
+# Subtest: AC12: the report accumulates classes and snapshots under a schema
+ok 255 - AC12: the report accumulates classes and snapshots under a schema
+  ---
+  duration_ms: 0.702125
+  type: 'test'
+  ...
+# Subtest: AC9: the plugin drives a real entity through the engine and declares its authority
+ok 256 - AC9: the plugin drives a real entity through the engine and declares its authority
+  ---
+  duration_ms: 16.987333
+  type: 'test'
+  ...
+# Subtest: AC12: the committed baseline reflects the real bundle capture
+ok 257 - AC12: the committed baseline reflects the real bundle capture
+  ---
+  duration_ms: 1.874667
+  type: 'test'
+  ...
+# Subtest: AC6: every model in the subset describes cleanly with no unrecognised extensions
+ok 258 - AC6: every model in the subset describes cleanly with no unrecognised extensions
+  ---
+  duration_ms: 1.238583
+  type: 'test'
+  ...
+# Subtest: AC6: materials and textures survive description, and the subset spans every decoder path
+ok 259 - AC6: materials and textures survive description, and the subset spans every decoder path
+  ---
+  duration_ms: 0.138917
+  type: 'test'
+  ...
+# Subtest: AC6: descriptions are deterministic and anchored to file content
+ok 260 - AC6: descriptions are deterministic and anchored to file content
+  ---
+  duration_ms: 53.583
+  type: 'test'
+  ...
+# Subtest: AC7: importing carries sha256 custody and licence for every model, and round-trips
+ok 261 - AC7: importing carries sha256 custody and licence for every model, and round-trips
+  ---
+  duration_ms: 27.011083
+  type: 'test'
+  ...
+# Subtest: AC7: licence defaults to unknown redistribution, as the untrusted tier does
+ok 262 - AC7: licence defaults to unknown redistribution, as the untrusted tier does
+  ---
+  duration_ms: 0.850292
+  type: 'test'
+  ...
+# Subtest: the trusted tier rejects bad input rather than trusting its name
+ok 263 - the trusted tier rejects bad input rather than trusting its name
+  ---
+  duration_ms: 2.900958
+  type: 'test'
+  ...
+# Subtest: the untrusted tier is unchanged and still refuses this art
+ok 264 - the untrusted tier is unchanged and still refuses this art
+  ---
+  duration_ms: 1.471
+  type: 'test'
+  ...
+# Subtest: AC6: the subset carries both geometry and retargetable clip files
+ok 265 - AC6: the subset carries both geometry and retargetable clip files
+  ---
+  duration_ms: 0.083875
+  type: 'test'
+  ...
+# Subtest: actual PHP/SQLite: concurrent arrivals, overlap, funds, durable receipts and reward uniqueness
+ok 266 - actual PHP/SQLite: concurrent arrivals, overlap, funds, durable receipts and reward uniqueness
+  ---
+  duration_ms: 1358.548292
+  type: 'test'
+  ...
+# Subtest: actual PHP authorization rejects cross-world, forged identity, viewer mutations and forged balances
+ok 267 - actual PHP authorization rejects cross-world, forged identity, viewer mutations and forged balances
+  ---
+  duration_ms: 443.753166
+  type: 'test'
+  ...
+# Subtest: actual PHP lost acknowledgment and post-compaction old command replay preserve effectively-once effects
+ok 268 - actual PHP lost acknowledgment and post-compaction old command replay preserve effectively-once effects
+  ---
+  duration_ms: 739.504792
+  type: 'test'
+  ...
+# Subtest: actual PHP process restart crash-before-commit
+ok 269 - actual PHP process restart crash-before-commit
+  ---
+  duration_ms: 715.5505
+  type: 'test'
+  ...
+# Subtest: actual PHP process restart crash-after-commit
+ok 270 - actual PHP process restart crash-after-commit
+  ---
+  duration_ms: 648.753584
+  type: 'test'
+  ...
+# Subtest: actual PHP rollback erases command, events, resources and building; reconnect same intent succeeds
+ok 271 - actual PHP rollback erases command, events, resources and building; reconnect same intent succeeds
+  ---
+  duration_ms: 650.215958
+  type: 'test'
+  ...
+# Subtest: actual PHP paged cursor sync and out-of-order commands converge exactly
+ok 272 - actual PHP paged cursor sync and out-of-order commands converge exactly
+  ---
+  duration_ms: 884.040375
+  type: 'test'
+  ...
+# Subtest: staging route is disabled without explicit environment gates
+ok 273 - staging route is disabled without explicit environment gates
+  ---
+  duration_ms: 66.149417
+  type: 'test'
+  ...
+# Subtest: actual concurrent final mission completions apply one durable reward
+ok 274 - actual concurrent final mission completions apply one durable reward
+  ---
+  duration_ms: 856.3175
+  type: 'test'
+  ...
+# Subtest: actual rollback at mission completion publishes no reward or partial inventory
+ok 275 - actual rollback at mission completion publishes no reward or partial inventory
+  ---
+  duration_ms: 999.267875
+  type: 'test'
+  ...
+# Subtest: expired/revoked credentials and live membership overrides cannot mutate or retrieve private worlds
+ok 276 - expired/revoked credentials and live membership overrides cannot mutate or retrieve private worlds
+  ---
+  duration_ms: 778.364791
+  type: 'test'
+  ...
+# Subtest: persistent session survives renewal while browser connections stay distinct and revocable
+ok 277 - persistent session survives renewal while browser connections stay distinct and revocable
+  ---
+  duration_ms: 445.654708
+  type: 'test'
+  ...
+# Subtest: expiry between preparation and COMMIT rolls back resources, receipt, event and mission reward
+ok 278 - expiry between preparation and COMMIT rolls back resources, receipt, event and mission reward
+  ---
+  duration_ms: 2222.573666
+  type: 'test'
+  ...
+# Subtest: input identities, integer revisions, cursors, SQL strings, origins and body limits fail closed
+ok 279 - input identities, integer revisions, cursors, SQL strings, origins and body limits fail closed
+  ---
+  duration_ms: 482.021083
+  type: 'test'
+  ...
+# Subtest: persistent per-principal rate limits survive reconnect and DB permissions deny public files
+ok 280 - persistent per-principal rate limits survive reconnect and DB permissions deny public files
+  ---
+  duration_ms: 962.787875
+  type: 'test'
+  ...
+# Subtest: corrupt snapshot/checkpoint/archive are denied; audited command replay repairs snapshot without double effects
+ok 281 - corrupt snapshot/checkpoint/archive are denied; audited command replay repairs snapshot without double effects
+  ---
+  duration_ms: 1542.112375
+  type: 'test'
+  ...
+# Subtest: membership revoked while a request waits for SQLite serialization is rechecked after the lock
+ok 282 - membership revoked while a request waits for SQLite serialization is rechecked after the lock
+  ---
+  duration_ms: 756.539875
+  type: 'test'
+  ...
+# Subtest: authenticated archive backfill validates cursor bounds, limits, world and permissions
+ok 283 - authenticated archive backfill validates cursor bounds, limits, world and permissions
+  ---
+  duration_ms: 698.891166
+  type: 'test'
+  ...
+# Subtest: mission-completion process failure crash-before-commit preserves one atomic reward across restart
+ok 284 - mission-completion process failure crash-before-commit preserves one atomic reward across restart
+  ---
+  duration_ms: 894.539875
+  type: 'test'
+  ...
+# Subtest: mission-completion process failure crash-after-commit preserves one atomic reward across restart
+ok 285 - mission-completion process failure crash-after-commit preserves one atomic reward across restart
+  ---
+  duration_ms: 794.7195
+  type: 'test'
+  ...
+# Subtest: SQLite write rejection during reward commit rolls back the complete candidate
+ok 286 - SQLite write rejection during reward commit rolls back the complete candidate
+  ---
+  duration_ms: 976.43
+  type: 'test'
+  ...
+# Subtest: private supervised runtime reuses one executor, reconciles rolled-back candidate and denies unauthenticated IPC
+ok 287 - private supervised runtime reuses one executor, reconciles rolled-back candidate and denies unauthenticated IPC
+  ---
+  duration_ms: 373.415625
+  type: 'test'
+  ...
+# Subtest: worker death rejects its request, restarts with a larger SQL fence and bounded queue reports backpressure
+ok 288 - worker death rejects its request, restarts with a larger SQL fence and bounded queue reports backpressure
+  ---
+  duration_ms: 2595.762583
+  type: 'test'
+  ...
+# Subtest: competing supervisor cannot claim a live world and a missed heartbeat permanently retires its owner
+ok 289 - competing supervisor cannot claim a live world and a missed heartbeat permanently retires its owner
+  ---
+  duration_ms: 2036.853
+  type: 'test'
+  ...
+# Subtest: graceful supervisor shutdown drains accepted bounded queue and disposes its worker and private socket
+ok 290 - graceful supervisor shutdown drains accepted bounded queue and disposes its worker and private socket
+  ---
+  duration_ms: 579.972084
+  type: 'test'
+  ...
+# Subtest: whole supervisor SIGKILL leaves a refused socket that safely recovers under a new fenced owner
+ok 291 - whole supervisor SIGKILL leaves a refused socket that safely recovers under a new fenced owner
+  ---
+  duration_ms: 2281.126875
+  type: 'test'
+  ...
+# Subtest: actual concurrent PHP gateways share one worker while player XP, poses, claims and private projections remain separate
+ok 292 - actual concurrent PHP gateways share one worker while player XP, poses, claims and private projections remain separate
+  ---
+  duration_ms: 920.008875
+  type: 'test'
+  ...
+# Subtest: worker failure crash-before-execution rolls back SQL candidate and retry applies one personal reward
+ok 293 - worker failure crash-before-execution rolls back SQL candidate and retry applies one personal reward
+  ---
+  duration_ms: 1038.946958
+  type: 'test'
+  ...
+# Subtest: worker failure crash-during-validation rolls back SQL candidate and retry applies one personal reward
+ok 294 - worker failure crash-during-validation rolls back SQL candidate and retry applies one personal reward
+  ---
+  duration_ms: 1010.524833
+  type: 'test'
+  ...
+# Subtest: worker failure crash-before-response rolls back SQL candidate and retry applies one personal reward
+ok 295 - worker failure crash-before-response rolls back SQL candidate and retry applies one personal reward
+  ---
+  duration_ms: 975.940875
+  type: 'test'
+  ...
+# Subtest: worker failure delay-response rolls back SQL candidate and retry applies one personal reward
+ok 296 - worker failure delay-response rolls back SQL candidate and retry applies one personal reward
+  ---
+  duration_ms: 3056.707458
+  type: 'test'
+  ...
+# Subtest: worker death after durable commit and before reply cannot duplicate personal or team effects
+ok 297 - worker death after durable commit and before reply cannot duplicate personal or team effects
+  ---
+  duration_ms: 1480.451833
+  type: 'test'
+  ...
+# Subtest: database unavailable and reward-write failure preserve committed player/world state
+ok 298 - database unavailable and reward-write failure preserve committed player/world state
+  ---
+  duration_ms: 1290.937292
+  type: 'test'
+  ...
+# Subtest: actual gateway process death at multiplayer mission COMMIT crash-before-commit
+ok 299 - actual gateway process death at multiplayer mission COMMIT crash-before-commit
+  ---
+  duration_ms: 984.224084
+  type: 'test'
+  ...
+# Subtest: actual gateway process death at multiplayer mission COMMIT crash-after-commit
+ok 300 - actual gateway process death at multiplayer mission COMMIT crash-after-commit
+  ---
+  duration_ms: 1144.082916
+  type: 'test'
+  ...
+# Subtest: checkpoint corruption is repaired from archived actor commands without changing player XP, team claims or receipt identity
+ok 301 - checkpoint corruption is repaired from archived actor commands without changing player XP, team claims or receipt identity
+  ---
+  duration_ms: 1183.768917
+  type: 'test'
+  ...
+# Subtest: multiplayer backup and isolated restore retain private actor records and complete archives
+ok 302 - multiplayer backup and isolated restore retain private actor records and complete archives
+  ---
+  duration_ms: 1803.320958
+  type: 'test'
+  ...
+# Subtest: whole staging launcher SIGKILL cleans owned gateways, recovers its socket/lease and preserves committed outbox effects
+ok 303 - whole staging launcher SIGKILL cleans owned gateways, recovers its socket/lease and preserves committed outbox effects
+  ---
+  duration_ms: 10778.238417
+  type: 'test'
+  ...
+# Subtest: consistent SQLite backup and isolated restore retain complete archives, unknown fields and authenticated state
+ok 304 - consistent SQLite backup and isolated restore retain complete archives, unknown fields and authenticated state
+  ---
+  duration_ms: 2344.273666
+  type: 'test'
+  ...
+# Subtest: operations refuse existing, public and symlinked targets and reject incomplete, corrupt and incompatible bundles
+ok 305 - operations refuse existing, public and symlinked targets and reject incomplete, corrupt and incompatible bundles
+  ---
+  duration_ms: 1804.549166
+  type: 'test'
+  ...
+# Subtest: killed backup and restore never publish a valid partial bundle or change the live world
+ok 306 - killed backup and restore never publish a valid partial bundle or change the live world
+  ---
+  duration_ms: 2689.693375
+  type: 'test'
+  ...
+# Subtest: logical archive corruption is denied even after a file digest is recomputed
+ok 307 - logical archive corruption is denied even after a file digest is recomputed
+  ---
+  duration_ms: 1282.592833
+  type: 'test'
+  ...
+# Subtest: actual SQLite SQLITE_FULL rolls back prepared cost, building, events, receipt and mission reward together
+ok 308 - actual SQLite SQLITE_FULL rolls back prepared cost, building, events, receipt and mission reward together
+  ---
+  duration_ms: 1750.168375
+  type: 'test'
+  ...
+# Subtest: consistent multiplayer hot backup and cold backup restore exact source identities into new private directories
+ok 309 - consistent multiplayer hot backup and cold backup restore exact source identities into new private directories
+  ---
+  duration_ms: 5185.910708
+  type: 'test'
+  ...
+# Subtest: archive damage and contradictory claim or receipt data fail closed without rewriting any evidence
+ok 310 - archive damage and contradictory claim or receipt data fail closed without rewriting any evidence
+  ---
+  duration_ms: 11923.968125
+  type: 'test'
+  ...
+# Subtest: corrupt derived checkpoints repair from complete actor archive; killed repair rolls back all audit and checkpoint writes
+ok 311 - corrupt derived checkpoints repair from complete actor archive; killed repair rolls back all audit and checkpoint writes
+  ---
+  duration_ms: 2737.546666
+  type: 'test'
+  ...
+# Subtest: SQLite write lock contention times out explicitly then recovery succeeds after lock ownership ends
+ok 312 - SQLite write lock contention times out explicitly then recovery succeeds after lock ownership ends
+  ---
+  duration_ms: 4562.684834
+  type: 'test'
+  ...
+# Subtest: admission is bounded per actor and serves another waiting player before the active actor repeats
+ok 313 - admission is bounded per actor and serves another waiting player before the active actor repeats
+  ---
+  duration_ms: 242.274042
+  type: 'test'
+  ...
+# Subtest: saturated command class rejects overflow and timeout/dead-owner cleanup retain bounded metadata
+ok 314 - saturated command class rejects overflow and timeout/dead-owner cleanup retain bounded metadata
+  ---
+  duration_ms: 870.744458
+  type: 'test'
+  ...
+# Subtest: gateway metrics expose monotonic lifecycle stages without secrets and receipt identity survives retry
+ok 315 - gateway metrics expose monotonic lifecycle stages without secrets and receipt identity survives retry
+  ---
+  duration_ms: 758.904333
+  type: 'test'
+  ...
+# Subtest: batched quota accounting retains principal limits and shared-IP limits across gateways
+ok 316 - batched quota accounting retains principal limits and shared-IP limits across gateways
+  ---
+  duration_ms: 968.830584
+  type: 'test'
+  ...
+# Subtest: read-only verification does not reserve the gameplay writer and rechecks revocation after projection
+ok 317 - read-only verification does not reserve the gameplay writer and rechecks revocation after projection
+  ---
+  duration_ms: 905.629208
+  type: 'test'
+  ...
+# Subtest: disconnect while queued and worker deadline leave original intents safely retryable without coalescing
+ok 318 - disconnect while queued and worker deadline leave original intents safely retryable without coalescing
+  ---
+  duration_ms: 3244.49425
+  type: 'test'
+  ...
+# Subtest: future monotonic admission timestamps from an earlier boot cannot retain a live recycled PID
+ok 319 - future monotonic admission timestamps from an earlier boot cannot retain a live recycled PID
+  ---
+  duration_ms: 125.791916
+  type: 'test'
+  ...
+# Subtest: atomic admission metadata survives actual publisher SIGKILL crash-during-publication
+ok 320 - atomic admission metadata survives actual publisher SIGKILL crash-during-publication
+  ---
+  duration_ms: 184.117083
+  type: 'test'
+  ...
+# Subtest: atomic admission metadata survives actual publisher SIGKILL crash-before-publication
+ok 321 - atomic admission metadata survives actual publisher SIGKILL crash-before-publication
+  ---
+  duration_ms: 199.041917
+  type: 'test'
+  ...
+# Subtest: authenticated early validation failures consume unchanged principal quota exactly once
+ok 322 - authenticated early validation failures consume unchanged principal quota exactly once
+  ---
+  duration_ms: 597.371875
+  type: 'test'
+  ...
+# Subtest: player departure, return, role revocation and worker restart never redistribute personal or historical team rewards
+ok 323 - player departure, return, role revocation and worker restart never redistribute personal or historical team rewards
+  ---
+  duration_ms: 1484.343875
+  type: 'test'
+  ...
+# Subtest: continuous service automatically recovers owned launcher SIGKILL with fenced durable retry, worker restart and competing-owner denial
+ok 324 - continuous service automatically recovers owned launcher SIGKILL with fenced durable retry, worker restart and competing-owner denial
+  ---
+  duration_ms: 11219.060417
+  type: 'test'
+  ...
+# Subtest: service rejects missing and substituted established database across gateway reads and lease heartbeats, then resumes original durable inode
+ok 325 - service rejects missing and substituted established database across gateway reads and lease heartbeats, then resumes original durable inode
+  ---
+  duration_ms: 10985.027208
+  type: 'test'
+  ...
+# Subtest: real repeated launcher crashes stop at restart ceiling and remain operator inspectable
+ok 326 - real repeated launcher crashes stop at restart ceiling and remain operator inspectable
+  ---
+  duration_ms: 1080.265167
+  type: 'test'
+  ...
+# Subtest: operator control stops only owned service, flushes private audit and supports explicit restart
+ok 327 - operator control stops only owned service, flushes private audit and supports explicit restart
+  ---
+  duration_ms: 1302.101667
+  type: 'test'
+  ...
+# Subtest: top service parent death shuts down owned launcher and permits explicit stale-control recovery
+ok 328 - top service parent death shuts down owned launcher and permits explicit stale-control recovery
+  ---
+  duration_ms: 1255.846625
+  type: 'test'
+  ...
+# Subtest: lost heartbeat retires old owner and outer service restores a higher fenced generation automatically
+ok 329 - lost heartbeat retires old owner and outer service restores a higher fenced generation automatically
+  ---
+  duration_ms: 12780.771542
+  type: 'test'
+  ...
+# Subtest: automatic stack restart after real gateway death before and after COMMIT preserves cost, personal and team receipt semantics
+ok 330 - automatic stack restart after real gateway death before and after COMMIT preserves cost, personal and team receipt semantics
+  ---
+  duration_ms: 3359.451208
+  type: 'test'
+  ...
+# Subtest: worker telemetry is process-scoped and observational, with bounded executor count and unchanged durable receipts
+ok 331 - worker telemetry is process-scoped and observational, with bounded executor count and unchanged durable receipts
+  ---
+  duration_ms: 1327.310958
+  type: 'test'
+  ...
+# Subtest: tool sessions are explicitly enabled, default-deny every read, and forbid live-authority debug writes
+ok 332 - tool sessions are explicitly enabled, default-deny every read, and forbid live-authority debug writes
+  ---
+  duration_ms: 3.013292
+  type: 'test'
+  ...
+# Subtest: scene load is validated atomically and inspection snapshots cannot mutate the engine
+ok 333 - scene load is validated atomically and inspection snapshots cannot mutate the engine
+  ---
+  duration_ms: 2.019959
+  type: 'test'
+  ...
+# Subtest: project assets, prefab roundtrip, bounded paused stepping, and plugin ownership use existing engine registries
+ok 334 - project assets, prefab roundtrip, bounded paused stepping, and plugin ownership use existing engine registries
+  ---
+  duration_ms: 0.957584
+  type: 'test'
+  ...
+# Subtest: project and prefab interfaces reject traversal, unknown asset references and non-JSON data
+ok 335 - project and prefab interfaces reject traversal, unknown asset references and non-JSON data
+  ---
+  duration_ms: 0.384834
+  type: 'test'
+  ...
+# Subtest: independent source snapshot excludes legacy artifacts and produces a standalone deterministic engine build
+ok 336 - independent source snapshot excludes legacy artifacts and produces a standalone deterministic engine build
+  ---
+  duration_ms: 1403.804583
+  type: 'test'
+  ...
+# Subtest: registry integrity: unique ids, declared deps exist, every entry classified, post-runtime director ownership
+ok 337 - registry integrity: unique ids, declared deps exist, every entry classified, post-runtime director ownership
+  ---
+  duration_ms: 1.609083
+  type: 'test'
+  ...
+# Subtest: ZekNova runs through the kernel boundary: install order == main.js order, legacy runtime owns time, no duplicate installs
+ok 338 - ZekNova runs through the kernel boundary: install order == main.js order, legacy runtime owns time, no duplicate installs
+  ---
+  duration_ms: 11.830916
+  type: 'test'
+  ...
+# Subtest: in-page restart only covers directors with complete teardown and no page-only dependents; the rest is page-only
+ok 339 - in-page restart only covers directors with complete teardown and no page-only dependents; the rest is page-only
+  ---
+  duration_ms: 3.488542
+  type: 'test'
+  ...
+# Subtest: full-page restart path sets a marker and reloads; marker is consumed once
+ok 340 - full-page restart path sets a marker and reloads; marker is consumed once
+  ---
+  duration_ms: 0.408709
+  type: 'test'
+  ...
+# Subtest: a failing director is isolated: the game still reaches ready and dependents are skipped
+ok 341 - a failing director is isolated: the game still reaches ready and dependents are skipped
+  ---
+  duration_ms: 1.911625
+  type: 'test'
+  ...
+# Subtest: compat refuses to start without an officer and the runtime host refuses a second in-page start
+ok 342 - compat refuses to start without an officer and the runtime host refuses a second in-page start
+  ---
+  duration_ms: 0.220125
+  type: 'test'
+  ...
+# Subtest: repeated director-layer restart cycles are stable: same restartable set, no failures, balanced install/dispose counts
+ok 343 - repeated director-layer restart cycles are stable: same restartable set, no failures, balanced install/dispose counts
+  ---
+  duration_ms: 5.240667
+  type: 'test'
+  ...
+# Subtest: construction shadow observes one legacy mutation, never persists a prediction, and restores method identity
+ok 344 - construction shadow observes one legacy mutation, never persists a prediction, and restores method identity
+  ---
+  duration_ms: 0.574959
+  type: 'test'
+  ...
+# Subtest: combat audio releases its context once across repeated disposal
+ok 345 - combat audio releases its context once across repeated disposal
+  ---
+  duration_ms: 1.350416
+  type: 'test'
+  ...
+# Subtest: shadow receives frozen facts, has no save/network/progression interface and invokes sole legacy writer once
+ok 346 - shadow receives frozen facts, has no save/network/progression interface and invokes sole legacy writer once
+  ---
+  duration_ms: 1.712958
+  type: 'test'
+  ...
+# Subtest: failed shadow evaluation cannot block or duplicate the legacy placement
+ok 347 - failed shadow evaluation cannot block or duplicate the legacy placement
+  ---
+  duration_ms: 0.315042
+  type: 'test'
+  ...
+1..347
+# tests 347
+# suites 0
+# pass 347
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 151450.877458

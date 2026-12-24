@@ -1,0 +1,328 @@
+diff --git a/tests/aim-assist.test.mjs b/tests/aim-assist.test.mjs
+index fe1dbd1c8d197d2b862ee40b12754f9beef3e04f..de92963f6fe1cc74cf43485ad9b1306ac4151c6f 100644
+--- a/tests/aim-assist.test.mjs
++++ b/tests/aim-assist.test.mjs
+@@ -1,6 +1,6 @@
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+-import { AIM_ASSIST, aimGap, isHostileTarget, pickAimTarget } from '../src/game/AimAssist.js';
++import { AIM_ASSIST, aimGap, coverCylinder, isHostileTarget, pickAimTarget, segmentHitsCylinder } from '../src/game/AimAssist.js';
+ 
+ const enemy = (x, z, extra = {}) => ({
+   visible: true,
+@@ -61,3 +61,126 @@ test('airborne enemies are locked by aiming up at them', () => {
+   const up = { x: 0, y: Math.sin(deg(9)), z: Math.cos(deg(9)) };
+   assert.equal(pick([flyer], { forward: up }), flyer);
+ });
++
++// ---- ZGE-27 coverage -------------------------------------------------------
++const at = (deg, depth) => enemy(Math.sin(deg * Math.PI / 180) * depth, origin.z + Math.cos(deg * Math.PI / 180) * depth);
++
++test('acquisition is measured to the body edge: 7° cone, 15° retention', () => {
++  assert.equal(pick([at(0, 20)]) !== null, true);
++  assert.equal(pick([at(6.5, 20)]) !== null, true, 'centre 6.5° off is inside the cone');
++  // A centre 9° off at 18 m is only ~6.8° from the body edge (0.7 m radius), so it locks.
++  const nine = at(9, 18);
++  const gap = aimGap(origin, ahead, bodyOf(nine)).gap * 180 / Math.PI;
++  assert.ok(gap < 7 && gap > 6, `edge gap ${gap.toFixed(2)}°`);
++  assert.equal(pick([nine]), nine);
++  // 12° off: outside acquisition, but inside retention when already locked.
++  const twelve = at(12, 18);
++  assert.equal(pick([twelve]), null);
++  assert.equal(pick([twelve], { previous: { target: twelve, at: 0 }, now: 600 }), twelve);
++  // 20° off: outside retention too.
++  const twenty = at(20, 18);
++  assert.equal(pick([twenty], { previous: { target: twenty, at: 0 }, now: 100 }), null);
++});
++
++test('a rifle burst keeps landing while knockback shoves the target 3 m per hit', () => {
++  // damageWeaponTarget pushes radially away from the player (Singularity: 3 m per hit).
++  const push = (target, metres, strafe = 0) => {
++    const dx = target.position.x - player.x, dz = target.position.z - player.z, d = Math.hypot(dx, dz);
++    target.position.x += dx / d * metres + strafe; target.position.z += dz / d * metres;
++  };
++  const burst = (target, strafe) => {
++    const shots = [];
++    let previous = null;
++    for (let round = 0; round < 10; round++) {
++      const now = round * 120, chosen = pickAimTarget({ origin, forward: ahead, player, enemies: [target], range: 42, bodyOf, previous, now });
++      shots.push(chosen === target);
++      if (chosen) { previous = { target: chosen, at: now }; push(target, 3, strafe); }
++    }
++    return shots;
++  };
++  // 27 m of knockback over the burst, aim held still: every round stays locked.
++  assert.deepEqual(burst(at(2, 9), 0), Array(10).fill(true));
++  // A target that also strafes 0.35 m per round while the player never corrects aim
++  // drifts to ~11° off by the last round: past the 7° acquisition cone, inside the
++  // 15° retention cone. Retention is what keeps rounds 6-10 on target.
++  assert.deepEqual(burst(at(2, 9), .35), Array(10).fill(true));
++  const drifted = at(0, 0); drifted.position.x = 6.1; drifted.position.z = 30.5; // where round 10 finds it
++  assert.equal(pickAimTarget({ origin, forward: ahead, player, enemies: [drifted], range: 42, bodyOf }), null, 'not acquirable without a lock');
++  // Knockback that carries the target beyond weapon range ends the lock.
++  const far = at(0, 38);
++  push(far, 6);
++  assert.equal(pickAimTarget({ origin, forward: ahead, player, enemies: [far], range: 38, bodyOf, previous: { target: far, at: 0 }, now: 120 }), null);
++});
++
++test('lock expires after 1.2 s and is dropped as soon as the target is defeated', () => {
++  const target = at(11, 18), previous = { target, at: 0 };
++  assert.equal(pick([target], { previous, now: AIM_ASSIST.stickyMs }), target);
++  assert.equal(pick([target], { previous, now: AIM_ASSIST.stickyMs + 1 }), null);
++  target.userData.health = 0;
++  assert.equal(pick([target], { previous, now: 10 }), null);
++});
++
++test('occluded enemies are never locked, including a retained lock', () => {
++  const behindWall = at(0, 20), visible = at(4, 24);
++  const canSee = e => e !== behindWall;
++  assert.equal(pick([behindWall], { canSee }), null);
++  assert.equal(pick([behindWall, visible], { canSee }), visible);
++  assert.equal(pick([behindWall], { canSee, previous: { target: behindWall, at: 0 }, now: 50 }), null);
++});
++
++test('overlapping enemies: the nearer of two on the same line wins, the centred one beats a near miss', () => {
++  const far = at(0, 30), near = at(0.3, 14), offAxis = at(5, 10);
++  assert.equal(pick([far, near]), near);
++  assert.equal(pick([offAxis, far]), far);
++});
++
++test('large bosses lock when aiming at their upper body; range is measured to the body edge', () => {
++  const boss = { visible: true, position: { x: 0, y: 0, z: 30 }, userData: { health: 900, isMissionBoss: true } };
++  const bossBody = e => e === boss ? { x: 0, z: 30, bottom: 0, top: 9, radius: 3 } : bodyOf(e);
++  const up = { x: 0, y: Math.sin(.18), z: Math.cos(.18) };
++  assert.equal(pickAimTarget({ origin, forward: up, player, enemies: [boss], range: 40, bodyOf: bossBody }), boss);
++  // body edge at 27 m from the player is inside a 28 m range even though the centre is 30 m away
++  assert.equal(pickAimTarget({ origin, forward: ahead, player, enemies: [boss], range: 28, bodyOf: bossBody }), boss);
++  assert.equal(pickAimTarget({ origin, forward: ahead, player, enemies: [boss], range: 26, bodyOf: bossBody }), null);
++});
++
++test('weapon ranges come from the single shared definition', async () => {
++  const { WEAPON_RANGES, weaponRange } = await import('../src/game/WeaponProfiles.js');
++  assert.deepEqual({ ...WEAPON_RANGES }, { voidsting: 38, singularity: 42, thunderclaw: 44 });
++  assert.equal(weaponRange('unknown'), 38);
++  const { readFile } = await import('node:fs/promises');
++  const runtime = await readFile(new URL('../assets/index-02987539.js', import.meta.url), 'utf8');
++  const presentation = await readFile(new URL('../src/game/OfficerPresentation.js', import.meta.url), 'utf8');
++  assert.match(runtime, /import \{ WEAPON_RANGES \} from '\.\.\/src\/game\/WeaponProfiles\.js'/);
++  for (const id of ['voidsting', 'singularity', 'thunderclaw']) assert.match(runtime, new RegExp(`range:WEAPON_RANGES\\.${id}`));
++  assert.doesNotMatch(runtime, /damage:[357],range:\d/);
++  assert.match(presentation, /weaponRange\(game\.weaponState\?\.equipped\)/);
++  assert.doesNotMatch(presentation, /voidsting:\s*38/);
++});
++
++test('ZGE-27.1: tree trunks and rocks block the line of fire; canopy and felled trees do not', () => {
++  const tree = { visible: true, position: { x: 0, y: 0, z: 10 }, userData: { harvestableTree: true, treeSize: 'large', widthScale: 1, heightScale: 1 } };
++  const trunk = coverCylinder(tree);
++  assert.ok(Math.abs(trunk.radius - .42) < 1e-9 && Math.abs(trunk.top - 3.8) < 1e-9, 'same radius as movement collision');
++  const muzzle = { x: 0, y: 1.3, z: 0 };
++  assert.equal(segmentHitsCylinder(muzzle, { x: 0, y: 1.2, z: 20 }, trunk), true, 'straight through the trunk');
++  assert.equal(segmentHitsCylinder(muzzle, { x: 1.5, y: 1.2, z: 20 }, trunk), false, 'passes 0.75 m beside the trunk');
++  assert.equal(segmentHitsCylinder({ x: 0, y: 5, z: 0 }, { x: 0, y: 5.2, z: 20 }, trunk), false, 'over the trunk, through the canopy');
++  assert.equal(segmentHitsCylinder(muzzle, { x: 0, y: 1.2, z: 8 }, trunk), false, 'target in front of the tree');
++  const felled = { ...tree, userData: { ...tree.userData, falling: true } };
++  assert.equal(coverCylinder(felled), null);
++  assert.equal(coverCylinder({ ...tree, visible: false }), null, 'harvested (hidden) trees are not cover');
++  const rock = coverCylinder({ visible: true, position: { x: 0, y: 0, z: 6 }, userData: { rockId: 'r1', collisionRadius: 1 } });
++  assert.equal(segmentHitsCylinder({ x: 0, y: .6, z: 0 }, { x: 0, y: .6, z: 12 }, rock), true, 'low shot hits a rock');
++  assert.equal(segmentHitsCylinder({ x: 0, y: 1.6, z: 0 }, { x: 0, y: 1.6, z: 12 }, rock), false, 'chest-height shot clears a 1.1 m rock');
++  assert.equal(coverCylinder({ visible: true, position: { x: 0, y: 0, z: 0 }, userData: { resourceNode: true } }), null, 'decorative/resource props are not cover');
++});
++
++test('ZGE-27.1: an enemy behind a trunk is not acquired, and becomes acquirable when it steps clear', () => {
++  const trunk = { x: 0, z: 7, radius: .42, bottom: -1, top: 3.8 };
++  const canSee = (enemy, body) => !segmentHitsCylinder({ x: 0, y: 1.3, z: 0 }, { x: body.x, y: body.bottom + 1, z: body.z }, trunk);
++  const hidden = at(0, 17), clear = at(6, 17);
++  assert.equal(pick([hidden], { canSee }), null);
++  assert.equal(pick([clear], { canSee }), clear);
++  assert.equal(pick([hidden], { canSee, previous: { target: hidden, at: 0 }, now: 100 }), null, 'a retained lock does not see through the trunk');
++});
+diff --git a/tests/authority.test.mjs b/tests/authority.test.mjs
+index fa1b73b4ec24bffff2fb8ea9826014bc06c90cb1..fb20ce87ca8d3b9451be116a97fcd7a5566d7b5b 100644
+--- a/tests/authority.test.mjs
++++ b/tests/authority.test.mjs
+@@ -168,3 +168,20 @@ test('candidate batches are atomic, idle credit is capped, and world capacity is
+   for($i=1;$i<16;$i++)WorldAuthority::join($w,'p'.$i,'u'.$i,'Pilot','s'.$i,0);$before=$w;try{WorldAuthority::join($w,'overflow','u','Pilot','s',0);throw new Exception('capacity exceeded');}catch(AuthorityFailure $e){if($e->status!==429)throw $e;}if($w!==$before)throw new Exception('overflow mutated state');echo 'PASS';`;
+   assert.equal((await run('php',['-r',source])).stdout,'PASS');
+ });
++
++test('ZGE-27: the server owns sprint speed and rejects sprint exploits', async () => {
++  const script = `require 'api/authority/WorldAuthority.php';$l=WorldAuthority::layout();
++  $p=['x'=>0,'z'=>0,'vx'=>0,'vz'=>0];$peak=0;for($i=0;$i<120;$i++){$p=WorldAuthority::integrate($p,0,1,null,true);$p['x']=0;$p['z']=0;$peak=max($peak,hypot($p['vx'],$p['vz']));}
++  $q=['x'=>0,'z'=>0,'vx'=>0,'vz'=>0];$huge=0;for($i=0;$i<120;$i++){$q=WorldAuthority::integrate($q,0,500,null,true);$q['x']=0;$q['z']=0;$huge=max($huge,hypot($q['vx'],$q['vz']));}
++  $w=WorldAuthority::create('zge27-sprint');WorldAuthority::join($w,'p','u','Officer',str_repeat('a',64),1000);
++  $codes=[];foreach([['seq'=>1,'kind'=>'move','x'=>0,'z'=>1,'sprint'=>'yes'],['seq'=>1,'kind'=>'move','x'=>0,'z'=>5,'sprint'=>true]] as $bad){$before=$w;try{WorldAuthority::inputs($w,'p',[$bad],1100);$codes[]='accepted';}catch(AuthorityFailure $e){$codes[]=$e->getMessage();}if($w!==$before)$codes[]='mutated';}
++  echo json_encode(['peak'=>$peak,'huge'=>$huge,'sprintSpeed'=>$l['sprintSpeed'],'speed'=>$l['speed'],'codes'=>$codes]);`;
++  const { stdout } = await run('php', ['-r', script]);
++  const r = JSON.parse(stdout);
++  assert.ok(Math.abs(r.peak - r.sprintSpeed) < 1e-9, `sprint peak ${r.peak}`);
++  assert.ok(r.huge <= r.sprintSpeed + 1e-9, `an oversized direction reached ${r.huge}`);
++  assert.ok(Math.abs(r.sprintSpeed / r.speed - 1.55) < 1e-9, 'server sprint ratio matches OFFICER_SPRINT_RATIO');
++  assert.equal(r.codes.length, 2, JSON.stringify(r.codes));
++  assert.match(r.codes[0], /invalid-sprint/);
++  assert.match(r.codes[1], /invalid/);
++});
+diff --git a/tests/zge27-construction-sprint.test.mjs b/tests/zge27-construction-sprint.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..e11d952cbf13fbab3619e9a99a0dd1c3ba3447ac
+--- /dev/null
++++ b/tests/zge27-construction-sprint.test.mjs
+@@ -0,0 +1,76 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFile, stat } from 'node:fs/promises';
++import { biomeAt, clipSegment, overlappingRecord, worldBoxes, WATER_BUILDING_TYPES } from '../src/game/construction/buildingGeometry.js';
++import { canSprint, OFFICER_SPRINT_RATIO, OFFICER_WALK_SPEED } from '../src/game/OfficerScale.js';
++import { HUMAN_BUILDING_TYPES } from '../src/game/Buildings.js';
++
++const radius = () => 2.6;
++const officer = { min: { x: .34, y: 1.8, z: .34 }, max: { x: .34, y: 0, z: .34 } };
++
++test('sprint: forward and sideways sprint, backpedal never does', () => {
++  assert.equal(canSprint({ sprint: true, forward: true }), true);
++  assert.equal(canSprint({ sprint: true, left: true }), true);
++  assert.equal(canSprint({ sprint: true, forward: true, right: true }), true);
++  assert.equal(canSprint({ sprint: true, backward: true }), false);
++  assert.equal(canSprint({ sprint: true, backward: true, left: true }), false);
++  assert.equal(canSprint({ sprint: false, forward: true }), false);
++  assert.equal(canSprint(null), false);
++  // matches the authority server: 6.2 / 4.0 m/s and forest 8.37 / 5.4 m/s
++  assert.ok(Math.abs(OFFICER_SPRINT_RATIO - 6.2 / 4) < .001 && Math.abs(OFFICER_SPRINT_RATIO - 8.37 / 5.4) < .001);
++  assert.ok(Math.abs(OFFICER_WALK_SPEED * OFFICER_SPRINT_RATIO - 6.5875) < 1e-9);
++});
++
++test('placement rejects footprint overlap but tolerates re-validating a placed record', () => {
++  const records = [{ id: 'a', type: 'habitat', x: 0, z: 0 }, { id: 'b', type: 'bridge', x: 30, z: 0 }];
++  assert.equal(overlappingRecord('power', 3, 0, records, radius)?.id, 'a');
++  assert.equal(overlappingRecord('power', 6, 0, records, radius), null);
++  assert.equal(overlappingRecord('habitat', 0, 0, records, radius), null, 'same spot = the record itself');
++  assert.equal(overlappingRecord('power', 30.5, 0, records, radius), null, 'water infrastructure never blocks land builds');
++  assert.equal(overlappingRecord('boat', 1, 0, records, radius), null);
++  assert.ok(WATER_BUILDING_TYPES.has('bridge') && WATER_BUILDING_TYPES.has('boat'));
++});
++
++test('collider boxes follow the building rotation', () => {
++  const local = [{ min: { x: -2, y: 0, z: -.5 }, max: { x: 2, y: 3, z: .5 } }];
++  const [flat] = worldBoxes(local, 10, 1, 20, 0);
++  assert.deepEqual([flat.min.x, flat.max.x, flat.min.z, flat.max.z, flat.min.y, flat.max.y], [8, 12, 19.5, 20.5, 1, 4]);
++  const [turned] = worldBoxes(local, 10, 1, 20, Math.PI / 2);
++  assert.ok(Math.abs(turned.min.x - 9.5) < 1e-9 && Math.abs(turned.max.z - 22) < 1e-9);
++});
++
++test('walls stop the officer, and an officer inside a footprint can always walk out', () => {
++  const wall = [{ min: { x: -2, y: 0, z: 4 }, max: { x: 2, y: 3, z: 5 } }];
++  const into = clipSegment(wall, { x: 0, y: 0, z: 3 }, { x: 0, y: 0, z: 4.5 }, officer);
++  assert.ok(into < .5 && into > .3, `clip fraction ${into}`);
++  assert.equal(clipSegment(wall, { x: 0, y: 0, z: 4.5 }, { x: 0, y: 0, z: 2 }, officer), 1, 'escaping from inside');
++  assert.equal(clipSegment(wall, { x: 5, y: 0, z: 3 }, { x: 5, y: 0, z: 6 }, officer), 1, 'passing beside');
++  assert.equal(clipSegment(wall, { x: 0, y: 3.2, z: 3 }, { x: 0, y: 3.2, z: 6 }, officer), 1, 'jumping over the roof line');
++});
++
++test('biome bands mirror the runtime areas of operation', () => {
++  assert.deepEqual([-80, -40, 0, 40, 80].map(x => biomeAt(x)), ['forest', 'desert', 'highlands', 'arctic', 'wetlands']);
++  assert.equal(biomeAt(-500), 'forest');
++  assert.equal(biomeAt(500), 'wetlands');
++});
++
++test('every construction type has an exported Blender model with LODs and the kit version', async () => {
++  const { BUILDING_MODEL_TYPES } = await import('../src/game/construction/BuildingModels.js').catch(() => ({}));
++  const zek = ['zek_clinic', 'zek_watershed', 'zek_beacon', 'zek_grove', 'zek_habitat', 'zek_archive', 'zek_market', 'zek_watch', 'zek_transit'];
++  const roster = [...HUMAN_BUILDING_TYPES, ...zek];
++  assert.equal(roster.length, 26);
++  if (BUILDING_MODEL_TYPES) assert.deepEqual([...BUILDING_MODEL_TYPES].sort(), [...roster].sort());
++  for (const type of roster) {
++    const file = new URL(`../assets/models/buildings/${type}.glb`, import.meta.url);
++    const bytes = await readFile(file);
++    assert.equal(bytes.toString('ascii', 0, 4), 'glTF', type);
++    const jsonLength = bytes.readUInt32LE(12), json = JSON.parse(bytes.toString('utf8', 20, 20 + jsonLength));
++    const names = json.nodes.map(n => n.name);
++    assert.ok(names.includes(`${type}_LOD0`) && names.includes(`${type}_LOD1`), `${type} LODs`);
++    const root = json.nodes.find(n => n.name === `ZK_${type}`);
++    assert.equal(root?.extras?.zk_type, type);
++    assert.match(String(root?.extras?.zk_kit), /^zge27-/);
++    assert.ok((await stat(file)).size < 600_000, `${type} stays under 600 KB`);
++    if (!WATER_BUILDING_TYPES.has(type) && type !== 'bridge') assert.ok(names.some(n => /_COL_\d+$/.test(n)), `${type} collider`);
++  }
++});
+diff --git a/tests/zge27-render-lifecycle.test.mjs b/tests/zge27-render-lifecycle.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..c10fb56d974faa51bffcd63335461fa2eff650d8
+--- /dev/null
++++ b/tests/zge27-render-lifecycle.test.mjs
+@@ -0,0 +1,76 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { BoxGeometry, Group, Mesh, MeshStandardMaterial, Scene } from 'three';
++import { RenderModelRegistry } from '../src/game/RenderModelRegistry.js';
++import { RenderPerformanceDirector } from '../src/game/RenderPerformanceDirector.js';
++
++globalThis.CustomEvent ??= class { constructor(type, { detail } = {}) { this.type = type; this.detail = detail; } };
++globalThis.dispatchEvent ??= () => true;
++
++function enemyActor({ hq = false } = {}) {
++  const root = new Group();
++  const body = new Mesh(new BoxGeometry(), new MeshStandardMaterial());
++  root.add(body);
++  root.userData = { enemyType: 'stalker', fallbackParts: [body] };
++  const disposed = { geometry: false, material: false, hq: 0, sharedGeometry: false };
++  body.geometry.addEventListener('dispose', () => { disposed.geometry = true; });
++  body.material.addEventListener('dispose', () => { disposed.material = true; });
++  if (hq) {
++    const shared = new BoxGeometry(), hqRoot = new Group(), skinned = new Mesh(shared, new MeshStandardMaterial());
++    hqRoot.add(skinned); root.add(hqRoot);
++    shared.addEventListener('dispose', () => { disposed.sharedGeometry = true; });
++    root.userData.hqModel = { root: hqRoot, dispose() { disposed.hq++; } };
++  }
++  return { root, disposed };
++}
++
++test('registry forgets despawned enemies and releases what each one owned', () => {
++  const scene = new Scene(), game = { scene, enemies: [], residentNPCs: [], buildings: { group: { children: [] } } };
++  const registry = new RenderModelRegistry({ game });
++  const live = enemyActor(), gone = enemyActor({ hq: true }), boss = enemyActor();
++  boss.root.userData.isMissionBoss = true;
++  for (const a of [live, gone, boss]) { scene.add(a.root); registry.register(a.root.userData.isMissionBoss ? 'boss' : 'enemy', a.root); }
++  game.enemies.push(live.root);
++  assert.equal(registry.snapshot().models, 3);
++  scene.remove(gone.root); scene.remove(boss.root);                 // defeat path: removed, never disposed
++  assert.equal(registry.snapshot().models, 1, 'snapshot reflects only objects still in the scene');
++  assert.deepEqual([gone.disposed.geometry, gone.disposed.material, gone.disposed.hq], [true, true, 1]);
++  assert.equal(gone.disposed.sharedGeometry, false, 'model-owned (shared GLB) geometry is left to the model instance');
++  assert.equal(boss.disposed.geometry, false, 'bosses are managed by the boss lifecycle, not released here');
++  assert.equal(live.disposed.geometry, false);
++  registry.prune();
++  assert.equal(gone.disposed.hq, 1, 'release is idempotent');
++});
++
++test('registry stays bounded under a long spawn/despawn workload', () => {
++  const scene = new Scene(), game = { scene, enemies: [], residentNPCs: [], buildings: { group: { children: [] } } };
++  const registry = new RenderModelRegistry({ game });
++  for (let i = 0; i < 2000; i++) {
++    const { root } = enemyActor(); scene.add(root); game.enemies.push(root); registry.register('enemy', root);
++    if (game.enemies.length > 12) { const old = game.enemies.shift(); scene.remove(old); }
++  }
++  assert.ok(registry.records.size <= 64 + 12, `records ${registry.records.size}`);
++  assert.equal(registry.snapshot().models, 12);
++});
++
++test('non-scene-graph entries are kept (attachment cannot be judged)', () => {
++  const registry = new RenderModelRegistry({ game: { scene: {}, enemies: [] } });
++  registry.register('enemy', { userData: { enemyType: 'spitter' } });
++  assert.equal(registry.snapshot().models, 1);
++});
++
++test('performance director forgets detached objects but still restores ones that remain', () => {
++  const scene = new Scene();
++  const kept = new Mesh(new BoxGeometry(), new MeshStandardMaterial()), removed = new Mesh(new BoxGeometry(), new MeshStandardMaterial());
++  scene.add(kept, removed);
++  const game = { scene, player: { group: { position: { x: 0, y: 0, z: 0 } } }, enemies: [], residentNPCs: [], renderer: { info: { render: {}, memory: {} } } };
++  const director = new RenderPerformanceDirector({ game, now: () => 0 });
++  director.remember(kept, 'visible'); director.remember(removed, 'visible');
++  kept.visible = false;
++  scene.remove(removed);
++  director.optimize();
++  assert.equal(director.original.has(removed), false, 'detached object no longer retained');
++  assert.equal(director.original.has(kept), true);
++  director.dispose();
++  assert.equal(kept.visible, true, 'present objects are restored on dispose');
++});

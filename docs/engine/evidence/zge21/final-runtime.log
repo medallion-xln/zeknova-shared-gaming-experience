@@ -1,0 +1,208 @@
+
+> zeknova-shared-gaming-experience@0.1.0 test:runtime:behaviours
+> node --experimental-vm-modules --test tests/runtime-required-behaviours.test.mjs
+
+TAP version 13
+# (node:70817) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: RB-1 successful HQ loads one environment; late timer cannot duplicate it
+ok 1 - RB-1 successful HQ loads one environment; late timer cannot duplicate it
+  ---
+  duration_ms: 8.993459
+  type: 'test'
+  ...
+# Subtest: RB-1 unresolved HQ is bounded at exactly 3000ms; late HQ does not duplicate
+ok 2 - RB-1 unresolved HQ is bounded at exactly 3000ms; late HQ does not duplicate
+  ---
+  duration_ms: 5.696042
+  type: 'test'
+  ...
+# Subtest: RB-1 rejected HQ retains procedural fallback
+ok 3 - RB-1 rejected HQ retains procedural fallback
+  ---
+  duration_ms: 4.544875
+  type: 'test'
+  ...
+# Subtest: RB-1 disposal during HQ or module import prevents attachment
+ok 4 - RB-1 disposal during HQ or module import prevents attachment
+  ---
+  duration_ms: 8.667125
+  type: 'test'
+  ...
+# Subtest: RB-1 superseded initialization cannot duplicate world entities
+ok 5 - RB-1 superseded initialization cannot duplicate world entities
+  ---
+  duration_ms: 6.115375
+  type: 'test'
+  ...
+# Subtest: RB-1 final staged wrapper bounds HQ once, preserves 5500ms staging and prevents resurrection
+ok 6 - RB-1 final staged wrapper bounds HQ once, preserves 5500ms staging and prevents resurrection
+  ---
+  duration_ms: 20.3405
+  type: 'test'
+  ...
+# Subtest: RB-1 final staged wrapper handles successful and rejected HQ without duplicate loads
+ok 7 - RB-1 final staged wrapper handles successful and rejected HQ without duplicate loads
+  ---
+  duration_ms: 19.0775
+  type: 'test'
+  ...
+# Subtest: RB-1 disposal harness runs the real class dispose and the verbatim wrapper chain
+ok 8 - RB-1 disposal harness runs the real class dispose and the verbatim wrapper chain
+  ---
+  duration_ms: 7.222417
+  type: 'test'
+  ...
+# Subtest: RB-1 real class dispose publishes the disposed flag before teardown can throw
+ok 9 - RB-1 real class dispose publishes the disposed flag before teardown can throw
+  ---
+  duration_ms: 27.489791
+  type: 'test'
+  ...
+# Subtest: RB-1 disposal before or during the HQ wait schedules no staging pause and runs no inner loader
+ok 10 - RB-1 disposal before or during the HQ wait schedules no staging pause and runs no inner loader
+  ---
+  duration_ms: 13.462458
+  type: 'test'
+  ...
+# Subtest: RB-1 disposal during the 5500ms staging pause stops before the inner loader touches anything
+ok 11 - RB-1 disposal during the 5500ms staging pause stops before the inner loader touches anything
+  ---
+  duration_ms: 30.954709
+  type: 'test'
+  ...
+# Subtest: RB-1 inner loader contract: disposal or supersession during its own HQ wait stops before module import
+ok 12 - RB-1 inner loader contract: disposal or supersession during its own HQ wait stops before module import
+  ---
+  duration_ms: 13.569708
+  type: 'test'
+  ...
+# Subtest: RB-1 inner loader: the disposed flag alone fences a call that starts late or an import in flight
+ok 13 - RB-1 inner loader: the disposed flag alone fences a call that starts late or an import in flight
+  ---
+  duration_ms: 10.440334
+  type: 'test'
+  ...
+# Subtest: RB-1 overlapping staged loads: the stale call cannot attach, the latest owns the single live environment
+ok 14 - RB-1 overlapping staged loads: the stale call cannot attach, the latest owns the single live environment
+  ---
+  duration_ms: 12.823708
+  type: 'test'
+  ...
+# Subtest: RB-1 disposal during overlapping staged module imports attaches nothing from either call
+ok 15 - RB-1 disposal during overlapping staged module imports attaches nothing from either call
+  ---
+  duration_ms: 57.804
+  type: 'test'
+  ...
+# Subtest: RB-1 disposing one game does not disturb a concurrently initializing game
+ok 16 - RB-1 disposing one game does not disturb a concurrently initializing game
+  ---
+  duration_ms: 11.3915
+  type: 'test'
+  ...
+# Subtest: RB-1 bound semantics at 3000ms: guaranteed (not order-dependent) results
+ok 17 - RB-1 bound semantics at 3000ms: guaranteed (not order-dependent) results
+  ---
+  duration_ms: 28.678334
+  type: 'test'
+  ...
+# Subtest: RB-1 HQ rejection around the 3000ms bound: strict sides guaranteed, boundary tick is order-dependent
+ok 18 - RB-1 HQ rejection around the 3000ms bound: strict sides guaranteed, boundary tick is order-dependent
+  ---
+  duration_ms: 41.608625
+  type: 'test'
+  ...
+# Subtest: RB-1 initialize chain: disposal during unresolved HQ prevents staging and late resurrection
+ok 19 - RB-1 initialize chain: disposal during unresolved HQ prevents staging and late resurrection
+  ---
+  duration_ms: 13.705834
+  type: 'test'
+  ...
+# Subtest: RB-1 overlapping initialize calls disposed during staging never enter the inner loader
+ok 20 - RB-1 overlapping initialize calls disposed during staging never enter the inner loader
+  ---
+  duration_ms: 7.143292
+  type: 'test'
+  ...
+# Subtest: RB-1 disposal at the HQ timeout boundary fences both settlement orders
+ok 21 - RB-1 disposal at the HQ timeout boundary fences both settlement orders
+  ---
+  duration_ms: 16.15925
+  type: 'test'
+  ...
+# Subtest: RB-2 normal environment completion resolves readiness
+ok 22 - RB-2 normal environment completion resolves readiness
+  ---
+  duration_ms: 4.285208
+  type: 'test'
+  ...
+# Subtest: RB-2 never-settling initialization resolves readiness at exactly 20000ms
+ok 23 - RB-2 never-settling initialization resolves readiness at exactly 20000ms
+  ---
+  duration_ms: 4.186417
+  type: 'test'
+  ...
+# Subtest: RB-2 rejected environment import or ready promise signals fallback readiness
+ok 24 - RB-2 rejected environment import or ready promise signals fallback readiness
+  ---
+  duration_ms: 12.311792
+  type: 'test'
+  ...
+# Subtest: RB-2 base initialization rejection resolves ready and propagates original error
+ok 25 - RB-2 base initialization rejection resolves ready and propagates original error
+  ---
+  duration_ms: 5.883208
+  type: 'test'
+  ...
+# Subtest: RB-2 timeout then disposal fences late module completion
+ok 26 - RB-2 timeout then disposal fences late module completion
+  ---
+  duration_ms: 5.934084
+  type: 'test'
+  ...
+# Subtest: RB-2 disposal cancels attachment via token, not network abort; late ready stays detached
+ok 27 - RB-2 disposal cancels attachment via token, not network abort; late ready stays detached
+  ---
+  duration_ms: 44.92925
+  type: 'test'
+  ...
+# Subtest: RB-3 unblocked charge moves, expires into recovery and terminates recovery
+ok 28 - RB-3 unblocked charge moves, expires into recovery and terminates recovery
+  ---
+  duration_ms: 9.361625
+  type: 'test'
+  ...
+# Subtest: RB-3 real terrain collision crashes, decrements recovery timer and repeated obstruction does not retrigger
+ok 29 - RB-3 real terrain collision crashes, decrements recovery timer and repeated obstruction does not retrigger
+  ---
+  duration_ms: 20.966208
+  type: 'test'
+  ...
+# Subtest: RB-3 player, building, rock and other-actor collisions use real crash transitions
+ok 30 - RB-3 player, building, rock and other-actor collisions use real crash transitions
+  ---
+  duration_ms: 19.587208
+  type: 'test'
+  ...
+# Subtest: RB-3 state changed during animation preserves shipping branch semantics
+ok 31 - RB-3 state changed during animation preserves shipping branch semantics
+  ---
+  duration_ms: 3.927209
+  type: 'test'
+  ...
+# Subtest: RB-3 cleanup is idempotent and replacement model can be cleaned after restart
+ok 32 - RB-3 cleanup is idempotent and replacement model can be cleaned after restart
+  ---
+  duration_ms: 6.142917
+  type: 'test'
+  ...
+1..32
+# tests 32
+# suites 0
+# pass 32
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 613.9765

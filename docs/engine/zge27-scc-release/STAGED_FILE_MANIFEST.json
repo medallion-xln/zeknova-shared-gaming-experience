@@ -1,0 +1,559 @@
+{
+  "schema": "zge27-scc.staged-manifest.v1",
+  "head": "01c1bf3edcadcec82c9cf283362ca3172f69eacd",
+  "prerequisite": "A commit containing the ZGE-19..26 and ZGE-27-CR working tree, with the L0 versions of the shared files listed below (artifacts/zge27/scc-release/snapshots/L0).",
+  "sharedFilesL0": {
+    "artifacts/runtime-reconstruction/index-reconstructed.js": "fd7285415c0097a05949e0f41580dd06553684d01e631f6cc3c1f7aaef4ce0b0",
+    "assets/experience.css": "5f65d08cd9afe9bf7376e24bc6d1a031de9ecd858f75cafe93afd225430b65a3",
+    "assets/index-02987539.js": "f489f5bd52fa36d1ded356bf89565a1652c062463b28a1818abed730fbfb6c79",
+    "src/game/OfficerPresentation.js": "0191aaa59af7a60893f3b0a6bc9f66917550f8ecf8caf8934d53d46c1df93dd1",
+    "src/game/OfficerScale.js": "8031964e8f4d6ade139cf788ad027a9efae54cd1521cd1f26b2e54f56bd28fc9",
+    "src/game/RenderModelRegistry.js": "f5ea81db4afcb69f3349d0103ed07f5aef6136e6c3853ef084a0a05097505e34",
+    "src/game/RenderPerformanceDirector.js": "3b45e8c2d56ce52be3356c9fa18be43dd58f61ef7d64116c278f4a77abe91a41",
+    "src/game/animation/CharacterMotion.js": "4f6cc5db999dc7d01d6fc8b9eb46bc00bc3d3e2a97a5de9ce694a1292d291083",
+    "src/main.js": "f1b8bf43cba0dc44fddf8986bb13462ea2502e3ed58f03d0de1d8b5122028eb4",
+    "src/multiplayer/AuthorityGame.js": "98f78bd0c2d0009f3c96f82e2d5a6559d7fa712f8ba3b7e78ad891cf4be8cc95",
+    "src/multiplayer/RemoteOfficerMotion.js": "61c818a1aa43bc34de1daed99eb776ce6a42caeec869f7968a8ecbedfcec41b5",
+    "src/runtime-reconstructed/compat/segments/05-legacy-bridge-and-combat.js": "ca938cbf967f64067f99b24a31fdc7343b90565695c209008c4f82ef951d4004",
+    "src/runtime-reconstructed/provenance.json": "82e79165e25410cdcc0171b3dde22bb7529915111d4df0bfa6d162de69a9d766",
+    "tests/authority.test.mjs": "7b0bfc2e161e145d78fd406c092c65e6001a73766990f241d6cf4dc82bad3760"
+  },
+  "commits": [
+    {
+      "order": 1,
+      "id": "A0-aim-assist",
+      "subject": "Aim assist: body-edge cone, lock retention and centred reticle",
+      "patch": "patches/01-A0-aim-assist.patch",
+      "patchSha256": "29a4aefa4cc5995d6b85cda801d30ed752fce5197e6f1ab62fef5ad3cb6e1e27",
+      "files": {
+        "src/game/AimAssist.js": {
+          "kind": "add",
+          "finalSha256": "073afeb86eb1ee14718890917fe3ae494c3373979e78bba9bb2599bdcdcba3fc"
+        },
+        "tests/aim-assist.test.mjs": {
+          "kind": "add",
+          "finalSha256": "ba0222b6aaf131263b4d9f5ff14d9bc16ed4f7e200e157ef3d0939266e7e2358"
+        },
+        "src/game/OfficerPresentation.js": {
+          "kind": "modify",
+          "finalSha256": "83b9cfa5a146028c407b7af9a6fe69b0d2e1c3712a37e01d12b3b0fc8e1e6274"
+        },
+        "assets/experience.css": {
+          "kind": "modify",
+          "finalSha256": "74722032a85c78716e37845fc48709faf187f4c4644f87a0fa9de504d814791e"
+        }
+      }
+    },
+    {
+      "order": 2,
+      "id": "C1-sprint",
+      "subject": "ZGE-27-SCC: Shift sprint without backpedal sprint, speed-matched remote stride, stale-velocity guard",
+      "patch": "patches/02-C1-sprint.patch",
+      "patchSha256": "eca97abbf24feb6f0404211c589cedf95bc62bd89dbd6e13259b6d949c6fb310",
+      "files": {
+        "src/game/OfficerScale.js": {
+          "kind": "modify",
+          "finalSha256": "74d700010ad08c85af00b563ecb0b05c27c10a8fb217b1a454798070f2e7a40b"
+        },
+        "src/game/animation/CharacterMotion.js": {
+          "kind": "modify",
+          "finalSha256": "fb0f1d91fc81f1422091bc9d113f43e5b7cc850b00b7775b2f53edf3bc41a643"
+        },
+        "src/multiplayer/AuthorityGame.js": {
+          "kind": "modify",
+          "finalSha256": "c25bc233c820e1c67596bb3d79eb9cadab27de1a4f54c9f516bbf855e2959547"
+        },
+        "src/multiplayer/RemoteOfficerMotion.js": {
+          "kind": "modify",
+          "finalSha256": "59c53722c8dba4cef192f9dbff68d17bfcb176f352c81f1450e69a50774dc7a2"
+        },
+        "src/game/OfficerPresentation.js": {
+          "kind": "modify",
+          "finalSha256": "afb3ae27fbc14fe411d923aa132c7e665e48d56b3edc0ed1db6640604d15bad4"
+        }
+      }
+    },
+    {
+      "order": 3,
+      "id": "C2-construction",
+      "subject": "ZGE-27-SCC: Blender-built construction buildings with collision, LOD and persistence-safe swap",
+      "patch": "patches/03-C2-construction.patch",
+      "patchSha256": "e274c888a3311e7bc16735453bd20cf50c11194003e5791e447747dca3b4a358",
+      "files": {
+        "src/game/construction/BuildingModels.js": {
+          "kind": "add",
+          "finalSha256": "f327e7ff446fb8bc56c41aa17e75ac99cdce987652f22a09ee10403b604ead1c"
+        },
+        "src/game/construction/buildingGeometry.js": {
+          "kind": "add",
+          "finalSha256": "99e95d45e35a7a34cb2605560fe7462f113a2d1556b6a27eedc0dcc453999593"
+        },
+        "src/main.js": {
+          "kind": "modify",
+          "finalSha256": "04e3ebee783f633661f877202171900c833cb4facf89702c33e4660fbb83bb66"
+        },
+        "assets/source-art/buildings/zge27_kit.py": {
+          "kind": "add",
+          "finalSha256": "682f5f07619c1eff6c9868c7e7a1d029e698ce39c419119c3618d2379da617b2"
+        },
+        "assets/source-art/buildings/zge27_designs.py": {
+          "kind": "add",
+          "finalSha256": "54bfba058072913b8dbab9185971e608ee221f89333fcf2bce9c94b6d5e0f01c"
+        },
+        "assets/source-art/buildings/export-report.json": {
+          "kind": "add",
+          "finalSha256": "1c9e9133798f0875d88a7dc30fccfd92bf297485cd896ea7f9deac81abc67ae1"
+        },
+        "assets/source-art/buildings/export_all.py": {
+          "kind": "add",
+          "finalSha256": "352d1dff202c372eb8a944947e79bfbebce77e299379f74b84559eae04cc6bc1"
+        }
+      }
+    },
+    {
+      "order": 4,
+      "id": "C3-aiming",
+      "subject": "ZGE-27-SCC: line of fire (terrain, buildings, trunks), single-source weapon ranges, lineage re-pin",
+      "patch": "patches/04-C3-aiming.patch",
+      "patchSha256": "13d8683e57db2f732cc0f587abca3c1cb870ef9bdcf30730eb9bad3f9a474d37",
+      "files": {
+        "src/game/WeaponProfiles.js": {
+          "kind": "add",
+          "finalSha256": "5459f797236e0d3f0ec2bf04d71d6416a8a5761674f4521ffd7bbb6a97dc3ef4"
+        },
+        "src/game/AimAssist.js": {
+          "kind": "modify",
+          "finalSha256": "8237b2c9aa58ac8c5360e80768cb8f104ba207d5d63614441811170c26d73397"
+        },
+        "src/game/OfficerPresentation.js": {
+          "kind": "modify",
+          "finalSha256": "0d8aa2c24826b2d8828f7a3d241299d9e4c28ec4048df8fe56d6cc6a32ce33b3"
+        },
+        "assets/index-02987539.js": {
+          "kind": "modify",
+          "finalSha256": "cb4e79ca843f83568b74343257bd39302dfa6335daed6363b0d9d0d68c1204b8"
+        },
+        "src/runtime-reconstructed/compat/segments/05-legacy-bridge-and-combat.js": {
+          "kind": "modify",
+          "finalSha256": "75ac25e2c95133bdf89ab83ba440784bd275fb0b2a5374ed594a10220b613003"
+        },
+        "artifacts/runtime-reconstruction/index-reconstructed.js": {
+          "kind": "modify",
+          "finalSha256": "1e1f3a713bc1a2df51faebce24b4ffaa5c7adcf3bac3cdccc447044f433e209c"
+        },
+        "src/runtime-reconstructed/provenance.json": {
+          "kind": "modify",
+          "finalSha256": "7d7773a3ada5248ca33a549a271ed6cc6009539d48a603f867ae5f7ecdf93407"
+        }
+      }
+    },
+    {
+      "order": 5,
+      "id": "C4-stability",
+      "subject": "ZGE-27-SCC: release despawned actors from render registries (heap and GPU retention fix)",
+      "patch": "patches/05-C4-stability.patch",
+      "patchSha256": "9380a9dd63fd59e4f600a7f852915d601ac355c08c70aa29d5a724e570e03bd3",
+      "files": {
+        "src/game/RenderPerformanceDirector.js": {
+          "kind": "modify",
+          "finalSha256": "74c58e9956b4b4b8dd18fac9e716cab9e42059b1b33e7e5ac34662368b6c6e45"
+        },
+        "src/game/RenderModelRegistry.js": {
+          "kind": "modify",
+          "finalSha256": "13e40dc7bba6b8ade8ae8dbe37b5306a75d199f6eac94a457ec966f2d1eb938f"
+        }
+      }
+    },
+    {
+      "order": 6,
+      "id": "C5-tests",
+      "subject": "ZGE-27-SCC: aim, cover, construction, sprint, render-lifecycle and server sprint-exploit tests",
+      "patch": "patches/06-C5-tests.patch",
+      "patchSha256": "8bb092fa9598d3a41149ed39037751e1d80de6702b1bde24abb5565c0b697dfc",
+      "files": {
+        "tests/aim-assist.test.mjs": {
+          "kind": "modify",
+          "finalSha256": "556590b9f6c8db300f00e321e7b27255b5e935e7a139d04ffdf6f8a871ba9eb0"
+        },
+        "tests/zge27-construction-sprint.test.mjs": {
+          "kind": "add",
+          "finalSha256": "b130d143b7d8425e065b47fa9ad7d785b419132f46e7a5160dd3d79093c88371"
+        },
+        "tests/zge27-render-lifecycle.test.mjs": {
+          "kind": "add",
+          "finalSha256": "18507367e0b3193bfacda9664e4bdc296e547bb8dadb6fa5c1d54daedc444cdc"
+        },
+        "tests/authority.test.mjs": {
+          "kind": "modify",
+          "finalSha256": "b4cd17f16fb37e2947e92a29c7c130c9e3cc6b2cd1e1752a89a1bba5d86bb49e"
+        }
+      }
+    },
+    {
+      "order": 7,
+      "id": "C6-docs",
+      "subject": "ZGE-27-SCC: reports, building manifest, evidence and reproducible probes",
+      "patch": "patches/07-C6-docs.patch",
+      "patchSha256": "2e96e89cd044ad1fd0779c70dd6fab50af98b942699bbfac5cea5ee2fe8f68d3",
+      "files": {
+        "docs/engine/ZGE_27_INDEX.md": {
+          "kind": "add",
+          "finalSha256": "e1447ba45f8c2e35cb4a57c32e542a589db06303ec8061df933b024e48c5ba70"
+        },
+        "docs/engine/ZGE_27_SCC_SPRINT_CONSTRUCTION_COMBAT.md": {
+          "kind": "add",
+          "finalSha256": "cf28d34abd84d79b7cdf282aa115a5fa632aeed590e81e46847d0d465ae77d9d"
+        },
+        "docs/engine/ZGE_27_SCC_BUILDING_MANIFEST.json": {
+          "kind": "add",
+          "finalSha256": "d905ec6fbf88907e542e0da102b3bf8d97dc506100d082391162ca48d61e5811"
+        },
+        "docs/engine/ZGE_27_SCC_RELEASE_CLOSURE.md": {
+          "kind": "add",
+          "finalSha256": "9a565c302e948338d35c66e3eb56324b7fbdb67c05ae835b7d915e240b906ce8"
+        },
+        "docs/engine/evidence/zge27-scc/build-captain-exchange.json": {
+          "kind": "add",
+          "finalSha256": "43ccfa224b6341354a380bbd82376c5f7cdbe2750b29bcf88cdedf51fa3c81c9"
+        },
+        "docs/engine/evidence/zge27-scc/build-captain-final.json": {
+          "kind": "add",
+          "finalSha256": "fe6111d0a5ccaee44ec7fea5d2c06e603f092153673d465d0f823a709fb65482"
+        },
+        "docs/engine/evidence/zge27-scc/build-captain-targeted.json": {
+          "kind": "add",
+          "finalSha256": "0ba9ebc453efb5d2d37f9fdb084210bee5abb67e1bc56e419c74006b5b635b97"
+        },
+        "docs/engine/evidence/zge27-scc/build-ensign-lazy.json": {
+          "kind": "add",
+          "finalSha256": "86f10efe1c0438b4f79adf72fa7c77e23866c3d89c3bcefa6c6bda8f80404264"
+        },
+        "docs/engine/evidence/zge27-scc/building-cert-summary.json": {
+          "kind": "add",
+          "finalSha256": "b94212936c988bbc9660c2ff045d4e4dfa62732c51d769c3293f6bb7f564de50"
+        },
+        "docs/engine/evidence/zge27-scc/combat-movement.json": {
+          "kind": "add",
+          "finalSha256": "82f9b3e710bbba6ca546bf16bfe49b3a880d8f25e57c5993720a70731de11d7c"
+        },
+        "docs/engine/evidence/zge27-scc/combat-peaceful.json": {
+          "kind": "add",
+          "finalSha256": "9326f22da6a2cb6d193a6ab52d58d8ee4e483ca25b22c64e85ca44c0f0804b4f"
+        },
+        "docs/engine/evidence/zge27-scc/combat.json": {
+          "kind": "add",
+          "finalSha256": "1873761061f0e6385ab16fed21eb912c19d033802644a6dade6f1b700d2b854c"
+        },
+        "docs/engine/evidence/zge27-scc/matrix-captain.json": {
+          "kind": "add",
+          "finalSha256": "5ab0e25ccdaceba634295e7988a6bece54a7d88a5e7f264a0a784b1525b9ad47"
+        },
+        "docs/engine/evidence/zge27-scc/matrix-ensign.json": {
+          "kind": "add",
+          "finalSha256": "14a92be39cdfd40ed3259beeb6303c561ee7b1442e22ba1e7d6f51f8b95fe083"
+        },
+        "docs/engine/evidence/zge27-scc/matrix-lieutenant.json": {
+          "kind": "add",
+          "finalSha256": "7868f570453dd7c3dae0b99d77fd53b3a0841e5f4360fb1dd1dba9045a83ee5d"
+        },
+        "docs/engine/evidence/zge27-scc/multiplayer-sprint.json": {
+          "kind": "add",
+          "finalSha256": "96294414646da55144490cec5e72d69666bece9d331cff1eded6c871efb095ab"
+        },
+        "docs/engine/evidence/zge27-scc/perf-blender-default.json": {
+          "kind": "add",
+          "finalSha256": "a9a341810a0ca3a8bbd6bae70825443043387b6c670da6b8b425dd134ad7ee90"
+        },
+        "docs/engine/evidence/zge27-scc/perf-blender-webgl.json": {
+          "kind": "add",
+          "finalSha256": "8a378ad24f166fb2dabedce1f9d037607a0b2b0dcb6404bef92718f4a686dd30"
+        },
+        "docs/engine/evidence/zge27-scc/perf-procedural-default.json": {
+          "kind": "add",
+          "finalSha256": "b4e252fa05072e2e3b9a57e9bd1c38cef9f246f5080b2828f5ea316961911412"
+        },
+        "docs/engine/evidence/zge27-scc/perf-procedural-webgl.json": {
+          "kind": "add",
+          "finalSha256": "169f398bcb3f444bf549fc3c6c64f5cca4a6f763682df94cd7da4008ab388c96"
+        },
+        "docs/engine/evidence/zge27-scc/perf2-blender-default.json": {
+          "kind": "add",
+          "finalSha256": "1271e1113bf3a360ecaa092abf6caa30ff12a131bc6dde7db83d7f8a608fc259"
+        },
+        "docs/engine/evidence/zge27-scc/perf2-procedural-default.json": {
+          "kind": "add",
+          "finalSha256": "047dc2e0d25781dd999a2d0a848ff5cbbf940431124a48b4f236b231fb3425f8"
+        },
+        "docs/engine/evidence/zge27-scc/sprint-death-respawn.json": {
+          "kind": "add",
+          "finalSha256": "03960dadbcf7a43733ba2cf7f14193632b69985613b0c20a9f8c6a4875c3e4c4"
+        },
+        "docs/engine/evidence/zge27-scc/sprint-ensign-verdant.json": {
+          "kind": "add",
+          "finalSha256": "adb203640920595b709b636604c4b50d4b0f807e1a63661a29c9c9389cac10c9"
+        },
+        "docs/engine/evidence/zge27-scc/wall-collision-hospital.json": {
+          "kind": "add",
+          "finalSha256": "038cb19808f3c9c991bb389d43f5a57e8bb68dbce9c75bb9b7fec56a07ec4b28"
+        },
+        "scripts/zge27-scc-probes/blender_start.py": {
+          "kind": "add",
+          "finalSha256": "7cb81326f5e9d6a6009b014d731e3a56d49850dfc9479c67d3443dd1726abe69"
+        },
+        "scripts/zge27-scc-probes/build.mjs": {
+          "kind": "add",
+          "finalSha256": "81669aaaeba2d7827d94cf3c4d4a19b45ce630a395885a2837bfde00914dd463"
+        },
+        "scripts/zge27-scc-probes/build_commit_series.py": {
+          "kind": "add",
+          "finalSha256": "f175e498230c5916b55be36e65c5a28c35259083d2cdc86fdfe9ab9b62e09990"
+        },
+        "scripts/zge27-scc-probes/combat.mjs": {
+          "kind": "add",
+          "finalSha256": "3bc237990c269f84431978df13c2a398c3178beb5dda6941247badd82fde8838"
+        },
+        "scripts/zge27-scc-probes/compare_glb_geometry.py": {
+          "kind": "add",
+          "finalSha256": "b973f8830d8cc034976b9ae0a8424a3fb52645fa6967fa41f543819fe5af333f"
+        },
+        "scripts/zge27-scc-probes/death.mjs": {
+          "kind": "add",
+          "finalSha256": "fc3d02fdd50fb09f5c48c724339179df81e633896d12f8f0d0ecc2f7c0e732e8"
+        },
+        "scripts/zge27-scc-probes/manifest.mjs": {
+          "kind": "add",
+          "finalSha256": "3b97b5887249002b493f5d3f9767aa99c57dbcb2ae65207f961337810b6ccd66"
+        },
+        "scripts/zge27-scc-probes/matrix.mjs": {
+          "kind": "add",
+          "finalSha256": "de07a331733d1b36ddcfed3503fbc70d681c88bb60dd15c9b61cc71f8e29a17b"
+        },
+        "scripts/zge27-scc-probes/mp.mjs": {
+          "kind": "add",
+          "finalSha256": "60bbd2a518b8c6bb60b7c117185e7c46a5b7f0acc0ef83cd22979354908acbd4"
+        },
+        "scripts/zge27-scc-probes/perf.mjs": {
+          "kind": "add",
+          "finalSha256": "f04ccf8bb8da381375bfd8fb4248f4e7965fcaa47911d0ec7e79d0e46e85c915"
+        },
+        "scripts/zge27-scc-probes/shots.mjs": {
+          "kind": "add",
+          "finalSha256": "fcfbf1d1601716ac10d7a9ff798b6b6c5bcc43229abe379659d64ff9b8c8a808"
+        },
+        "scripts/zge27-scc-probes/sprint.mjs": {
+          "kind": "add",
+          "finalSha256": "7b7be9736d07769397928ed2733f8f509bef55b6f9575ffcc8fac0a1c9fb7c34"
+        },
+        "scripts/zge27-scc-probes/walk.mjs": {
+          "kind": "add",
+          "finalSha256": "bfd0b56fceb6e7d17df9bc620d3881834f9a0d083bf226842be211eeaec8e7f4"
+        },
+        "scripts/zge27-scc-probes/zge271-mpreconnect.mjs": {
+          "kind": "add",
+          "finalSha256": "5e68b8c5f9a1af0707c8e5ef2daddaeeb10639fd5026769969407f8b14b7b115"
+        },
+        "scripts/zge27-scc-probes/zge271-mpsoak.mjs": {
+          "kind": "add",
+          "finalSha256": "55e2006c1b3cdf80641a03b282a04f59e8fefa02e98522637aa55f1d96f5948f"
+        },
+        "scripts/zge27-scc-probes/zge271-perfu.mjs": {
+          "kind": "add",
+          "finalSha256": "1f4e013009edf8b4cf898bfca58a827f069af1f528ff81fd9787cf6782ac30f0"
+        },
+        "scripts/zge27-scc-probes/zge271-regen.py": {
+          "kind": "add",
+          "finalSha256": "a36f2ea1e9d29e8109259c0a0d9947ed0a1255f9ef286ff3faab29fdd40848c5"
+        },
+        "scripts/zge27-scc-probes/zge271-soak.mjs": {
+          "kind": "add",
+          "finalSha256": "5b551db744dbd844b4b1c72c8e8c44ed70f8dc235683b18556cbbe16f242c634"
+        },
+        "scripts/zge27-scc-probes/zge271-states.mjs": {
+          "kind": "add",
+          "finalSha256": "16c961cb5e1b8b207ec35214e1fb8b0d645e07beb4797bd4da5496ee2c511d81"
+        },
+        "scripts/zge27-scc-probes/zge271-surveydiag.mjs": {
+          "kind": "add",
+          "finalSha256": "7db280f80857a128bde9750a4c0c43b16b32832c7f20738beca5d91ac8c676bd"
+        },
+        "scripts/zge27-scc-probes/zge271-trees.mjs": {
+          "kind": "add",
+          "finalSha256": "bd4e4f39ddf841a44c1e00c7a5a3305364105721229a9235859b20984d9ac67f"
+        },
+        "scripts/zge27-scc-probes/zge271-worlds.mjs": {
+          "kind": "add",
+          "finalSha256": "bc8c7b4459c05a8c9d2c76b1ce7bc2b0ba0dfc5b640e72ba28b1721ef251ef4c"
+        }
+      }
+    }
+  ],
+  "binaries": {
+    "assets/models/buildings/boat.glb": {
+      "sha256": "b575b3f7cb2eebdd454d3e03bcb91d86b5fa0ff3b6e2cbb279f5d13eca84fef1",
+      "bytes": 97756,
+      "commit": "C2-construction"
+    },
+    "assets/models/buildings/bridge.glb": {
+      "sha256": "422c1ec0e75827fd1465e857e44664bd9a3d5786141e09d310a0ff2e5358d823",
+      "bytes": 457404,
+      "commit": "C2-construction"
+    },
+    "assets/models/buildings/capitol.glb": {
+      "sha256": "0bdedd98fcedc6db46b1150af0c1f42be4080631c6cf9c20787f242832aa72ff",
+      "bytes": 270540,
+      "commit": "C2-construction"
+    },
+    "assets/models/buildings/commerce.glb": {
+      "sha256": "1adac961776d185b9a34010d579a7f6d886e5496fe86ec42d9c5af9a7e663de2",
+      "bytes": 170352,
+      "commit": "C2-construction"
+    },
+    "assets/models/buildings/communications.glb": {
+      "sha256": "1b37d932d7c48e89e1e74a9b6caaba59865ba92cb9efc77e16478abf1a9961bb",
+      "bytes": 332916,
+      "commit": "C2-construction"
+    },
+    "assets/models/buildings/corporate_hq.glb": {
+      "sha256": "906ae7ce6b887e78c1524f827e078b6f62253f7ac9c97bac12903776a14c65c3",
+      "bytes": 187036,
+      "commit": "C2-construction"
+    },
+    "assets/models/buildings/defense.glb": {
+      "sha256": "8bc3e5de9cbd63dc094849c4aa02c66fa706a785359b1af275cbf91da4f4d697",
+      "bytes": 131640,
+      "commit": "C2-construction"
+    },
+    "assets/models/buildings/defense_contractor.glb": {
+      "sha256": "3f43c9e23c61cd8cc930ff4732425c38ab60961d9ef365011724185be516ef5f",
+      "bytes": 204316,
+      "commit": "C2-construction"
+    },
+    "assets/models/buildings/habitat.glb": {
+      "sha256": "cd809befc05829e6081d4a470cee9417078d397208bb5430a70480462ecf19d5",
+      "bytes": 188016,
+      "commit": "C2-construction"
+    },
+    "assets/models/buildings/hospital.glb": {
+      "sha256": "a370e4dc989cb4ededb792575c8ae1ab6ff95e0067afc0145b04733266789c7e",
+      "bytes": 213032,
+      "commit": "C2-construction"
+    },
+    "assets/models/buildings/planetary_capitol.glb": {
+      "sha256": "4d273b9f073a9347c4077aa230118d40da01a60a00c1cbb18fef4b9de088e8b1",
+      "bytes": 261012,
+      "commit": "C2-construction"
+    },
+    "assets/models/buildings/power.glb": {
+      "sha256": "9ad98af4c94e70b79134a0af6759bccb33e99db8ad1db06cc7e96c1b137596f0",
+      "bytes": 211904,
+      "commit": "C2-construction"
+    },
+    "assets/models/buildings/stock_exchange.glb": {
+      "sha256": "670094566176b6c04e42bab56c40d979c91c5edb7aa0ddb4d846f1e6d4e2376a",
+      "bytes": 266184,
+      "commit": "C2-construction"
+    },
+    "assets/models/buildings/transit.glb": {
+      "sha256": "201f5d2db60650daa0fd026adb8d7d61cd4ddb4a67963b4f122cd5a753610427",
+      "bytes": 208704,
+      "commit": "C2-construction"
+    },
+    "assets/models/buildings/university.glb": {
+      "sha256": "828be2e66f9fff98ee7db3f30715d2a93c4706f625791bd05176b348be26cf42",
+      "bytes": 198324,
+      "commit": "C2-construction"
+    },
+    "assets/models/buildings/war_economy.glb": {
+      "sha256": "a484f11160862ea16b1873feb22834223282a0782b4b3b765b9ea45bfb7e96e6",
+      "bytes": 168960,
+      "commit": "C2-construction"
+    },
+    "assets/models/buildings/water.glb": {
+      "sha256": "1c1298a8229415284e765e18f1b2c4442215a685d2b09d7c6d61a1f26dbb75c4",
+      "bytes": 271376,
+      "commit": "C2-construction"
+    },
+    "assets/models/buildings/zek_archive.glb": {
+      "sha256": "7eb04762cd2ef62a8b123843f07da125939898a4a089f5a43aa4e12a21da60d8",
+      "bytes": 85736,
+      "commit": "C2-construction"
+    },
+    "assets/models/buildings/zek_beacon.glb": {
+      "sha256": "a0958a4b4e998e67a242ab047e7d1f272f86fc1c03fe100a4fbcac126bc20012",
+      "bytes": 121668,
+      "commit": "C2-construction"
+    },
+    "assets/models/buildings/zek_clinic.glb": {
+      "sha256": "76f6b93ab649cccaebfb8ef3e468c6977ff4e09a843de2f18ba4d6486e0958c7",
+      "bytes": 169416,
+      "commit": "C2-construction"
+    },
+    "assets/models/buildings/zek_grove.glb": {
+      "sha256": "97313184189c1adc3ef0180622182f7080220e2224fab6702199c618829e0341",
+      "bytes": 97608,
+      "commit": "C2-construction"
+    },
+    "assets/models/buildings/zek_habitat.glb": {
+      "sha256": "3a1337744ffe236da207aba9cbdbbefac1aa82c247a51d6aedf6a932e90ec787",
+      "bytes": 182772,
+      "commit": "C2-construction"
+    },
+    "assets/models/buildings/zek_market.glb": {
+      "sha256": "1ff7a667b6b1c4775b26e12ba00e0912db323c747f3cab578b7159c86e828f8b",
+      "bytes": 119268,
+      "commit": "C2-construction"
+    },
+    "assets/models/buildings/zek_transit.glb": {
+      "sha256": "0440063aab3727986132aac20699ac6b4850350a993951eef1b487cf614b4b03",
+      "bytes": 103048,
+      "commit": "C2-construction"
+    },
+    "assets/models/buildings/zek_watch.glb": {
+      "sha256": "078b56f6e0060addbccba1b705ead3f8f3476c222bba202e95d053def85701eb",
+      "bytes": 86184,
+      "commit": "C2-construction"
+    },
+    "assets/models/buildings/zek_watershed.glb": {
+      "sha256": "c3fee6b60544f0326f30cd347dfbbbdff80e7f6bb757590a539d477553f0e89f",
+      "bytes": 115812,
+      "commit": "C2-construction"
+    },
+    "assets/source-art/buildings/zeknova-buildings-zge27.blend": {
+      "sha256": "f7b5651ecc718bd76db82ad52d04735df272939e536e1e4784f5c9be085d5650",
+      "bytes": 1281399,
+      "commit": "C2-construction"
+    },
+    "docs/engine/evidence/zge27-scc/colony-a-command.png": {
+      "sha256": "1b55190aee8faea187683d4b8bcf3d7500d2e4bdff992a5574acefe39c64c605",
+      "bytes": 1687323,
+      "commit": "C6-docs"
+    },
+    "docs/engine/evidence/zge27-scc/colony-a-explore.png": {
+      "sha256": "1a1929fca96522fa45c018c8ad13563a6ffda20c5be20ee4068c229e6b559da8",
+      "bytes": 1645335,
+      "commit": "C6-docs"
+    },
+    "docs/engine/evidence/zge27-scc/colony-b-command.png": {
+      "sha256": "06edc5d5ea1ebd9a6af09bc30352a26ed2b5cf4b4cf2791e6858e488ef2e578b",
+      "bytes": 1497579,
+      "commit": "C6-docs"
+    },
+    "docs/engine/evidence/zge27-scc/colony-b-explore.png": {
+      "sha256": "653018f903cfa84e5c77cbfb1f989adb4c2866e98bc6bd97aa1778f9072a9336",
+      "bytes": 1698614,
+      "commit": "C6-docs"
+    },
+    "docs/engine/evidence/zge27-scc/zeknovan-aid-command.png": {
+      "sha256": "b8363270663ab0e3b7f8468265c61fd41bfcd614283f62f3fc065e772f709332",
+      "bytes": 1669105,
+      "commit": "C6-docs"
+    },
+    "docs/engine/evidence/zge27-scc/zeknovan-aid-explore.png": {
+      "sha256": "d2dfebc2bc3654fe2ee00598d01252e733a37c52bf501519a162d2912651508b",
+      "bytes": 1766929,
+      "commit": "C6-docs"
+    }
+  },
+  "replayVerified": true,
+  "replayMismatches": []
+}

@@ -1,0 +1,304 @@
+{
+  "world": "zeknova-verdant-reclamation",
+  "revision": 5,
+  "run": "field-team",
+  "phases": [
+    1,
+    2,
+    3
+  ],
+  "errors": [],
+  "checks": [
+    {
+      "name": "Two separately authenticated officers joined the pinned world release",
+      "before": {
+        "stage": "waiting",
+        "hp": 180,
+        "phase": 1,
+        "tick": 0,
+        "version": 48,
+        "officers": [
+          {
+            "hp": 100,
+            "hits": 0,
+            "credits": 0,
+            "seq": 81
+          },
+          {
+            "hp": 100,
+            "hits": 0,
+            "credits": 0,
+            "seq": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "PHP restarted during combat with the same authority epoch",
+      "before": {
+        "stage": "flight",
+        "hp": 150,
+        "phase": 1,
+        "tick": 77,
+        "version": 187,
+        "officers": [
+          {
+            "hp": 100,
+            "hits": 4,
+            "credits": 0,
+            "seq": 159
+          },
+          {
+            "hp": 88,
+            "hits": 6,
+            "credits": 0,
+            "seq": 76
+          }
+        ]
+      },
+      "after": {
+        "stage": "flight",
+        "hp": 150,
+        "phase": 1,
+        "tick": 78,
+        "version": 190,
+        "officers": [
+          {
+            "hp": 88,
+            "hits": 4,
+            "credits": 0,
+            "seq": 162
+          },
+          {
+            "hp": 88,
+            "hits": 6,
+            "credits": 0,
+            "seq": 77
+          }
+        ]
+      }
+    },
+    {
+      "name": "Independent disconnect and reconnect retained the live fight",
+      "before": {
+        "stage": "flight",
+        "hp": 90,
+        "phase": 2,
+        "tick": 179,
+        "version": 390,
+        "officers": [
+          {
+            "hp": 88,
+            "hits": 10,
+            "credits": 0,
+            "seq": 273
+          },
+          {
+            "hp": 88,
+            "hits": 15,
+            "credits": 0,
+            "seq": 190
+          }
+        ]
+      },
+      "after": {
+        "stage": "flight",
+        "hp": 84,
+        "phase": 2,
+        "tick": 190,
+        "version": 402,
+        "officers": [
+          {
+            "hp": 88,
+            "hits": 11,
+            "credits": 0,
+            "seq": 283
+          },
+          {
+            "hp": 76,
+            "hits": 16,
+            "credits": 0,
+            "seq": 193
+          }
+        ]
+      }
+    },
+    {
+      "name": "Both officers earned the same server-owned outcome and settlement",
+      "result": {
+        "stage": "complete",
+        "hp": 0,
+        "phase": 3,
+        "tick": 335,
+        "version": 693,
+        "resolution": {
+          "mission": "forest-expedition",
+          "guardian": "forest_serephina",
+          "round": 1,
+          "completedTick": 335,
+          "rewardedOfficers": 2
+        },
+        "officers": [
+          {
+            "hp": 76,
+            "hits": 24,
+            "credits": 100,
+            "timber": 25,
+            "iron": 15,
+            "seq": 451
+          },
+          {
+            "hp": 52,
+            "hits": 29,
+            "credits": 100,
+            "timber": 25,
+            "iron": 15,
+            "seq": 362
+          }
+        ]
+      }
+    },
+    {
+      "name": "Concurrent retry intents preserved completed state and credits",
+      "result": {
+        "stage": "complete",
+        "hp": 0,
+        "phase": 3,
+        "tick": 335,
+        "version": 697,
+        "resolution": {
+          "mission": "forest-expedition",
+          "guardian": "forest_serephina",
+          "round": 1,
+          "completedTick": 335,
+          "rewardedOfficers": 2
+        },
+        "officers": [
+          {
+            "hp": 76,
+            "hits": 24,
+            "credits": 100,
+            "timber": 25,
+            "iron": 15,
+            "seq": 456
+          },
+          {
+            "hp": 52,
+            "hits": 29,
+            "credits": 100,
+            "timber": 25,
+            "iron": 15,
+            "seq": 367
+          }
+        ]
+      }
+    },
+    {
+      "name": "Fresh authentication restored the same officer and original reward receipt",
+      "result": {
+        "stage": "complete",
+        "hp": 0,
+        "phase": 3,
+        "tick": 335,
+        "version": 722,
+        "resolution": {
+          "mission": "forest-expedition",
+          "guardian": "forest_serephina",
+          "round": 1,
+          "completedTick": 335,
+          "rewardedOfficers": 2
+        },
+        "officers": [
+          {
+            "hp": 76,
+            "hits": 24,
+            "credits": 100,
+            "timber": 25,
+            "iron": 15,
+            "seq": 499
+          },
+          {
+            "hp": 52,
+            "hits": 29,
+            "credits": 100,
+            "timber": 25,
+            "iron": 15,
+            "seq": 370
+          }
+        ]
+      }
+    }
+  ],
+  "remoteMotion": [
+    {
+      "states": [
+        "idle",
+        "walk",
+        "fire"
+      ],
+      "walkSamples": [
+        0.5288800979545533,
+        0.5383331054545615,
+        0.5479006948739052,
+        0.5581557757238914,
+        0.5669785827273139,
+        0.5769472088216465,
+        0.5865147982239163,
+        0.5961969695455214,
+        0.6125094687003462,
+        0.6267594679459749,
+        0.6425094671357243,
+        0.6582594663254737,
+        0.6744782154628363,
+        0.6889157147154499,
+        0.704672004450302,
+        0.7183505417119258,
+        0.732981382194746,
+        0.7476987956929839,
+        0.7619833440883325,
+        0.7761813194682632
+      ],
+      "castPhases": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "states": [
+        "idle",
+        "walk",
+        "fire"
+      ],
+      "walkSamples": [
+        0.52873477363718,
+        0.5367786612352621,
+        0.5444771057990879,
+        0.5507937782553034,
+        0.5676711375066561,
+        0.5712242657623581,
+        0.5757150250900309,
+        0.5836108656713308,
+        0.5963907168746161,
+        0.6092457436911379,
+        0.6223262972577537,
+        0.6339785145313372,
+        0.64623213657639,
+        0.6590119877796753,
+        0.6751369869275151,
+        0.6906057361207569,
+        0.7060744853139987,
+        0.7349494838192262,
+        0.7427307334245782,
+        0.7526682329007093
+      ],
+      "castPhases": [
+        1,
+        2,
+        3
+      ]
+    }
+  ],
+  "status": "PASS",
+  "legacyWrites": []
+}

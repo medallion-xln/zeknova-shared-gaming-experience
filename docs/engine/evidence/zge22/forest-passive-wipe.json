@@ -1,0 +1,24 @@
+{
+  "backend": "WebGPU",
+  "checks": [
+    "keyboard movement and directional dodge acknowledged",
+    "second authenticated officer joined the running Forest round",
+    "second officer rejoined during combat"
+  ],
+  "phases": [
+    1
+  ],
+  "errors": [],
+  "dodgeAckMs": 43.7,
+  "performance": {
+    "backend": "iR",
+    "webGPU": true,
+    "samples": 240,
+    "p50": 16.699999999720603,
+    "p95": 17.100000000093132,
+    "p99": 17.5,
+    "max": 19
+  },
+  "status": "FAIL",
+  "reason": "Error: crew fell before resolution\n    at file:///Users/dwaynecampbell/Desktop/zeknova-shared-gaming-experience/scripts/zge22-forest-browser.mjs:56:33\n    at runNextTicks (node:internal/process/task_queues:64:5)\n    at process.processImmediate (node:internal/timers:452:9)\n    at process.callbackTrampoline (node:internal/async_hooks:130:17)"
+}

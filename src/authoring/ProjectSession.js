@@ -70,6 +70,9 @@ export async function createProjectSession({ params = new URLSearchParams(locati
     // The runtime also writes browser fallback keys. Keep the entire preview's
     // storage private to its own window, in addition to intercepting all APIs.
     const values=new Map();
+    // The HUD layout is this browser's display preference, not game state:
+    // carry it into the playtest so it shows what the author has turned on.
+    try { const hud=storage?.getItem('zeknova.hud.parts.v1'); if(hud!==null&&hud!==undefined) values.set('zeknova.hud.parts.v1',hud); } catch {}
     const memory={getItem:k=>values.get(String(k))??null,setItem:(k,v)=>values.set(String(k),String(v)),removeItem:k=>values.delete(String(k)),clear:()=>values.clear(),key:i=>[...values.keys()][i]??null,get length(){return values.size;}};
     Object.defineProperty(globalThis,'localStorage',{configurable:true,value:memory});
     if(world){

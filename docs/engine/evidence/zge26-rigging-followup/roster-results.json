@@ -1,0 +1,795 @@
+{
+  "schema": "ZGE26_RIGGING_EVIDENCE_V1",
+  "scope": "Structural audits and scoped native test results. Full visual and motion acceptance is open.",
+  "characters": [
+    {
+      "id": "ensign",
+      "name": "Ensign",
+      "model": "assets/models/ensign-engineer.glb",
+      "category": "officer",
+      "rigStatus": "MIXAMO_RETARGETABLE",
+      "authoredActionGaps": [
+        "idle",
+        "strafe_left",
+        "strafe_right",
+        "jump",
+        "land",
+        "dodge",
+        "reload",
+        "hit",
+        "respawn"
+      ],
+      "structuralDecode": "PASS",
+      "blender": "IMPORTED",
+      "sampleEvidence": [
+        {
+          "test": "native-worlds",
+          "worlds": [
+            "zeknova",
+            "zeknova-ancient-convergence",
+            "zeknova-ashfall-meridian",
+            "zeknova-eclipse-basin",
+            "zeknova-shattered-frontier",
+            "zeknova-verdant-reclamation"
+          ],
+          "shots": 18
+        }
+      ],
+      "fullCertification": false,
+      "remediation": "1.82 m actor target; 0.34 m capsule radius; right hand mount and weapon-specific secondary support. Verify full sole contact/direction/respawn."
+    },
+    {
+      "id": "ensign-support",
+      "name": "Ensign support unit",
+      "model": "assets/models/ensign-support-scout.glb",
+      "category": "support",
+      "rigStatus": "CUSTOM_NONHUMANOID_RIG",
+      "authoredActionGaps": [
+        "idle",
+        "walk",
+        "run"
+      ],
+      "structuralDecode": "PASS",
+      "blender": "IMPORTED",
+      "sampleEvidence": [],
+      "fullCertification": false,
+      "remediation": "Validate independent rig and motion in command mode."
+    },
+    {
+      "id": "lieutenant",
+      "name": "Lieutenant",
+      "model": "assets/models/lieutenant-astronaut.glb",
+      "category": "officer",
+      "rigStatus": "MIXAMO_RETARGETABLE",
+      "authoredActionGaps": [
+        "idle",
+        "strafe_left",
+        "strafe_right",
+        "jump",
+        "land",
+        "dodge",
+        "fire_rifle",
+        "fire_heavy",
+        "reload",
+        "hit",
+        "death",
+        "respawn"
+      ],
+      "structuralDecode": "PASS",
+      "blender": "IMPORTED",
+      "sampleEvidence": [
+        {
+          "test": "native-worlds",
+          "worlds": [
+            "zeknova",
+            "zeknova-ancient-convergence",
+            "zeknova-ashfall-meridian",
+            "zeknova-eclipse-basin",
+            "zeknova-shattered-frontier",
+            "zeknova-verdant-reclamation"
+          ],
+          "shots": 18
+        }
+      ],
+      "fullCertification": false,
+      "remediation": "1.82 m actor target; 0.34 m capsule radius; right hand mount and weapon-specific secondary support. Verify full sole contact/direction/respawn."
+    },
+    {
+      "id": "lieutenant-support",
+      "name": "Lieutenant support unit",
+      "model": "assets/models/lieutenant-mech-walk.glb",
+      "category": "support",
+      "rigStatus": "MIXAMO_RETARGETABLE",
+      "authoredActionGaps": [
+        "idle"
+      ],
+      "structuralDecode": "PASS",
+      "blender": "IMPORTED",
+      "sampleEvidence": [],
+      "fullCertification": false,
+      "remediation": "Validate independent rig and motion in command mode."
+    },
+    {
+      "id": "captain",
+      "name": "Captain",
+      "model": "assets/models/captain-engineer-walk.glb",
+      "category": "officer",
+      "rigStatus": "MIXAMO_RETARGETABLE",
+      "authoredActionGaps": [
+        "idle",
+        "strafe_left",
+        "strafe_right",
+        "jump",
+        "land",
+        "dodge",
+        "fire_rifle",
+        "fire_heavy",
+        "reload",
+        "hit",
+        "death",
+        "respawn"
+      ],
+      "structuralDecode": "PASS",
+      "blender": "IMPORTED",
+      "sampleEvidence": [
+        {
+          "test": "native-worlds",
+          "worlds": [
+            "zeknova",
+            "zeknova-ancient-convergence",
+            "zeknova-ashfall-meridian",
+            "zeknova-eclipse-basin",
+            "zeknova-shattered-frontier",
+            "zeknova-verdant-reclamation"
+          ],
+          "shots": 18
+        }
+      ],
+      "fullCertification": false,
+      "remediation": "1.82 m actor target; 0.34 m capsule radius; right hand mount and weapon-specific secondary support. Verify full sole contact/direction/respawn."
+    },
+    {
+      "id": "captain-support",
+      "name": "Captain support unit",
+      "model": "assets/models/captain-mech-walk.glb",
+      "category": "support",
+      "rigStatus": "MIXAMO_RETARGETABLE",
+      "authoredActionGaps": [
+        "idle"
+      ],
+      "structuralDecode": "PASS",
+      "blender": "IMPORTED",
+      "sampleEvidence": [],
+      "fullCertification": false,
+      "remediation": "Validate independent rig and motion in command mode."
+    },
+    {
+      "id": "stalker",
+      "name": "Stalker",
+      "model": "assets/models/zeknovan-stalker-walk.glb",
+      "category": "enemy",
+      "rigStatus": "MIXAMO_RETARGETABLE",
+      "authoredActionGaps": [
+        "idle",
+        "attack",
+        "hit",
+        "death"
+      ],
+      "structuralDecode": "PASS",
+      "blender": "IMPORTED",
+      "sampleEvidence": [
+        {
+          "test": "enemy-archetypes",
+          "movingJoints": true,
+          "runAsset": [
+            "/assets/models/motion/zeknovan-stalker-run.glb"
+          ]
+        },
+        {
+          "test": "patrols",
+          "defeatedByOfficer": 1
+        }
+      ],
+      "fullCertification": false,
+      "remediation": "Native role collider/AI. Validate authored turns, telegraphs, contact, reactions and asset fallback."
+    },
+    {
+      "id": "saboteur",
+      "name": "Saboteur",
+      "model": "assets/models/zeknovan-saboteur-walk.glb",
+      "category": "enemy",
+      "rigStatus": "MIXAMO_RETARGETABLE",
+      "authoredActionGaps": [
+        "idle",
+        "attack",
+        "hit",
+        "death"
+      ],
+      "structuralDecode": "PASS",
+      "blender": "IMPORTED",
+      "sampleEvidence": [
+        {
+          "test": "enemy-archetypes",
+          "movingJoints": true,
+          "runAsset": [
+            "/assets/models/motion/zeknovan-saboteur-run.glb"
+          ]
+        },
+        {
+          "test": "patrols",
+          "defeatedByOfficer": 1
+        }
+      ],
+      "fullCertification": false,
+      "remediation": "Native role collider/AI. Validate authored turns, telegraphs, contact, reactions and asset fallback."
+    },
+    {
+      "id": "spitter",
+      "name": "Spitter",
+      "model": "assets/models/zeknovan-spitter-walk.glb",
+      "category": "enemy",
+      "rigStatus": "MIXAMO_RETARGETABLE",
+      "authoredActionGaps": [
+        "idle",
+        "attack",
+        "hit",
+        "death"
+      ],
+      "structuralDecode": "PASS",
+      "blender": "IMPORTED",
+      "sampleEvidence": [
+        {
+          "test": "enemy-archetypes",
+          "movingJoints": false,
+          "runAsset": [
+            "/assets/models/motion/zeknovan-spitter-run.glb"
+          ]
+        },
+        {
+          "test": "patrols",
+          "defeatedByOfficer": 1
+        }
+      ],
+      "fullCertification": false,
+      "remediation": "Native role collider/AI. Validate authored turns, telegraphs, contact, reactions and asset fallback."
+    },
+    {
+      "id": "skyray",
+      "name": "Skyray",
+      "model": "assets/models/zeknovan-skyray-walk.glb",
+      "category": "enemy",
+      "rigStatus": "MIXAMO_RETARGETABLE",
+      "authoredActionGaps": [
+        "idle",
+        "attack",
+        "hit",
+        "death"
+      ],
+      "structuralDecode": "PASS",
+      "blender": "IMPORTED",
+      "sampleEvidence": [
+        {
+          "test": "enemy-archetypes",
+          "movingJoints": true,
+          "runAsset": [
+            "/assets/models/motion/zeknovan-skyray-run.glb"
+          ]
+        },
+        {
+          "test": "patrols",
+          "defeatedByOfficer": 1
+        }
+      ],
+      "fullCertification": false,
+      "remediation": "Native role collider/AI. Validate authored turns, telegraphs, contact, reactions and asset fallback."
+    },
+    {
+      "id": "burrower",
+      "name": "Burrower",
+      "model": "assets/models/zeknovan-burrower.glb",
+      "category": "enemy",
+      "rigStatus": "CUSTOM_NONHUMANOID_RIG",
+      "authoredActionGaps": [
+        "idle",
+        "attack",
+        "hit",
+        "death"
+      ],
+      "structuralDecode": "PASS",
+      "blender": "IMPORTED",
+      "sampleEvidence": [
+        {
+          "test": "enemy-archetypes",
+          "movingJoints": true,
+          "runAsset": []
+        },
+        {
+          "test": "patrols",
+          "defeatedByOfficer": 1
+        }
+      ],
+      "fullCertification": false,
+      "remediation": "Native role collider/AI. Validate authored turns, telegraphs, contact, reactions and asset fallback."
+    },
+    {
+      "id": "juggernaut",
+      "name": "Juggernaut",
+      "model": "assets/models/zeknovan-juggernaut-walk.glb",
+      "category": "enemy",
+      "rigStatus": "MIXAMO_RETARGETABLE",
+      "authoredActionGaps": [
+        "idle",
+        "attack",
+        "hit",
+        "death"
+      ],
+      "structuralDecode": "PASS",
+      "blender": "IMPORTED",
+      "sampleEvidence": [
+        {
+          "test": "enemy-archetypes",
+          "movingJoints": true,
+          "runAsset": [
+            "/assets/models/motion/zeknovan-juggernaut-run.glb"
+          ]
+        },
+        {
+          "test": "juggernaut",
+          "defeatedByOfficer": 1
+        }
+      ],
+      "fullCertification": false,
+      "remediation": "Native role collider/AI. Validate authored turns, telegraphs, contact, reactions and asset fallback."
+    },
+    {
+      "id": "desert_sunscar_colossus",
+      "name": "The Sunscar Colossus",
+      "model": "assets/models/boss-sunscar-colossus.glb",
+      "category": "guardian",
+      "rigStatus": "MIXAMO_RETARGETABLE",
+      "authoredActionGaps": [
+        "attack",
+        "defeat"
+      ],
+      "structuralDecode": "PASS",
+      "blender": "IMPORTED",
+      "sampleEvidence": [
+        {
+          "test": "guardian-practice",
+          "phases": [
+            "phase_1",
+            "phase_2",
+            "phase_3"
+          ],
+          "dodge": true,
+          "exited": true
+        }
+      ],
+      "fullCertification": false,
+      "remediation": "Preserve encounter-controlled scale, weak point and authored phases. Inspect all phase, damage and exit motion."
+    },
+    {
+      "id": "wetlands_mire_siren",
+      "name": "The Mire Siren",
+      "model": "assets/models/boss-mire-siren.glb",
+      "category": "guardian",
+      "rigStatus": "MIXAMO_RETARGETABLE",
+      "authoredActionGaps": [
+        "idle",
+        "attack",
+        "defeat"
+      ],
+      "structuralDecode": "PASS",
+      "blender": "IMPORTED",
+      "sampleEvidence": [
+        {
+          "test": "guardian-practice",
+          "phases": [
+            "phase_1",
+            "phase_2",
+            "phase_3"
+          ],
+          "dodge": true,
+          "exited": true
+        }
+      ],
+      "fullCertification": false,
+      "remediation": "Preserve encounter-controlled scale, weak point and authored phases. Inspect all phase, damage and exit motion."
+    },
+    {
+      "id": "forest_ancient_thornwarden",
+      "name": "The Ancient Thornwarden",
+      "model": "assets/models/boss-ancient-thornwarden.glb",
+      "category": "guardian",
+      "rigStatus": "MIXAMO_RETARGETABLE",
+      "authoredActionGaps": [
+        "attack",
+        "defeat"
+      ],
+      "structuralDecode": "PASS",
+      "blender": "IMPORTED",
+      "sampleEvidence": [
+        {
+          "test": "guardian-practice",
+          "phases": [
+            "phase_1",
+            "phase_2",
+            "phase_3"
+          ],
+          "dodge": true,
+          "exited": true
+        }
+      ],
+      "fullCertification": false,
+      "remediation": "Preserve encounter-controlled scale, weak point and authored phases. Inspect all phase, damage and exit motion."
+    },
+    {
+      "id": "highlands_stormback",
+      "name": "The Stormback",
+      "model": "assets/models/boss-stormback.glb",
+      "category": "guardian",
+      "rigStatus": "MIXAMO_RETARGETABLE",
+      "authoredActionGaps": [
+        "attack",
+        "defeat"
+      ],
+      "structuralDecode": "PASS",
+      "blender": "IMPORTED",
+      "sampleEvidence": [
+        {
+          "test": "guardian-practice",
+          "phases": [
+            "phase_1",
+            "phase_2",
+            "phase_3"
+          ],
+          "dodge": true,
+          "exited": true
+        }
+      ],
+      "fullCertification": false,
+      "remediation": "Preserve encounter-controlled scale, weak point and authored phases. Inspect all phase, damage and exit motion."
+    },
+    {
+      "id": "arctic_white_screecher",
+      "name": "The White Screecher",
+      "model": "assets/models/boss-white-screecher.glb",
+      "category": "guardian",
+      "rigStatus": "MIXAMO_RETARGETABLE",
+      "authoredActionGaps": [
+        "idle",
+        "attack",
+        "defeat"
+      ],
+      "structuralDecode": "PASS",
+      "blender": "IMPORTED",
+      "sampleEvidence": [
+        {
+          "test": "guardian-practice",
+          "phases": [
+            "phase_1",
+            "phase_2",
+            "phase_3"
+          ],
+          "dodge": true,
+          "exited": true
+        }
+      ],
+      "fullCertification": false,
+      "remediation": "Preserve encounter-controlled scale, weak point and authored phases. Inspect all phase, damage and exit motion."
+    },
+    {
+      "id": "wetlands_drowned_tremor",
+      "name": "The Drowned Tremor",
+      "model": "assets/models/boss-drowned-tremor.glb",
+      "category": "guardian",
+      "rigStatus": "MIXAMO_RETARGETABLE",
+      "authoredActionGaps": [
+        "idle",
+        "attack",
+        "defeat"
+      ],
+      "structuralDecode": "PASS",
+      "blender": "IMPORTED",
+      "sampleEvidence": [
+        {
+          "test": "guardian-practice",
+          "phases": [
+            "phase_1",
+            "phase_2",
+            "phase_3"
+          ],
+          "dodge": true,
+          "exited": true
+        }
+      ],
+      "fullCertification": false,
+      "remediation": "Preserve encounter-controlled scale, weak point and authored phases. Inspect all phase, damage and exit motion."
+    },
+    {
+      "id": "arctic_archive_shade",
+      "name": "The Archive Shade",
+      "model": "assets/models/boss-archive-shade.glb",
+      "category": "guardian",
+      "rigStatus": "MIXAMO_RETARGETABLE",
+      "authoredActionGaps": [
+        "attack",
+        "defeat"
+      ],
+      "structuralDecode": "PASS",
+      "blender": "IMPORTED",
+      "sampleEvidence": [
+        {
+          "test": "guardian-practice",
+          "phases": [
+            "phase_1",
+            "phase_2",
+            "phase_3"
+          ],
+          "dodge": true,
+          "exited": true
+        }
+      ],
+      "fullCertification": false,
+      "remediation": "Preserve encounter-controlled scale, weak point and authored phases. Inspect all phase, damage and exit motion."
+    },
+    {
+      "id": "forest_serephina",
+      "name": "Serephina",
+      "model": "assets/models/boss-serephina.glb",
+      "category": "guardian",
+      "rigStatus": "CUSTOM_HUMANOID_RIG",
+      "authoredActionGaps": [
+        "attack",
+        "defeat"
+      ],
+      "structuralDecode": "PASS",
+      "blender": "IMPORTED",
+      "sampleEvidence": [
+        {
+          "test": "guardian-practice",
+          "phases": [
+            "phase_1",
+            "phase_2",
+            "phase_3"
+          ],
+          "dodge": true,
+          "exited": true
+        }
+      ],
+      "fullCertification": false,
+      "remediation": "Preserve encounter-controlled scale, weak point and authored phases. Inspect all phase, damage and exit motion."
+    },
+    {
+      "id": "desert_cinder_scrapper",
+      "name": "The Obsidian Demon Knight",
+      "model": "assets/models/boss-obsidian-knight.glb",
+      "category": "guardian",
+      "rigStatus": "MIXAMO_RETARGETABLE",
+      "authoredActionGaps": [
+        "idle",
+        "attack",
+        "defeat"
+      ],
+      "structuralDecode": "PASS",
+      "blender": "IMPORTED",
+      "sampleEvidence": [
+        {
+          "test": "guardian-practice",
+          "phases": [
+            "phase_1",
+            "phase_2",
+            "phase_3"
+          ],
+          "dodge": true,
+          "exited": true
+        }
+      ],
+      "fullCertification": false,
+      "remediation": "Preserve encounter-controlled scale, weak point and authored phases. Inspect all phase, damage and exit motion."
+    },
+    {
+      "id": "wetlands_broodwarden",
+      "name": "The Insect King",
+      "model": "assets/models/boss-insect-king.glb",
+      "category": "guardian",
+      "rigStatus": "MIXAMO_RETARGETABLE",
+      "authoredActionGaps": [
+        "idle",
+        "attack",
+        "defeat"
+      ],
+      "structuralDecode": "PASS",
+      "blender": "IMPORTED",
+      "sampleEvidence": [
+        {
+          "test": "guardian-practice",
+          "phases": [
+            "phase_1",
+            "phase_2",
+            "phase_3"
+          ],
+          "dodge": true,
+          "exited": true
+        }
+      ],
+      "fullCertification": false,
+      "remediation": "Preserve encounter-controlled scale, weak point and authored phases. Inspect all phase, damage and exit motion."
+    },
+    {
+      "id": "highlands_sentinel_prime",
+      "name": "Sentinel Prime",
+      "model": "assets/models/boss-sentinel-prime.glb",
+      "category": "guardian",
+      "rigStatus": "CUSTOM_NONHUMANOID_RIG",
+      "authoredActionGaps": [
+        "idle",
+        "attack",
+        "defeat"
+      ],
+      "structuralDecode": "PASS",
+      "blender": "IMPORTED",
+      "sampleEvidence": [
+        {
+          "test": "guardian-practice",
+          "phases": [
+            "phase_1",
+            "phase_2",
+            "phase_3"
+          ],
+          "dodge": true,
+          "exited": true
+        }
+      ],
+      "fullCertification": false,
+      "remediation": "Preserve encounter-controlled scale, weak point and authored phases. Inspect all phase, damage and exit motion."
+    },
+    {
+      "id": "forest_max_orphanage",
+      "name": "Max",
+      "model": "assets/models/boss-max-orphanage.glb",
+      "category": "guardian",
+      "rigStatus": "CUSTOM_NONHUMANOID_RIG",
+      "authoredActionGaps": [
+        "idle",
+        "attack",
+        "defeat"
+      ],
+      "structuralDecode": "PASS",
+      "blender": "IMPORTED",
+      "sampleEvidence": [
+        {
+          "test": "guardian-practice",
+          "phases": [
+            "phase_1",
+            "phase_2",
+            "phase_3"
+          ],
+          "dodge": true,
+          "exited": true
+        }
+      ],
+      "fullCertification": false,
+      "remediation": "Preserve encounter-controlled scale, weak point and authored phases. Inspect all phase, damage and exit motion."
+    },
+    {
+      "id": "resident-villager",
+      "name": "Local villager",
+      "model": "assets/models/zeknovan-saboteur-walk.glb",
+      "category": "npc",
+      "rigStatus": "MIXAMO_RETARGETABLE",
+      "authoredActionGaps": [],
+      "structuralDecode": "PASS",
+      "blender": "IMPORTED",
+      "sampleEvidence": [
+        {
+          "test": "residents",
+          "moved": 21,
+          "skeletalMotion": 5
+        }
+      ],
+      "fullCertification": false,
+      "remediation": "Procedural fallback in five biome palettes; native promotion can select Saboteur or Spitter."
+    },
+    {
+      "id": "resident-traveler",
+      "name": "Traveling resident",
+      "model": "assets/models/zeknovan-stalker-walk.glb",
+      "category": "npc",
+      "rigStatus": "MIXAMO_RETARGETABLE",
+      "authoredActionGaps": [],
+      "structuralDecode": "PASS",
+      "blender": "IMPORTED",
+      "sampleEvidence": [
+        {
+          "test": "residents",
+          "moved": 29,
+          "skeletalMotion": 2
+        }
+      ],
+      "fullCertification": false,
+      "remediation": "Procedural fallback; native promotion can select Stalker, Saboteur or Spitter."
+    },
+    {
+      "id": "remote-officer",
+      "name": "Remote officer",
+      "model": "assets/models/ensign-engineer.glb",
+      "category": "network",
+      "rigStatus": "MIXAMO_RETARGETABLE",
+      "authoredActionGaps": [],
+      "structuralDecode": "PASS",
+      "blender": "IMPORTED",
+      "sampleEvidence": [
+        {
+          "test": "forest-expedition",
+          "clients": [
+            [
+              "idle",
+              "walk",
+              "fire"
+            ],
+            [
+              "idle",
+              "walk",
+              "fire"
+            ]
+          ]
+        }
+      ],
+      "fullCertification": false,
+      "remediation": "The authority deck loads the Ensign from accepted movement and shot events. The current replica has no rank field. Legacy rooms retain their procedural remote group."
+    },
+    {
+      "id": "officer-placeholder",
+      "name": "Officer loading/legacy fallback",
+      "model": null,
+      "category": "fallback",
+      "rigStatus": "CUSTOM_NONHUMANOID_RIG",
+      "authoredActionGaps": [],
+      "structuralDecode": "PROCEDURAL",
+      "blender": null,
+      "sampleEvidence": [],
+      "fullCertification": false,
+      "remediation": "Native primitive actor when player art is absent; shares officer gameplay collider."
+    },
+    {
+      "id": "enemy-placeholder",
+      "name": "Enemy procedural fallback and allied roles",
+      "model": null,
+      "category": "fallback",
+      "rigStatus": "CUSTOM_NONHUMANOID_RIG",
+      "authoredActionGaps": [],
+      "structuralDecode": "PROCEDURAL",
+      "blender": null,
+      "sampleEvidence": [],
+      "fullCertification": false,
+      "remediation": "Per-role procedural meshes before HQ residency. Allies reuse native enemy archetypes."
+    },
+    {
+      "id": "guardian-placeholder",
+      "name": "Guardian procedural fallback",
+      "model": null,
+      "category": "fallback",
+      "rigStatus": "CUSTOM_NONHUMANOID_RIG",
+      "authoredActionGaps": [],
+      "structuralDecode": "PROCEDURAL",
+      "blender": null,
+      "sampleEvidence": [],
+      "fullCertification": false,
+      "remediation": "Per-encounter procedural geometry while loading/unavailable; no separate approved GLB."
+    },
+    {
+      "id": "lieutenant-companion-source",
+      "name": "Alternate Lieutenant companion asset",
+      "model": "assets/models/lieutenant-companion-mech.glb",
+      "category": "alternate",
+      "rigStatus": "CUSTOM_NONHUMANOID_RIG",
+      "authoredActionGaps": [],
+      "structuralDecode": "PASS",
+      "blender": "IMPORTED",
+      "sampleEvidence": [],
+      "fullCertification": false,
+      "remediation": "Repository asset; active Lieutenant uses the skinned walk/run mech."
+    }
+  ]
+}

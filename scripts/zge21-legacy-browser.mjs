@@ -3,11 +3,12 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { authorityServer } from '../tests/helpers/authority-server.mjs';
+import { showFullHud } from '../tests/helpers/hud-preferences.mjs';
 const output=resolve('docs/engine/evidence/zge21/legacy-game');await mkdir(output,{recursive:true});
 process.env.TMPDIR=resolve('.local/zge21/browser-profiles');await mkdir(process.env.TMPDIR,{recursive:true,mode:0o700});
 const server=await authorityServer({enabled:false});
 const browser=await chromium.launch({headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
-const context=await browser.newContext({viewport:{width:1440,height:1000},serviceWorkers:'block'});
+const context=await browser.newContext({viewport:{width:1440,height:1000},serviceWorkers:'block'});await showFullHud(context);
 const page=await context.newPage(),errors=[],authorityRequests=[];
 const report={schema:'zge21.legacy-game.v1',checks:[],errors};
 const check=name=>{report.checks.push(name);console.log('PASS '+name);};
@@ -16,6 +17,9 @@ try {
   const enrollment=await context.request.post(server.base+'api/session.php',{data:{displayName:'Legacy QA',email:'legacy-qa@example.invalid',teamName:'Legacy QA',teamCode:'LEGACY-QA'}});assert.equal(enrollment.status(),201);
   await page.goto(server.base+'?game=zeknova&webgl=1&safe=1');await page.getByRole('button',{name:'LAUNCH ZEKNOVA',exact:true}).click();
   const training=page.getByRole('complementary',{name:'Field training'});await training.waitFor({timeout:120000});
+  // Field training mounts before the world finishes deploying; wait, as the
+  // project smoke check does, until the deployment cover has gone.
+  await page.waitForFunction(()=>globalThis.ZekNovaGame?.planetArt?.ready&&!document.querySelector('#zeknova-startup-cover'),null,{timeout:240000});
   await page.locator('.zk-cooperation summary').waitFor();
   const health=page.locator('#health-value'),initial=await health.textContent();await page.waitForTimeout(16000);assert.equal(await health.textContent(),initial);check('protected training keeps health stable through live frames');
   await page.locator('.zk-cooperation summary').click();await page.getByRole('button',{name:'Rally here',exact:true}).click();

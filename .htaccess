@@ -1,5 +1,8 @@
 DirectoryIndex index.php index.html
 
+# ---------------------------------------------------------------------------
+# Private files: never served.
+# ---------------------------------------------------------------------------
 <FilesMatch "^\.env(?:\..*)?$">
   <IfModule mod_authz_core.c>
     Require all denied
@@ -9,18 +12,84 @@ DirectoryIndex index.php index.html
   </IfModule>
 </FilesMatch>
 
+# Blender sources and their backups (.blend, .blend1, .blend2 ...).
+<FilesMatch "\.blend\d*$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+# Source art and repository metadata. RedirectMatch matches the full URL path,
+# so these rules also hold when the game is deployed under a subpath such as
+# /zeknova/.
+<IfModule mod_alias.c>
+  RedirectMatch 404 "/assets/source-art(?:/|$)"
+  RedirectMatch 404 "/\.git(?:/|$)"
+</IfModule>
+
+# ---------------------------------------------------------------------------
+# MIME types.
+# ---------------------------------------------------------------------------
+AddType application/wasm .wasm
+<IfModule mod_mime.c>
+  AddType text/javascript .js .mjs
+  AddType application/json .json
+  AddType image/svg+xml .svg
+  AddType image/webp .webp
+  AddType image/ktx2 .ktx2
+  AddType model/gltf-binary .glb
+  AddType model/gltf+json .gltf
+</IfModule>
+
+# ---------------------------------------------------------------------------
+# Compression: brotli where the server has it, gzip otherwise. Each filter
+# checks Accept-Encoding and skips responses that are already encoded, so a
+# client that does not take brotli still gets gzip. GLB, KTX2, WebP and audio
+# are already compressed and are left alone.
+# ---------------------------------------------------------------------------
+<IfModule mod_filter.c>
+  <IfModule mod_brotli.c>
+    <IfModule mod_deflate.c>
+      AddOutputFilterByType BROTLI_COMPRESS;DEFLATE text/html text/css text/plain text/javascript application/javascript application/json application/manifest+json application/xml image/svg+xml application/wasm model/gltf+json
+    </IfModule>
+    <IfModule !mod_deflate.c>
+      AddOutputFilterByType BROTLI_COMPRESS text/html text/css text/plain text/javascript application/javascript application/json application/manifest+json application/xml image/svg+xml application/wasm model/gltf+json
+    </IfModule>
+  </IfModule>
+  <IfModule !mod_brotli.c>
+    <IfModule mod_deflate.c>
+      AddOutputFilterByType DEFLATE text/html text/css text/plain text/javascript application/javascript application/json application/manifest+json application/xml image/svg+xml application/wasm model/gltf+json
+    </IfModule>
+  </IfModule>
+</IfModule>
+
+# ---------------------------------------------------------------------------
+# Caching.
+#
+# Names like index-02987539.js and model-runtime-c96327ba.js look hashed but
+# are edited in place, so nothing here is marked immutable: a long max-age
+# would keep players on old code after a deploy. Every static file is
+# revalidated instead, which costs a bodyless 304 when it has not changed.
+#
+# Apache appends "-gzip"/"-br" to the ETag of compressed responses, and that
+# cannot be turned off from .htaccess, so If-None-Match would never match and
+# every revalidation would download the whole file again. ETags are therefore
+# off and revalidation uses Last-Modified, which compression leaves intact.
+# ---------------------------------------------------------------------------
+FileETag None
 <IfModule mod_headers.c>
+  Header unset ETag
+
   <FilesMatch "\.(?:html|php)$">
     Header always set Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
     Header always set Pragma "no-cache"
     Header always set Expires "0"
   </FilesMatch>
 
-  <FilesMatch "\.(?:js|css|glb|webp|wasm)$">
-    Header always set Cache-Control "no-cache, must-revalidate"
+  <FilesMatch "\.(?:js|mjs|css|json|wasm|glb|gltf|bin|webp|ktx2|png|jpe?g|svg|ogg|mp3|wav|woff2?)$">
+    Header always set Cache-Control "public, no-cache"
   </FilesMatch>
 </IfModule>
-
-AddType application/wasm .wasm
-
-FileETag MTime Size

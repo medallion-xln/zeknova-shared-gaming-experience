@@ -1,0 +1,71 @@
+[
+  {
+    "command": "npm run test:engine",
+    "passed": 347,
+    "failed": 0
+  },
+  {
+    "command": "npm run test:studio:game",
+    "passed": 16,
+    "failed": 0
+  },
+  {
+    "command": "npm run test:combat22",
+    "passed": 13,
+    "failed": 0
+  },
+  {
+    "command": "npm run test:boss-physics",
+    "observed": [
+      "boss encounter director: 12/12 mission routes verified",
+      "physics world: fixed-step determinism, sweep, beam, and cone checks passed"
+    ]
+  },
+  {
+    "command": "npm run runtime:reconstruct:test",
+    "observed": {
+      "compatibilityHash": "cf4a42d3d44aa9a2f4469f988b1c100c8089db2432391bfc01adc89ea2943335",
+      "shippingCompatibilityHash": "e6e8a36fb09c953a38bf7ebd908de009889b8304ede77dedc7737e43b6a4100c",
+      "modelHash": "377ba108ae902d32fed71d8e28172298ebc696abb221751832ace525fb624411",
+      "modelExports": [
+        "loadEnsignEngineerModel",
+        "loadEnsignScoutModel",
+        "loadEnsignModels",
+        "loadLieutenantModels",
+        "loadCaptainModels",
+        "loadLieutenantMarineModel",
+        "loadLieutenantMechModel",
+        "loadCaptainMarineModel",
+        "loadCaptainMechModel",
+        "loadJuggernautModel",
+        "loadEnemyModel",
+        "loadWhiteScreecherBossModel",
+        "loadArchiveShadeBossModel",
+        "loadObsidianKnightBossModel",
+        "loadInsectKingBossModel",
+        "loadSunscarBossModel",
+        "loadMireSirenBossModel",
+        "loadDrownedTremorBossModel",
+        "loadStormbackBossModel",
+        "loadAncientThornwardenBossModel"
+      ],
+      "parity": "reviewed-source-lineage; model exact shipping bytes; compatibility RB-1 candidate correction",
+      "authority": "R0",
+      "tamperDetection": true
+    }
+  },
+  {
+    "command": "node --test tests/world-library.test.mjs",
+    "passed": 1,
+    "failed": 0
+  },
+  {
+    "command": "node --test tests/zge25-combat-camera.test.mjs",
+    "passed": 5,
+    "failed": 0
+  },
+  {
+    "command": "npm run check",
+    "observed": "ZekNova source modules passed structural checks."
+  }
+]
