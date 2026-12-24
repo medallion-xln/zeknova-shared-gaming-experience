@@ -36,9 +36,9 @@ export function installUtilityAdviser({game,campaign,stopped,authority}) {
     overlay.append(panel);
   }
   const card = document.createElement('article');
-  card.dataset.sentinelVersion='nine-experts-v3';
+  card.dataset.sentinelVersion='nine-experts-v4';
   card.dataset.planner=plannerId;
-  card.innerHTML='<small>Sentinel Grid · Nine experts · Planner v8 · Read only</small><strong></strong><p></p>';
+  card.innerHTML='<small>Sentinel Grid · Nine experts v4 · Planner v8 · Read only</small><strong></strong><p></p>';
   const title=card.querySelector('strong'), detail=card.querySelector('p');
   const heading=card.querySelector('small');
   const build=document.createElement('button');
@@ -66,7 +66,7 @@ export function installUtilityAdviser({game,campaign,stopped,authority}) {
   }
   function paint() {
     const live=permitted();
-    heading.textContent='Sentinel Grid · Nine experts · Planner v8 · '+(live?'R1 · One build per approval':'Read only');
+    heading.textContent='Sentinel Grid · Nine experts v4 · Planner v8 · '+(live?'R1 · One build per approval':'Read only');
     offer=null;
     build.hidden=true;
     note.hidden=true;
@@ -190,7 +190,7 @@ export function installUtilityAdviser({game,campaign,stopped,authority}) {
   function status() {
     if(!closed && game.campaignId!=null && !valid()) stop();
     const live=permitted();
-    return structuredClone({version:'nine-experts-v3',planner:plannerId,tier:live?'R1_LIMITED':'R0',canDispatch:live,
+    return structuredClone({version:'nine-experts-v4',planner:plannerId,tier:live?'R1_LIMITED':'R0',canDispatch:live,
       canMutateLiveWorld:live,phase,review,offer:live && game.paused ? offer : null,completed,lastOrder});
   }
   paint();

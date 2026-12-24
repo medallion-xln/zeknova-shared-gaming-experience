@@ -11,10 +11,10 @@ const building=(type,dx=0,health=100)=>({id:'private-'+type,type,x:10+dx,z:14,he
 const inspect=rows=>reviewUtilities(surveyUtilities(position,rows));
 const choices=report=>report.steps.map(s=>s.advice).filter(k=>k!=='hold');
 
-test('the standalone module matches the pinned Sentinel Grid v3 evidence',()=>{
+test('the standalone module matches the pinned Sentinel Grid v4 evidence',()=>{
   const bytes=readFileSync(new URL('../src/game/sentinel-v3/nine.js',import.meta.url));
   assert.equal(createHash('sha256').update(bytes).digest('hex'),
-    'f17a9829493f57f1c9375f7d72a135dc7baec4676412c86a077955e39ba77a5b');
+    'cd2951b4b5eadfb6f7b3f6e66271d6e750093f04a0504197f0acff1137d8f67a');
 });
 
 test('utility survey omits player, campaign and building identities and ignores inactive sources',()=>{

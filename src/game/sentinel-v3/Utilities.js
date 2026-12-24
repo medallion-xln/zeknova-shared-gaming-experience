@@ -119,6 +119,6 @@ export function reviewUtilities(survey) {
     // Only this private preview follows the advice. It has no placement API.
     state=advance(state,advice);
   }
-  return {version:'nine-experts-v3',planner:plannerId,tier:'R0',canDispatch:false,canMutateLiveWorld:false,
+  return {version:'nine-experts-v4',planner:plannerId,tier:'R0',canDispatch:false,canMutateLiveWorld:false,
     missing:initial.coverageGaps,projects:initial.projects,remaining:state.missing,reconnected:state.connected-initial.connected,steps};
 }
